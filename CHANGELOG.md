@@ -4,6 +4,22 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **The clubhouse screen no longer updates itself during a match after a wifi blip.** One
+  missed contact with the laptop used to read as "match day isn't on"; the laptop's last
+  word now counts for half an hour.
+- **Starting by itself remembers a stopped match day through a restart of the app.** Stopping
+  match day, then closing and reopening CricketStream before the match, no longer has it
+  started again by itself.
+- **OBS's replay folder is put back if the server stopped while the backup recording was
+  starting.** Replays would otherwise have been saved among the match recordings, where
+  nothing looks for them.
+- Junior match mode no longer stops the scorebar for a player's name that starts with a dot
+  (". Smith"), and the control panel's stream monitor no longer waits on the internet check.
+
+---
+
 ## v3.0.0-beta.14 — the cameras on the clubhouse screen (2026-11-18)
 
 - **The clubhouse screen lights the camera that's on air.** The Cameras tab's cut buttons

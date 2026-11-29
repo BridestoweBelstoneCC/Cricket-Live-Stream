@@ -27,6 +27,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -60,6 +61,7 @@ type dropState struct {
 	recSaid       string  // the last recordingNote said in the log
 	nextRecTry    float64 // after a start that failed, not again before this
 	reachStreak   int     // stream server answered on this many knocks running
+	folderChecked bool    // repairRecordFolder has run in this server
 }
 
 var (
@@ -139,6 +141,13 @@ func dropWatchTick() {
 		}
 		setRecordingNote("")
 		return
+	}
+	dropMu.Lock()
+	check := !drop.folderChecked
+	drop.folderChecked = true
+	dropMu.Unlock()
+	if check {
+		repairRecordFolder(st)
 	}
 	if kick {
 		kickReconnect(st, t)
@@ -228,8 +237,10 @@ func kickReconnect(st M, t float64) {
 	}
 	// Twice running (a tick apart): a line that flickers up for one knock would otherwise
 	// get a restart into a dead line, and OBS stops trying after a start that fails.
+	// The knock (up to 3s) is made outside the lock: the panel's stream monitor reads it.
+	up := dialStreamServer(addr)
 	dropMu.Lock()
-	if dialStreamServer(addr) {
+	if up {
 		drop.reachStreak++
 	} else {
 		drop.reachStreak = 0
@@ -298,6 +309,35 @@ func recordFolderParam(st M) (cat, name, why string) {
 		return "", "", "OBS's recording is set to a custom output (Settings → Output → Recording → Type), so it's left alone"
 	}
 	return "AdvOut", "RecFilePath", ""
+}
+
+// repairRecordFolder puts OBS's folder back on the replay folder if a server died in the
+// moment startBackupRecording had it switched (OBS still open, so OBS prep, which also
+// sets it, hasn't run). Left there, every replay saved from then on would land among the
+// match recordings, where nothing looks for one. Once per server, at its first look.
+func repairRecordFolder(st M) {
+	cat, name, why := recordFolderParam(st)
+	if why != "" {
+		return
+	}
+	cur, ok := profileParam(st, cat, name)
+	if !ok || !samePath(cur, backupRecordingDir(st)) {
+		return
+	}
+	if setProfileParam(st, cat, name, replayFolder(st)) {
+		say("  ⏺  OBS's replay folder was left on the backup recordings folder — put back to %s", replayFolder(st))
+	}
+}
+
+func samePath(a, b string) bool {
+	if a == "" || b == "" {
+		return false
+	}
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }
 
 var recordStartWait = 250 * time.Millisecond

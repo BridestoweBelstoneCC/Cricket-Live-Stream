@@ -126,6 +126,15 @@ func TestJuniorSurnameThatCouldBeTwoPeople(t *testing.T) {
 	mustEq(t, gs(s, "lastWicketFielder", ""), "R")
 }
 
+// A first word that's only dots (a scorer's slip) once panicked, failing every /live poll.
+func TestJuniorNameWithADotForAFirstName(t *testing.T) {
+	f := juniorFixture(t, M{"roster": M{}})
+	f.write(0, "batter1_name", ". Hatton", "batter2_name", "... Reed")
+	s := liveState(t, f, "/live/view")
+	mustEq(t, gs(gm(s, "batter1"), "name", ""), "H")
+	mustEq(t, gs(gm(s, "batter2"), "name", ""), "R")
+}
+
 // The swap is made before anything is logged: the database never holds a surname either.
 func TestJuniorNamesAreWhatGetsLogged(t *testing.T) {
 	f := juniorFixture(t, nil)

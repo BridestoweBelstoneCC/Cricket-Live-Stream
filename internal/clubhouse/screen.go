@@ -158,6 +158,7 @@ type Screen struct {
 	laptop      map[string]any
 	reachable   bool
 	lastOK      time.Time
+	lastPhase   string // the laptop's match-day phase when it last answered (screenupdate.go)
 	lastErr     string
 	wakingSince time.Time
 	unlockedTil time.Time
@@ -343,6 +344,7 @@ func (s *Screen) pollOnce() {
 			s.background(func() { s.toLaptop(s.client, "POST", "/clubhouse/woke", after) })
 		}
 		s.reachable, s.laptop, s.lastOK, s.lastErr = true, st, time.Now(), ""
+		s.lastPhase, _ = st["phase"].(string)
 		s.wakingSince = time.Time{}
 		if s.laptopAsked(st) {
 			go s.updateNow("the streaming laptop asked")

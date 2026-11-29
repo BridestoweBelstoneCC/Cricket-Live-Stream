@@ -122,3 +122,4 @@ CricketStream-*.zip
 .upstream/
 /bin/
 /dist/
+autostart_day.txt*
