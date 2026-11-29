@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.15 — small fixes from the November review (2026-11-29)
 
 - **The clubhouse screen no longer updates itself during a match after a wifi blip.** One
   missed contact with the laptop used to read as "match day isn't on"; the laptop's last
