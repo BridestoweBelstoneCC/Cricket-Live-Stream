@@ -257,7 +257,7 @@ flowchart LR
 
     subgraph CTRL["Control plane"]
         routes["HTTP routes<br/>auth · origin · rate limits"]
-        svc["Background services<br/>watchdog · stream monitor · OBS guard · overlay watch<br/>replay watch · sound and picture watch · viewers<br/>pre-match · spotter · bridge · side-on recorder"]
+        svc["Background services<br/>watchdog · stream monitor · dropout watch · OBS guard · overlay watch<br/>replay watch · sound and picture watch · viewers<br/>pre-match · spotter · bridge · side-on recorder"]
         shows["On-air helpers<br/>replays · break show · camera 2 holds<br/>commentary mixer"]
         obsio["OBS adapters<br/>obsCall · obsFastCall · obsws.Meters<br/>obs prep · obs setup"]
     end
@@ -495,6 +495,7 @@ from a panic and carries on:
 | Stream monitor | 15 s | OBS stream status, congestion samples, quality-ladder decision, stream-end trigger for the match page | Marks OBS unreachable |
 | OBS crash recovery (`obsGuardTick`) | 5 s | OBS crash (sentinel present) → reopen, scene, restart stream if it was live; freeze (window hung 60 s **and** bytes not moving) → kill → reopen | Capped at 3 reopens / 30 min, then a human |
 | Overlay watch (`overlayWatchTick`) | 10 s | OBS local and reachable but no overlay `/live` poll for 30 s (its first load beat the server) → reload the Overlay source | 3 reloads between polls, then says to check its URL |
+| Dropout watch (`dropWatchTick`) | 5 s | The stream reconnecting for 20 s → a TCP connect to the stream's server, and a restart once it answers twice running (stream key only, OBS on this laptop); the backup recording started with the stream and stopped 2 min after it, the oldest recordings deleted below 20 GB free | Leaves OBS to reconnect by itself |
 | Replay watch (`replayWatchTick`) | 10 s | The Replay scene on air, two checks running, with no replay meant to be on → cut back to Main | Tries again next tick |
 | Sound and picture watch (`avWatchTick`) | 15 s, on air only | Sound levels from `obsws.Meters`, a look at each camera: silence for 45 s (after sound's been heard that day), or a picture that's stopped changing (after it's been seen moving) | Reports only: `/health` → `av`, a notification, Discord |
 | Commentary (`talkTick`) | 2 s | Drops phones that have gone, keeps `talk_session.json` fresh, re-checks the `Commentary` source every 15 s while on | A phone comes off the strap, then off air |
@@ -513,7 +514,10 @@ test, season-stats build, head to head, club records, league table.
 **Outside the server.** The launcher supervises it: a `/health` check for a stuck server,
 3 quick restarts with backoff, then one try a minute until someone stops match day. The
 window runs its own loops: alerts every 10 s, the scheduled start every 30 s, and the
-clubhouse screen's link.
+clubhouse screen's link. Updates are a GitHub release checked by digest: the window offers
+one with a click, and the Pi's screen installs one itself at a quiet moment (match day not
+running, nobody touching it), when the laptop asks or reports a newer version, and once a
+day.
 
 **Shared-state rules.** `SaveState()` is serialised (`stateWriteMu`) and atomic. Any
 read-modify-write goes through `UpdateState()` (`stateRMWMu`). The DB is reached through
@@ -537,12 +541,15 @@ lost. CI runs the whole suite under the race detector.
 | `diagnostics/telemetry_*.csv` | Match-day bandwidth, drops, congestion, match context | `cricketstream telemetry` (started by the launcher) | yes | ignored |
 | `bridge_config.ini`, `scorer_agent.json` | The bridge's folder/port/token; the agent's remembered folder | those roles | yes | ignored |
 | `junior_names.json` | Junior mode's label for each player, kept for the match (the logs are keyed by it) | junior mode | yes | ignored |
+| `autostart_day.txt` | The day match day was last started or stopped, so the scheduled start doesn't start it again after an app restart | the window | yes | ignored |
+| `<replay folder>/match-recordings/` | The backup recording (never in the replay folder itself: every video there is a replay); the oldest go below 20 GB free, never today's | OBS, started by the dropout watch | yes | outside the repo |
 | `session_epoch.txt` | "Log everyone out", kept through a crash | the server | yes | ignored |
 | `talk_session.json` | Commentary's key and who's on air; deleted by a clean stop, so only a crash leaves one (used within 5 min) | commentary | crash only | ignored |
 | `.h2h_cache/`, `.radar_cache/`, `.pcs_bridge_cache/`, `.sidecam/<pid>/` | Past seasons' fixtures and scorecards; radar frames; the bridge's mirror; camera 2's ring of segments | their features | caches | ignored |
 | `logs/cricketstream-<date>.log` | Everything printed, the server child's output too | the window | yes | ignored |
 | `clubhouse.ini`, `clubhouse_wake.json` | On the Pi: which laptop, its pairing key, the club's own tabs (`extra_tabs`). On the laptop: the last wake the screen reported | the clubhouse screen | yes | ignored |
-| `club_stats.json` | On the Pi: its copy of `/club/stats`, so the Stats tab works with the laptop off; refreshed when a week old | the clubhouse screen | yes | ignored |
+| `clubhouse_screen.json` | On the laptop: each kind of screen's version as last heard, for the match-day screen and the pre-match check | the clubhouse link | yes | ignored |
+| `club_stats.json` | On the Pi: its copy of `/club/stats`, so the Stats tab works with the laptop off; refreshed when a day old | the clubhouse screen | yes | ignored |
 
 All of these live beside the binary (or under `CRICKETSTREAM_HOME`), never in a system
 folder: one folder is the whole install and the whole backup.
@@ -695,6 +702,7 @@ id changes mid-innings.
 | Overlay never loaded (OBS opened before the server) | overlay watch: no `/live` for 30 s | Reload the Overlay source (`refreshnocache`), up to 3 times | `/health` → `overlay`; watchdog log |
 | OBS freezes | Window hung 60 s **and** stream bytes not moving | Force-close → treated as a crash | Same |
 | OBS frozen but still streaming | Bytes moving | **Left alone** (killing it would cause the outage) | Warning |
+| Internet drops out | Dropout watch: OBS reconnecting | After 20 s, knock on the stream's server; restart the stream once it answers twice running. Never with OBS signed in to YouTube (a stop ends the broadcast) or on another computer. The backup recording keeps the match on the laptop | The window after 30 s and when it's back; the stream card's reconnect time |
 | Upload congested | Stream monitor: 60 s congestion/drops | OBS dynamic bitrate; optional quality ladder down, and back up one step after 10 clean minutes, at a break in play | Monitor card, step history |
 | Server crashes | launcher | Relaunch 3× with backoff, then one try a minute until someone stops match day; the count starts again after 10 min of steady running. Logins survive it (one session epoch for the match day) | Activity, a notification, Discord ("keeps crashing", once per crash loop) |
 | Server running but not answering (stuck) | launcher: 4 missed `/health` checks in a row, once it has answered | Kill → relaunched as a crash | Same |
