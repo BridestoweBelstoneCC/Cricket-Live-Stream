@@ -689,7 +689,7 @@ The only costs are what you're likely already paying: a camera, a laptop, and a 
 
 ## Version history
 
-**v3.0.0 (beta)** — the whole app rewritten in Go as a single signed download: no Python,
+**v3.0.0 (beta)** — the whole app rewritten in Go as a single download (code signed once SignPath is set up): no Python,
 no installer, no project folder, and the same file on every machine. It opens in its own
 window: which computer is this, setup with a live preview of your stream, then a match-day
 screen with the control panel in the same window. Behaviour, the overlay and the control

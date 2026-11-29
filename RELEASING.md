@@ -53,8 +53,11 @@ git tag v3.0.0-beta.1
 git push origin v3.0.0-beta.1
 ```
 
-The **Build executables** workflow builds Windows (x64, Arm), macOS (universal) and Linux,
-smoke-tests each, and publishes a **pre-release** with all four. Until signing is set up,
+The **Build executables** workflow builds Windows (x64, Arm), macOS (universal, built on
+Linux) and Linux (x64, Arm), smoke-tests them, and publishes a **pre-release** with all of
+them; then it builds the clubhouse screen's Pi image and adds it. The Mac's smoke test runs
+on a real Mac beside the release but doesn't hold it up: GitHub's Macs are often short
+and the job is cancelled. Re-run it if so, and pull the release if it fails. Until signing is set up,
 the Windows files are unsigned and the release notes say so (SmartScreen: More info → Run
 anyway).
 
