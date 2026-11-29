@@ -370,6 +370,13 @@ The overlay will appear white/blank in a browser — that's normal. It only show
   (Don't change these in OBS itself — CricketStream sets OBS's video settings every time it
   starts, so a change made in OBS only lasts until then.)
 
+### The internet dropped out
+
+Leave everything running. When the internet comes back, CricketStream restarts the stream
+within a few seconds by itself. Nothing is lost: the laptop keeps a **backup recording** of
+the whole match (in the `match-recordings` folder inside the replay folder), so the missing
+part can be uploaded to YouTube afterwards.
+
 ### I can't see the control panel
 
 Make sure CricketStream is still open (it's on the taskbar). If you closed it, double-click
