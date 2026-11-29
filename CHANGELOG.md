@@ -17,6 +17,8 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   nothing looks for them.
 - Junior match mode no longer stops the scorebar for a player's name that starts with a dot
   (". Smith"), and the control panel's stream monitor no longer waits on the internet check.
+- The WebSocket library is updated for a security advisory (GO-2026-6278: a weak random
+  number for the mask on messages it sends, here only to OBS on this laptop).
 
 ---
 
