@@ -35,7 +35,9 @@ installer, no command windows: download one file, double-click it, and it sets i
   the scorer's laptop with a short code.
 - **Keeps an eye out** — a pre-match check of every login and connection, and alerts if
   the scorer's feed goes quiet, OBS crashes or the stream stops mid-match: a Windows
-  notification, and a message in the club's Discord channel if you want one.
+  notification, and a message in the club's Discord channel if you want one. When the
+  internet drops out, the stream is back within seconds of the line, and a backup recording
+  on the laptop means nothing is lost.
 - **Updates itself** — one click to install a new version; one exported file to move to a new laptop.
 
 **[Download CricketStream 3.0 →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/#download)** ·
@@ -229,6 +231,12 @@ CricketStream Overlay runs alongside OBS Studio (free streaming software) and yo
   CPU load on older laptops. Auto mode is off by default: switch it on in the panel's
   **Stream quality** card if your ground's internet is unreliable (stream with a stream
   key, not OBS's "Connect account", where a step would end the broadcast).
+- **When the internet drops out** *(new in 3.0)* — OBS waits longer and longer between
+  reconnect tries (up to 15 minutes), so CricketStream watches the line itself and restarts
+  the stream within seconds of it coming back, never before (a restart into a dead line
+  makes OBS give up). And a **backup recording** of the whole match, on by default, is kept
+  on the laptop in `match-recordings` inside the replay folder, so the part that missed
+  YouTube can be uploaded afterwards. Switch it off in **Match day → Stream quality**.
 - **Practice match** *(new)* — one button in the control panel (Match day → Practice
   match) rehearses the entire broadcast without a scorer: a realistic simulated match (full
   game, tense chase, century chase, or batting collapse) drives every graphic and replay
@@ -861,8 +869,10 @@ in its window (and the activity log in `logs/`) as it happens:
 - **OBS** (on the streaming laptop, when it starts match day): switches on OBS's WebSocket
   server with a password, the replay buffer and the video settings for your connection;
   picks a hardware encoder if OBS is using the software one; adds its scenes and sources
-  (Main, Replay, the Overlay); and pauses OBS's update check during match day, switching it
-  back on afterwards. `[OBS] manage_obs = no` in `config.ini` leaves OBS alone.
+  (Main, Replay, the Overlay); pauses OBS's update check during match day, switching it
+  back on afterwards; and, unless the backup recording is switched off, records the match
+  into `match-recordings` in the replay folder (the oldest recordings go when the drive is
+  under 20 GB free, never today's). `[OBS] manage_obs = no` in `config.ini` leaves OBS alone.
 - **NV Play**: puts `scoreboard.template` in NV Play's Templates folder (an older copy is
   kept as `scoreboard.template.old`).
 - **A desktop shortcut**, if you leave that ticked on the first setup.

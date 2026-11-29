@@ -509,6 +509,17 @@ and reopens it.
   `./CricketStream telemetry --summary diagnostics/telemetry_<date>.csv` prints the
   interesting numbers — when frames dropped, and what the line could actually carry.
 
+### The internet dropped out during the match
+
+- Leave everything running. OBS keeps trying to reconnect, and once the line answers again
+  CricketStream restarts the stream within a few seconds; the window says when the
+  internet dropped and when it's back. (With OBS signed in to YouTube, "Connect account",
+  OBS is left to reconnect by itself: restarting there would end the broadcast.)
+- Nothing is lost: the **backup recording** (on by default, **Match day → Stream quality**)
+  records the whole match on the laptop, into the `match-recordings` folder inside the
+  replay folder. Upload the missing part to YouTube afterwards. It needs 1-3 GB an hour;
+  the pre-match check says how many hours there's room for.
+
 ### "Match not found"
 
 - The match may not be published on PlayCricket yet — enter the opposition manually in the control panel
