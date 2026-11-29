@@ -17,11 +17,13 @@ package app
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"cricketstream/internal/assets"
 	"cricketstream/internal/ini"
 	"cricketstream/internal/launcher"
 	"cricketstream/internal/setup"
@@ -119,6 +121,7 @@ func autoStartDue(now, start time.Time, minutes int) bool {
 type autoState struct {
 	mu        sync.Mutex
 	doneDay   string // the day match day was last started on, by anyone
+	loaded    bool   // doneDay has been read from autoStartDayFile
 	fixDay    string
 	fixAt     time.Time
 	fix       autoFixture
@@ -127,6 +130,34 @@ type autoState struct {
 
 func day(t time.Time) string { return t.Format("2006-01-02") }
 
+// autoStartDayFile keeps doneDay through a restart of the app: someone who stopped match
+// day, then closed and reopened CricketStream (an update, say), would otherwise have it
+// started again for them within the minute.
+func autoStartDayFile() string { return assets.Join("autostart_day.txt") }
+
+// loadDone reads doneDay from the file the first time. Under st.mu.
+func (st *autoState) loadDone() {
+	if st.loaded {
+		return
+	}
+	st.loaded = true
+	if b, err := os.ReadFile(autoStartDayFile()); err == nil {
+		if d := strings.TrimSpace(string(b)); d > st.doneDay {
+			st.doneDay = d
+		}
+	}
+}
+
+// markDone records today as started, on disk too (best-effort). Under st.mu.
+func (st *autoState) markDone(today string) {
+	st.loadDone()
+	if st.doneDay == today {
+		return
+	}
+	st.doneDay = today
+	os.WriteFile(autoStartDayFile(), []byte(today+"\n"), 0o644)
+}
+
 // autoStartTick is one look: start match day if it's time. True if it did.
 func (a *App) autoStartTick() bool {
 	now := autoNow()
@@ -134,8 +165,9 @@ func (a *App) autoStartTick() bool {
 	phase := a.currentPhase()
 	st := &a.auto
 	st.mu.Lock()
+	st.loadDone()
 	if phase == phStarting || phase == phRunning {
-		st.doneDay = today // started today, however: nothing to do until tomorrow
+		st.markDone(today) // started today, however: nothing to do until tomorrow
 	}
 	done := st.doneDay == today
 	st.mu.Unlock()
@@ -167,7 +199,8 @@ func (a *App) autoStartTick() bool {
 		return false
 	}
 	st.mu.Lock()
-	st.doneDay, st.lastError = today, ""
+	st.markDone(today)
+	st.lastError = ""
 	st.mu.Unlock()
 	who := ""
 	if fix.Opponent != "" {
@@ -205,6 +238,7 @@ func (a *App) autoStartInfo() map[string]any {
 	st := &a.auto
 	st.mu.Lock()
 	defer st.mu.Unlock()
+	st.loadDone()
 	switch {
 	case st.doneDay == day(now):
 		out["note"] = "Match day has already been started today."

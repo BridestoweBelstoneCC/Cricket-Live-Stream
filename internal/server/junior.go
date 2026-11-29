@@ -167,8 +167,9 @@ func (b *juniorBook) label(feed, num string, known []string) string {
 	} else {
 		t := strings.Fields(feed)
 		sur = t[len(t)-1]
-		if len(t) >= 2 {
-			first = strings.ToUpper(string([]rune(strings.Trim(t[0], "."))[:1]))
+		// A first "name" that's only dots (". Smith", a scorer's slip) has no initial.
+		if r := []rune(strings.Trim(t[0], ".")); len(t) >= 2 && len(r) > 0 {
+			first = strings.ToUpper(string(r[:1]))
 		}
 		key = "feed:" + key
 	}

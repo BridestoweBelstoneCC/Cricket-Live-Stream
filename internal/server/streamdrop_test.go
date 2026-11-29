@@ -375,11 +375,12 @@ func TestFailedRecordingStartWaitsAMinute(t *testing.T) {
 	r.at(0)
 	r.at(5)
 	r.at(30)
-	if n := r.obs.called("GetProfileParameter"); n != 2 { // Mode, FilePath: once
+	// Mode, FilePath: once (and once more at the first look, repairRecordFolder's).
+	if n := r.obs.called("GetProfileParameter"); n != 4 {
 		t.Fatalf("tried again too soon (%d reads)", n)
 	}
 	r.at(61)
-	if n := r.obs.called("GetProfileParameter"); n != 4 {
+	if n := r.obs.called("GetProfileParameter"); n != 6 {
 		t.Fatalf("didn't try again after a minute (%d reads)", n)
 	}
 }
@@ -450,5 +451,30 @@ func TestQualityStepSplitsTheBackupRecording(t *testing.T) {
 	ok, msg := ApplyStreamQualityStep(1, "test", "manual")
 	if !ok || r.obs.called("StopRecord") != 1 || !strings.Contains(msg, "new file") {
 		t.Fatal(ok, msg, r.obs.calls)
+	}
+}
+
+// A server that died while the recording folder was switched left OBS saving replays among
+// the match recordings. The next server's first look puts it back, once; a club's own
+// folder is never touched.
+func TestRecordingFolderLeftSwitchedIsPutBack(t *testing.T) {
+	r := newDropRig(t)
+	r.obs.params["SimpleOutput/FilePath"] = filepath.Join(r.replays, backupDirName)
+	r.at(0)
+	if got := r.obs.params["SimpleOutput/FilePath"]; got != r.replays {
+		t.Fatalf("OBS's folder still %q", got)
+	}
+	if !strings.Contains(r.said(), "put back") {
+		t.Error("not said")
+	}
+	elsewhere := t.TempDir()
+	r.obs.params["SimpleOutput/FilePath"] = elsewhere
+	r.at(5)
+	dropMu.Lock()
+	drop.folderChecked = false
+	dropMu.Unlock()
+	r.at(10)
+	if got := r.obs.params["SimpleOutput/FilePath"]; got != elsewhere {
+		t.Fatalf("a folder of the club's own was changed to %q", got)
 	}
 }

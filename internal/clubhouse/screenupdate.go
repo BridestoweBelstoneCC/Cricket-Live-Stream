@@ -35,6 +35,9 @@ var (
 	updRecheckEvery = 24 * time.Hour   // and from then on
 	updRetryNoNet   = 15 * time.Minute // after a check that couldn't reach GitHub
 	updQuietFor     = 10 * time.Minute
+	// A laptop that stops answering mid-match (a wifi blip) is still in match day for this
+	// long: the last phase it gave counts, not the empty status a missed poll leaves.
+	updLostFor      = 30 * time.Minute
 	updQuietTick    = 5 * time.Minute
 	updRestartDelay = 3 * time.Second // long enough for the page to say so
 )
@@ -137,6 +140,9 @@ func (s *Screen) quietForUpdate(now time.Time) bool {
 		due = true
 	}
 	phase, _ := s.laptop["phase"].(string)
+	if s.laptop == nil && !s.lastOK.IsZero() && now.Sub(s.lastOK) < updLostFor {
+		phase = s.lastPhase
+	}
 	return due && now.Sub(s.lastTouch) >= updQuietFor && phase != "running" && phase != "starting"
 }
 

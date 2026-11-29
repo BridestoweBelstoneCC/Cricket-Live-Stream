@@ -247,3 +247,28 @@ func TestAutoStartSettingIsKeptInConfig(t *testing.T) {
 		t.Errorf("without the page's key: %d", rep.status)
 	}
 }
+
+// Stopped by someone, then the app closed and reopened (an update): today still counts as
+// started, so it isn't started again for them.
+func TestAutoStartRemembersTodayThroughARestart(t *testing.T) {
+	r := newAutoRig(t, autoFixture{Time: "13:00"}, at(12, 40))
+	r.api("POST", "autostart", M{"on": true})
+	if !r.autoStartTick() {
+		t.Fatal("didn't start at 12:40")
+	}
+	<-r.started
+	r.waitFor("getting ready", phaseIs(phStarting))
+	r.stopMatchDay()
+	// A new copy of the app: nothing in memory.
+	r.auto.mu.Lock()
+	r.auto.doneDay, r.auto.loaded = "", false
+	r.auto.mu.Unlock()
+	r.setNow(at(12, 50))
+	if r.autoStartTick() || r.didStart() {
+		t.Fatal("started again after the app was reopened")
+	}
+	r.setNow(at(12, 50).AddDate(0, 0, 1))
+	if !r.autoStartTick() || !r.didStart() {
+		t.Error("didn't start for the next day's match")
+	}
+}

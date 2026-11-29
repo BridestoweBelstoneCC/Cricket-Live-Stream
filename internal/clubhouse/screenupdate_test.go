@@ -292,3 +292,30 @@ func TestScreenUpdatesOnlyWhenQuiet(t *testing.T) {
 		t.Errorf("idle %v", idle)
 	}
 }
+
+// A missed poll mid-match (wifi blip) leaves no status; the laptop's last phase still holds,
+// so the screen doesn't update itself during a match. A laptop gone for good doesn't block it.
+func TestScreenDoesntUpdateWhenTheLaptopBlipsMidMatch(t *testing.T) {
+	ts := newTestScreen(t)
+	start := ts.started
+	now := start.Add(5 * time.Hour) // the first quiet check is due
+	ts.mu.Lock()
+	ts.lastTouch = now.Add(-time.Hour)
+	ts.laptop, ts.lastPhase, ts.lastOK = nil, "running", now.Add(-time.Minute)
+	ts.mu.Unlock()
+	if ts.quietForUpdate(now) {
+		t.Error("updated during match day after one missed poll")
+	}
+	ts.mu.Lock()
+	ts.lastOK = now.Add(-2 * time.Hour)
+	ts.mu.Unlock()
+	if !ts.quietForUpdate(now) {
+		t.Error("a laptop that's been off for hours still blocked the update")
+	}
+	ts.mu.Lock()
+	ts.lastPhase, ts.lastOK = "home", now.Add(-time.Minute)
+	ts.mu.Unlock()
+	if !ts.quietForUpdate(now) {
+		t.Error("a missed poll outside match day blocked the update")
+	}
+}
