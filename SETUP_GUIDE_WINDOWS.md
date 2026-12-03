@@ -68,7 +68,7 @@ The CricketStream window opens and asks **which computer is this?** — click **
 streaming laptop** (for the scorer's own laptop, see
 [TWO_LAPTOP_SETUP.md](TWO_LAPTOP_SETUP.md)). Then your club name, kit colour (there's a
 colour picker), PlayCricket ID, and any API keys you have. **Your stream** shows exactly
-what viewers will see — your name and colours on each of the four scorebar styles, over a
+what viewers will see — your name and colours on each of the seven scorebar styles, over a
 drawn ground or a photo of your own, with buttons to play the wicket card, boundaries, the
 end-of-over summary and more. The **Check** buttons try the PlayCricket key, the
 scoreboard folder and the AI key on the spot, and **Browse…** picks a folder. Anything you
@@ -273,7 +273,7 @@ it's open just brings its window to the front.)
 
 ## Step 6a — Choose your scorebar style (optional)
 
-The score strip along the bottom comes in four looks. All of them use your club colours —
+The score strip along the bottom comes in seven looks. All of them use your club colours —
 the difference is the styling.
 
 | Style | Looks like | Good for |
@@ -359,7 +359,7 @@ shows up here, not on the day.
 
 ### A junior match
 
-For an age-group fixture, the control panel's **Match setup → Junior match** is switched
+For an age-group fixture, the control panel's **Match day → Junior match** is switched
 on by itself when today's match is fetched. Every player is then shown by first name and
 the first letter of their surname (**Patrick E**), and player cards, photos, club records
 and AI commentary are off. Check the switch before going live: a junior fixture whose name

@@ -39,9 +39,10 @@ is genuinely the fastest route if you're not confident with computers, and it's 
 recent setup of this project was actually done.
 
 **What you need:**
-- **Claude Code** — a free download from **claude.com/code** that runs in a terminal window
+- **Claude Code** — a download from **claude.com/code** that runs in a terminal window
   and can read files, run commands, and see error messages on your computer as you go.
-- A Claude account (a free account works; a paid plan gives more room for a long session).
+- A paid Claude plan (Pro or above) to use it with: Claude Code isn't part of the free plan.
+  If nobody at the club has one, Option B below covers everything.
 
 **How to use it:**
 
@@ -142,7 +143,7 @@ Then:
 - **Scoreboard output folder** — where NV Play saves the live score. If NV Play is on this
   laptop it's usually found for you; otherwise press **Browse…** and choose it (your scorer
   can see it in NV Play under Tools → Configuration → Scoreboard)
-- **Your stream** — pick one of four scorebar looks and see your stream as viewers will:
+- **Your stream** — pick one of seven scorebar looks and see your stream as viewers will:
   your name and colours over a drawing of a ground (or a photo of yours), with buttons to
   try the wicket card, a four, a six, the end-of-over summary and more
 - **Replay folder** — where replay clips are saved; the suggested one is fine
@@ -266,7 +267,7 @@ When the software is running, open **http://127.0.0.1:5000/control** in your bro
 - Optional extras, all off until you switch them on: the **AI camera spotter** (warns you
   if a camera lens fogs up or gets knocked — costs a few pence a match), and **spoken
   commentary** (a computer voice reads out the end-of-over line)
-- **A junior match:** Match setup → **Junior match** shows every player by first name and
+- **A junior match:** Match day → **Junior match** shows every player by first name and
   the first letter of their surname (**Patrick E**) and switches off player cards, photos
   and AI commentary. It switches on by itself for an age-group fixture; check it before
   going live
@@ -354,7 +355,7 @@ The overlay will appear white/blank in a browser — that's normal. It only show
 ### The score isn't updating
 
 - Make sure your scorer has started NV Play and scored at least one ball
-- Check the PCS output folder path in config.ini matches what NV Play shows under Tools → Configuration → Scoreboard
+- Check the scoreboard output folder in **Settings** matches what NV Play shows under Tools → Configuration → Scoreboard
 - Open http://127.0.0.1:5000/control — if the PCS monitor is grey, the path is wrong
 
 ### The stream is choppy
