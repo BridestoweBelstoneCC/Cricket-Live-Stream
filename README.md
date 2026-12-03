@@ -359,8 +359,25 @@ Wake-on-LAN: **[`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md)**.
 
 **Hardware:**
 - Any laptop or PC running Windows or macOS
-- A camera (HDMI camera via capture card, or USB webcam)
+- A camera (HDMI camera via capture card, USB webcam, an IP camera, or a phone — see below)
 - A stable internet connection for streaming
+
+**No camera? Use a phone.** A spare phone makes a good first camera, and at least one club
+streams this way. An app such as [DroidCam](https://www.dev47apps.com/) (Android and
+iPhone) turns the phone into a webcam for the laptop, over the wifi or a USB cable:
+
+1. Install the app on the phone and DroidCam's client on the streaming laptop, and connect
+   them as DroidCam's own instructions say. USB is steadier than wifi, and keeps the phone
+   charged.
+2. In OBS, add it like any webcam: **Sources → + → Video Capture Device**, then pick
+   DroidCam. CricketStream keeps a webcam below the scorebar for you.
+3. Add the same source to every scene, **Replay** included (right-click it → Copy, then
+   Paste (Reference) in the other scene). A camera missing from a scene switches off there
+   and restarts when you cut back, so the picture lags the score afterwards.
+
+Mount the phone on a tripod, plug it in, and stop it going to sleep. If you use DroidCam's
+OBS plugin instead of the webcam, check in OBS's **Sources** list that the camera sits below
+**Overlay**, or it covers the graphics.
 
 **Software (all free):**
 - [OBS Studio](https://obsproject.com) — streaming software

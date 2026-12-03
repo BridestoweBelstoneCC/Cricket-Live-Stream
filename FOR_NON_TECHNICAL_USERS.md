@@ -181,6 +181,11 @@ when something needs changing, and OBS can only have its settings changed while 
 4. Select your camera from the Device dropdown → OK
 5. You should see your camera feed in the OBS preview window
 
+> **No camera? A phone works.** An app such as DroidCam turns a spare phone into a webcam
+> for the laptop; it then appears in step 4's list. The README's
+> [Requirements](README.md#requirements) section shows how, including the one thing to
+> get right: the camera has to be in the **Replay** scene too.
+
 ---
 
 ## Match day — what to do each time
