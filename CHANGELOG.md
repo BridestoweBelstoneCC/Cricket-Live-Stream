@@ -4,6 +4,19 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.16 — guides brought up to date (2026-12-03)
+
+- **The guides match the app again:** seven scorebar styles (they said four), **Junior
+  match** is on the **Match day** tab, the score troubleshooting points at **Settings**, and
+  the getting-started guide says Claude Code needs a paid Claude plan.
+- **A Python-edition `config.ini` keeps working, and a test now checks it:** every value a
+  v2.12 config sets reaches the control panel, and its club password as typed still logs in.
+- The SQLite and image libraries are updated (modernc.org/sqlite 1.63.0,
+  golang.org/x/image 0.48.0).
+- The README's code-signing policy names who commits and approves releases.
+
+---
+
 ## v3.0.0-beta.15 — small fixes from the November review (2026-11-29)
 
 - **The clubhouse screen no longer updates itself during a match after a wifi blip.** One
