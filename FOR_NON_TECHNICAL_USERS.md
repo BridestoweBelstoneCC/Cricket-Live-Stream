@@ -39,9 +39,10 @@ is genuinely the fastest route if you're not confident with computers, and it's 
 recent setup of this project was actually done.
 
 **What you need:**
-- **Claude Code** — a free download from **claude.com/code** that runs in a terminal window
+- **Claude Code** — a download from **claude.com/code** that runs in a terminal window
   and can read files, run commands, and see error messages on your computer as you go.
-- A Claude account (a free account works; a paid plan gives more room for a long session).
+- A paid Claude plan (Pro or above) to use it with: Claude Code isn't part of the free plan.
+  If nobody at the club has one, Option B below covers everything.
 
 **How to use it:**
 
