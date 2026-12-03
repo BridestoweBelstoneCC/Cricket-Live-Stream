@@ -833,11 +833,12 @@ approved by hand by an approver before anything is signed.
 
 | Role | Who |
 |---|---|
-| Committers and reviewers | <!-- SIGNPATH: list GitHub usernames --> *to be filled in before applying* |
-| Approvers | <!-- SIGNPATH: list GitHub usernames --> *to be filled in before applying* |
+| Committers and reviewers | [@BridestoweBelstoneCC](https://github.com/BridestoweBelstoneCC) |
+| Approvers | [@BridestoweBelstoneCC](https://github.com/BridestoweBelstoneCC) |
 
 Changes from anyone not listed as a committer are reviewed by a reviewer before they're
-merged. Everyone listed uses two-factor sign-in for GitHub and SignPath.
+merged — including Dependabot's dependency updates, which go through the same tests as
+any other change. Everyone listed uses two-factor sign-in for GitHub and SignPath.
 
 ## Privacy
 
