@@ -4,6 +4,16 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **A stray line in `config.ini` can no longer change the setting above it.** A line with
+  an `=` but no name (`= something`) was read as a nameless setting, and when CricketStream
+  next saved the file it became part of the setting above. It's now refused, as the Python
+  edition refused it. Found by new fuzz tests, which also try the scorer's file, player
+  names in junior mode, the Host header and password checking with random input.
+
+---
+
 ## v3.0.0-beta.16 — guides brought up to date (2026-12-03)
 
 - **The guides match the app again:** seven scorebar styles (they said four), **Junior
