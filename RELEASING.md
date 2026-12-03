@@ -74,7 +74,7 @@ Foundation's** name, so Windows shows that as the publisher. Their conditions ar
 - [x] Code signing policy and privacy statement on the home page (README) and download
       page (`docs/index.html` footer, and every release's notes)
 - [x] Says what it changes on the computer, and how to remove it (README)
-- [ ] **Fill in the team table** under *Code signing policy* in the README — GitHub
+- [x] **Fill in the team table** under *Code signing policy* in the README — GitHub
       usernames of committers/reviewers and of approvers
 - [ ] Two-factor sign-in on GitHub and SignPath for everyone in that table
 - [ ] An existing release (step 2)
