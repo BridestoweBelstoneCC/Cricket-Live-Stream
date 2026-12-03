@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.17 — a phone as the camera (2026-12-03)
 
 - **A phone (or any webcam) added in OBS by hand is looked after like CricketStream's own
   camera.** A club trying v3 streams from a phone through DroidCam. With no camera address
