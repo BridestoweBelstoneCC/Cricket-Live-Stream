@@ -164,7 +164,11 @@ func avWatchTick() {
 			avSaidFrozen[name] = false
 		case cam.moved && !avSaidFrozen[name] && t-cam.since >= avFrozenAfter:
 			avSaidFrozen[name] = true
-			say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (Cameras → reload it)", name, int(t-cam.since))
+			if isPhoneCamera(c[1]) {
+				say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (if it's a phone: has it gone to sleep, taken a call or lost the wifi?)", name, int(t-cam.since))
+			} else {
+				say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (Cameras → reload it)", name, int(t-cam.since))
+			}
 		}
 	}
 }
@@ -196,7 +200,7 @@ func avWatchStatus() M {
 			continue
 		}
 		frozen := cam.moved && t-cam.since >= avFrozenAfter
-		rec := M{"name": c[0], "frozen": frozen, "frozen_for_sec": 0}
+		rec := M{"name": c[0], "frozen": frozen, "frozen_for_sec": 0, "phone": isPhoneCamera(c[1])}
 		if frozen {
 			rec["frozen_for_sec"] = int(t - cam.since)
 		}

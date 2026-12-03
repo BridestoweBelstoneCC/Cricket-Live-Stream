@@ -138,8 +138,11 @@ func (s *alertState) health(h map[string]any) []notice {
 			case name == "":
 			case frozen && !s.frozenSaid[name]:
 				s.frozenSaid[name] = true
-				out = append(out, notice{name + " has frozen",
-					"Its picture hasn't changed for a while: the camera may have dropped off the network. The control panel's Cameras card can reload it.", true, false})
+				body := "Its picture hasn't changed for a while: the camera may have dropped off the network. The control panel's Cameras card can reload it."
+				if phone, _ := c["phone"].(bool); phone {
+					body = "Its picture hasn't changed for a while. It's a phone: check it hasn't gone to sleep, taken a call or lost the wifi, and that its camera app is still open."
+				}
+				out = append(out, notice{name + " has frozen", body, true, false})
 			case !frozen && s.frozenSaid[name]:
 				s.frozenSaid[name] = false
 				out = append(out, notice{name + " is moving again", "The picture is live again.", false, false})

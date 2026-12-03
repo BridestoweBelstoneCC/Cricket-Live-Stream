@@ -282,6 +282,14 @@ func pcCameras(st M) CheckResult {
 		}
 	}
 	if len(cams) == 0 {
+		// A camera added in OBS by hand (handcam.go), as last seen: what it's sending.
+		// ⚠ at worst: away from the ground a phone is rightly not connected.
+		if h := handCamera(); h.Name != "" {
+			if p, fix := handCamProblem(h); p != "" {
+				return chk("warn", p, fix)
+			}
+			return chk("ok", fmt.Sprintf("%s (added in OBS): %dx%d.", h.Name, h.Width, h.Height), "")
+		}
 		return chk("skip", "No camera addresses set.", "Fine if the cameras were added in OBS directly.")
 	}
 	var down []string

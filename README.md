@@ -363,21 +363,26 @@ Wake-on-LAN: **[`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md)**.
 - A stable internet connection for streaming
 
 **No camera? Use a phone.** A spare phone makes a good first camera, and at least one club
-streams this way. An app such as [DroidCam](https://www.dev47apps.com/) (Android and
-iPhone) turns the phone into a webcam for the laptop, over the wifi or a USB cable:
+streams this way. An app such as [DroidCam](https://droidcam.app) (Android and iPhone)
+turns the phone into a camera for the laptop, over the wifi or a USB cable:
 
-1. Install the app on the phone and DroidCam's client on the streaming laptop, and connect
-   them as DroidCam's own instructions say. USB is steadier than wifi, and keeps the phone
-   charged.
-2. In OBS, add it like any webcam: **Sources → + → Video Capture Device**, then pick
-   DroidCam. CricketStream keeps a webcam below the scorebar for you.
-3. Add the same source to every scene, **Replay** included (right-click it → Copy, then
-   Paste (Reference) in the other scene). A camera missing from a scene switches off there
-   and restarts when you cut back, so the picture lags the score afterwards.
+1. Install the app on the phone and DroidCam's client or its OBS plugin on the streaming
+   laptop, and connect them as DroidCam's own instructions say. USB is steadier than wifi,
+   and keeps the phone charged.
+2. In OBS, add it to the **Main** scene: **Sources → + → Video Capture Device** (pick
+   DroidCam), or **DroidCam OBS** if you use the plugin.
 
-Mount the phone on a tripod, plug it in, and stop it going to sleep. If you use DroidCam's
-OBS plugin instead of the webcam, check in OBS's **Sources** list that the camera sits below
-**Overlay**, or it covers the graphics.
+That's all. With no camera address in the control panel's Cameras card, CricketStream looks
+after the camera you've added: it keeps it below the scorebar, fits it to the screen
+(unless you've sized it yourself), adds it to the **Replay** scene so the picture doesn't
+lag after a replay, and watches it for a frozen picture. The match-day checklist and the
+pre-match check say what it's sending.
+
+- **Turn the phone sideways** (landscape), mount it on a tripod and plug it in.
+- **Stop it sleeping, and silence calls** (Do Not Disturb): either freezes the picture.
+  If the picture does freeze, CricketStream says so, with what to check on a phone.
+- **Picture quality:** DroidCam's free version sends 640x480, which looks soft on a
+  stream; DroidCam Pro sends 720p or 1080p. The pre-match check tells you which you have.
 
 **Software (all free):**
 - [OBS Studio](https://obsproject.com) — streaming software

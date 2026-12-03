@@ -47,6 +47,7 @@ func Start() {
 	StartCameraSpotter()
 	StartOBSGuard()
 	StartOverlayWatch()
+	StartHandCamera()
 	StartAVWatch()
 	StartReplayWatch()
 	StartPCSBridgeSync()
