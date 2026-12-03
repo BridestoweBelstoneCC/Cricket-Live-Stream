@@ -92,6 +92,11 @@ func Parse(data []byte) (*File, error) {
 			return nil, fmt.Errorf("line %d: not a key = value line: %q", n, trimmed)
 		}
 		key := strings.ToLower(strings.TrimSpace(trimmed[:i]))
+		if key == "" {
+			// configparser refuses it too. Kept, it was written back as " = …", which reads
+			// as a continuation of the key above and changed that key's value.
+			return nil, fmt.Errorf("line %d: a value with no name: %q", n, trimmed)
+		}
 		val := strings.TrimSpace(trimmed[i+1:])
 		if _, ok := cur.vals[key]; !ok {
 			cur.keys = append(cur.keys, key)
