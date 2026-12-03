@@ -79,7 +79,11 @@ var (
 )
 
 func spotterCameras(st M) [][2]string {
-	cams := [][2]string{{"Wide camera", trim(gs(st, "obs_camera_name", ""))}}
+	first := trim(gs(st, "obs_camera_name", ""))
+	if h := handCamera(); h.Name != "" && trim(gs(st, "camera_rtsp_url", "")) == "" {
+		first = h.Name // added in OBS by hand (handcam.go): watch that one
+	}
+	cams := [][2]string{{"Wide camera", first}}
 	if trim(gs(st, "camera2_rtsp_url", "")) != "" {
 		cams = append(cams, [2]string{"Camera 2", trim(gs(st, "obs_camera2_name", ""))})
 	}

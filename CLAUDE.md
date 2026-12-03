@@ -87,7 +87,11 @@ go build -o dist/ ./cmd/cricketstream
   set to a copy holding `obs_portable_mode.txt`; it refuses to run while any OBS is open
   and fails if the machine's own OBS settings change. Never test against the installed
   OBS: overriding `APPDATA` doesn't isolate OBS on Windows (it asks Windows for the folder
-  directly), and an "isolated" test once rearranged a maintainer's real scenes.
+  directly), and an "isolated" test once rearranged a maintainer's real scenes. Start a
+  freshly unzipped portable copy once on its own before a test: a portable OBS's first
+  session (32.1.1 and 33.0.3 both) has been seen re-saving the installed OBS's
+  `basic.ini`, unchanged, which the guard rightly reports. Not seen after that first run.
+  `internal/server/handcam_portable_test.go` is the real-OBS check for a camera added by hand.
 - **Sandboxes can't reach the installed OBS.** With `CRICKETSTREAM_OBS_PORTABLE` set,
   `obs.PIDs/Running/Close/Kill` see only processes inside the portable folder, and
   `obsws.Guard` refuses any connection to OBS's port (4455) while an OBS from anywhere else
@@ -613,6 +617,14 @@ problem + what to do + pause) or print and `console.Pause()`.
     OBS's output needs the camera under the overlay: a source added by a test lands on top
     and hides it. `demo_mode` in the example config means no `/live` polls in that test.
     Not covered anywhere yet: an iPhone, a real microphone, the real Cloudflare tunnel.
+- **A camera added in OBS by hand is looked after like CricketStream's own** (`handcam.go`):
+  a webcam, a capture card or a phone (DroidCam's plugin is `droidcam_obs`, in
+  `obs.PictureKinds`). Only with no `camera_rtsp_url` and no input named `obs_camera_name`;
+  the topmost enabled live camera in Main (`liveCameraKinds`, never `ffmpeg_source`: that's
+  also a video file) is fitted if untouched, added to Replay, and handed to the picture
+  watch and the spotter (`spotterCameras`). Nothing is written to the state, so the Cameras
+  card stays the club's. Free DroidCam sends 640x480; the pre-match check and checklist
+  read `sourceWidth/Height` and say so.
 - **Scene stacking: move cameras DOWN, never lift graphics UP.** `obs.CoveringPictures()`
   lists the picture sources (cameras, video, screen capture — `obs.PictureKinds`) above a
   graphic; OBS setup moves each, lowest first, to just beneath it, which keeps two cameras'

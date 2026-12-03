@@ -86,7 +86,20 @@ func ChecklistStatus() M {
 	default:
 		item("obs", "OBS", "todo", "Not open.", "start_obs", "Start OBS")
 	}
+	hand := handCamera()
 	switch {
+	case camURL == "" && hand.Name != "":
+		// Added in OBS by hand (a webcam, a phone): handcam.go looks after it.
+		// No picture holds the tick back; a soft one (640x480) is still a working camera.
+		p, fix := handCamProblem(hand)
+		switch {
+		case hand.Width == 0 || hand.Height == 0:
+			item("camera", "Camera", "todo", p+" "+fix, "", "")
+		case p != "":
+			item("camera", "Camera", "done", p+" "+fix, "", "")
+		default:
+			item("camera", "Camera", "done", fmt.Sprintf("%s (added in OBS): %dx%d coming in.", hand.Name, hand.Width, hand.Height), "", "")
+		}
 	case camURL == "":
 		item("camera", "Camera", "na", "No camera address set (Setup → Cameras). Fine if you've added your camera in OBS yourself.", "", "")
 	case !obsOK:

@@ -17,7 +17,10 @@ import (
 var PictureKinds = []string{"ffmpeg_source", "vlc_source", "dshow_input", "v4l2_input",
 	"decklink-input", "ndi_source", "monitor_capture", "window_capture",
 	"game_capture", "screen_capture", "display_capture", "xshm_input",
-	"pipewire-screen-capture-source"}
+	"pipewire-screen-capture-source",
+	// DroidCam's OBS plugin (a phone as the camera): its source id, from the plugin's
+	// source (dev47apps/droidcam-obs-plugin, src/plugin.cc).
+	"droidcam_obs"}
 
 func IsPictureKind(kind string) bool {
 	kind = strings.ToLower(kind)

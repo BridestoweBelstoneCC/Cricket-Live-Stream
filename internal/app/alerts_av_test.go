@@ -1,6 +1,9 @@
 package app
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Sound and picture (the server's /health "av" block): each said once, and once again
 // when it's put right.
@@ -33,6 +36,14 @@ func TestSoundAndPictureAlerts(t *testing.T) {
 	n = s.health(av("ok", false))
 	if len(n) != 1 || n[0].Title != "Camera 2 is moving again" || n[0].Warn {
 		t.Fatalf("camera back: %+v", n)
+	}
+	// A phone as the camera (the server marks it): the things a phone does, not the network.
+	var p alertState
+	phone := map[string]any{"av": map[string]any{"watching": true, "sound": "ok",
+		"cameras": []any{map[string]any{"name": "Wide camera", "frozen": true, "phone": true}}}}
+	n = p.health(phone)
+	if len(n) != 1 || !strings.Contains(n[0].Text, "gone to sleep") || strings.Contains(n[0].Text, "Cameras card") {
+		t.Fatalf("a frozen phone: %+v", n)
 	}
 	// Off air the block says nothing, whatever it holds.
 	off := map[string]any{"av": map[string]any{"watching": false, "sound": "silent"}}

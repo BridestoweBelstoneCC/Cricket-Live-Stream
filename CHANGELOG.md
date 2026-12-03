@@ -6,6 +6,14 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **A phone (or any webcam) added in OBS by hand is looked after like CricketStream's own
+  camera.** A club trying v3 streams from a phone through DroidCam. With no camera address
+  in the Cameras card, the camera you've added in OBS's Main scene is now fitted to the
+  screen (unless you've sized it yourself), kept below the scorebar (DroidCam's OBS plugin
+  too), added to the Replay scene so the picture doesn't lag after a replay, and watched for
+  a frozen picture, with a phone's own reasons (asleep, a call, lost wifi) when it's a
+  phone. The checklist and pre-match check say what it's sending, and that 640x480 (free
+  DroidCam) will look soft.
 - **A stray line in `config.ini` can no longer change the setting above it.** A line with
   an `=` but no name (`= something`) was read as a nameless setting, and when CricketStream
   next saved the file it became part of the setting above. It's now refused, as the Python

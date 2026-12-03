@@ -33,6 +33,10 @@ func kindOf(src string) string {
 		return "browser_source"
 	case strings.HasPrefix(src, "Logo"):
 		return "image_source"
+	case strings.HasPrefix(src, "DroidCam"):
+		return "droidcam_obs" // DroidCam's own OBS plugin
+	case strings.HasPrefix(src, "Webcam"):
+		return "dshow_input" // a Video Capture Device (DroidCam's webcam, a USB camera)
 	}
 	return "ffmpeg_source"
 }
@@ -44,9 +48,12 @@ type sceneItem struct {
 }
 
 type fakeScenes struct {
-	mu     sync.Mutex
-	scenes map[string][]*sceneItem // bottom first
-	nextID int
+	mu       sync.Mutex
+	scenes   map[string][]*sceneItem // bottom first
+	nextID   int
+	sizes    map[string][2]int // a source's picture (absent: 1280x720)
+	disabled map[string]bool   // sources hidden (the eye off) in every scene
+	device   map[string]string // a Video Capture Device's device id
 }
 
 func newScenes(scenes map[string][]string) *fakeScenes {
@@ -104,10 +111,26 @@ func (f *fakeScenes) handle(rt string, rd map[string]any) (bool, map[string]any)
 		return -1, nil
 	}
 	switch rt {
+	case "GetInputList":
+		seen, inputs := map[string]bool{}, []any{}
+		for _, items := range f.scenes {
+			for _, it := range items {
+				if !seen[it.src] {
+					seen[it.src] = true
+					inputs = append(inputs, M{"inputName": it.src, "inputKind": kindOf(it.src)})
+				}
+			}
+		}
+		return true, M{"inputs": inputs}
+	case "GetInputSettings":
+		return true, M{"inputSettings": M{"video_device_id": f.device[gs(rd, "inputName", "")]}}
+	case "GetVideoSettings":
+		return true, M{"baseWidth": canvasW, "baseHeight": canvasH}
 	case "GetSceneItemList":
 		items := []any{}
 		for k, it := range sc {
-			items = append(items, M{"sourceName": it.src, "sceneItemId": it.id, "sceneItemIndex": k, "inputKind": kindOf(it.src)})
+			items = append(items, M{"sourceName": it.src, "sceneItemId": it.id, "sceneItemIndex": k,
+				"inputKind": kindOf(it.src), "sceneItemEnabled": !f.disabled[it.src]})
 		}
 		return true, M{"sceneItems": items}
 	case "CreateSceneItem":
@@ -116,7 +139,16 @@ func (f *fakeScenes) handle(rt string, rd map[string]any) (bool, map[string]any)
 		return true, M{}
 	case "GetSceneItemTransform":
 		_, it := find()
-		return it != nil, M{"sceneItemTransform": shallow(it.tr)}
+		if it == nil {
+			return false, nil
+		}
+		tr := shallow(it.tr)
+		size, ok := f.sizes[it.src]
+		if !ok {
+			size = [2]int{1280, 720}
+		}
+		tr["sourceWidth"], tr["sourceHeight"] = size[0], size[1]
+		return true, M{"sceneItemTransform": tr}
 	case "SetSceneItemTransform":
 		_, it := find()
 		for k, v := range gm(rd, "sceneItemTransform") {
