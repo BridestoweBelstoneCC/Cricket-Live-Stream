@@ -40,7 +40,7 @@ import (
 	"time"
 )
 
-var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block"}
+var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block", "scoreboard"}
 
 // sizes are scorebar_size's values and how much each scales the 72px bar (overlay.html's
 // body.size-* blocks).
@@ -153,7 +153,7 @@ const stub = `
 `
 
 // panelShots are the pop-up panels -panels renders, each over the same match state: a
-// strap above the bar, a full-screen panel, and the scorecard. Each fills in the panel
+// strap above the bar, a full-screen panel, the new batter's card, and the scorecard. Each fills in the panel
 // the way the overlay's own code would and shows it with its transition switched off.
 var panelShots = map[string]string{
 	"strap": `var p = document.getElementById('milestone-panel');
@@ -168,6 +168,15 @@ var panelShots = map[string]string{
 		document.getElementById('over-balls-row').innerHTML = ['1','4','·','6','W','2'].map(function(b){
 			var c = {'4':'four','6':'six','W':'wicket','·':'dot'}[b] || '';
 			return '<div class="over-ball-dot ' + c + '">' + b + '</div>'; }).join('');
+		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
+	"card": `var p = document.getElementById('player-card');
+		document.getElementById('pc-name').textContent = 'J Hatton';
+		document.getElementById('pc-avg').textContent = '34.6';
+		document.getElementById('pc-hs').textContent = '88*';
+		document.getElementById('pc-inn').textContent = '11';
+		document.getElementById('pc-apps').textContent = '142';
+		document.getElementById('pc-apps-key').textContent = 'Club appearances since 2011';
+		document.getElementById('pc-club').style.display = 'contents';
 		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
 	"scorecard": `var p = document.getElementById('scorecard-panel');
 		document.getElementById('sc-team').textContent = 'Rival CC';
@@ -258,7 +267,7 @@ func cropToBar(path string) error {
 func main() {
 	outDir := flag.String("out-dir", "examples", "where to write the PNGs")
 	full := flag.Bool("full", false, "keep the whole 1920x1080 frame instead of cropping to the bar")
-	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, scorecard) per style")
+	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, player card, scorecard) per style")
 	flag.StringVar(&size, "size", "medium", "the scorebar_size to render at: small, medium or large")
 	longNames := flag.Bool("long-names", false, "two long batter surnames, a long bowler and long club names: the widest the bar gets")
 	flag.Usage = func() {
@@ -318,7 +327,7 @@ func main() {
 		}
 		fmt.Printf("  OK   %s  ->  %s\n", style, out)
 		if *panels {
-			for _, shot := range []string{"strap", "over", "scorecard"} {
+			for _, shot := range []string{"strap", "over", "card", "scorecard"} {
 				out := filepath.Join(*outDir, "panel-"+style+"-"+shot+suffix+".png")
 				if !renderShot(style, shot, out, browser) {
 					fmt.Printf("  ✗  %s %s: no screenshot produced\n", style, shot)

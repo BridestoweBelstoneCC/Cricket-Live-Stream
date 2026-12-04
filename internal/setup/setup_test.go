@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -249,8 +250,13 @@ func TestPageOffersEveryScorebarStyleTheOverlayHas(t *testing.T) {
 			t.Errorf("setup offers %q but the overlay has no such style", s.ID)
 		}
 	}
-	if len(ScorebarStyles) != 7 {
-		t.Fatal(len(ScorebarStyles))
+	// And every style the overlay has is offered: its list, plus classic (no class).
+	m := regexp.MustCompile(`const SCOREBAR_STYLES = \[(.*?)\];`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("SCOREBAR_STYLES not found in overlay.html")
+	}
+	if want := strings.Count(string(m[1]), "'")/2 + 1; len(ScorebarStyles) != want {
+		t.Fatalf("setup offers %d styles, the overlay has %d", len(ScorebarStyles), want)
 	}
 }
 

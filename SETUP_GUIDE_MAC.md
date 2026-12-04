@@ -308,6 +308,7 @@ the difference is the styling.
 | **Franchise** | Royal purple and gold, angled cuts, condensed capitals | The big-league T20 feel; reads well on a phone |
 | **Neon** | Black bar, glowing lime score, neon rule along the top | Evening matches and floodlights |
 | **Block** | Flat colour blocks and heavy type; the striker's block turns black | Bold and clear, in daylight too |
+| **Scoreboard** | The old ground scoreboard: green boards, cream lettering, the numbers on black tiles, a lamp by the striker | A traditional look; club and village cricket |
 
 Open the control panel (`http://localhost:5000/control`), find the **Graphics** card, and
 use **Scorebar style**. It shows a **live preview** right there using your own team names

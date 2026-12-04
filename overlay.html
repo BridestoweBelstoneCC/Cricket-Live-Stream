@@ -592,6 +592,93 @@ body.style-block #seg-target { border-left: none; background: #ffde00; }
 body.style-block #target-need   { color: #111 !important; font-size: 17px !important; font-weight: 900 !important; text-transform: uppercase; }
 body.style-block #target-detail { color: #333 !important; font-size: 13px !important; font-weight: 700; }
 
+/* ── Scoreboard: the old ground scoreboard ──────────────────────────────────────────
+   A painted board, not a TV graphic: dark green planks, a cream painted rail along the
+   top, cream slab lettering, and the numbers on black tiles hung side by side, one per
+   figure. The tiles are a background cut every character on a monospaced face (1ch plus
+   the letter-spacing), so they work for any score without the overlay's JS splitting it
+   into spans; --tile-ls and --tile-gap set them, and the clip-path trims the half tile the
+   trailing letter-spacing would leave. The striker gets the board's lamp, lit. The two
+   team-name blocks keep the club colours; the bowler's block is board, like the rest. */
+body.style-scoreboard #scorebar {
+  --board: #1d3a29; --board-dark: #14291d; --paint: #efe6c8; --paint-dim: rgba(239,230,200,0.6);
+  font-family: 'Rockwell', 'Roboto Slab', Georgia, 'Times New Roman', serif;
+  font-variant-numeric: lining-nums;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 138px),
+    linear-gradient(180deg, #23432f 0%, var(--board) 55%, var(--board-dark) 100%);
+  box-shadow: 0 -4px 0 var(--paint), 0 -5px 0 rgba(0,0,0,0.5), 0 -8px 18px rgba(0,0,0,0.35);
+}
+body.style-scoreboard .seg-light,
+body.style-scoreboard #seg-spacer { background: transparent; border-right: 2px solid rgba(239,230,200,0.28); }
+body.style-scoreboard #seg-batting-team { min-width: 130px; padding: 0 20px; box-shadow: inset -3px 0 0 var(--paint); }
+body.style-scoreboard #seg-bowling-team { min-width: 110px; padding: 0 20px; box-shadow: inset 3px 0 0 var(--paint), inset -3px 0 0 var(--paint); }
+body.style-scoreboard #batting-team-name,
+body.style-scoreboard #bowling-team-name { font-weight: 700; letter-spacing: 2px; color: var(--paint); }
+body.style-scoreboard .team-badge { background: var(--paint); border: 2px solid #111; }
+/* The tiles. */
+body.style-scoreboard #score-total,
+body.style-scoreboard .batter-runs {
+  --tile-ls: 0.2em; --tile-gap: 3px;
+  font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; font-weight: 700;
+  color: #fff !important; letter-spacing: var(--tile-ls); padding: 3px 0 3px calc(var(--tile-ls) / 2);
+  background: repeating-linear-gradient(90deg,
+    #0b0b0b 0, #0b0b0b calc(1ch + var(--tile-ls) - var(--tile-gap)),
+    transparent calc(1ch + var(--tile-ls) - var(--tile-gap)), transparent calc(1ch + var(--tile-ls)));
+  clip-path: inset(0 calc(var(--tile-ls) / 2 + var(--tile-gap)) 0 0);
+  margin-right: calc(0px - var(--tile-ls) / 2 - var(--tile-gap));
+  line-height: 1.1; text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+}
+body.style-scoreboard #score-total { font-size: 36px; }
+body.style-scoreboard .batter-runs { font-size: 24px; }
+/* The board's labels, painted above the total and the overs. */
+body.style-scoreboard #seg-score,
+body.style-scoreboard #seg-overs { flex-direction: column; gap: 2px; }
+body.style-scoreboard #seg-score { min-width: 140px; }
+body.style-scoreboard #seg-score::before,
+body.style-scoreboard #seg-overs::before {
+  font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--paint-dim);
+}
+body.style-scoreboard #seg-score::before { content: 'TOTAL \00B7  WKTS'; }
+body.style-scoreboard #seg-overs::before { content: 'OVERS'; }
+body.style-scoreboard #seg-innings { min-width: 54px; padding: 0 10px; }
+body.style-scoreboard #innings-badge {
+  background: var(--paint); color: var(--board); border-radius: 0; font-size: 14px; font-weight: 700;
+  padding: 4px 8px;
+}
+body.style-scoreboard #overs-display { color: var(--paint); font-size: 24px; font-weight: 700; }
+body.style-scoreboard #overs-display .muted { color: var(--paint-dim); font-weight: 400; }
+body.style-scoreboard #status-text { color: var(--paint); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+body.style-scoreboard .seg-over-label { color: var(--paint-dim); font-weight: 700; letter-spacing: 1px; }
+body.style-scoreboard #seg-this-over { gap: 6px; }
+body.style-scoreboard .seg-ball {
+  width: 26px; height: 30px; border-radius: 0; background: #0b0b0b; color: #fff;
+  font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; font-size: 15px; font-weight: 700;
+}
+body.style-scoreboard .seg-ball.four   { color: #8fd0ff; }
+body.style-scoreboard .seg-ball.six    { color: #ffd75e; }
+body.style-scoreboard .seg-ball.wicket { background: #8e1f1a; }
+body.style-scoreboard .seg-ball.empty  { background: rgba(0,0,0,0.3); }
+body.style-scoreboard .seg-batter { min-width: 186px; gap: 7px; }
+body.style-scoreboard .batter-name { color: var(--paint) !important; font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+body.style-scoreboard .batter-balls { color: var(--paint-dim); font-size: 14px; }
+body.style-scoreboard .batter-icon { display: none; }
+/* The lamp: unlit for the non-striker, lit for the striker. */
+body.style-scoreboard .seg-batter::before {
+  content: ''; width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  background: #2b2b22; box-shadow: inset 0 1px 2px rgba(0,0,0,0.7);
+}
+body.style-scoreboard .seg-batter.striker::before {
+  background: radial-gradient(circle at 40% 35%, #fff7c2 0%, #ffd23f 45%, #e09a00 100%);
+  box-shadow: 0 0 10px #ffcc33, 0 0 3px #fff2a8;
+}
+body.style-scoreboard #seg-bowler { border-left: none; min-width: 190px; background: transparent !important; }
+body.style-scoreboard #bowler-name { font-size: 20px; font-weight: 700; color: var(--paint) !important; text-transform: uppercase; letter-spacing: 0.5px; }
+body.style-scoreboard #bowler-figures { font-size: 15px; font-weight: 700; color: var(--paint-dim); font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; }
+body.style-scoreboard #seg-target { border-left: none; background: rgba(0,0,0,0.25); }
+body.style-scoreboard #target-need   { color: var(--paint) !important; font-size: 17px !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 1px; }
+body.style-scoreboard #target-detail { color: var(--paint-dim) !important; font-size: 13px !important; }
+
 /* ═══════════════════════════
    PANELS under Franchise, Neon and Block — the pop-ups (wicket and milestone straps, the
    full-screen over summary, partnership and win predictor, the scorecard, player cards,
@@ -780,6 +867,54 @@ body.style-block #flash-team { color: #fff; }
 body.style-block #event-flash.six  { --fx-accent: #ffde00; --fx-tile: #ffde00; }
 body.style-block #replay-banner { border-left-width: 8px; }
 
+/* ── Scoreboard panels: board green, cream lettering, numbers on black tiles ──────── */
+body.style-scoreboard .fow-body, body.style-scoreboard .partner-body, body.style-scoreboard .milestone-body,
+body.style-scoreboard .lineup-body, body.style-scoreboard .summary-body {
+  background: linear-gradient(180deg, #23432f, #1d3a29 60%, #14291d); border-top: 4px solid #efe6c8;
+}
+body.style-scoreboard #over-summary-panel, body.style-scoreboard #partnership-display,
+body.style-scoreboard #winpred-display, body.style-scoreboard #over-commentary-display,
+body.style-scoreboard #runrate-display, body.style-scoreboard #prematch-panel,
+body.style-scoreboard #pregame-form-home, body.style-scoreboard #pregame-form-away,
+body.style-scoreboard #league-table-panel, body.style-scoreboard #h2h-panel, body.style-scoreboard #countdown-panel,
+body.style-scoreboard #break-panel, body.style-scoreboard #leaders-panel, body.style-scoreboard #radar-panel { background: rgba(26,52,37,0.96); }
+body.style-scoreboard #weather-widget, body.style-scoreboard #replay-banner, body.style-scoreboard #club-strap { background: rgba(26,52,37,0.97); }
+body.style-scoreboard #target-banner, body.style-scoreboard #vs-badge {
+  background: #1d3a29; border: 2px solid #efe6c8; border-radius: 0; color: #efe6c8; font-weight: 700;
+}
+body.style-scoreboard #innings-pill { border-radius: 0; font-weight: 700; }
+body.style-scoreboard .over-runs, body.style-scoreboard .pship-runs,
+body.style-scoreboard .partner-milestone, body.style-scoreboard .summary-total,
+body.style-scoreboard .w-temp, body.style-scoreboard .wp-pct { color: #ffd75e; font-variant-numeric: lining-nums; }
+/* A milestone is a bare number: it goes up on a tile. Others carry words ("13 runs"). */
+body.style-scoreboard .milestone-runs {
+  color: #fff; background: #0b0b0b; padding: 0 8px; font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; font-weight: 700;
+}
+body.style-scoreboard .fow-label, body.style-scoreboard .over-label, body.style-scoreboard .pc-label,
+body.style-scoreboard .oc-label, body.style-scoreboard .rr-header, body.style-scoreboard .pship-label,
+body.style-scoreboard .wp-label, body.style-scoreboard .sc-bwl-head, body.style-scoreboard .lineup-title,
+body.style-scoreboard .summary-col-title { color: #efe6c8; font-family: 'Rockwell', 'Roboto Slab', Georgia, serif; font-weight: 700; letter-spacing: 2px; }
+body.style-scoreboard .fow-label { background: #8e1f1a; color: #fff; padding: 4px 8px; }
+body.style-scoreboard .fow-batter, body.style-scoreboard .milestone-name, body.style-scoreboard .pc-name,
+body.style-scoreboard .wp-team { font-family: 'Rockwell', 'Roboto Slab', Georgia, serif; text-transform: uppercase; color: #efe6c8; }
+body.style-scoreboard .over-accent, body.style-scoreboard .oc-accent, body.style-scoreboard .milestone-accent { border-radius: 0; background: #efe6c8; }
+body.style-scoreboard .fow-accent { background: #8e1f1a; }
+body.style-scoreboard .over-bowler, body.style-scoreboard .milestone-sub { color: rgba(239,230,200,0.7); }
+body.style-scoreboard .over-ball-dot { border-radius: 0; background: #0b0b0b; color: #fff; font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace; font-weight: 700; }
+body.style-scoreboard .over-ball-dot.four   { color: #8fd0ff; }
+body.style-scoreboard .over-ball-dot.six    { color: #ffd75e; }
+body.style-scoreboard .over-ball-dot.wicket { background: #8e1f1a; }
+body.style-scoreboard .wp-track, body.style-scoreboard .wp-fill { border-radius: 0; }
+body.style-scoreboard #scorecard-panel { background: #1d3a29; border: 3px solid #efe6c8; border-radius: 0; }
+body.style-scoreboard .sc-header { background: #efe6c8; border-bottom: none; }
+body.style-scoreboard .sc-header #sc-team, body.style-scoreboard .sc-header #sc-total { color: #1d3a29; font-family: 'Rockwell', 'Roboto Slab', Georgia, serif; font-weight: 700; font-variant-numeric: lining-nums; }
+body.style-scoreboard .sc-row .sc-name, body.style-scoreboard .sc-bwl-row .sc-name { color: #efe6c8; text-transform: uppercase; }
+body.style-scoreboard .sc-row.notout .sc-name { color: #ffd75e; }
+body.style-scoreboard .sc-bwl { border-left: 2px solid rgba(239,230,200,0.25); }
+body.style-scoreboard #event-flash { --fx-skew: 0deg; --fx-band: #1d3a29; --fx-tile: #0b0b0b; --fx-tile-ink: #fff; --fx-font: 'Rockwell', 'Roboto Slab', Georgia, serif; }
+body.style-scoreboard #event-flash.four { --fx-accent: #efe6c8; }
+body.style-scoreboard #event-flash.six  { --fx-accent: #ffd75e; }
+
 /* ═══════════════════════════
    GRAPHIC PANELS — slide up
 ═══════════════════════════ */
@@ -928,6 +1063,18 @@ body.style-block #player-card .pc-label, body.style-block #player-card-right .pc
 }
 body.style-block #pc-club .pc-stat, body.style-block #pc-club-right .pc-stat { background: #ffde00; padding: 4px 12px; }
 body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat-key { color: #111; }
+/* Scoreboard: the board's green and cream, numbers on a black tile. */
+body.style-scoreboard #player-card, body.style-scoreboard #player-card-right {
+  --pc-bg: rgba(26,52,37,0.97); --pc-font: 'Rockwell', 'Roboto Slab', Georgia, serif;
+  --pc-rule: #efe6c8; --pc-rule-h: 4px; --pc-accent-w: 0px;
+  --pc-label: rgba(239,230,200,0.7); --pc-name: #efe6c8; --pc-val: #fff; --pc-apps: #ffd75e;
+  --pc-key: rgba(239,230,200,0.6); --pc-div: rgba(239,230,200,0.25); --pc-photo-edge: #efe6c8; --pc-photo-radius: 0;
+  --pc-name-weight: 700; --pc-val-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+body.style-scoreboard #player-card .pc-stat-val, body.style-scoreboard #player-card-right .pc-stat-val {
+  background: #0b0b0b; padding: 0 8px; font-family: 'Consolas', 'Lucida Console', 'Courier New', monospace;
+}
 
 .graphic-panel {
   position: absolute;
@@ -1968,7 +2115,7 @@ let cfg = {};
 // Scorebar styles that have a body.style-* CSS block below. "classic" is deliberately NOT
 // here — it's the base stylesheet, so it's what you get with no style class applied. Keep
 // this in step with the control panel's picker and DEFAULT_STATE's scorebar_style comment.
-const SCOREBAR_STYLES = ['modern', 'impact', 'minimal', 'franchise', 'neon', 'block'];
+const SCOREBAR_STYLES = ['modern', 'impact', 'minimal', 'franchise', 'neon', 'block', 'scoreboard'];
 // Scorebar sizes with a body.size-* class. "medium" is the bar as it always was, so like
 // classic it's no class at all, and so is anything unknown.
 const SCOREBAR_SIZES = ['small', 'large'];
