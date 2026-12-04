@@ -453,7 +453,13 @@ func (c *ctx) doPOST() {
 		UpdateState(func(cur M) {
 			// If the user retyped the scorer laptop's address or switched source, forget
 			// where we thought the agent was so the next poll honours what they asked for.
-			if !jsonEqual(incoming["agent_host"], cur["agent_host"]) || !jsonEqual(incoming["pcs_source"], cur["pcs_source"]) {
+			// Only a save that holds them: a one-field save (a badge, the "New in this
+			// version" card) leaves them out, which isn't a change.
+			changed := func(k string) bool {
+				v, ok := incoming[k]
+				return ok && !jsonEqual(v, cur[k])
+			}
+			if changed("agent_host") || changed("pcs_source") {
 				agentMu.Lock()
 				agentResolved, agentLastError, agentNextDiscover = "", "", 0
 				agentMu.Unlock()

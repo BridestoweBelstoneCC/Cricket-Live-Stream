@@ -194,6 +194,9 @@ var postedStateExtras = M{
 	"pcs_output_folder": "", "anthropic_api_key": "", "playcricket_api_key": "",
 	"umpire1_name": "", "umpire2_name": "", "competition_name": "", "pc_match_id": "",
 	"use_widget": false,
+	// The last version whose "New in this version" card was put away (the panel's
+	// WHATS_NEW): "" until the first, which then shows only the running version's.
+	"whats_new_seen": "",
 }
 
 // postedStateKind is the JSON type POST /state accepts for key ("string", "bool", "number"

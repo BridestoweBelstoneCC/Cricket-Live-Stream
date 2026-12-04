@@ -453,6 +453,15 @@
 </div>
 <div class="status" id="status"></div>
 
+<!-- ── New in this version: shown once after an update (WHATS_NEW below) ── -->
+<div id="whats-new" hidden style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+    <span id="whats-new-title" style="font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">New in this version</span>
+    <button type="button" class="btn btn-test" style="margin-top:0;width:auto;flex:none;" onclick="dismissWhatsNew()">Got it</button>
+  </div>
+  <ul id="whats-new-items" style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;"></ul>
+</div>
+
 <!-- ── Match-day checklist ── -->
 <div id="checklist-bar" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -1105,7 +1114,7 @@
         <!-- Home badge -->
         <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
           <div id="badge-home-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-home-img" src="" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
+            <img id="badge-home-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
             <span id="badge-home-icon" style="font-size:18px;color:var(--muted);">⚪</span>
           </div>
           <div style="min-width:0;">
@@ -1118,7 +1127,7 @@
         <!-- Away badge -->
         <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
           <div id="badge-away-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-away-img" src="" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
+            <img id="badge-away-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
             <span id="badge-away-icon" style="font-size:18px;color:var(--muted);">⚪</span>
           </div>
           <div style="min-width:0;">
@@ -3072,6 +3081,95 @@ async function loadState() {
     logoEl.src = '/logo/' + encodeURIComponent(logoKey) + '?t=' + Date.now();
   }
   document.title = 'Stream Control — ' + clubName;
+  showWhatsNew(s);
+}
+
+// ── New in this version ──────────────────────────────────
+// A missing config.ini line only ever means the default, so an update never breaks
+// anything; but a new setting that starts off goes unnoticed. So each release lists what's
+// new here, each with the setting it's about, and the panel shows the list once after an
+// update. Newest first; add an entry with every release that has something to say.
+const WHATS_NEW = [
+  {version: '3.0.0-beta.18', items: [
+    {text: 'Scorebar size: small, medium or large, with a preview.', tab: 'graphics', field: 'scorebar_size'},
+    {text: 'The player card on a new batter has moved to the Graphics card. It never needed an AI key; a PlayCricket key adds the stats.', tab: 'graphics', field: 'graphics_player_card'},
+    {text: 'What’s new after each update now shows here, once.'},
+  ]},
+];
+let _whatsNewVersion = '';
+
+// cmpVersion orders "3.0.0-beta.18" style versions; a release comes after its betas.
+function cmpVersion(a, b) {
+  const parse = function (v) {
+    const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-[a-z]+\.?(\d+))?/i.exec(v || '');
+    if (!m) return null;
+    return [+m[1], +m[2], +m[3], m[4] === undefined ? Infinity : +m[4]];
+  };
+  const x = parse(a), y = parse(b);
+  if (!x || !y) return 0;
+  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+// whatsNewItems is what to show: every version after the one last put away, up to the
+// running one. Nothing put away yet (a new install, or the update that brought this card)
+// shows the running version's only, not the whole history.
+function whatsNewItems(running, seen) {
+  if (!/^\d+\.\d+\.\d+/.test(running || '')) return [];  // a development build
+  const out = [];
+  WHATS_NEW.forEach(function (v) {
+    const after = seen ? cmpVersion(v.version, seen) > 0 : cmpVersion(v.version, running) === 0;
+    if (after && cmpVersion(v.version, running) <= 0) out.push.apply(out, v.items);
+  });
+  return out;
+}
+
+function showWhatsNew(s) {
+  const box = document.getElementById('whats-new');
+  const list = document.getElementById('whats-new-items');
+  if (!box || !list) return;
+  const running = s.app_version || '';
+  const seen = s.whats_new_seen || '';
+  _whatsNewVersion = running;
+  if (!running || seen === running) { box.hidden = true; return; }
+  const items = whatsNewItems(running, seen);
+  if (!items.length) { dismissWhatsNew(); return; }  // an update with nothing to say
+  list.innerHTML = '';
+  items.forEach(function (it) {
+    const li = document.createElement('li');
+    li.appendChild(document.createTextNode(it.text + ' '));
+    if (it.field) {
+      const a = document.createElement('a');
+      a.href = '#'; a.textContent = 'Show me';
+      a.onclick = function (ev) { ev.preventDefault(); showSetting(it.tab, it.field); };
+      li.appendChild(a);
+    }
+    list.appendChild(li);
+  });
+  document.getElementById('whats-new-title').textContent = 'New in version ' + running;
+  box.hidden = false;
+}
+
+// showSetting opens the setting's tab and points it out.
+function showSetting(tab, field) {
+  if (tab) showTab(tab);
+  const el = document.getElementById(field);
+  if (!el) return;
+  const row = el.closest('.toggle-row, .field') || el;
+  row.scrollIntoView({block: 'center', behavior: 'smooth'});
+  row.style.transition = 'box-shadow .3s';
+  row.style.boxShadow = '0 0 0 2px var(--accent)';
+  setTimeout(function () { row.style.boxShadow = ''; }, 2500);
+}
+
+async function dismissWhatsNew() {
+  const box = document.getElementById('whats-new');
+  if (box) box.hidden = true;
+  if (!_whatsNewVersion) return;
+  try {
+    await apiFetch('/state', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                              body: JSON.stringify({whats_new_seen: _whatsNewVersion})});
+  } catch (e) { /* shown again next time: better than lost */ }
 }
 
 async function saveState() {
