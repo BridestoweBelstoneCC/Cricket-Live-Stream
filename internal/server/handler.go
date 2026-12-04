@@ -938,6 +938,15 @@ func (c *ctx) doGET() {
 		if alt := libraryName(name); alt != "" && alt != name && namedImage(dir, name) == "" {
 			name = alt
 		}
+		// ?cut=1: the overlay's cut-out copy (badgecut.go); anything else gets the file.
+		if c.query.Get("cut") == "1" {
+			if p := namedImage(dir, name); p != "" {
+				if cut := badgeCutout(p); cut != nil {
+					c.sendBody(cut, "image/png", false)
+					return
+				}
+			}
+		}
 		c.serveNamedImage(dir, name)
 
 	case path == "/sponsor/bg_preview":
