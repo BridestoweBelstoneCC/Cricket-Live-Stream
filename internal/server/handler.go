@@ -573,6 +573,8 @@ func (c *ctx) doGET() {
 		// Same reasoning: the overlay needs to know a second camera is configured (to
 		// gate the auto-cut feature) without ever seeing the RTSP URL itself.
 		st["camera2_configured"] = trim(gs(st, "camera2_rtsp_url", "")) != ""
+		// The panel's "New in this version" card compares it with whats_new_seen.
+		st["app_version"] = strings.TrimPrefix(Version, "v")
 		// SECURITY: never send stored secrets over HTTP. Responses carry CORS * (the
 		// overlay may be loaded from OBS as a separate origin), which means any web page
 		// open on this machine could read this endpoint. The control panel shows the

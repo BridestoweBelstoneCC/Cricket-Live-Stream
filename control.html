@@ -453,6 +453,15 @@
 </div>
 <div class="status" id="status"></div>
 
+<!-- ── New in this version: shown once after an update (WHATS_NEW below) ── -->
+<div id="whats-new" hidden style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+    <span id="whats-new-title" style="font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">New in this version</span>
+    <button type="button" class="btn btn-test" style="margin-top:0;width:auto;flex:none;" onclick="dismissWhatsNew()">Got it</button>
+  </div>
+  <ul id="whats-new-items" style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;"></ul>
+</div>
+
 <!-- ── Match-day checklist ── -->
 <div id="checklist-bar" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -907,11 +916,20 @@
         <option value="franchise">Franchise — royal purple and gold, condensed capitals</option>
         <option value="neon">Neon — black bar, electric glow, for evening matches</option>
         <option value="block">Block — flat colour blocks, heavy type</option>
+        <option value="scoreboard">Scoreboard — the old ground scoreboard: green boards, number tiles</option>
+        <option value="tv">TV — two-row broadcast bar: big orange score, batters stacked</option>
       </select>
       <p class="hint">Changes the look of the bottom scorebar. Takes effect on the overlay's
         next poll (a few seconds), no restart needed. Every style uses your team colours.
         Impact and Franchise read best on phones; Minimal and Block sit better under a bright
-        daytime picture; Neon is made for evening matches.</p>
+        daytime picture; Neon is made for evening matches; Scoreboard is the pavilion's own; TV looks like the cricket on television.</p>
+      <label for="scorebar_size" style="margin-top:12px;">Scorebar size</label>
+      <select id="scorebar_size">
+        <option value="small">Small — leaves more of the picture showing</option>
+        <option value="medium">Medium — the usual size</option>
+        <option value="large">Large — easier to read on a phone</option>
+      </select>
+      <p class="hint">The whole bar grows or shrinks, and the graphics that sit on it move with it.</p>
       <!-- Live preview: the REAL overlay in ?preview=1 mode (one static frame of demo
            data, no polling — it must never call /live or /commands, both of which have
            side effects). Scaled 1920->full width so it shows the actual CSS rather than a
@@ -949,6 +967,12 @@
       <div><div class="toggle-label">Boundary / six flash</div>
            <div class="toggle-desc">FOUR! and SIX! banner on boundaries</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_boundary_flash"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Player card on new batter</div>
+           <div class="toggle-desc">The new batter's name and photo; with a PlayCricket API key, also
+             their season stats and a home player's appearances for the club. No AI key needed.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_player_card"><span class="track"></span></label>
     </div>
     <div class="toggle-row">
       <div><div class="toggle-label">Player milestones</div>
@@ -1092,7 +1116,7 @@
         <!-- Home badge -->
         <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
           <div id="badge-home-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-home-img" src="" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
+            <img id="badge-home-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
             <span id="badge-home-icon" style="font-size:18px;color:var(--muted);">⚪</span>
           </div>
           <div style="min-width:0;">
@@ -1105,7 +1129,7 @@
         <!-- Away badge -->
         <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
           <div id="badge-away-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-away-img" src="" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
+            <img id="badge-away-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
             <span id="badge-away-icon" style="font-size:18px;color:var(--muted);">⚪</span>
           </div>
           <div style="min-width:0;">
@@ -1139,7 +1163,7 @@
   <h2>&#129302; AI Commentary <span style="text-transform:none;letter-spacing:0;font-size:10px;
       color:#5b3a7a;font-weight:400;">(NEW — test feature)</span></h2>
   <p class="section-note" style="color:#8060a0;">
-    End-of-over AI commentary and new-batter player cards. Uses Claude Haiku — fast and
+    End-of-over AI commentary. Uses Claude Haiku — fast and
     very cheap (fractions of a penny per line). Requires an Anthropic API key below.
   </p>
   <div class="toggle-row">
@@ -1149,16 +1173,6 @@
     </div>
     <label class="toggle">
       <input type="checkbox" id="graphics_commentary_over">
-      <span class="track"></span>
-    </label>
-  </div>
-  <div class="toggle-row">
-    <div>
-      <div class="toggle-label">Player card on new batter</div>
-      <div class="toggle-desc">Shows name + season stats when a new batter arrives, and a home player's appearances for the club, counted from past PlayCricket scorecards</div>
-    </div>
-    <label class="toggle">
-      <input type="checkbox" id="graphics_player_card">
       <span class="track"></span>
     </label>
   </div>
@@ -2876,7 +2890,7 @@ const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbr
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene',
-  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style'];
+  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size'];
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
 const DECIMAL_FIELDS = ['graphics_delay_seconds'];   // numbers that may have a decimal point
@@ -2990,6 +3004,7 @@ async function applyBadgePick(side) {
 // actually sits is measured from the frame once it loads (same origin), 1008 until then.
 const PREVIEW_CANVAS_H = 1080;
 let _previewBarTop = 1008;
+let _previewBarH = 72;
 function scaleScorebarPreview() {
   const wrap = document.getElementById('scorebar-preview-wrap');
   const frame = document.getElementById('scorebar-preview');
@@ -3001,10 +3016,12 @@ function scaleScorebarPreview() {
   if (scale > 0) {
     try {
       const bar = frame.contentDocument && frame.contentDocument.getElementById('scorebar');
-      const top = bar ? bar.getBoundingClientRect().top : 0;
-      if (top > 0) _previewBarTop = top;
+      const box = bar ? bar.getBoundingClientRect() : null;
+      if (box && box.top > 0) { _previewBarTop = box.top; _previewBarH = box.height; }
     } catch (e) { /* keep the last good value */ }
   }
+  // The wrap is the bar's shape, whatever its size (scorebar_size scales it).
+  wrap.style.paddingBottom = (_previewBarH / 1920 * 100) + '%';
   frame.style.top = (-_previewBarTop * scale) + 'px';
   frame.style.transform = 'scale(' + scale + ')';
 }
@@ -3019,7 +3036,9 @@ function refreshScorebarPreview() {
   const picker = document.getElementById('scorebar_style');
   if (!frame || !picker) return;
   // Cache-bust so switching back to a style already shown still re-renders it.
+  const size = document.getElementById('scorebar_size');
   frame.src = '/overlay?preview=1&style=' + encodeURIComponent(picker.value || 'classic')
+            + '&size=' + encodeURIComponent((size && size.value) || 'medium')
             + '&t=' + Date.now();
   scaleScorebarPreview();
 }
@@ -3029,6 +3048,8 @@ window.addEventListener('resize', scaleScorebarPreview);
   const picker = document.getElementById('scorebar_style');
   // Preview on selection, before saving — the whole point is seeing it first.
   if (picker) picker.addEventListener('change', refreshScorebarPreview);
+  const size = document.getElementById('scorebar_size');
+  if (size) size.addEventListener('change', refreshScorebarPreview);
 })();
 
 async function loadState() {
@@ -3062,6 +3083,96 @@ async function loadState() {
     logoEl.src = '/logo/' + encodeURIComponent(logoKey) + '?t=' + Date.now();
   }
   document.title = 'Stream Control — ' + clubName;
+  showWhatsNew(s);
+}
+
+// ── New in this version ──────────────────────────────────
+// A missing config.ini line only ever means the default, so an update never breaks
+// anything; but a new setting that starts off goes unnoticed. So each release lists what's
+// new here, each with the setting it's about, and the panel shows the list once after an
+// update. Newest first; add an entry with every release that has something to say.
+const WHATS_NEW = [
+  {version: '3.0.0-beta.18', items: [
+    {text: 'Scorebar size: small, medium or large, with a preview.', tab: 'graphics', field: 'scorebar_size'},
+    {text: 'Two new scorebar styles: Scoreboard, the old ground scoreboard with the numbers on tiles, and TV, a two-row broadcast bar. Their panels and player cards match.', tab: 'graphics', field: 'scorebar_style'},
+    {text: 'The player card on a new batter has moved to the Graphics card. It never needed an AI key; a PlayCricket key adds the stats.', tab: 'graphics', field: 'graphics_player_card'},
+    {text: 'What’s new after each update now shows here, once.'},
+  ]},
+];
+let _whatsNewVersion = '';
+
+// cmpVersion orders "3.0.0-beta.18" style versions; a release comes after its betas.
+function cmpVersion(a, b) {
+  const parse = function (v) {
+    const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-[a-z]+\.?(\d+))?/i.exec(v || '');
+    if (!m) return null;
+    return [+m[1], +m[2], +m[3], m[4] === undefined ? Infinity : +m[4]];
+  };
+  const x = parse(a), y = parse(b);
+  if (!x || !y) return 0;
+  for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+
+// whatsNewItems is what to show: every version after the one last put away, up to the
+// running one. Nothing put away yet (a new install, or the update that brought this card)
+// shows the running version's only, not the whole history.
+function whatsNewItems(running, seen) {
+  if (!/^\d+\.\d+\.\d+/.test(running || '')) return [];  // a development build
+  const out = [];
+  WHATS_NEW.forEach(function (v) {
+    const after = seen ? cmpVersion(v.version, seen) > 0 : cmpVersion(v.version, running) === 0;
+    if (after && cmpVersion(v.version, running) <= 0) out.push.apply(out, v.items);
+  });
+  return out;
+}
+
+function showWhatsNew(s) {
+  const box = document.getElementById('whats-new');
+  const list = document.getElementById('whats-new-items');
+  if (!box || !list) return;
+  const running = s.app_version || '';
+  const seen = s.whats_new_seen || '';
+  _whatsNewVersion = running;
+  if (!running || seen === running) { box.hidden = true; return; }
+  const items = whatsNewItems(running, seen);
+  if (!items.length) { dismissWhatsNew(); return; }  // an update with nothing to say
+  list.innerHTML = '';
+  items.forEach(function (it) {
+    const li = document.createElement('li');
+    li.appendChild(document.createTextNode(it.text + ' '));
+    if (it.field) {
+      const a = document.createElement('a');
+      a.href = '#'; a.textContent = 'Show me';
+      a.onclick = function (ev) { ev.preventDefault(); showSetting(it.tab, it.field); };
+      li.appendChild(a);
+    }
+    list.appendChild(li);
+  });
+  document.getElementById('whats-new-title').textContent = 'New in version ' + running;
+  box.hidden = false;
+}
+
+// showSetting opens the setting's tab and points it out.
+function showSetting(tab, field) {
+  if (tab) showTab(tab);
+  const el = document.getElementById(field);
+  if (!el) return;
+  const row = el.closest('.toggle-row, .field') || el;
+  row.scrollIntoView({block: 'center', behavior: 'smooth'});
+  row.style.transition = 'box-shadow .3s';
+  row.style.boxShadow = '0 0 0 2px var(--accent)';
+  setTimeout(function () { row.style.boxShadow = ''; }, 2500);
+}
+
+async function dismissWhatsNew() {
+  const box = document.getElementById('whats-new');
+  if (box) box.hidden = true;
+  if (!_whatsNewVersion) return;
+  try {
+    await apiFetch('/state', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                              body: JSON.stringify({whats_new_seen: _whatsNewVersion})});
+  } catch (e) { /* shown again next time: better than lost */ }
 }
 
 async function saveState() {

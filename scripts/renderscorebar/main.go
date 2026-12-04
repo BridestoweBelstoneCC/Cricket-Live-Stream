@@ -18,6 +18,8 @@
 //	go run ./scripts/renderscorebar modern impact    # just these
 //	go run ./scripts/renderscorebar -out-dir /tmp    # somewhere else
 //	go run ./scripts/renderscorebar -panels          # the pop-up panels too, full frame
+//	go run ./scripts/renderscorebar -size large      # at another scorebar_size
+//	go run ./scripts/renderscorebar -long-names      # long surnames and club names
 //
 // Needs Chrome or Edge installed; no running server.
 package main
@@ -38,7 +40,14 @@ import (
 	"time"
 )
 
-var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block"}
+var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block", "scoreboard", "tv"}
+
+// sizes are scorebar_size's values and how much each scales the 72px bar (overlay.html's
+// body.size-* blocks).
+var sizes = map[string]float64{"small": 0.85, "medium": 1, "large": 1.1}
+
+// size is the -size flag: the scorebar_size every shot is rendered at.
+var size = "medium"
 
 var browsers = []string{
 	`C:\Program Files\Google\Chrome\Application\chrome.exe`,
@@ -71,7 +80,7 @@ func state(style string) map[string]any {
 		"home_team": "Home CC", "away_team": "Rival CC",
 		"home_abbrev": "HOME", "away_abbrev": "RIV",
 		"home_colour": "#1a3a5c", "away_colour": "#7b2d2d",
-		"max_overs": 20, "scorebar_style": style,
+		"max_overs": 20, "scorebar_style": style, "scorebar_size": size,
 		"home_club_id": "", "away_club_id": "",
 		"sponsor_name": "", "sponsor_id": "", "anthropic_key_set": false,
 		"camera2_configured": false, "drinks_over": 0, "replay_enabled": false,
@@ -105,6 +114,17 @@ var live = map[string]any{
 	},
 }
 
+// useLongNames swaps in the names that have pushed the bar off the screen: Block once ran
+// its bowler off the right edge with these at medium.
+func useLongNames() {
+	st := live["state"].(map[string]any)
+	st["battingTeamName"] = "Stoke Climsland Fourth XI"
+	st["bowlingTeamName"] = "Bridestowe and Belstone CC"
+	st["batter1"].(map[string]any)["name"] = "J Hetherington-Smythe"
+	st["batter2"].(map[string]any)["name"] = "T Fotheringham"
+	st["bowler"].(map[string]any)["name"] = "S Wolstenholme-Price"
+}
+
 const stub = `
 <script>
 (function(){
@@ -133,7 +153,7 @@ const stub = `
 `
 
 // panelShots are the pop-up panels -panels renders, each over the same match state: a
-// strap above the bar, a full-screen panel, and the scorecard. Each fills in the panel
+// strap above the bar, a full-screen panel, the new batter's card, and the scorecard. Each fills in the panel
 // the way the overlay's own code would and shows it with its transition switched off.
 var panelShots = map[string]string{
 	"strap": `var p = document.getElementById('milestone-panel');
@@ -148,6 +168,15 @@ var panelShots = map[string]string{
 		document.getElementById('over-balls-row').innerHTML = ['1','4','·','6','W','2'].map(function(b){
 			var c = {'4':'four','6':'six','W':'wicket','·':'dot'}[b] || '';
 			return '<div class="over-ball-dot ' + c + '">' + b + '</div>'; }).join('');
+		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
+	"card": `var p = document.getElementById('player-card');
+		document.getElementById('pc-name').textContent = 'J Hatton';
+		document.getElementById('pc-avg').textContent = '34.6';
+		document.getElementById('pc-hs').textContent = '88*';
+		document.getElementById('pc-inn').textContent = '11';
+		document.getElementById('pc-apps').textContent = '142';
+		document.getElementById('pc-apps-key').textContent = 'Club appearances since 2011';
+		document.getElementById('pc-club').style.display = 'contents';
 		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
 	"scorecard": `var p = document.getElementById('scorecard-panel');
 		document.getElementById('sc-team').textContent = 'Rival CC';
@@ -194,7 +223,7 @@ func renderShot(style, shot, outPNG, browser string) bool {
 	if wd, err := os.Getwd(); err == nil {
 		html = strings.ReplaceAll(html, "url('/fonts/", "url('file:///"+filepath.ToSlash(wd)+"/fonts/")
 	}
-	tmp := filepath.Join(os.TempDir(), "_scorebar_render_"+style+shot+".html")
+	tmp := filepath.Join(os.TempDir(), "_scorebar_render_"+style+shot+size+".html")
 	if err := os.WriteFile(tmp, []byte(html), 0o644); err != nil {
 		fmt.Printf("  ✗  %v\n", err)
 		return false
@@ -212,7 +241,7 @@ func renderShot(style, shot, outPNG, browser string) bool {
 	return err == nil
 }
 
-// cropToBar keeps the bottom 72px: the bar itself.
+// cropToBar keeps the bottom of the frame the bar takes up at this size: the bar itself.
 func cropToBar(path string) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -224,8 +253,9 @@ func cropToBar(path string) error {
 		return err
 	}
 	b := im.Bounds()
-	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), 72))
-	draw.Draw(out, out.Rect, im, image.Pt(b.Min.X, b.Max.Y-72), draw.Src)
+	h := int(72*sizes[size] + 0.999)
+	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), h))
+	draw.Draw(out, out.Rect, im, image.Pt(b.Min.X, b.Max.Y-h), draw.Src)
 	w, err := os.Create(path)
 	if err != nil {
 		return err
@@ -237,11 +267,26 @@ func cropToBar(path string) error {
 func main() {
 	outDir := flag.String("out-dir", "examples", "where to write the PNGs")
 	full := flag.Bool("full", false, "keep the whole 1920x1080 frame instead of cropping to the bar")
-	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, scorecard) per style")
+	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, player card, scorecard) per style")
+	flag.StringVar(&size, "size", "medium", "the scorebar_size to render at: small, medium or large")
+	longNames := flag.Bool("long-names", false, "two long batter surnames, a long bowler and long club names: the widest the bar gets")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
+		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [-long-names] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
 	}
 	flag.Parse()
+	if _, ok := sizes[size]; !ok {
+		fmt.Printf("  ✗  Unknown size %q (known: small, medium, large)\n", size)
+		os.Exit(1)
+	}
+	// Medium keeps the names it always had, so a render doesn't move the examples' files.
+	suffix := ""
+	if size != "medium" {
+		suffix = "-" + size
+	}
+	if *longNames {
+		useLongNames()
+		suffix += "-long"
+	}
 
 	browser := findBrowser()
 	if browser == "" {
@@ -267,7 +312,7 @@ func main() {
 	fmt.Printf("  Browser: %s\n", browser)
 	failed := 0
 	for _, style := range want {
-		out := filepath.Join(*outDir, "scorebar-"+style+".png")
+		out := filepath.Join(*outDir, "scorebar-"+style+suffix+".png")
 		if !render(style, out, browser) {
 			fmt.Printf("  ✗  %s: no screenshot produced\n", style)
 			failed++
@@ -282,8 +327,8 @@ func main() {
 		}
 		fmt.Printf("  OK   %s  ->  %s\n", style, out)
 		if *panels {
-			for _, shot := range []string{"strap", "over", "scorecard"} {
-				out := filepath.Join(*outDir, "panel-"+style+"-"+shot+".png")
+			for _, shot := range []string{"strap", "over", "card", "scorecard"} {
+				out := filepath.Join(*outDir, "panel-"+style+"-"+shot+suffix+".png")
 				if !renderShot(style, shot, out, browser) {
 					fmt.Printf("  ✗  %s %s: no screenshot produced\n", style, shot)
 					failed++

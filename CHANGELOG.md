@@ -4,6 +4,39 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **The scorebar comes in three sizes: small, medium and large.** Under **Graphics →
+  Scorebar style**, with the preview. Every style keeps its proportions, and the graphics
+  that sit on the bar move with it. Medium is the bar as it was. Large drops the small
+  "This over" label to make room, and if a busy bar (a chase, long surnames) still wouldn't
+  fit across the screen it eases back towards medium rather than run off the edge.
+- **Two new scorebar styles: Scoreboard and TV.** *Scoreboard* is the old ground
+  scoreboard: dark green boards, cream painted lettering, the total and the batters' scores
+  on black number tiles, and a lamp lit beside the striker. *TV* is a two-row broadcast bar:
+  the batting side with its overs beneath, a big orange score, the two batters stacked with
+  an arrow by the striker, and this over's balls under the bowler. In both, the team-name
+  blocks keep your club colours, and the pop-up panels and the new batter's player card
+  take on the style.
+- **Long surnames no longer push the bowler off the scorebar.** Two long batters' names
+  and a long bowler in a chase ran the bowler's name and figures off the right edge in
+  the Block, Neon and Impact styles. Now, in any style and size, the names are cut short
+  with "…" only as far as it takes to fit.
+- **New in this version.** After an update the control panel lists what's new once, with a
+  **Show me** link to each new setting, until someone presses **Got it**. A setting missing
+  from `config.ini` has always just meant its default, so an update never broke anything,
+  but a new feature that starts off was easy to miss.
+- **The player card on a new batter has moved to the Graphics card.** It sat under AI
+  Commentary, which said it needed an Anthropic key; it never did. A PlayCricket key adds
+  the season stats and club appearances.
+- **No "Control panel script error" banner on opening the panel.** The two badge pictures
+  started with an empty address, which a browser reports as a failed load before the
+  panel's script is ready for it.
+- **Saving one setting no longer makes the server look for the scorer's laptop again.**
+  Picking a badge, say, used to count as changing the scorer's laptop's address.
+
+---
+
 ## v3.0.0-beta.17 — a phone as the camera (2026-12-03)
 
 - **A phone (or any webcam) added in OBS by hand is looked after like CricketStream's own

@@ -35,6 +35,8 @@ var ScorebarStyles = []struct{ ID, Name, About string }{
 	{"franchise", "Franchise", "Royal purple and gold with condensed capitals: the big-league T20 look."},
 	{"neon", "Neon", "A black bar with an electric glow on the score. Made for evening matches."},
 	{"block", "Block", "Flat colour blocks and heavy type; the striker's block turns black."},
+	{"scoreboard", "Scoreboard", "The old ground scoreboard: green boards, painted lettering, the numbers on tiles, a lamp by the striker."},
+	{"tv", "TV", "A two-row broadcast bar: a big orange score, the batters stacked, this over's balls under the bowler."},
 }
 
 // ConfigFile is config.ini in the app folder.

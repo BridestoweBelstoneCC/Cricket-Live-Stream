@@ -63,10 +63,13 @@ func DefaultState() M {
 		// Junior match mode (junior.go): first name + initial everywhere, no player cards,
 		// headshots, club records or AI. Today's fixture switches it on for an age-group side.
 		"junior_mode": false,
-		// "classic" | "modern" | "impact" | "minimal" | "franchise" | "neon" | "block" — overlay.html's body.style-* CSS
+		// "classic" | "modern" | "impact" | "minimal" | "franchise" | "neon" | "block" | "scoreboard" | "tv" — overlay.html's body.style-* CSS
 		// blocks and its SCOREBAR_STYLES list. "classic" is the base stylesheet, so an
 		// unknown value renders as classic rather than breaking the bar.
-		"scorebar_style":   "classic",
+		"scorebar_style": "classic",
+		// "small" | "medium" | "large" — overlay.html's body.size-* and SCOREBAR_SIZES. Medium is
+		// the bar as it always was, so an unknown value renders at that size.
+		"scorebar_size":    "medium",
 		"replay_enabled":   true,
 		"replay_on_fifty":  false,
 		"obs_host":         "localhost",
@@ -191,6 +194,9 @@ var postedStateExtras = M{
 	"pcs_output_folder": "", "anthropic_api_key": "", "playcricket_api_key": "",
 	"umpire1_name": "", "umpire2_name": "", "competition_name": "", "pc_match_id": "",
 	"use_widget": false,
+	// The last version whose "New in this version" card was put away (the panel's
+	// WHATS_NEW): "" until the first, which then shows only the running version's.
+	"whats_new_seen": "",
 }
 
 // postedStateKind is the JSON type POST /state accepts for key ("string", "bool", "number"
@@ -413,6 +419,7 @@ var configStateMap = []configMapping{
 	{"OBS", "obs_password", "obs_password", false},
 	{"OBS", "replay_folder", "replay_folder", false},
 	{"Graphics", "scorebar_style", "scorebar_style", false},
+	{"Graphics", "scorebar_size", "scorebar_size", false},
 	{"Stream", "youtube_title", "youtube_title_template", false},
 	{"Stream", "max_overs", "max_overs", true},
 }
