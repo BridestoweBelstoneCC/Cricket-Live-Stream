@@ -951,6 +951,12 @@
       <label class="toggle"><input type="checkbox" id="graphics_boundary_flash"><span class="track"></span></label>
     </div>
     <div class="toggle-row">
+      <div><div class="toggle-label">Player card on new batter</div>
+           <div class="toggle-desc">The new batter's name and photo; with a PlayCricket API key, also
+             their season stats and a home player's appearances for the club. No AI key needed.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_player_card"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
       <div><div class="toggle-label">Player milestones</div>
            <div class="toggle-desc">Gold graphic at 50 and 100 runs</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_milestones"><span class="track"></span></label>
@@ -1139,7 +1145,7 @@
   <h2>&#129302; AI Commentary <span style="text-transform:none;letter-spacing:0;font-size:10px;
       color:#5b3a7a;font-weight:400;">(NEW — test feature)</span></h2>
   <p class="section-note" style="color:#8060a0;">
-    End-of-over AI commentary and new-batter player cards. Uses Claude Haiku — fast and
+    End-of-over AI commentary. Uses Claude Haiku — fast and
     very cheap (fractions of a penny per line). Requires an Anthropic API key below.
   </p>
   <div class="toggle-row">
@@ -1149,16 +1155,6 @@
     </div>
     <label class="toggle">
       <input type="checkbox" id="graphics_commentary_over">
-      <span class="track"></span>
-    </label>
-  </div>
-  <div class="toggle-row">
-    <div>
-      <div class="toggle-label">Player card on new batter</div>
-      <div class="toggle-desc">Shows name + season stats when a new batter arrives, and a home player's appearances for the club, counted from past PlayCricket scorecards</div>
-    </div>
-    <label class="toggle">
-      <input type="checkbox" id="graphics_player_card">
       <span class="track"></span>
     </label>
   </div>
