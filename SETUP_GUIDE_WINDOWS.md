@@ -298,13 +298,17 @@ poll, a few seconds later, with no restart.
 The setup page also asks which one you want, so this is only if you skipped it or changed
 your mind.
 
-**Size and colours.** Under the style there's **Scorebar size** (small, medium or large:
-the whole bar grows or shrinks, and the graphics that sit on it move with it) and
-**Scorebar colours**: the bar's colour and its highlight (the score, the striker's marker,
-the accents), over any style. **Use our kit colour** puts your home kit colour on the bar;
-**Style's own** puts either one back. The pop-ups and the new batter's player card follow
-the colours, and the text is always kept readable, whatever you pick. All of it shows in
-the same preview before you save.
+**Size.** Under the style there's **Scorebar size** (small, medium or large: the whole bar
+grows or shrinks, and the graphics that sit on it move with it), shown in the same preview
+before you save.
+
+**Colours.** The scorebar's colours are set on the laptop: **Settings** in CricketStream's
+window (the setup page), under the styles. Pick the bar's colour and its highlight (the
+score, the striker's marker, the accents), over any style. **Use our kit colour** puts your
+home kit colour on the bar; **Style's own** puts either one back. The pop-ups and the new
+batter's player card follow the colours, and the text is always kept readable, whatever you
+pick. The full-size preview beneath shows it as you go, and the next match day uses it. The
+control panel shows the colours saved, in its preview.
 
 ---
 

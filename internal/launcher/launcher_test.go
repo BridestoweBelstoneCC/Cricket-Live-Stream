@@ -561,3 +561,20 @@ func TestJuniorModeFollowsTheFixture(t *testing.T) {
 	eq(t, BuildState(cfg(t), nil, M{"junior_mode": true})["junior_mode"], true, "no fixture found: as it was left")
 	eq(t, BuildState(cfg(t), nil, M{})["junior_mode"], false, "no fixture, never set")
 }
+
+// The scorebar's colours are set in Settings (config.ini), and each match day takes them
+// from there, "" (the style's own) included. A config.ini that's never had the lines
+// keeps what the state holds, so a colour picked in the panel on beta 18 isn't wiped.
+func TestScorebarColoursComeFromConfig(t *testing.T) {
+	old := M{"scorebar_colour": "#0b6e4f", "scorebar_highlight": "#ffd23f"}
+	st := BuildState(cfg(t), nil, old)
+	eq(t, st["scorebar_colour"], "#0b6e4f", "no config line: the state's bar colour")
+	eq(t, st["scorebar_highlight"], "#ffd23f", "no config line: the state's highlight")
+
+	f := cfg(t)
+	f.Set("Graphics", "scorebar_colour", "#aa0000")
+	f.Set("Graphics", "scorebar_highlight", "")
+	st = BuildState(f, nil, old)
+	eq(t, st["scorebar_colour"], "#aa0000", "config's bar colour")
+	eq(t, st["scorebar_highlight"], "", "config's \"style's own\"")
+}

@@ -147,6 +147,14 @@ func BuildState(cfg *ini.File, match *Match, exist M) M {
 	c := func(sec, key, def string) string { return cfg.Get(sec, key, def) }
 	// No fixture found today → keep whatever the operator already entered in the panel
 	// rather than stomping it back to placeholders.
+	// Set in Settings (the setup page), which always writes the line, "" included for
+	// "the style's own". A config.ini that's never had it keeps what the state holds.
+	cfgOr := func(sec, key string) any {
+		if v, ok := cfg.Lookup(sec, key); ok {
+			return strings.TrimSpace(v)
+		}
+		return get(exist, key, "")
+	}
 	pick := func(fromMatch string, key string, def any) any {
 		if match != nil {
 			return fromMatch
@@ -227,6 +235,8 @@ func BuildState(cfg *ini.File, match *Match, exist M) M {
 		"graphics_commentary":          get(exist, "graphics_commentary", false),
 		"graphics_commentary_over":     get(exist, "graphics_commentary_over", false),
 		"graphics_player_card":         get(exist, "graphics_player_card", false),
+		"scorebar_colour":              cfgOr("Graphics", "scorebar_colour"),
+		"scorebar_highlight":           cfgOr("Graphics", "scorebar_highlight"),
 		// Replay — on by default (including 50s), but panel edits survive re-runs
 		"replay_enabled":  get(exist, "replay_enabled", true),
 		"replay_on_fifty": get(exist, "replay_on_fifty", true),
