@@ -4,6 +4,14 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **The four and six follow the scorebar colours too.** They kept every style's own
+  colours: the band is now the pop-ups' colour, the number's tile the highlight, and the
+  team's name, the six's arc, rays and sparks the highlight as it reads on the band.
+
+---
+
 ## v3.0.0-beta.19 — colours in Settings (2026-12-04)
 
 - **The scorebar colours have moved to Settings** (the setup page in CricketStream's

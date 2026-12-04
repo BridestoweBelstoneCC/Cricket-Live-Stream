@@ -1284,6 +1284,13 @@ body.sb-bg #break-panel, body.sb-bg #leaders-panel, body.sb-bg #radar-panel,
 body.sb-bg #weather-widget, body.sb-bg #replay-banner, body.sb-bg #club-strap,
 body.sb-bg #scorecard-panel { background: var(--sb-panel) !important; }
 body.sb-custom .over-accent, body.sb-custom .oc-accent, body.sb-custom .milestone-accent { background: var(--sb-hl-panel) !important; }
+/* The four and six: the band is the pop-ups' colour (white type reads on it), the number's
+   tile is the highlight, and the accents (the team's name, the rule, the six's arc, rays
+   and sparks) are the highlight as it reads on the band. Outranks each style's own. */
+body.sb-custom #event-flash.four, body.sb-custom #event-flash.six {
+  --fx-accent: var(--sb-hl-panel); --fx-tile: var(--sb-hl); --fx-tile-ink: var(--sb-hl-ink);
+}
+body.sb-bg #event-flash.four, body.sb-bg #event-flash.six { --fx-band: var(--sb-panel); }
 body.sb-custom .over-runs, body.sb-custom .pship-runs, body.sb-custom .milestone-runs,
 body.sb-custom .partner-milestone, body.sb-custom .summary-total, body.sb-custom .wp-pct,
 body.sb-custom .over-label, body.sb-custom .oc-label, body.sb-custom .rr-header,
