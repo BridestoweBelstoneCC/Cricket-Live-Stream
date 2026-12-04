@@ -27,6 +27,25 @@ button{font:inherit;color:inherit}
 /* The top bar: who this is, the time, the lock. */
 #top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--board);border-bottom:3px solid var(--club)}
 #badge{width:48px;height:48px;border-radius:50%;object-fit:contain;background:var(--board-2)}
+/* A cut-out badge (the laptop cuts it: logobg.Badge) stands on its own, bigger, no circle. */
+#badge.cut{width:auto;height:56px;max-width:96px;border-radius:0;background:none;margin:-6px 0;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+/* The club's badge, big and faint behind everything (Settings: "Badge behind the screen"). */
+#badge_mark{position:fixed;right:-4vw;bottom:-8vh;height:78vh;max-width:70vw;object-fit:contain;
+  opacity:.07;pointer-events:none;z-index:0;transform:rotate(-10deg)}
+#top,main,#tabs{position:relative;z-index:1}
+#sleep_badge{height:34vh;max-width:60vw;object-fit:contain;opacity:.55;margin-bottom:2vh}
+/* The screen's looks (Settings). Pavilion is the board green above; the others repaint the
+   same few colours, so everything follows. */
+body.theme-club{--night:color-mix(in srgb,var(--club) 22%,#050807);--board:color-mix(in srgb,var(--club) 34%,#0b0f0d);
+  --board-2:color-mix(in srgb,var(--club) 44%,#121815);--edge:color-mix(in srgb,var(--club) 60%,#2a302d);--sage:#c3cbc6}
+body.theme-night{--night:#07090c;--board:#12161c;--board-2:#1c222b;--edge:#2c3440;--cream:#eef1f4;--sage:#97a2ae}
+body.theme-light{--night:#efeadf;--board:#fbf8f1;--board-2:#e4dccb;--edge:#c9bea6;--cream:#1d2a22;--sage:#5b685f}
+body.theme-light .btn.stop{background:#f6d5d0;color:#7a1d12}
+body.theme-light #osk{background:var(--night)}
+body.theme-light #badge_mark{opacity:.09}
+.looks{display:flex;gap:10px;flex-wrap:wrap}
+.looks .btn[aria-pressed=true]{background:var(--club);border-color:var(--club);color:var(--on-club)}
 #badge-initials{width:48px;height:48px;border-radius:50%;background:var(--club);color:var(--on-club);
   display:flex;align-items:center;justify-content:center;font:800 22px Board,sans-serif}
 #club{font:800 28px/1 Board,sans-serif;letter-spacing:.01em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,6 +259,7 @@ body.pv main{padding-right:calc(min(30vw,384px) + 46px)}
 </style>
 </head>
 <body>
+<img id="badge_mark" class="hidden" alt="">
 <div id="app">
   <header id="top">
     <img id="badge" class="hidden" alt="">
@@ -547,7 +567,7 @@ body.pv main{padding-right:calc(min(30vw,384px) + 46px)}
 
 <div id="veil" class="veil hidden"><div class="dlg" id="dlg"></div></div>
 <div id="osk" class="hidden"></div>
-<div id="sleep" class="hidden"><b id="sleep_clock"></b><div>Touch the screen to wake it</div></div>
+<div id="sleep" class="hidden"><img id="sleep_badge" class="hidden" alt=""><b id="sleep_clock"></b><div>Touch the screen to wake it</div></div>
 
 <script>
 'use strict';
@@ -667,6 +687,26 @@ $('setbtn').addEventListener('click', function () {
       });
     }));
     d.appendChild(ur); d.appendChild(un);
+    // The screen's look: a choice of colours, and the badge behind it all.
+    var lh = document.createElement('h2'); lh.textContent = 'Look'; lh.style.marginTop = '18px'; d.appendChild(lh);
+    var looks = document.createElement('div'); looks.className = 'looks';
+    var LOOKS = [['pavilion', 'Pavilion green'], ['club', 'Club colours'], ['night', 'Night'], ['light', 'Light']];
+    LOOKS.forEach(function (l) {
+      var bt = button(l[1], 'btn small', function () {
+        api('look', {theme: l[0]}).then(function () { return poll(); }).then(function () {
+          looks.querySelectorAll('.btn').forEach(function (o, i) { o.setAttribute('aria-pressed', String(LOOKS[i][0] === S.theme)); });
+        });
+      });
+      bt.setAttribute('aria-pressed', String((S.theme || 'pavilion') === l[0]));
+      looks.appendChild(bt);
+    });
+    d.appendChild(looks);
+    var mk = document.createElement('div'); mk.className = 'row'; mk.style.marginTop = '10px';
+    var mb = button('', 'btn small', function () {
+      api('look', {badge_mark: S.badge_mark === false}).then(function () { return poll(); }).then(markLabel);
+    });
+    function markLabel() { mb.textContent = S.badge_mark === false ? 'Show our badge behind the screen' : 'Hide our badge behind the screen'; }
+    markLabel(); mk.appendChild(mb); d.appendChild(mk);
     var r2 = document.createElement('div'); r2.className = 'row'; r2.style.marginTop = '14px';
     r2.appendChild(button('Close', 'btn small', closeDialog)); d.appendChild(r2);
   });
@@ -835,6 +875,11 @@ function mins(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60
 function renderTop(v) {
   var club = S.club || (S.paired ? S.laptop_name : '') || 'CricketStream';
   txt('club', club);
+  ['pavilion', 'club', 'night', 'light'].forEach(function (t) {
+    document.body.classList.toggle('theme-' + t, (S.theme || 'pavilion') === t && t !== 'pavilion');
+  });
+  if (S.badge_at !== badgeFor) { var had = badgeFor; badgeFor = S.badge_at; if (had !== null) loadBadge(); }
+  showMark();
   var ini = club.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
   txt('badge-initials', ini || 'CS');
   if (S.colour && /^#[0-9a-f]{6}$/i.test(S.colour) && S.colour !== accentFor) {
@@ -1935,10 +1980,41 @@ function poll() {
     S = d; render(); checkSleep();
   });
 }
-// Badge: cached on the Pi, so it's there with the laptop off.
-blob('badge').then(function (b) {
-  $('badge').src = URL.createObjectURL(b); show('badge', true); show('badge-initials', false);
-}, function () {});
+// Badge: cached on the Pi, so it's there with the laptop off. Shown in the top bar, on the
+// sleeping screen and (unless switched off in Settings) big and faint behind everything.
+// Loaded again when the Pi gets a new one (a first pairing, the laptop's newer copy).
+var badgeURL = '', badgeCut = false, badgeFor = null;
+function loadBadge() {
+  return blob('badge').then(function (b) {
+    if (badgeURL) URL.revokeObjectURL(badgeURL);
+    badgeURL = URL.createObjectURL(b);
+    var im = new Image();
+    im.onload = function () {
+      badgeCut = seeThrough(im);
+      $('badge').src = badgeURL; $('badge').classList.toggle('cut', badgeCut);
+      $('sleep_badge').src = badgeURL; $('badge_mark').src = badgeURL;
+      show('badge', true); show('badge-initials', false); show('sleep_badge', true);
+      showMark();
+    };
+    im.src = badgeURL;
+  }, function () {
+    show('badge', false); show('badge-initials', true); show('sleep_badge', false); show('badge_mark', false);
+    badgeURL = '';
+  });
+}
+// Cut out (part see-through), as the overlay judges it: a badge in a square stays in its
+// circle and isn't used for the big faint one.
+function seeThrough(im) {
+  try {
+    var n = 40, c = document.createElement('canvas'); c.width = n; c.height = n;
+    var x = c.getContext('2d'); x.drawImage(im, 0, 0, n, n);
+    var d = x.getImageData(0, 0, n, n).data, clear = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] < 16) clear++;
+    return clear / (n * n) > 0.04;
+  } catch (e) { return false; }
+}
+function showMark() { show('badge_mark', !!(badgeURL && badgeCut && S && S.badge_mark !== false)); }
+loadBadge();
 tick(); setInterval(tick, 10000);
 poll(); setInterval(poll, 1500);
 setInterval(function () {

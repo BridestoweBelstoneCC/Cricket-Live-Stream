@@ -178,7 +178,7 @@ func TestScreenPINLocksControlsButNotTheScore(t *testing.T) {
 	}
 	// ...but nothing that changes anything reaches the laptop.
 	before := len(proxied)
-	for _, p := range []string{"laptop/start", "laptop/stop", "laptop/poweroff", "wake", "server/checklist/action", "pin", "forget", "pair"} {
+	for _, p := range []string{"laptop/start", "laptop/stop", "laptop/poweroff", "wake", "server/checklist/action", "pin", "forget", "pair", "look"} {
 		if code, _ := ts.api("POST", p, M{}); code != 401 {
 			t.Errorf("locked %s: %d, want 401", p, code)
 		}
@@ -308,6 +308,9 @@ func TestScreenKeepsTheClubsBadgeAndColour(t *testing.T) {
 			json.NewEncoder(w).Encode(state)
 		case strings.HasPrefix(r.URL.Path, "/logo/"):
 			logoAsked = append(logoAsked, r.URL.Path)
+			if r.URL.Query().Get("cut") != "1" {
+				t.Errorf("asked for %s without ?cut=1: the screen shows the cut-out badge", r.URL.Path)
+			}
 			if r.URL.Path == "/logo/29434" {
 				w.Header().Set("Content-Type", "image/png")
 				w.Write(png)
@@ -402,5 +405,38 @@ func TestScreenPageScriptOnlyUsesItsOwnAPI(t *testing.T) {
 	// Frames: YouTube's player, and the screen's own extra tabs (served by the screen itself).
 	if !strings.Contains(screenCSP, "frame-src 'self' https://www.youtube-nocookie.com;") {
 		t.Fatal("CSP should allow only the screen's own pages and YouTube's player as frames")
+	}
+}
+
+// The screen's look (Settings): saved in the screen's own file, kept when anything else
+// rewrites it, and nothing but a known look is taken.
+func TestScreenLook(t *testing.T) {
+	ts := newTestScreen(t)
+	if _, out := ts.api("GET", "status", nil); out["theme"] != "pavilion" || out["badge_mark"] != true {
+		t.Fatalf("defaults: %v %v", out["theme"], out["badge_mark"])
+	}
+	if code, _ := ts.api("POST", "look", M{"theme": "light", "badge_mark": false}); code != 200 {
+		t.Fatal("look")
+	}
+	ts.api("POST", "look", M{"theme": "<script>"})
+	if c := loadScreenConfig(); c.Theme != "light" || !c.NoMark {
+		t.Fatalf("saved: %+v", c)
+	}
+	// A new PIN rewrites the file: the look stays.
+	if code, _ := ts.api("POST", "pin", M{"pin": "2468"}); code != 200 {
+		t.Fatal("pin")
+	}
+	if c := loadScreenConfig(); c.Theme != "light" || !c.NoMark {
+		t.Fatalf("lost on rewrite: %+v", c)
+	}
+	_, out := ts.api("GET", "status", nil)
+	if out["theme"] != "light" || out["badge_mark"] != false {
+		t.Fatalf("status: %v %v", out["theme"], out["badge_mark"])
+	}
+	if code, _ := ts.api("POST", "look", M{"badge_mark": true}); code != 200 {
+		t.Fatal("unlocked straight after setting the PIN, so allowed")
+	}
+	if c := loadScreenConfig(); c.Theme != "light" || c.NoMark {
+		t.Fatalf("badge_mark alone: %+v", c)
 	}
 }

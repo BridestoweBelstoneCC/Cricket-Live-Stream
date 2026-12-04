@@ -74,6 +74,20 @@ type screenConfig struct {
 	PinHash string
 	WakeFor int    // seconds to wait for a woken laptop before saying so
 	Extra   string // [Screen] extra_tabs: the club's own pages as tabs (stats.go)
+	Theme   string // [Screen] theme: the screen's look (screenThemes)
+	NoMark  bool   // [Screen] badge_mark = no: no big faint badge behind the screen
+}
+
+// screenThemes are the looks the screen's settings offer; "" is the first.
+var screenThemes = []string{"pavilion", "club", "night", "light"}
+
+func validTheme(t string) bool {
+	for _, x := range screenThemes {
+		if t == x {
+			return true
+		}
+	}
+	return false
 }
 
 func (c screenConfig) paired() bool { return c.Host != "" && len(NormaliseKey(c.Key)) == KeyLen }
@@ -100,6 +114,10 @@ func loadScreenConfig() screenConfig {
 	c.PinHash = f.Get("Screen", "pin_hash", "")
 	c.WakeFor = f.GetInt("Screen", "wake_wait", 240)
 	c.Extra = f.Get("Screen", "extra_tabs", "")
+	if t := f.Get("Screen", "theme", ""); validTheme(t) {
+		c.Theme = t
+	}
+	c.NoMark = !f.GetBool("Screen", "badge_mark", true)
 	return c
 }
 
@@ -118,6 +136,12 @@ func saveScreenConfig(c screenConfig) error {
 	f.Set("Screen", "wake_wait", strconv.Itoa(c.WakeFor))
 	if strings.TrimSpace(c.Extra) != "" {
 		f.Set("Screen", "extra_tabs", c.Extra)
+	}
+	if c.Theme != "" {
+		f.Set("Screen", "theme", c.Theme)
+	}
+	if c.NoMark {
+		f.Set("Screen", "badge_mark", "no")
 	}
 	// Set by hand and read at start-up (update.go), so not in screenConfig: rewriting the file
 	// on a new PIN or club name must not switch the updates back on.
@@ -387,7 +411,7 @@ func (s *Screen) cacheClub() {
 	if logoKey == "" || logoKey == "Home CC" {
 		return
 	}
-	code, h, img, err := s.toLaptop(s.client, "GET", "/clubhouse/server/logo/"+url.PathEscape(logoKey), nil)
+	code, h, img, err := s.toLaptop(s.client, "GET", "/clubhouse/server/logo/"+url.PathEscape(logoKey)+"?cut=1", nil)
 	if err != nil || code != 200 || !strings.HasPrefix(h.Get("Content-Type"), "image/") || len(img) > 4<<20 {
 		return
 	}
@@ -615,6 +639,30 @@ func (s *Screen) api(w http.ResponseWriter, r *http.Request) {
 		s.unlockedTil = time.Time{}
 		s.mu.Unlock()
 		writeJSON(w, map[string]any{"ok": true}, 200)
+	case "POST /look":
+		// The screen's look, from its settings (behind the PIN, like the rest of them).
+		var body struct {
+			Theme string `json:"theme"`
+			Mark  *bool  `json:"badge_mark"`
+		}
+		readJSON(r, &body)
+		if locked() {
+			return
+		}
+		s.mu.Lock()
+		if validTheme(body.Theme) {
+			s.cfg.Theme = body.Theme
+		}
+		if body.Mark != nil {
+			s.cfg.NoMark = !*body.Mark
+		}
+		err := saveScreenConfig(s.cfg)
+		s.mu.Unlock()
+		if err != nil {
+			fail(500, err.Error())
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true}, 200)
 	case "POST /pin":
 		var body struct {
 			PIN string `json:"pin"`
@@ -759,12 +807,17 @@ func (s *Screen) status() map[string]any {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c := s.cfg
-	_, badgeErr := os.Stat(badgeFile())
+	bi, badgeErr := os.Stat(badgeFile())
+	badgeAt := int64(0)
+	if badgeErr == nil {
+		badgeAt = bi.ModTime().Unix()*1000 + bi.Size()%1000 // a new copy: the page loads it again
+	}
 	out := map[string]any{"ok": true, "paired": c.paired(), "club": c.Club, "laptop_name": c.Name,
 		"laptop_host": c.Host, "colour": c.Colour, "has_badge": badgeErr == nil, "reachable": s.reachable,
 		"error": s.lastErr, "laptop": s.laptop, "pin_set": c.PinHash != "", "can_wake": len(c.MACs) > 0 && !c.View,
 		"view_only": c.View, "extra_tabs": parseExtraTabs(c.Extra),
-		"wake_wait": c.WakeFor, "version": s.o.Version, "update": s.updateStatus()}
+		"wake_wait": c.WakeFor, "version": s.o.Version, "update": s.updateStatus(),
+		"theme": orDefault(c.Theme, screenThemes[0]), "badge_mark": !c.NoMark, "badge_at": badgeAt}
 	unlocked := c.PinHash == "" || time.Now().Before(s.unlockedTil)
 	out["unlocked"] = unlocked
 	if c.PinHash != "" && unlocked {

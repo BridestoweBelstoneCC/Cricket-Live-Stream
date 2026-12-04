@@ -3213,6 +3213,12 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.21', items: [
+    {text: 'Club badges come from PlayCricket by themselves: when today’s match is fetched, a club with no badge gets the one from its PlayCricket site. Pictures has a button to get the whole season’s at once. A badge you’ve added is never replaced.', tab: 'pictures'},
+    {text: 'Every badge in Pictures shows how it’ll look on the stream, with a tip when it won’t look its best.', tab: 'pictures'},
+    {text: 'The clubhouse screen wears your badge (in the top bar, big and faint behind it all, and while it sleeps), and its settings have a choice of looks: Pavilion green, Club colours, Night and Light.'},
+    {text: 'Fixed: the clubhouse screen’s Raspberry Pi image had no web browser in betas 16 to 20.'},
+  ]},
   {version: '3.0.0-beta.20', items: [
     {text: 'Club badges are cut out of their background and shown bigger, with no circle. In TV, Modern, Neon and Scoreboard the team blocks blend into the bar, with both badges big and faint behind it. The badge is on the four, six, player cards, fifty, wicket, scorecard and head to head too.'},
     {text: 'Uploading a badge in Pictures now says if it won’t look its best: too small, a name rather than a crest, a background it can’t cut out.', tab: 'pictures'},

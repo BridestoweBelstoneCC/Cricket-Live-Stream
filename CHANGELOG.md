@@ -8,6 +8,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 - **Club badges from PlayCricket.** When today's match is fetched, a club with no badge yet gets the one from its PlayCricket site (from the match's public page: no key needed). **Get this season's badges from PlayCricket** in Pictures does every club in the season's fixtures at once. A badge already added is never replaced.
 - **How it'll look:** every badge in Pictures has a strip showing it as the stream will (cut out, in a circle, at its own size), with a tip to click when it won't look its best.
+- **The clubhouse screen wears the club's badge**: cut out in the top bar, big and faint behind everything, and above the clock while it sleeps. Its settings (⚙ → **Look**) choose the colours: Pavilion green, Club colours, Night or Light, and whether the big badge shows.
 - **Fixed: the clubhouse screen's Raspberry Pi image had no browser** (betas 16 to 20). Raspberry Pi's newest desktop images, from 30 November, come without Chromium; the image is now built on the newest one that has it, and the build stops rather than make one without.
 
 ---

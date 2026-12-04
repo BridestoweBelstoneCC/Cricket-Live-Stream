@@ -187,6 +187,19 @@ then uses it.
 Then set a **PIN**: four to eight digits. Without one, anyone in the clubhouse can start
 and stop the stream.
 
+### How it looks
+
+The screen wears the club's badge: in the top bar, big and faint behind everything, and
+above the clock while it sleeps. It's the home club's badge from the laptop (Pictures →
+Club badges), and the screen keeps a copy, so it's there with the laptop off. A badge that
+can't be cut out of its background stays in its circle in the top bar, with no faint copy.
+
+⚙ → **Look** chooses the colours: **Pavilion green** (the board green it's always had),
+**Club colours** (the club's own colour, from Settings on the laptop), **Night** or
+**Light** (for a bright clubhouse). **Hide our badge behind the screen** takes the big
+faint one away. It's kept on the screen itself (`[Screen] theme`, `badge_mark` in its
+`clubhouse.ini`).
+
 ## Match day
 
 1. On the screen: **Start the stream** → enter the PIN → choose how the match is scored.
