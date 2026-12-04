@@ -131,6 +131,11 @@
   .colour-hex{width:86px;background:var(--bg);border:1px solid var(--line-strong);border-radius:4px;
               color:var(--text);font-size:12px;padding:6px 7px;outline:none;font-family:monospace}
   .colour-hex:focus{border-color:var(--accent)}
+  .sb-pick{width:32px;height:32px;padding:0;border:2px solid rgba(255,255,255,0.2);border-radius:4px;background:none;cursor:pointer;flex-shrink:0}
+  .sb-pick.sb-own{opacity:.35}
+  .sb-pick-name{font-size:12px;color:var(--text-2);width:62px;flex:none}
+  .colour-hex.sb-hex{width:104px;flex:none}
+  .colour-row button.linkish{white-space:nowrap;flex:none;width:auto;margin-top:0}
   .presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .preset-btn{width:22px;height:22px;border-radius:3px;border:2px solid transparent;cursor:pointer;transition:border-color .15s,transform .1s}
   .preset-btn:hover{border-color:#fff;transform:scale(1.15)}
@@ -930,6 +935,23 @@
         <option value="large">Large — easier to read on a phone</option>
       </select>
       <p class="hint">The whole bar grows or shrinks, and the graphics that sit on it move with it.</p>
+      <label style="margin-top:12px;">Scorebar colours</label>
+      <div class="colour-row">
+        <span class="sb-pick-name">Bar</span>
+        <input type="color" id="scorebar_colour_pick" class="sb-pick" aria-label="Bar colour">
+        <input type="text" class="colour-hex sb-hex" id="scorebar_colour" maxlength="7" placeholder="style's own" aria-label="Bar colour, #rrggbb">
+        <button type="button" class="linkish" onclick="clearScorebarColour('scorebar_colour')">Style's own</button>
+        <button type="button" class="linkish" onclick="useKitForScorebar()">Use our kit colour</button>
+      </div>
+      <div class="colour-row">
+        <span class="sb-pick-name">Highlight</span>
+        <input type="color" id="scorebar_highlight_pick" class="sb-pick" aria-label="Highlight colour">
+        <input type="text" class="colour-hex sb-hex" id="scorebar_highlight" maxlength="7" placeholder="style's own" aria-label="Highlight colour, #rrggbb">
+        <button type="button" class="linkish" onclick="clearScorebarColour('scorebar_highlight')">Style's own</button>
+      </div>
+      <p class="hint">Over any style: the bar, and its highlight (the score, the striker's marker,
+        the accents). The pop-ups and the player card follow. Leave them on the style's own to
+        keep its look. Text is always kept readable, whatever you pick.</p>
       <!-- Live preview: the REAL overlay in ?preview=1 mode (one static frame of demo
            data, no polling — it must never call /live or /commands, both of which have
            side effects). Scaled 1920->full width so it shows the actual CSS rather than a
@@ -2890,7 +2912,7 @@ const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbr
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene',
-  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size'];
+  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size','scorebar_colour','scorebar_highlight'];
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
 const DECIMAL_FIELDS = ['graphics_delay_seconds'];   // numbers that may have a decimal point
@@ -3037,13 +3059,51 @@ function refreshScorebarPreview() {
   if (!frame || !picker) return;
   // Cache-bust so switching back to a style already shown still re-renders it.
   const size = document.getElementById('scorebar_size');
+  syncScorebarPick('scorebar_colour');
+  syncScorebarPick('scorebar_highlight');
   frame.src = '/overlay?preview=1&style=' + encodeURIComponent(picker.value || 'classic')
             + '&size=' + encodeURIComponent((size && size.value) || 'medium')
+            + '&bar=' + encodeURIComponent(scorebarColourValue('scorebar_colour'))
+            + '&hl=' + encodeURIComponent(scorebarColourValue('scorebar_highlight'))
             + '&t=' + Date.now();
   scaleScorebarPreview();
 }
 
 window.addEventListener('resize', scaleScorebarPreview);
+
+// The two scorebar colours: the text box holds the setting ("" = the style's own), and the
+// colour picker beside it is only a way to fill it in, dimmed while it's the style's own.
+function scorebarColourValue(id) {
+  const v = ((document.getElementById(id) || {}).value || '').trim();
+  return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
+}
+function syncScorebarPick(id) {
+  const pick = document.getElementById(id + '_pick');
+  if (!pick) return;
+  const v = scorebarColourValue(id);
+  if (v) pick.value = v;
+  pick.classList.toggle('sb-own', !v);
+}
+function clearScorebarColour(id) {
+  const hex = document.getElementById(id);
+  if (hex) hex.value = '';
+  refreshScorebarPreview();
+}
+function useKitForScorebar() {
+  const kit = scorebarColourValue('home_colour');
+  if (!kit) return;
+  document.getElementById('scorebar_colour').value = kit;
+  refreshScorebarPreview();
+}
+['scorebar_colour', 'scorebar_highlight'].forEach(function (id) {
+  const hex = document.getElementById(id), pick = document.getElementById(id + '_pick');
+  if (!hex || !pick) return;
+  pick.addEventListener('input', function () { hex.value = pick.value; refreshScorebarPreview(); });
+  hex.addEventListener('input', function () {
+    const v = hex.value.trim();
+    if (v === '' || /^#[0-9a-f]{6}$/i.test(v)) refreshScorebarPreview();
+  });
+});
 (function () {
   const picker = document.getElementById('scorebar_style');
   // Preview on selection, before saving — the whole point is seeing it first.
@@ -3095,6 +3155,7 @@ const WHATS_NEW = [
   {version: '3.0.0-beta.18', items: [
     {text: 'Scorebar size: small, medium or large, with a preview.', tab: 'graphics', field: 'scorebar_size'},
     {text: 'Two new scorebar styles: Scoreboard, the old ground scoreboard with the numbers on tiles, and TV, a two-row broadcast bar. Their panels and player cards match.', tab: 'graphics', field: 'scorebar_style'},
+    {text: 'Scorebar colours: pick the bar’s colour and its highlight, over any style. The pop-ups and player card follow, and the text stays readable.', tab: 'graphics', field: 'scorebar_colour'},
     {text: 'The player card on a new batter has moved to the Graphics card. It never needed an AI key; a PlayCricket key adds the stats.', tab: 'graphics', field: 'graphics_player_card'},
     {text: 'What’s new after each update now shows here, once.'},
   ]},

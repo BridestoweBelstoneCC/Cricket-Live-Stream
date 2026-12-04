@@ -69,16 +69,20 @@ func DefaultState() M {
 		"scorebar_style": "classic",
 		// "small" | "medium" | "large" — overlay.html's body.size-* and SCOREBAR_SIZES. Medium is
 		// the bar as it always was, so an unknown value renders at that size.
-		"scorebar_size":    "medium",
-		"replay_enabled":   true,
-		"replay_on_fifty":  false,
-		"obs_host":         "localhost",
-		"obs_port":         4455,
-		"obs_password":     "", // match day writes OBS's own password here; see oldOBSPasswordDefault
-		"obs_main_scene":   "Main",
-		"camera_rtsp_url":  "",
-		"obs_camera_name":  "Cricket Camera",
-		"obs_replay_scene": "Replay",
+		"scorebar_size": "medium",
+		// The bar's colour and its highlight, as #rrggbb; "" is the style's own. The overlay
+		// keeps whatever's picked readable (applyScorebarColours).
+		"scorebar_colour":    "",
+		"scorebar_highlight": "",
+		"replay_enabled":     true,
+		"replay_on_fifty":    false,
+		"obs_host":           "localhost",
+		"obs_port":           4455,
+		"obs_password":       "", // match day writes OBS's own password here; see oldOBSPasswordDefault
+		"obs_main_scene":     "Main",
+		"camera_rtsp_url":    "",
+		"obs_camera_name":    "Cricket Camera",
+		"obs_replay_scene":   "Replay",
 		// Optional second (bowler-end) camera for a hard cut between two angles. Blank
 		// camera2_rtsp_url means "not configured": the whole feature is a no-op.
 		"camera2_rtsp_url": "",
@@ -420,6 +424,8 @@ var configStateMap = []configMapping{
 	{"OBS", "replay_folder", "replay_folder", false},
 	{"Graphics", "scorebar_style", "scorebar_style", false},
 	{"Graphics", "scorebar_size", "scorebar_size", false},
+	{"Graphics", "scorebar_colour", "scorebar_colour", false},
+	{"Graphics", "scorebar_highlight", "scorebar_highlight", false},
 	{"Stream", "youtube_title", "youtube_title_template", false},
 	{"Stream", "max_overs", "max_overs", true},
 }
