@@ -123,3 +123,21 @@ func TestPanelShowsSavedScorebarColours(t *testing.T) {
 		}
 	}
 }
+
+// The four and six follow the colours too (they once kept every style's own), with rules
+// that outrank each style's (body.style-x #event-flash.four: they must come after them).
+func TestBoundaryGraphicsFollowTheColours(t *testing.T) {
+	ov := page(t, "overlay.html")
+	for _, want := range []string{
+		"body.sb-custom #event-flash.four, body.sb-custom #event-flash.six {\n  --fx-accent: var(--sb-hl-panel); --fx-tile: var(--sb-hl); --fx-tile-ink: var(--sb-hl-ink);",
+		"body.sb-bg #event-flash.four, body.sb-bg #event-flash.six { --fx-band: var(--sb-panel); }",
+	} {
+		contains(t, ov, want)
+	}
+	ours := strings.Index(ov, "body.sb-custom #event-flash.four")
+	for _, m := range regexp.MustCompile(`body\.style-[a-z]+ #event-flash[^{]*\{`).FindAllStringIndex(ov, -1) {
+		if m[0] > ours {
+			t.Errorf("a style's four/six rule comes after the colours' and would win: %q", ov[m[0]:m[1]])
+		}
+	}
+}

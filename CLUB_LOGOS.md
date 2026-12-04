@@ -1,8 +1,10 @@
 # Club Badges Guide
 ## CricketStream
 
-Club badges appear as small circular icons next to the team names on the scorebar. You add
-them in the control panel — no folders, no renaming files.
+Club badges appear beside the team names on the scorebar, and on the graphics: the four
+and six, the player cards, the fifty, the wicket, the scorecard and head to head. In the
+TV, Modern, Neon and Scoreboard styles both sides' badges also sit big and faint in the
+middle of the bar. You add them in the control panel — no folders, no renaming files.
 
 ---
 
@@ -35,10 +37,25 @@ you've added for either side. The choice is saved with the match.
 
 ## What works best
 
-- **PNG with a transparent background** — it sits cleanly in the round space on the dark
-  scorebar. JPEG and WebP work too.
-- **Square, 200×200 pixels or larger** — it's scaled down to fit.
-- Up to 8 MB per picture.
+CricketStream cuts each badge out of its background by itself, so a badge on a plain white
+(or any one plain colour) square looks as if it was made see-through, and is shown big with
+no circle behind it. Your file is never changed: the cut-out copy is made as it's shown.
+
+- **Any badge on a plain background, or already see-through (PNG)** — cut out and shown big.
+- **300×300 pixels or larger** — a small one is shown no bigger than it is, so it isn't
+  blurry, and isn't used for the big faint badges.
+- **A crest rather than a name.** A badge much wider than it is tall (the club's name in
+  letters) still works, a little smaller, and isn't used for the big faint badges.
+- **A photo or shaded background** can't be cut out: the badge shows in a circle, as before.
+- **A dark badge** (a black monogram) gets a thin light edge, so it shows on a dark bar.
+- JPEG, PNG and WebP all work, up to 8 MB. A JPEG saved at low quality goes speckled at the
+  edges once its background is cut away: a PNG, or a better copy, is cleaner.
+
+When you upload a badge in **Pictures**, the panel tells you if it falls into one of these
+(too small, a name, a background it can't cut, a squeezed JPEG). It's saved either way.
+
+**Settings** shows your own badge in its big preview, cut out as the stream will show it,
+from the PlayCricket club ID on the page.
 
 **Where to get them:** the club's page on play-cricket.com (right-click the badge → Save
 image), the club's website or social pages, or ask the club for its badge file.

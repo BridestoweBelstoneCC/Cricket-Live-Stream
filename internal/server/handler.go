@@ -30,6 +30,7 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"cricketstream/internal/assets"
+	"cricketstream/internal/logobg"
 	"cricketstream/internal/obs"
 	"cricketstream/internal/pyfmt"
 	"cricketstream/internal/pyval"
@@ -937,6 +938,15 @@ func (c *ctx) doGET() {
 		name := bareName(raw)
 		if alt := libraryName(name); alt != "" && alt != name && namedImage(dir, name) == "" {
 			name = alt
+		}
+		// ?cut=1: the overlay's cut-out copy (logobg.Badge); anything else gets the file.
+		if c.query.Get("cut") == "1" {
+			if p := namedImage(dir, name); p != "" {
+				if cut := logobg.Badge(p); cut != nil {
+					c.sendBody(cut, "image/png", false)
+					return
+				}
+			}
 		}
 		c.serveNamedImage(dir, name)
 

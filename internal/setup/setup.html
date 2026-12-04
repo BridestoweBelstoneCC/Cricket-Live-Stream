@@ -68,12 +68,25 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .chip[aria-pressed=true]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent)}
 /* The scorebar's own colours: the text box holds the setting ("" = the style's own); the
    picker beside it only fills it in, and is dimmed while it's the style's own. */
-.sbcol{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.sbcol .sbname{width:78px;font-size:14px;color:var(--muted)}
-.sbcol input[type=color]{flex:0 0 46px;width:46px;height:40px;padding:2px;border-radius:8px}
-.sbcol input[type=color].own{opacity:.35}
-.sbcol input[type=text]{width:120px;flex:none}
-.sbcol .linkbtn{white-space:nowrap}
+.sbcol{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.sbcol .sbname{flex:0 0 100%;font-size:14px;color:var(--muted);margin-bottom:-2px}
+.sbcol .sbsw{display:contents}
+.sbcol input[type=text]{width:104px;flex:none;padding:7px 9px}
+/* One click picks a colour, and the one in use wears a tick: the browser's own colour
+   window (More colours) has no OK button, and clicking off it looked like cancelling. */
+.sw{position:relative;width:32px;height:32px;flex:none;padding:0;border-radius:7px;cursor:pointer;
+  border:2px solid rgba(255,255,255,.28);background:var(--c);box-sizing:border-box}
+.sw:hover{border-color:#fff}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent-strong)}
+.sw.on::after{content:'\2713';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:900;color:var(--tick,#fff);text-shadow:0 0 3px rgba(0,0,0,.6)}
+.sw.own{width:auto;padding:0 10px;font:inherit;font-size:12.5px;color:var(--text);
+  background:repeating-linear-gradient(45deg,#2a3a52 0 6px,#1d2a3e 6px 12px)}
+.sw.own.on::after{content:none}
+.sw.kit{width:auto;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink,#fff)}
+.sw.kit.on::after{content:none}
+.sw.more{width:auto;padding:0 10px;font:inherit;font-size:12.5px;color:var(--text);background:var(--surface-2)}
+.sw-pick{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13.5px;color:var(--muted)}
 .linkbtn{font:inherit;font-size:13.5px;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
 .check{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0 0}
@@ -173,18 +186,17 @@ button:disabled{opacity:.6;cursor:default}
     scorebar style, then try the graphics that appear during a match.</p>
     <div class="styles" id="styles"></div>
     <label>Scorebar colours <span class="opt">(optional — leave them on the style's own to keep its look)</span></label>
-    <div class="sbcol">
+    <div class="sbcol" role="group" aria-label="Bar colour">
       <span class="sbname">Bar</span>
-      <input type="color" id="scorebar_colour_pick" aria-label="Pick the bar colour">
+      <span class="sbsw" id="scorebar_colour_sw"></span>
+      <input type="color" class="sw-pick" id="scorebar_colour_pick" tabindex="-1" aria-hidden="true">
       <input type="text" id="scorebar_colour" maxlength="7" placeholder="Style's own" aria-label="Bar colour, #rrggbb">
-      <button type="button" class="linkbtn" data-own="scorebar_colour">Style's own</button>
-      <button type="button" class="linkbtn" id="scorebar_kit">Use our kit colour</button>
     </div>
-    <div class="sbcol">
+    <div class="sbcol" role="group" aria-label="Highlight colour">
       <span class="sbname">Highlight</span>
-      <input type="color" id="scorebar_highlight_pick" aria-label="Pick the highlight colour">
+      <span class="sbsw" id="scorebar_highlight_sw"></span>
+      <input type="color" class="sw-pick" id="scorebar_highlight_pick" tabindex="-1" aria-hidden="true">
       <input type="text" id="scorebar_highlight" maxlength="7" placeholder="Style's own" aria-label="Highlight colour, #rrggbb">
-      <button type="button" class="linkbtn" data-own="scorebar_highlight">Style's own</button>
     </div>
     <p class="hint" style="margin-top:6px">Over any style: the bar, and its highlight (the score, the
     striker's marker, the accents). The pop-ups and the player card follow, and the text is always
@@ -476,21 +488,79 @@ function sbColour(id) {
   if (/^[0-9a-f]{6}$/.test(v)) v = '#' + v;
   return /^#[0-9a-f]{6}$/.test(v) ? v : '';
 }
+// The ready-made colours: one click each, the one in use ticked. The club's kit colour
+// comes first; More colours opens the browser's own picker for anything else.
+var SB_SWATCHES = [['#111111', 'Black'], ['#ffffff', 'White'], ['#0b2545', 'Navy'], ['#1d4ed8', 'Royal blue'],
+  ['#38bdf8', 'Sky blue'], ['#0b6e4f', 'Green'], ['#14532d', 'Bottle green'], ['#7b1e2c', 'Maroon'],
+  ['#c8102e', 'Red'], ['#f97316', 'Orange'], ['#ffd23f', 'Gold'], ['#5b21b6', 'Purple'], ['#6b7280', 'Grey']];
+function sbLight(hex) {
+  var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * bl > 160;
+}
+function setSb(id, v) { $(id).value = v; syncSbPick(id); refreshPreview(); }
+function buildSbSwatches(id) {
+  var box = $(id + '_sw');
+  box.textContent = '';
+  var add = function (cls, label, value, text) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw ' + cls; b.title = label;
+    b.setAttribute('aria-label', label); b.setAttribute('data-v', value);
+    if (value) {
+      b.style.setProperty('--c', value);
+      b.style.setProperty('--tick', sbLight(value) ? '#111' : '#fff');
+      b.style.setProperty('--ink', sbLight(value) ? '#111' : '#fff');
+    }
+    if (text) b.textContent = text;
+    b.addEventListener('click', function () {
+      if (cls === 'more') { var p = $(id + '_pick'); if (p.showPicker) { try { p.showPicker(); return; } catch (e) {} } p.click(); return; }
+      setSb(id, cls === 'kit' ? currentColour().toLowerCase() : value);
+    });
+    box.appendChild(b);
+    return b;
+  };
+  add('own', "The style's own colour", '', "Style's own");
+  var kit = add('kit', 'Our kit colour', currentColour().toLowerCase(), 'Kit');
+  if (id === 'scorebar_colour') kit.id = 'scorebar_kit';
+  SB_SWATCHES.forEach(function (s) { add('', s[1], s[0]); });
+  add('more', 'More colours', '', 'More colours…');
+  markSb(id);
+}
+function markSb(id) {
+  var v = sbColour(id), kit = currentColour().toLowerCase(), done = false;
+  $(id + '_sw').querySelectorAll('.sw').forEach(function (b) {
+    var c = b.classList, on = false;
+    if (c.contains('own')) on = !v;
+    else if (c.contains('kit')) {
+      b.style.setProperty('--c', kit); b.setAttribute('data-v', kit);
+      b.style.setProperty('--ink', /^#[0-9a-f]{6}$/.test(kit) && sbLight(kit) ? '#111' : '#fff');
+      on = !!v && v === kit;
+    } else if (c.contains('more')) on = false;
+    else on = !!v && v === b.getAttribute('data-v') && v !== kit;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    if (c.contains('own')) b.textContent = (on ? '✓ ' : '') + "Style's own";
+    if (c.contains('kit')) b.textContent = (on ? '✓ ' : '') + 'Kit';
+    done = done || on;
+  });
+  // A colour from More colours (or typed) that isn't one of these: the More button shows it.
+  var more = $(id + '_sw').querySelector('.sw.more');
+  if (more) {
+    var other = !!v && !done;
+    more.classList.toggle('on', other);
+    more.style.background = other ? v : '';
+    more.style.color = other ? (sbLight(v) ? '#111' : '#fff') : '';
+  }
+}
 function syncSbPick(id) {
   var v = sbColour(id);
   if (v) $(id + '_pick').value = v;
-  $(id + '_pick').classList.toggle('own', !v);
+  if ($(id + '_sw').firstChild) markSb(id);
 }
 ['scorebar_colour', 'scorebar_highlight'].forEach(function (id) {
-  $(id + '_pick').addEventListener('input', function () { $(id).value = $(id + '_pick').value; syncSbPick(id); refreshPreview(); });
+  buildSbSwatches(id);
+  $(id + '_pick').addEventListener('input', function () { setSb(id, $(id + '_pick').value); });
   $(id).addEventListener('input', function () { syncSbPick(id); refreshPreview(); });
   syncSbPick(id);
-});
-document.querySelectorAll('[data-own]').forEach(function (b) {
-  b.addEventListener('click', function () { var id = b.getAttribute('data-own'); $(id).value = ''; syncSbPick(id); refreshPreview(); });
-});
-$('scorebar_kit').addEventListener('click', function () {
-  $('scorebar_colour').value = currentColour().toLowerCase(); syncSbPick('scorebar_colour'); refreshPreview();
 });
 
 // ── The stream preview ──
@@ -506,6 +576,7 @@ function refreshPreview() {
       '&abbrev=' + encodeURIComponent($('abbrev').value.trim() || abbrevFromName($('name').value)) +
       '&bar=' + encodeURIComponent(sbColour('scorebar_colour')) +
       '&hl=' + encodeURIComponent(sbColour('scorebar_highlight')) +
+      '&club=' + encodeURIComponent($('pc_id').value.replace(/[^0-9]/g, '')) +
       (graphic ? '&graphic=' + encodeURIComponent(graphic) : '');
     var src = '/overlay?' + q;
     if ($('preview').getAttribute('src') !== src) $('preview').setAttribute('src', src);
@@ -777,9 +848,10 @@ $('name').addEventListener('input', function () {
   refreshPreview();
 });
 $('abbrev').addEventListener('input', function () { abbrevTouched = true; refreshPreview(); });
-$('colour').addEventListener('input', refreshPreview);
+$('pc_id').addEventListener('input', refreshPreview);   // the preview shows the club's badge
+$('colour').addEventListener('input', function () { refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });
 $('colour').addEventListener('change', refreshPreview);
-$('colour_pick').addEventListener('input', function () { $('colour').value = $('colour_pick').value; refreshPreview(); });
+$('colour_pick').addEventListener('input', function () { $('colour').value = $('colour_pick').value; refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });
 window.addEventListener('resize', scalePreview);
 ['pc_key','anthropic_key','yt_key','club_password','discord_webhook'].forEach(function (k) {
   $(k).addEventListener('input', function () { if ($(k).value && clearing[k]) { clearing[k] = false; showSaved(); } });

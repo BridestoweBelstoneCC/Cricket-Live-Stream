@@ -137,7 +137,7 @@ problem + what to do + pause) or print and `console.Pause()`.
   started. Don't "fix" that by letting preview mode poll — an operator leaving the panel
   open mid-match would eat the overlay's events and commands. internal/server/js_test.go
   guards both short-circuits. It takes one `/state` read for the club's real colours and
-  nothing else, ever.
+  nothing else, ever (but pictures: the club's badge, `club=` from the setup page).
 - **OBS loads the overlay ONCE, and match day opens OBS before the server.** A browser
   source whose first load finds nothing listening shows an error page and never retries,
   so on a fresh start the scorebar was missing and nothing reached the ball DB, scorecard
@@ -334,6 +334,17 @@ problem + what to do + pause) or print and `console.Pause()`.
   off its charger, so the warning names the charger first. A real temperature needs admin
   rights on Windows (the ACPI thermal zone), so it isn't used. `{"available": false}` on
   Linux.
+- **Club badges are cut out as they're served** (`/logo/<id>?cut=1`, `logobg.Badge`:
+  plain background removed, trimmed to its edges, 400px at most, cached by mtime; the
+  setup server serves the same for its preview). The overlay's `badgeLooks()` reads the
+  picture itself on a canvas: `cut` (over 4% see-through: drawn big, no circle), `ink`
+  (dark: a light edge), `mono` (nearly all dark: faint copies inverted), `small`/`wide`
+  (shown at its own size / given width, never as the big faint copies). Thresholds were
+  measured on ten real club badges. Every other picture of a badge is a `.club-mark`
+  (`data-side` bat/bowl/us/them, `data-big` for the large ones) that `syncClubMarks()`
+  copies from the bar's two; a badge that isn't cut out gets none of them. The faded team
+  blocks use `--bat-a70` etc. from `applyColours`: OBS's older browser has no
+  `color-mix()`. Never commit the `logos/` folder (real clubs' badges; git-ignored).
 - **No hardcoded club identity in defaults.** `DefaultState()`, `config.example.ini`, and
   `match_state.example.json` must stay club-agnostic (e.g. `"Home CC"`, blank `ground_filter`/
   `home_club_id`) — this project is used by clubs other than the original maintainer's.
