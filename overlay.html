@@ -1860,6 +1860,12 @@ body.style-tv #home-badge.cut { height: 70px; max-width: 110px; margin: 0 auto -
   filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
 body.style-tv #home-badge.cut.ink { filter: drop-shadow(0 0 1px rgba(255,255,255,0.95)) drop-shadow(0 0 4px rgba(255,255,255,0.7)); }
 body.style-tv #seg-batting-team.badge-cut { min-width: 200px; }
+/* A tiny badge (under 64px: blurry blown up) is drawn no bigger than it is; a wordmark
+   (over 2.2 times as wide as tall) gets more width instead of shrinking to a sliver.
+   Neither is used for the big faint copies (syncClubMarks). */
+body .team-badge.cut.small, body.style-tv #home-badge.cut.small { height: auto; max-height: 56px; }
+body .team-badge.cut.wide { height: auto; max-height: 44px; max-width: 150px; }
+body.style-tv #home-badge.cut.wide { height: auto; max-height: 56px; max-width: 170px; margin-bottom: -30px; }
 
 /* The styles with one bar behind everything (TV, Modern, Neon, Scoreboard): the team
    blocks fade into the bar instead of standing out as boxes, stopping 3px short of the
@@ -1897,9 +1903,9 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 .fx-badge { position: absolute; right: -24px; top: 50%; height: 170%; transform: translateY(-50%); opacity: 0.2; pointer-events: none; }
 #player-card, #player-card-right { overflow: hidden; }
 .pc-badge { position: absolute; right: -28px; top: 50%; height: 175%; transform: translateY(-50%); opacity: 0.13; pointer-events: none; }
-.ms-badge { height: 64px; align-self: center; margin: 0 -6px 0 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
-.fow-badge { height: 46px; align-self: center; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
-.sc-badge { height: 40px; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+.ms-badge { height: 64px; max-width: 160px; object-fit: contain; align-self: center; margin: 0 -6px 0 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+.fow-badge { height: 46px; max-width: 140px; object-fit: contain; align-self: center; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+.sc-badge { height: 40px; max-width: 140px; object-fit: contain; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
 .sc-header #sc-total { margin-left: auto; }
 .ms-badge.ink, .fow-badge.ink, .sc-badge.ink, .h2h-badges img.ink {
   filter: drop-shadow(0 0 1px rgba(255,255,255,0.95)) drop-shadow(0 0 3px rgba(255,255,255,0.7)); }
@@ -1916,7 +1922,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
   <span id="dls-diff"></span>
 </div>
 <div id="scorebar">
-  <div id="sb-marks" aria-hidden="true"><img class="sb-mark club-mark" data-side="bat" alt="" style="display:none"><img class="sb-mark club-mark" data-side="bowl" alt="" style="display:none"></div>
+  <div id="sb-marks" aria-hidden="true"><img class="sb-mark club-mark" data-side="bat" data-big="1" alt="" style="display:none"><img class="sb-mark club-mark" data-side="bowl" data-big="1" alt="" style="display:none"></div>
   <div class="seg" id="seg-batting-team"><img id="home-badge" class="team-badge" style="display:none"><span id="batting-team-name">—</span></div>
   <div class="seg seg-light" id="seg-score"><span id="score-total">0-0</span></div>
   <div class="seg seg-light" id="seg-innings"><span id="innings-badge">P1</span></div>
@@ -2074,7 +2080,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 <div class="graphic-panel" id="h2h-panel">
   <div class="over-accent" id="h2h-accent"></div>
   <div class="pc-label" id="h2h-label">Head to Head</div>
-  <div class="h2h-badges" id="h2h-badges" style="display:none"><img class="club-mark" data-side="us" alt="" style="display:none"><b>v</b><img class="club-mark" data-side="them" alt="" style="display:none"></div>
+  <div class="h2h-badges" id="h2h-badges" style="display:none"><img class="club-mark" data-side="us" data-big="1" alt="" style="display:none"><b>v</b><img class="club-mark" data-side="them" data-big="1" alt="" style="display:none"></div>
   <div class="pc-name" id="h2h-title" style="font-size:26px;">Last time we met</div>
   <div class="pc-stats" style="margin-top:12px;">
     <div class="pc-stat"><span class="pc-stat-val" id="h2h-won">0</span><span class="pc-stat-key" id="h2h-won-key">Won</span></div>
@@ -2140,7 +2146,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 <div id="player-card" class="graphic-panel">
   <div class="pc-accent" id="pc-accent"></div>
   <img id="pc-headshot" class="pc-headshot" style="display:none" onerror="this.style.display='none'">
-  <img class="pc-badge club-mark" data-side="bat" alt="" style="display:none">
+  <img class="pc-badge club-mark" data-side="bat" data-big="1" alt="" style="display:none">
   <div class="pc-body">
     <div class="pc-label" id="pc-label">New Batter</div>
     <div class="pc-name" id="pc-name">—</div>
@@ -2171,7 +2177,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 <div id="player-card-right" class="graphic-panel">
   <div class="pc-accent" id="pc-accent-right"></div>
   <img id="pc-headshot-right" class="pc-headshot" style="display:none" onerror="this.style.display='none'">
-  <img class="pc-badge club-mark" data-side="bat" alt="" style="display:none">
+  <img class="pc-badge club-mark" data-side="bat" data-big="1" alt="" style="display:none">
   <div class="pc-body">
     <div class="pc-label" id="pc-label-right">New Batter</div>
     <div class="pc-name" id="pc-name-right">—</div>
@@ -2405,7 +2411,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
     <div class="fx-tile"><span id="flash-num">4</span></div>
     <div class="fx-copy"><span id="flash-team"></span><span id="flash-word"></span></div>
     <i class="fx-shine"></i>
-    <img class="fx-badge club-mark" data-side="bat" alt="" style="display:none">
+    <img class="fx-badge club-mark" data-side="bat" data-big="1" alt="" style="display:none">
   </div>
   <i class="fx-rope"></i>
 </div>
@@ -4440,7 +4446,9 @@ var _clubBadges = {}, _badgeHomeId = '';
 // Read from the picture itself, so a badge uploaded already transparent counts too.
 // Anything that can't be read is treated as today's: the circle.
 function badgeLooks(img) {
-  var out = {cut: false, ink: false, mono: false};
+  var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+  var out = {cut: false, ink: false, mono: false,
+             small: Math.max(w, h) < 64, wide: h > 0 && w / h > 2.2};
   try {
     var n = 40, c = document.createElement('canvas');
     c.width = n; c.height = n;
@@ -4475,7 +4483,7 @@ function syncClubMarks() {
   var anyH2H = false;
   document.querySelectorAll('.club-mark').forEach(function (m) {
     var b = sides[m.getAttribute('data-side')];
-    var on = !!(b && b.cut);
+    var on = !!(b && b.cut && (b.big || m.getAttribute('data-big') !== '1'));
     if (on && m.getAttribute('src') !== b.src) m.src = b.src;
     m.classList.toggle('ink', on && b.ink);
     m.classList.toggle('mono', on && b.mono);
@@ -4504,9 +4512,12 @@ function updateBadges(homeId, awayId, battingTeam, homeTeamName) {
       var look = badgeLooks(img);
       img.classList.toggle('cut', look.cut);
       img.classList.toggle('ink', look.ink);
+      img.classList.toggle('small', look.small);
+      img.classList.toggle('wide', look.wide);
       if (img.parentNode) img.parentNode.classList.toggle('badge-cut', look.cut);
       img.style.display = "";
-      _clubBadges[imgId] = {id: clubId, src: url, cut: look.cut, ink: look.ink, mono: look.mono};
+      _clubBadges[imgId] = {id: clubId, src: url, cut: look.cut, ink: look.ink, mono: look.mono,
+                            big: !look.small && !look.wide};
       syncClubMarks();
     };
     img.onerror = function() {
@@ -5387,7 +5398,8 @@ function startPreview(styleOverride, sizeOverride, barOverride, hlOverride) {
   });
   MAX_OVERS = 20;
   var demo = {
-    battingTeamName: 'Rival CC', bowlingTeamName: homeName,
+    // The club bats: its badge gets the big place, and the four and six are its own.
+    battingTeamName: homeName, bowlingTeamName: 'Rival CC',
     home_abbrev: homeAbbrev, away_abbrev: 'RIV',
     innings: 2, score: 137, wickets: 4, overs: 15.3,
     batter1: { name: 'J Hatton',   runs: 48, balls: 31, onStrike: true },
@@ -5398,8 +5410,15 @@ function startPreview(styleOverride, sizeOverride, barOverride, hlOverride) {
     last_ball: '1 4 . 6 W 2', lastWicketType: '',
     card: { batters: [], bowlers: [] },
   };
-  try { applyColours(cfg.home_colour, cfg.away_colour, false); } catch(e) {}
+  try { applyColours(cfg.home_colour, cfg.away_colour, true); } catch(e) {}
   try { renderScorebar(demo, cfg.home_team, cfg.away_team); } catch(e) { console.warn(e); }
+  // The club's own badge, cut out as the stream will show it: by the PlayCricket ID the
+  // page is being given (club=), else the saved one, else the name. A picture, not a
+  // request with any effect: the preview still never polls.
+  try {
+    var clubId = (_params.get('club') || '').replace(/[^0-9]/g, '') || String(cfg.home_club_id || '');
+    updateBadges(clubId || (homeName !== 'Home CC' ? homeName : ''), '', homeName, homeName);
+  } catch(e) { console.warn('preview badge:', e); }
   // The ball ticker is filled by processPCSData on a normal poll; in preview there's only
   // ever one frame, so paint it directly from the same parser the live path uses.
   try {

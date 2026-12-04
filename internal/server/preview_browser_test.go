@@ -139,13 +139,14 @@ func TestPreviewShowsTheClubAsBeingEdited(t *testing.T) {
 		"abbrev": {"tbury"}, "colour": {"#aa0011"}}
 	dom, reqs := renderInBrowser(t, "/overlay?"+q.Encode(), 3*time.Second)
 	checkPreviewRequests(t, reqs)
-	if !strings.Contains(dom, `id="bowling-team-name">TBURY`) {
+	// The club bats in the preview, so its badge gets the big place.
+	if !strings.Contains(dom, `id="batting-team-name">TBURY`) {
 		t.Error("the abbreviation being typed isn't on the scorebar")
 	}
 	if !strings.Contains(dom, `class="style-modern`) && !strings.Contains(dom, "style-modern") {
 		t.Error("style not applied")
 	}
-	if !strings.Contains(dom, `id="seg-bowling-team" style="background: rgb(170, 0, 17);"`) {
+	if !strings.Contains(dom, `id="seg-batting-team" style="background: rgb(170, 0, 17);"`) {
 		t.Error("the colour being picked isn't used")
 	}
 }
@@ -170,5 +171,16 @@ func TestPreviewDemoGraphicsMakeNoRequests(t *testing.T) {
 				t.Errorf("%s: %q not on the page", g, want)
 			}
 		})
+	}
+}
+
+// The setup page sends the club's PlayCricket ID being typed (club=): the preview asks
+// for that badge's cut-out copy, and still nothing but pictures and the one /state.
+func TestPreviewAsksForTheClubsBadge(t *testing.T) {
+	q := url.Values{"preview": {"1"}, "style": {"tv"}, "name": {"Testbury CC"}, "club": {"4321"}}
+	dom, reqs := renderInBrowser(t, "/overlay?"+q.Encode(), 3*time.Second)
+	checkPreviewRequests(t, reqs)
+	if !strings.Contains(dom, `src="/logo/4321?cut=1"`) {
+		t.Error("the preview didn't ask for the club's badge")
 	}
 }

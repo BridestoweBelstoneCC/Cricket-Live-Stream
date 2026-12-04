@@ -166,7 +166,14 @@ func (c *ctx) libraryUpload() {
 		c.json(M{"ok": false, "error": capitalise(err.Error())}, 400)
 		return
 	}
-	c.json(M{"ok": true, "file": file})
+	out := M{"ok": true, "file": file}
+	if c.q("kind") == "badges" {
+		// Saved either way: this is only how it'll look (logobg.BadgeAdvice).
+		if a := logobg.BadgeAdvice(data); a != "" {
+			out["advice"] = a
+		}
+	}
+	c.json(out)
 }
 
 func capitalise(s string) string {

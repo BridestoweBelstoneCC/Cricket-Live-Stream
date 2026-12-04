@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -396,6 +399,47 @@ func TestSetupPicksScorebarColours(t *testing.T) {
 		"'&hl=' + encodeURIComponent(sbColour('scorebar_highlight'))"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("setup.html is missing %q", want)
+		}
+	}
+}
+
+// The preview's club badge: the cut-out copy from the logos folder, by PlayCricket ID
+// only, so a path in the address reaches nothing else.
+func TestPreviewServesClubBadge(t *testing.T) {
+	dir := appDir(t)
+	os.MkdirAll(filepath.Join(dir, "logos"), 0o755)
+	im := image.NewNRGBA(image.Rect(0, 0, 100, 100))
+	for y := 0; y < 100; y++ {
+		for x := 0; x < 100; x++ {
+			c := color.NRGBA{255, 255, 255, 255}
+			if x > 30 && x < 70 && y > 30 && y < 70 {
+				c = color.NRGBA{20, 40, 100, 255}
+			}
+			im.Set(x, y, c)
+		}
+	}
+	var buf bytes.Buffer
+	png.Encode(&buf, im)
+	os.WriteFile(filepath.Join(dir, "logos", "4321.png"), buf.Bytes(), 0o644)
+	os.WriteFile(filepath.Join(dir, "config.ini"), []byte("[Club]\nname = Test CC\n"), 0o600)
+	h, _ := Handler()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/logo/4321?cut=1", nil))
+	if rec.Code != 200 {
+		t.Fatalf("badge: %d", rec.Code)
+	}
+	got, err := png.Decode(rec.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Bounds().Dx() > 50 {
+		t.Errorf("not cut out and trimmed: %v", got.Bounds())
+	}
+	for _, bad := range []string{"/logo/..%2Fconfig.ini", "/logo/4321.png", "/logo/", "/logo/abc"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("GET", bad, nil))
+		if rec.Code != 404 {
+			t.Errorf("%s: %d, want 404", bad, rec.Code)
 		}
 	}
 }

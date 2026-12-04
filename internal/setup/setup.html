@@ -576,6 +576,7 @@ function refreshPreview() {
       '&abbrev=' + encodeURIComponent($('abbrev').value.trim() || abbrevFromName($('name').value)) +
       '&bar=' + encodeURIComponent(sbColour('scorebar_colour')) +
       '&hl=' + encodeURIComponent(sbColour('scorebar_highlight')) +
+      '&club=' + encodeURIComponent($('pc_id').value.replace(/[^0-9]/g, '')) +
       (graphic ? '&graphic=' + encodeURIComponent(graphic) : '');
     var src = '/overlay?' + q;
     if ($('preview').getAttribute('src') !== src) $('preview').setAttribute('src', src);
@@ -847,6 +848,7 @@ $('name').addEventListener('input', function () {
   refreshPreview();
 });
 $('abbrev').addEventListener('input', function () { abbrevTouched = true; refreshPreview(); });
+$('pc_id').addEventListener('input', refreshPreview);   // the preview shows the club's badge
 $('colour').addEventListener('input', function () { refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });
 $('colour').addEventListener('change', refreshPreview);
 $('colour_pick').addEventListener('input', function () { $('colour').value = $('colour_pick').value; refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });

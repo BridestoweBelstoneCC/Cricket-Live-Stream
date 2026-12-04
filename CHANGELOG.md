@@ -9,6 +9,8 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 - Club badges are cut out of their background and trimmed (the server does it, the file is never changed), then shown bigger with no circle behind them; TV's batting badge fills its block. A badge that can't be cut out keeps the circle, and a dark one (a black wordmark) gets a light edge so it shows on a dark bar.
 - TV, Modern, Neon and Scoreboard: the team blocks fade into the bar instead of standing out as boxes, and both sides' badges sit big and faint in the middle of the bar.
 - The batting side's badge also appears on the four and six, the player cards, the fifty, the wicket and the scorecard, and both badges face each other on head to head.
+- The Settings preview shows the club's own badge (from the PlayCricket club ID being typed), and the club bats in it, so the badge gets the big place.
+- Awkward badges: a tiny one is shown no bigger than it is, a wide wordmark gets more width, neither is used for the big faint copies, and every badge is sent to OBS at 400 pixels at most. Uploading a badge in the Pictures tab now says when it won't look its best (too small, a wordmark, a background that can't be cut out, a heavily squeezed JPEG).
 - **Ready-made scorebar colours in Settings.** Each colour now has a row of one-click
   swatches (your kit colour first, then black, white, navy, greens, maroon, red, gold and
   more), and the one in use wears a tick. **More colours…** opens the full picker for

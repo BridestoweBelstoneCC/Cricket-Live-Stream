@@ -1504,8 +1504,9 @@ async function addBadge(input, id) {
   if (!file) return;
   picMsg('badges', 'Uploading…');
   try {
-    await uploadPicture('badges', file, id);
-    picMsg('badges', 'Badge saved for ' + (/^\d+$/.test(id) ? 'club ' + id : id) + ' — on the scorebar straight away.');
+    var up = await uploadPicture('badges', file, id);
+    picMsg('badges', 'Badge saved for ' + (/^\d+$/.test(id) ? 'club ' + id : id) + ' — on the scorebar straight away.' +
+      (up.advice ? ' One thing: ' + up.advice : ''));
   } catch (e) { picMsg('badges', e.message, true); }
   loadPictures('badges');
   refreshBadgeStatus();

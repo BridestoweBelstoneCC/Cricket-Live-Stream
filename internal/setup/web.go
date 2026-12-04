@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -23,6 +24,7 @@ import (
 	"cricketstream/internal/bridge"
 	"cricketstream/internal/browser"
 	"cricketstream/internal/ini"
+	"cricketstream/internal/logobg"
 	"cricketstream/internal/port"
 )
 
@@ -187,6 +189,28 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, map[string]any{"home_team": "Home CC", "away_team": "Opposition CC",
 			"home_colour": colour, "away_colour": "#7b2d2d", "demo_mode": true}, 200)
+	// The preview's club badge, cut out as the stream shows it (logobg.Badge). By the
+	// PlayCricket ID only: digits, so nothing but a file in the logos folder is reachable.
+	case r.Method == "GET" && strings.HasPrefix(r.URL.Path, "/logo/"):
+		id := strings.Trim(r.URL.Path[len("/logo/"):], "/")
+		if id == "" || strings.Trim(id, "0123456789") != "" || len(id) > 12 {
+			http.NotFound(w, r)
+			return
+		}
+		for _, ext := range []string{".png", ".webp", ".jpg", ".jpeg"} {
+			p := filepath.Join(logosFolder(), id+ext)
+			if _, err := os.Stat(p); err != nil {
+				continue
+			}
+			if cut := logobg.Badge(p); cut != nil {
+				w.Header().Set("Content-Type", "image/png")
+				w.Write(cut)
+				return
+			}
+			http.ServeFile(w, r, p)
+			return
+		}
+		http.NotFound(w, r)
 	case r.Method == "GET" && r.URL.Path == "/favicon.ico":
 		if b, err := assets.Read("brand/favicon-64.png"); err == nil {
 			w.Header().Set("Content-Type", "image/png")
@@ -197,6 +221,22 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// logosFolder is where club badges are kept: config.ini's [Scoring] logos_folder, else
+// "logos" beside the app (as the server reads it).
+func logosFolder() string {
+	if f, err := ini.Load(ConfigFile()); err == nil {
+		if l := strings.TrimSpace(f.Get("Scoring", "logos_folder", "")); l != "" {
+			if l == "~" || strings.HasPrefix(l, "~/") || strings.HasPrefix(l, `~\`) {
+				if home, err := os.UserHomeDir(); err == nil {
+					l = filepath.Join(home, l[1:])
+				}
+			}
+			return l
+		}
+	}
+	return filepath.Join(assets.Dir(), "logos")
 }
 
 // Page is the setup page itself. The running server also serves it at /settings, where
