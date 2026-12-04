@@ -3124,6 +3124,11 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.20', items: [
+    {text: 'Club badges are cut out of their background and shown bigger, with no circle. In TV, Modern, Neon and Scoreboard the team blocks blend into the bar, with both badges big and faint behind it. The badge is on the four, six, player cards, fifty, wicket, scorecard and head to head too.'},
+    {text: 'Uploading a badge in Pictures now says if it won’t look its best: too small, a name rather than a crest, a background it can’t cut out.', tab: 'pictures'},
+    {text: 'Settings has ready-made scorebar colours, with a tick on the one in use, and shows your badge in its preview. The four and six follow the scorebar colours.', tab: 'graphics', field: 'scorebar_colours'},
+  ]},
   {version: '3.0.0-beta.19', items: [
     {text: 'The scorebar colours have moved to Settings on the laptop, beside the full-size preview. The panel shows the colours saved.', tab: 'graphics', field: 'scorebar_colours'},
     {text: 'Full screen on the setup page’s preview now has a way back out: a button, Esc, or a double-click.'},
