@@ -366,3 +366,36 @@ func TestPreviewFullScreenHasAWayOut(t *testing.T) {
 		}
 	}
 }
+
+// The scorebar's colours are chosen on this page: tidied, checked, written to config.ini
+// ("" for the style's own) and offered again next time.
+func TestSetupPicksScorebarColours(t *testing.T) {
+	v := Values{Name: "Home CC", PCID: "1", ScorebarColour: " 0B6E4F ", ScorebarHighlight: ""}
+	v.Normalise()
+	if v.ScorebarColour != "#0b6e4f" || v.ScorebarHighlight != "" {
+		t.Fatalf("normalised to %q, %q", v.ScorebarColour, v.ScorebarHighlight)
+	}
+	if p := v.Problems(); len(p) != 0 {
+		t.Fatalf("problems with good colours: %v", p)
+	}
+	f := v.Config()
+	if got, ok := f.Lookup("Graphics", "scorebar_colour"); !ok || got != "#0b6e4f" {
+		t.Errorf("scorebar_colour = %q (%v)", got, ok)
+	}
+	if got, ok := f.Lookup("Graphics", "scorebar_highlight"); !ok || got != "" {
+		t.Errorf("scorebar_highlight must be written empty for the style's own: %q (%v)", got, ok)
+	}
+	bad := Values{Name: "Home CC", PCID: "1", ScorebarHighlight: "red"}
+	bad.Normalise()
+	if p := bad.Problems(); len(p) != 1 || !strings.Contains(p[0], "highlight") {
+		t.Errorf("a highlight of \"red\" should be refused: %v", p)
+	}
+	page := string(pageHTML)
+	for _, want := range []string{`id="scorebar_colour"`, `id="scorebar_highlight"`, `id="scorebar_colour_pick"`,
+		`id="scorebar_kit"`, "'scorebar_colour','scorebar_highlight'];", "'&bar=' + encodeURIComponent(sbColour('scorebar_colour'))",
+		"'&hl=' + encodeURIComponent(sbColour('scorebar_highlight'))"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("setup.html is missing %q", want)
+		}
+	}
+}

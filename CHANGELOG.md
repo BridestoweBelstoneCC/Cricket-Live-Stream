@@ -6,6 +6,11 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **The scorebar colours have moved to Settings** (the setup page in CricketStream's
+  window), under the styles, beside its full-size preview. They're saved in `config.ini`
+  (`[Graphics] scorebar_colour`, `scorebar_highlight`) and read at the start of each match
+  day. The control panel shows the colours saved, in its preview. A colour already picked in
+  the panel is kept until Settings is next saved.
 - **Full screen on the setup page's preview has a way back out.** In the app's window there's
   no browser bar saying "press Esc", and Esc did nothing, so the only way out was to close
   the app. Now there's an **Exit full screen** button, and Esc and a double-click work too.

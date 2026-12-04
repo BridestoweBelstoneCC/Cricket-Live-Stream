@@ -104,8 +104,10 @@ func existingValues() (Values, bool) {
 	v := Values{Role: Role(), Name: f.Get("Club", "name", ""), Abbrev: f.Get("Club", "abbreviation", ""),
 		Colour: f.Get("Club", "home_colour", ""), Motto: f.Get("Club", "motto", ""),
 		PCID: f.Get("Club", "playcricket_id", ""), PCSFolder: f.Get("Scoring", "pcs_output_folder", ""),
-		ScorebarStyle: f.Get("Graphics", "scorebar_style", ""), ReplayFolder: f.Get("OBS", "replay_folder", ""),
-		YTTitle: f.Get("Stream", "youtube_title", ""), MaxOvers: f.Get("Stream", "max_overs", ""),
+		ScorebarStyle:  f.Get("Graphics", "scorebar_style", ""),
+		ScorebarColour: f.Get("Graphics", "scorebar_colour", ""), ScorebarHighlight: f.Get("Graphics", "scorebar_highlight", ""),
+		ReplayFolder: f.Get("OBS", "replay_folder", ""),
+		YTTitle:      f.Get("Stream", "youtube_title", ""), MaxOvers: f.Get("Stream", "max_overs", ""),
 		AllowRemote: f.Get("Network", "bind_host", "127.0.0.1") == "0.0.0.0"}
 	return v, true
 }

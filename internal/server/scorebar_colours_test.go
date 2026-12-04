@@ -108,11 +108,15 @@ func TestEveryStyleHasItsOwnColours(t *testing.T) {
 	contains(t, extractFunction(t, overlay, "startPreview"), "applyScorebarColours(styleOverride, barOverride, hlOverride)")
 }
 
-func TestPanelPicksScorebarColours(t *testing.T) {
+// The colours are picked in Settings on the laptop (internal/setup); the panel only shows
+// what's saved, and never posts them back.
+func TestPanelShowsSavedScorebarColours(t *testing.T) {
 	panel := page(t, "control.html")
-	contains(t, panel, `id="scorebar_colour"`, `id="scorebar_highlight"`, `id="scorebar_colour_pick"`, `id="scorebar_highlight_pick"`,
-		"'scorebar_colour','scorebar_highlight'];")
-	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&bar='", "'&hl='")
+	contains(t, panel, `id="scorebar_colours"`, "'scorebar_style','scorebar_size'];", "showScorebarColours(s);")
+	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&bar=' + encodeURIComponent(_sbSaved.bar)", "'&hl=' + encodeURIComponent(_sbSaved.hl)")
+	if strings.Contains(panel, `id="scorebar_colour"`) {
+		t.Error("the panel has a scorebar colour input again: they're set in Settings")
+	}
 	for _, k := range []string{"scorebar_colour", "scorebar_highlight"} {
 		if v, ok := DefaultState()[k]; !ok || v != "" {
 			t.Errorf("%s must default to \"\" (the style's own), got %v", k, v)

@@ -66,6 +66,14 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .chip{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--border);border-radius:999px;
   padding:6px 12px;background:var(--surface-2);color:var(--text);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent)}
+/* The scorebar's own colours: the text box holds the setting ("" = the style's own); the
+   picker beside it only fills it in, and is dimmed while it's the style's own. */
+.sbcol{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sbcol .sbname{width:78px;font-size:14px;color:var(--muted)}
+.sbcol input[type=color]{flex:0 0 46px;width:46px;height:40px;padding:2px;border-radius:8px}
+.sbcol input[type=color].own{opacity:.35}
+.sbcol input[type=text]{width:120px;flex:none}
+.sbcol .linkbtn{white-space:nowrap}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13.5px;color:var(--muted)}
 .linkbtn{font:inherit;font-size:13.5px;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
 .check{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0 0}
@@ -164,6 +172,23 @@ button:disabled{opacity:.6;cursor:default}
     <p class="hint">This is what viewers will see — your name and colours, as you type. Pick a
     scorebar style, then try the graphics that appear during a match.</p>
     <div class="styles" id="styles"></div>
+    <label>Scorebar colours <span class="opt">(optional — leave them on the style's own to keep its look)</span></label>
+    <div class="sbcol">
+      <span class="sbname">Bar</span>
+      <input type="color" id="scorebar_colour_pick" aria-label="Pick the bar colour">
+      <input type="text" id="scorebar_colour" maxlength="7" placeholder="Style's own" aria-label="Bar colour, #rrggbb">
+      <button type="button" class="linkbtn" data-own="scorebar_colour">Style's own</button>
+      <button type="button" class="linkbtn" id="scorebar_kit">Use our kit colour</button>
+    </div>
+    <div class="sbcol">
+      <span class="sbname">Highlight</span>
+      <input type="color" id="scorebar_highlight_pick" aria-label="Pick the highlight colour">
+      <input type="text" id="scorebar_highlight" maxlength="7" placeholder="Style's own" aria-label="Highlight colour, #rrggbb">
+      <button type="button" class="linkbtn" data-own="scorebar_highlight">Style's own</button>
+    </div>
+    <p class="hint" style="margin-top:6px">Over any style: the bar, and its highlight (the score, the
+    striker's marker, the accents). The pop-ups and the player card follow, and the text is always
+    kept readable, whatever you pick.</p>
     <div class="stage" id="stage">
       <svg class="ground" id="ground" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -362,7 +387,8 @@ var graphic = '';           // the demo graphic showing in the preview
 function $(id) { return document.getElementById(id); }
 function role() { return document.querySelector('input[name=role]:checked').value; }
 var FIELDS = ['name','abbrev','colour','motto','pc_id','pc_key','pcs_folder','replay_folder',
-              'yt_title','max_overs','yt_key','anthropic_key','club_password','discord_webhook'];
+              'yt_title','max_overs','yt_key','anthropic_key','club_password','discord_webhook',
+              'scorebar_colour','scorebar_highlight'];
 
 // In CricketStream's window the page carries the window's key, which saving needs.
 function appKey() {
@@ -444,6 +470,29 @@ function currentColour() {
   return c;
 }
 
+// ── The scorebar's colours ──
+function sbColour(id) {
+  var v = ($(id).value || '').trim().toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(v)) v = '#' + v;
+  return /^#[0-9a-f]{6}$/.test(v) ? v : '';
+}
+function syncSbPick(id) {
+  var v = sbColour(id);
+  if (v) $(id + '_pick').value = v;
+  $(id + '_pick').classList.toggle('own', !v);
+}
+['scorebar_colour', 'scorebar_highlight'].forEach(function (id) {
+  $(id + '_pick').addEventListener('input', function () { $(id).value = $(id + '_pick').value; syncSbPick(id); refreshPreview(); });
+  $(id).addEventListener('input', function () { syncSbPick(id); refreshPreview(); });
+  syncSbPick(id);
+});
+document.querySelectorAll('[data-own]').forEach(function (b) {
+  b.addEventListener('click', function () { var id = b.getAttribute('data-own'); $(id).value = ''; syncSbPick(id); refreshPreview(); });
+});
+$('scorebar_kit').addEventListener('click', function () {
+  $('scorebar_colour').value = currentColour().toLowerCase(); syncSbPick('scorebar_colour'); refreshPreview();
+});
+
 // ── The stream preview ──
 var previewTimer = null;
 function refreshPreview() {
@@ -455,6 +504,8 @@ function refreshPreview() {
       '&colour=' + encodeURIComponent(c) +
       '&name=' + encodeURIComponent($('name').value.trim()) +
       '&abbrev=' + encodeURIComponent($('abbrev').value.trim() || abbrevFromName($('name').value)) +
+      '&bar=' + encodeURIComponent(sbColour('scorebar_colour')) +
+      '&hl=' + encodeURIComponent(sbColour('scorebar_highlight')) +
       (graphic ? '&graphic=' + encodeURIComponent(graphic) : '');
     var src = '/overlay?' + q;
     if ($('preview').getAttribute('src') !== src) $('preview').setAttribute('src', src);
@@ -622,9 +673,11 @@ function load() {
       var e = d.existing;
       var r = document.querySelector('input[name=role][value="' + e.role + '"]');
       if (r) r.checked = true;
-      ['name','abbrev','colour','motto','pc_id','pcs_folder','replay_folder','yt_title','max_overs'].forEach(function (k) {
+      ['name','abbrev','colour','motto','pc_id','pcs_folder','replay_folder','yt_title','max_overs',
+       'scorebar_colour','scorebar_highlight'].forEach(function (k) {
         if (e[k]) $(k).value = e[k];
       });
+      syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight');
       abbrevTouched = !!e.abbrev;
       $('allow_remote').checked = !!e.allow_remote;
       if (e.scorebar_style) {
