@@ -18,6 +18,7 @@
 //	go run ./scripts/renderscorebar modern impact    # just these
 //	go run ./scripts/renderscorebar -out-dir /tmp    # somewhere else
 //	go run ./scripts/renderscorebar -panels          # the pop-up panels too, full frame
+//	go run ./scripts/renderscorebar -size large      # at another scorebar_size
 //
 // Needs Chrome or Edge installed; no running server.
 package main
@@ -39,6 +40,13 @@ import (
 )
 
 var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block"}
+
+// sizes are scorebar_size's values and how much each scales the 72px bar (overlay.html's
+// body.size-* blocks).
+var sizes = map[string]float64{"small": 0.85, "medium": 1, "large": 1.1}
+
+// size is the -size flag: the scorebar_size every shot is rendered at.
+var size = "medium"
 
 var browsers = []string{
 	`C:\Program Files\Google\Chrome\Application\chrome.exe`,
@@ -71,7 +79,7 @@ func state(style string) map[string]any {
 		"home_team": "Home CC", "away_team": "Rival CC",
 		"home_abbrev": "HOME", "away_abbrev": "RIV",
 		"home_colour": "#1a3a5c", "away_colour": "#7b2d2d",
-		"max_overs": 20, "scorebar_style": style,
+		"max_overs": 20, "scorebar_style": style, "scorebar_size": size,
 		"home_club_id": "", "away_club_id": "",
 		"sponsor_name": "", "sponsor_id": "", "anthropic_key_set": false,
 		"camera2_configured": false, "drinks_over": 0, "replay_enabled": false,
@@ -194,7 +202,7 @@ func renderShot(style, shot, outPNG, browser string) bool {
 	if wd, err := os.Getwd(); err == nil {
 		html = strings.ReplaceAll(html, "url('/fonts/", "url('file:///"+filepath.ToSlash(wd)+"/fonts/")
 	}
-	tmp := filepath.Join(os.TempDir(), "_scorebar_render_"+style+shot+".html")
+	tmp := filepath.Join(os.TempDir(), "_scorebar_render_"+style+shot+size+".html")
 	if err := os.WriteFile(tmp, []byte(html), 0o644); err != nil {
 		fmt.Printf("  ✗  %v\n", err)
 		return false
@@ -212,7 +220,7 @@ func renderShot(style, shot, outPNG, browser string) bool {
 	return err == nil
 }
 
-// cropToBar keeps the bottom 72px: the bar itself.
+// cropToBar keeps the bottom of the frame the bar takes up at this size: the bar itself.
 func cropToBar(path string) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -224,8 +232,9 @@ func cropToBar(path string) error {
 		return err
 	}
 	b := im.Bounds()
-	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), 72))
-	draw.Draw(out, out.Rect, im, image.Pt(b.Min.X, b.Max.Y-72), draw.Src)
+	h := int(72*sizes[size] + 0.999)
+	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), h))
+	draw.Draw(out, out.Rect, im, image.Pt(b.Min.X, b.Max.Y-h), draw.Src)
 	w, err := os.Create(path)
 	if err != nil {
 		return err
@@ -238,10 +247,20 @@ func main() {
 	outDir := flag.String("out-dir", "examples", "where to write the PNGs")
 	full := flag.Bool("full", false, "keep the whole 1920x1080 frame instead of cropping to the bar")
 	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, scorecard) per style")
+	flag.StringVar(&size, "size", "medium", "the scorebar_size to render at: small, medium or large")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
+		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
 	}
 	flag.Parse()
+	if _, ok := sizes[size]; !ok {
+		fmt.Printf("  ✗  Unknown size %q (known: small, medium, large)\n", size)
+		os.Exit(1)
+	}
+	// Medium keeps the names it always had, so a render doesn't move the examples' files.
+	suffix := ""
+	if size != "medium" {
+		suffix = "-" + size
+	}
 
 	browser := findBrowser()
 	if browser == "" {
@@ -267,7 +286,7 @@ func main() {
 	fmt.Printf("  Browser: %s\n", browser)
 	failed := 0
 	for _, style := range want {
-		out := filepath.Join(*outDir, "scorebar-"+style+".png")
+		out := filepath.Join(*outDir, "scorebar-"+style+suffix+".png")
 		if !render(style, out, browser) {
 			fmt.Printf("  ✗  %s: no screenshot produced\n", style)
 			failed++
@@ -283,7 +302,7 @@ func main() {
 		fmt.Printf("  OK   %s  ->  %s\n", style, out)
 		if *panels {
 			for _, shot := range []string{"strap", "over", "scorecard"} {
-				out := filepath.Join(*outDir, "panel-"+style+"-"+shot+".png")
+				out := filepath.Join(*outDir, "panel-"+style+"-"+shot+suffix+".png")
 				if !renderShot(style, shot, out, browser) {
 					fmt.Printf("  ✗  %s %s: no screenshot produced\n", style, shot)
 					failed++

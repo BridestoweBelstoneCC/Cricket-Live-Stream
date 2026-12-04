@@ -66,7 +66,10 @@ func DefaultState() M {
 		// "classic" | "modern" | "impact" | "minimal" | "franchise" | "neon" | "block" — overlay.html's body.style-* CSS
 		// blocks and its SCOREBAR_STYLES list. "classic" is the base stylesheet, so an
 		// unknown value renders as classic rather than breaking the bar.
-		"scorebar_style":   "classic",
+		"scorebar_style": "classic",
+		// "small" | "medium" | "large" — overlay.html's body.size-* and SCOREBAR_SIZES. Medium is
+		// the bar as it always was, so an unknown value renders at that size.
+		"scorebar_size":    "medium",
 		"replay_enabled":   true,
 		"replay_on_fifty":  false,
 		"obs_host":         "localhost",
@@ -413,6 +416,7 @@ var configStateMap = []configMapping{
 	{"OBS", "obs_password", "obs_password", false},
 	{"OBS", "replay_folder", "replay_folder", false},
 	{"Graphics", "scorebar_style", "scorebar_style", false},
+	{"Graphics", "scorebar_size", "scorebar_size", false},
 	{"Stream", "youtube_title", "youtube_title_template", false},
 	{"Stream", "max_overs", "max_overs", true},
 }

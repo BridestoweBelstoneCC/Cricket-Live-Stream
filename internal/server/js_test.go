@@ -675,8 +675,29 @@ func TestScorebarPreviewFrameIsFullCanvasShiftedToBar(t *testing.T) {
 	// and the frame was 72px tall.
 	fn := extractFunction(t, page(t, "control.html"), "scaleScorebarPreview")
 	contains(t, fn, "PREVIEW_CANVAS_H + 'px'", "frame.style.top = (-_previewBarTop * scale)",
-		"if (scale > 0)", "if (top > 0)") // measured only while visible
+		"if (scale > 0)", "box.top > 0", // measured only while visible
+		"_previewBarH = box.height", "wrap.style.paddingBottom") // the wrap follows scorebar_size
 	contains(t, extractFunction(t, page(t, "control.html"), "showTab"), "scaleScorebarPreview()")
+}
+
+func TestScorebarSize(t *testing.T) {
+	ov := page(t, "overlay.html")
+	// Medium is no class at all, so a club that never picks a size sees the bar unchanged.
+	contains(t, ov, "const SCOREBAR_SIZES = ['small', 'large'];", ":root { --sb-h: 72px; }")
+	if strings.Contains(ov, "bottom: 72px") {
+		t.Error("something still sits at bottom: 72px, so it won't follow the bar's size: use var(--sb-h)")
+	}
+	contains(t, extractFunction(t, ov, "poll"), "applyScorebarSize(cfg.scorebar_size)")
+	contains(t, extractFunction(t, ov, "startPreview"), "applyScorebarSize(sizeOverride)")
+	contains(t, ov, "_params.get('size') || cfg.scorebar_size")
+	// Large eases back to fit the screen, never below medium.
+	contains(t, extractFunction(t, ov, "fitScorebar"), "Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth))")
+	panel := page(t, "control.html")
+	contains(t, panel, `<select id="scorebar_size">`, "'scorebar_style','scorebar_size'];")
+	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&size='")
+	if DefaultState()["scorebar_size"] != "medium" {
+		t.Error("scorebar_size must default to medium")
+	}
 }
 
 // accent runs applyClubAccent for each colour and returns the CSS properties it set.

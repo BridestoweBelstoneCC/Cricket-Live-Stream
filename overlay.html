@@ -24,12 +24,27 @@ html, body {
 /* ═══════════════════════════
    SCOREBAR
 ═══════════════════════════ */
+/* The scorebar's size (scorebar_size: small / medium / large). The bar is laid out at its
+   normal 72px and scaled whole, so every style keeps its proportions, and it's laid out
+   wider by the same factor so it still spans the screen. Everything that sits on the bar
+   is placed from --sb-h, its height as seen. Medium is no class at all: exactly as before. */
+:root { --sb-h: 72px; }
+body.size-small { --sb-scale: 0.85; --sb-h: calc(72px * 0.85); }
+body.size-large { --sb-scale: 1.1; --sb-h: calc(72px * 1.1); }
 #scorebar {
   position: absolute;
   bottom: 0; left: 0; right: 0;
   height: 72px;
   display: flex; align-items: stretch;
 }
+body.size-small #scorebar, body.size-large #scorebar {
+  right: auto; width: calc(1920px / var(--sb-scale));
+  transform: scale(var(--sb-scale)); transform-origin: bottom left;
+}
+/* Large has less room across: Block at its busiest (a chase, the target showing) already
+   nearly fills the screen at medium, and ran its bowler off the edge. The balls say what
+   they are without the label. */
+body.size-large .seg-over-label { display: none; }
 .seg {
   display: flex; align-items: center; justify-content: center;
   padding: 0 16px; white-space: nowrap; flex-shrink: 0; overflow: hidden;
@@ -108,7 +123,7 @@ html, body {
    with a hole punched in the middle, because #seg-spacer went transparent):
      1. The bar reads as ONE object. Segments are divided by hairlines, not by gaps.
      2. #seg-spacer is part of the bar, never a transparent hole in it.
-     3. Height stays 72px. It's load-bearing — the graphic panels sit at bottom:72px and
+     3. Height stays 72px. It's load-bearing — the graphic panels sit at bottom:var(--sb-h) and
         #fow-panel/#partnership-panel/#milestone-panel are themselves 72px to line up with
         it. Hierarchy comes from type scale and colour, not from a taller bar.
 ═══════════════════════════ */
@@ -769,7 +784,7 @@ body.style-block #replay-banner { border-left-width: 8px; }
    (defined further down), since nothing else needs to be on screen until play starts. */
 #prematch-panel, #pregame-form-home, #pregame-form-away, #league-table-panel, #h2h-panel, #countdown-panel, #break-panel, #leaders-panel, #radar-panel {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px; height: auto;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h); height: auto;
   background: rgba(10,15,25,0.92);
 }
 .pc-headshot { width:72px; height:72px; border-radius:50%;
@@ -911,7 +926,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 .graphic-panel {
   position: absolute;
-  left: 0; right: 0; bottom: 72px;
+  left: 0; right: 0; bottom: var(--sb-h);
   transform: translateY(100%); opacity: 0;
   /* v2.1: broadcast spring — slight overshoot on entry, like a Sky strap */
   transition: transform .45s cubic-bezier(.18,1.25,.4,1), opacity .3s ease;
@@ -921,7 +936,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* ── v2.1: innings scorecard ───────────────────────────── */
 #scorecard-panel {
-  left: 50%; right: auto; bottom: 120px;
+  left: 50%; right: auto; bottom: calc(var(--sb-h) + 48px);
   transform: translateX(-50%) translateY(40px);
   width: 880px; background: linear-gradient(165deg, #0d1b2e 0%, #12233c 100%);
   border: 1px solid rgba(91,155,213,0.25); border-radius: 10px;
@@ -951,7 +966,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* ── v2.1: DLS par pill ───────────────────────────────── */
 #dls-pill {
-  position: absolute; right: 14px; bottom: 80px;
+  position: absolute; right: 14px; bottom: calc(var(--sb-h) + 8px);
   display: none; align-items: center; gap: 8px;
   background: rgba(10,22,40,0.92); border: 1px solid rgba(91,155,213,0.35);
   border-radius: 6px; padding: 5px 12px;
@@ -1077,7 +1092,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 /* Over summary card */
 #over-summary-panel {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px; height: auto;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h); height: auto;
   background: rgba(10,15,25,0.92);
 }
 .over-accent { width: 80px; height: 4px; background: #2a8c5a;
@@ -1116,7 +1131,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
    container's WIDTH even for padding-bottom -- a % here would reserve the wrong amount. */
 :root { --sponsor-strap-h: 356px; }
 #sponsor-strap {
-  position: absolute; left: 0; right: 0; bottom: 72px;
+  position: absolute; left: 0; right: 0; bottom: var(--sb-h);
   height: var(--sponsor-strap-h);
   z-index: 10; /* .graphic-panel siblings use transform/opacity, which creates its own
                   stacking context -- z-index makes sure the strap always paints on top */
@@ -1153,7 +1168,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* Partnership display */
 #partnership-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
   background: rgba(10,15,25,0.92);
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 16px;
@@ -1167,7 +1182,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* Win predictor (end-of-over) */
 #winpred-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
   background: rgba(10,15,25,0.92);
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 22px;
@@ -1188,7 +1203,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* Run rate trend */
 #over-commentary-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
   background: rgba(10,15,25,0.93);
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px;
@@ -1204,7 +1219,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
   background: linear-gradient(90deg,transparent,#1a3a5c,transparent); }
 
 #runrate-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 72px;
+  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
   background: rgba(10,15,25,0.92);
   display: flex; flex-direction: column;
   align-items: stretch; justify-content: flex-start;
@@ -1293,19 +1308,19 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
 
 /* Misc */
 #innings-pill {
-  position: absolute; bottom: 78px; left: 10px;
+  position: absolute; bottom: calc(var(--sb-h) + 6px); left: 10px;
   font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 3px;
   text-transform: uppercase; letter-spacing: 1px;
   background: #1a3a5c; color: #fff; display: none;
 }
 #target-banner {
-  position: absolute; bottom: 78px; right: 18px;
+  position: absolute; bottom: calc(var(--sb-h) + 6px); right: 18px;
   background: rgba(8,8,8,0.85); border: 1px solid #1a3a5c;
   border-radius: 4px; padding: 4px 14px;
   color: #fff; font-size: 13px; font-weight: 600; display: none;
 }
 #vs-badge {
-  position: absolute; bottom: 78px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(var(--sb-h) + 6px); left: 50%; transform: translateX(-50%);
   background: rgba(8,8,8,0.82); border: 1px solid rgba(255,255,255,0.18);
   border-radius: 4px; padding: 5px 20px;
   color: rgba(255,255,255,0.78); font-size: 14px; font-weight: 600;
@@ -1320,7 +1335,7 @@ body.style-block #pc-club .pc-stat-key, body.style-block #pc-club-right .pc-stat
   --fx-band: #0b0f17; --fx-skew: -10deg; --fx-dur: 3s;
   --fx-font: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
   --fx-w: 520px; --fx-h: 126px; --fx-num: 118px; --fx-word: 104px; --fx-tile-w: 136px;
-  position: absolute; left: 0; right: 0; bottom: 92px; height: 0; z-index: 110;
+  position: absolute; left: 0; right: 0; bottom: calc(var(--sb-h) + 20px); height: 0; z-index: 110;
   display: none; pointer-events: none; color: #fff; font-family: var(--fx-font);
 }
 #event-flash.show { display: block; }
@@ -1949,6 +1964,45 @@ let cfg = {};
 // here — it's the base stylesheet, so it's what you get with no style class applied. Keep
 // this in step with the control panel's picker and DEFAULT_STATE's scorebar_style comment.
 const SCOREBAR_STYLES = ['modern', 'impact', 'minimal', 'franchise', 'neon', 'block'];
+// Scorebar sizes with a body.size-* class. "medium" is the bar as it always was, so like
+// classic it's no class at all, and so is anything unknown.
+const SCOREBAR_SIZES = ['small', 'large'];
+function applyScorebarSize(size) {
+  SCOREBAR_SIZES.forEach(function(z) {
+    document.body.classList.toggle('size-' + z, size === z);
+  });
+  fitScorebar();
+}
+
+// Large gives the bar less room across, and Block at its busiest (a chase, two long
+// surnames) has almost none to spare even at medium: its bowler ran off the edge. So at
+// large the bar is eased back, never below medium, until what's in it fits across the
+// screen. Watched rather than called from each place that fills the bar, so a new one
+// can't forget it.
+var _fitQueued = false;
+function fitScorebar() {
+  var body = document.body;
+  body.style.removeProperty('--sb-scale');
+  body.style.removeProperty('--sb-h');
+  if (!body.classList.contains('size-large')) return;
+  var bar = document.getElementById('scorebar');
+  if (!bar) return;
+  // Laid out at the full large width, what's in it takes scrollWidth: more than the bar
+  // is wide means the end of it is off the screen.
+  if (bar.scrollWidth <= bar.clientWidth) return;
+  var s = Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth));
+  body.style.setProperty('--sb-scale', s);
+  body.style.setProperty('--sb-h', (72 * s) + 'px');
+}
+(function() {
+  var bar = document.getElementById('scorebar');
+  if (!bar || !window.MutationObserver) return;
+  new MutationObserver(function() {
+    if (_fitQueued || !document.body.classList.contains('size-large')) return;
+    _fitQueued = true;
+    requestAnimationFrame(function() { _fitQueued = false; fitScorebar(); });
+  }).observe(bar, { childList: true, subtree: true, characterData: true, attributes: true });
+})();
 
 // ── State tracking ────────────────────────────────────────
 let prev = {
@@ -4532,6 +4586,7 @@ async function poll() {
   SCOREBAR_STYLES.forEach(function(s) {
     document.body.classList.toggle('style-' + s, cfg.scorebar_style === s);
   });
+  applyScorebarSize(cfg.scorebar_size);
   MAX_OVERS=cfg.max_overs||50;
   const home=cfg.home_team||'Home CC';
   const away=cfg.away_team||'Opposition CC';
@@ -4675,12 +4730,13 @@ function scheduleNext() {
 // and /commands pops the command queue, so a preview left open in a browser tab would eat
 // replay/scorecard commands meant for the real overlay. Hence the early return below
 // instead of a flag checked inside poll(). See CLAUDE.md.
-function startPreview(styleOverride) {
+function startPreview(styleOverride, sizeOverride) {
   if (styleOverride) {
     SCOREBAR_STYLES.forEach(function(s) {
       document.body.classList.toggle('style-' + s, styleOverride === s);
     });
   }
+  applyScorebarSize(sizeOverride);
   // The setup and settings pages pass the club's name and colours as they're being
   // edited (before anything is saved), so the preview is THEIR stream, not a stand-in.
   var homeName = (_params.get('name') || '').trim() || 'Home CC';
@@ -4783,7 +4839,9 @@ if (_params.get('preview') === '1') {
   fetch(`${SERVER}/state`).then(function(r){ return r.json(); })
     .then(function(s){ cfg = s || {}; })
     .catch(function(){})
-    .then(function(){ startPreview(_params.get('style') || cfg.scorebar_style); });
+    .then(function(){
+      startPreview(_params.get('style') || cfg.scorebar_style, _params.get('size') || cfg.scorebar_size);
+    });
 } else {
   poll().then(scheduleNext);
 }

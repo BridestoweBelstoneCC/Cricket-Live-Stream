@@ -912,6 +912,13 @@
         next poll (a few seconds), no restart needed. Every style uses your team colours.
         Impact and Franchise read best on phones; Minimal and Block sit better under a bright
         daytime picture; Neon is made for evening matches.</p>
+      <label for="scorebar_size" style="margin-top:12px;">Scorebar size</label>
+      <select id="scorebar_size">
+        <option value="small">Small — leaves more of the picture showing</option>
+        <option value="medium">Medium — the usual size</option>
+        <option value="large">Large — easier to read on a phone</option>
+      </select>
+      <p class="hint">The whole bar grows or shrinks, and the graphics that sit on it move with it.</p>
       <!-- Live preview: the REAL overlay in ?preview=1 mode (one static frame of demo
            data, no polling — it must never call /live or /commands, both of which have
            side effects). Scaled 1920->full width so it shows the actual CSS rather than a
@@ -2872,7 +2879,7 @@ const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbr
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene',
-  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style'];
+  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size'];
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
 const DECIMAL_FIELDS = ['graphics_delay_seconds'];   // numbers that may have a decimal point
@@ -2986,6 +2993,7 @@ async function applyBadgePick(side) {
 // actually sits is measured from the frame once it loads (same origin), 1008 until then.
 const PREVIEW_CANVAS_H = 1080;
 let _previewBarTop = 1008;
+let _previewBarH = 72;
 function scaleScorebarPreview() {
   const wrap = document.getElementById('scorebar-preview-wrap');
   const frame = document.getElementById('scorebar-preview');
@@ -2997,10 +3005,12 @@ function scaleScorebarPreview() {
   if (scale > 0) {
     try {
       const bar = frame.contentDocument && frame.contentDocument.getElementById('scorebar');
-      const top = bar ? bar.getBoundingClientRect().top : 0;
-      if (top > 0) _previewBarTop = top;
+      const box = bar ? bar.getBoundingClientRect() : null;
+      if (box && box.top > 0) { _previewBarTop = box.top; _previewBarH = box.height; }
     } catch (e) { /* keep the last good value */ }
   }
+  // The wrap is the bar's shape, whatever its size (scorebar_size scales it).
+  wrap.style.paddingBottom = (_previewBarH / 1920 * 100) + '%';
   frame.style.top = (-_previewBarTop * scale) + 'px';
   frame.style.transform = 'scale(' + scale + ')';
 }
@@ -3015,7 +3025,9 @@ function refreshScorebarPreview() {
   const picker = document.getElementById('scorebar_style');
   if (!frame || !picker) return;
   // Cache-bust so switching back to a style already shown still re-renders it.
+  const size = document.getElementById('scorebar_size');
   frame.src = '/overlay?preview=1&style=' + encodeURIComponent(picker.value || 'classic')
+            + '&size=' + encodeURIComponent((size && size.value) || 'medium')
             + '&t=' + Date.now();
   scaleScorebarPreview();
 }
@@ -3025,6 +3037,8 @@ window.addEventListener('resize', scaleScorebarPreview);
   const picker = document.getElementById('scorebar_style');
   // Preview on selection, before saving — the whole point is seeing it first.
   if (picker) picker.addEventListener('change', refreshScorebarPreview);
+  const size = document.getElementById('scorebar_size');
+  if (size) size.addEventListener('change', refreshScorebarPreview);
 })();
 
 async function loadState() {
