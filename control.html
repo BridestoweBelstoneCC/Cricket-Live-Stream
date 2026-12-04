@@ -917,11 +917,12 @@
         <option value="neon">Neon — black bar, electric glow, for evening matches</option>
         <option value="block">Block — flat colour blocks, heavy type</option>
         <option value="scoreboard">Scoreboard — the old ground scoreboard: green boards, number tiles</option>
+        <option value="tv">TV — two-row broadcast bar: big orange score, batters stacked</option>
       </select>
       <p class="hint">Changes the look of the bottom scorebar. Takes effect on the overlay's
         next poll (a few seconds), no restart needed. Every style uses your team colours.
         Impact and Franchise read best on phones; Minimal and Block sit better under a bright
-        daytime picture; Neon is made for evening matches; Scoreboard is the pavilion's own.</p>
+        daytime picture; Neon is made for evening matches; Scoreboard is the pavilion's own; TV looks like the cricket on television.</p>
       <label for="scorebar_size" style="margin-top:12px;">Scorebar size</label>
       <select id="scorebar_size">
         <option value="small">Small — leaves more of the picture showing</option>
@@ -3093,7 +3094,7 @@ async function loadState() {
 const WHATS_NEW = [
   {version: '3.0.0-beta.18', items: [
     {text: 'Scorebar size: small, medium or large, with a preview.', tab: 'graphics', field: 'scorebar_size'},
-    {text: 'A new scorebar style, Scoreboard: the old ground scoreboard, with green boards, painted lettering and the numbers on tiles.', tab: 'graphics', field: 'scorebar_style'},
+    {text: 'Two new scorebar styles: Scoreboard, the old ground scoreboard with the numbers on tiles, and TV, a two-row broadcast bar. Their panels and player cards match.', tab: 'graphics', field: 'scorebar_style'},
     {text: 'The player card on a new batter has moved to the Graphics card. It never needed an AI key; a PlayCricket key adds the stats.', tab: 'graphics', field: 'graphics_player_card'},
     {text: 'What’s new after each update now shows here, once.'},
   ]},

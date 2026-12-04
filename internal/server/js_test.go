@@ -503,7 +503,7 @@ func TestDarkStylesOverrideInlineBowlerColour(t *testing.T) {
 	// applyColours() sets #bowler-name's colour inline to #fff; a style that puts the
 	// bowler on a light background must win that with !important or the name vanishes.
 	overlay, _, _, _ := scorebarStyles(t)
-	for _, s := range []string{"minimal", "block", "scoreboard"} { // the ones that repaint the bowler block
+	for _, s := range []string{"minimal", "block", "scoreboard", "tv"} { // the ones that repaint the bowler block
 		if !regexp.MustCompile(`body\.style-` + s + ` #bowler-name \{[^}]*color:[^;]*!important`).MatchString(overlay) {
 			t.Errorf("%s: #bowler-name's colour must be !important", s)
 		}

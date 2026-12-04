@@ -63,7 +63,7 @@ func DefaultState() M {
 		// Junior match mode (junior.go): first name + initial everywhere, no player cards,
 		// headshots, club records or AI. Today's fixture switches it on for an age-group side.
 		"junior_mode": false,
-		// "classic" | "modern" | "impact" | "minimal" | "franchise" | "neon" | "block" | "scoreboard" — overlay.html's body.style-* CSS
+		// "classic" | "modern" | "impact" | "minimal" | "franchise" | "neon" | "block" | "scoreboard" | "tv" — overlay.html's body.style-* CSS
 		// blocks and its SCOREBAR_STYLES list. "classic" is the base stylesheet, so an
 		// unknown value renders as classic rather than breaking the bar.
 		"scorebar_style": "classic",

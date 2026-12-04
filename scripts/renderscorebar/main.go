@@ -40,7 +40,7 @@ import (
 	"time"
 )
 
-var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block", "scoreboard"}
+var styles = []string{"classic", "modern", "impact", "minimal", "franchise", "neon", "block", "scoreboard", "tv"}
 
 // sizes are scorebar_size's values and how much each scales the 72px bar (overlay.html's
 // body.size-* blocks).

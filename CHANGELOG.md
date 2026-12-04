@@ -11,10 +11,13 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   that sit on the bar move with it. Medium is the bar as it was. Large drops the small
   "This over" label to make room, and if a busy bar (a chase, long surnames) still wouldn't
   fit across the screen it eases back towards medium rather than run off the edge.
-- **A new scorebar style: Scoreboard.** The old ground scoreboard: dark green boards, cream
-  painted lettering, the total and the batters' scores on black number tiles, and a lamp lit
-  beside the striker. The team-name blocks keep your club colours; the pop-up panels and
-  player card take on the board's green and cream.
+- **Two new scorebar styles: Scoreboard and TV.** *Scoreboard* is the old ground
+  scoreboard: dark green boards, cream painted lettering, the total and the batters' scores
+  on black number tiles, and a lamp lit beside the striker. *TV* is a two-row broadcast bar:
+  the batting side with its overs beneath, a big orange score, the two batters stacked with
+  an arrow by the striker, and this over's balls under the bowler. In both, the team-name
+  blocks keep your club colours, and the pop-up panels and the new batter's player card
+  take on the style.
 - **Long surnames no longer push the bowler off the scorebar.** Two long batters' names
   and a long bowler in a chase ran the bowler's name and figures off the right edge in
   the Block, Neon and Impact styles. Now, in any style and size, the names are cut short
