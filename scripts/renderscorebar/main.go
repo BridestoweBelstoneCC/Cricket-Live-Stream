@@ -19,6 +19,7 @@
 //	go run ./scripts/renderscorebar -out-dir /tmp    # somewhere else
 //	go run ./scripts/renderscorebar -panels          # the pop-up panels too, full frame
 //	go run ./scripts/renderscorebar -size large      # at another scorebar_size
+//	go run ./scripts/renderscorebar -long-names      # long surnames and club names
 //
 // Needs Chrome or Edge installed; no running server.
 package main
@@ -111,6 +112,17 @@ var live = map[string]any{
 		"pcs_overs": 15.3, "card": map[string]any{"batters": []any{}, "bowlers": []any{}},
 		"home_abbrev": "HOME", "away_abbrev": "RIV",
 	},
+}
+
+// useLongNames swaps in the names that have pushed the bar off the screen: Block once ran
+// its bowler off the right edge with these at medium.
+func useLongNames() {
+	st := live["state"].(map[string]any)
+	st["battingTeamName"] = "Stoke Climsland Fourth XI"
+	st["bowlingTeamName"] = "Bridestowe and Belstone CC"
+	st["batter1"].(map[string]any)["name"] = "J Hetherington-Smythe"
+	st["batter2"].(map[string]any)["name"] = "T Fotheringham"
+	st["bowler"].(map[string]any)["name"] = "S Wolstenholme-Price"
 }
 
 const stub = `
@@ -248,8 +260,9 @@ func main() {
 	full := flag.Bool("full", false, "keep the whole 1920x1080 frame instead of cropping to the bar")
 	panels := flag.Bool("panels", false, "also render the pop-up panels (strap, over summary, scorecard) per style")
 	flag.StringVar(&size, "size", "medium", "the scorebar_size to render at: small, medium or large")
+	longNames := flag.Bool("long-names", false, "two long batter surnames, a long bowler and long club names: the widest the bar gets")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
+		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [-long-names] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
 	}
 	flag.Parse()
 	if _, ok := sizes[size]; !ok {
@@ -260,6 +273,10 @@ func main() {
 	suffix := ""
 	if size != "medium" {
 		suffix = "-" + size
+	}
+	if *longNames {
+		useLongNames()
+		suffix += "-long"
 	}
 
 	browser := findBrowser()

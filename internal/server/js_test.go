@@ -691,7 +691,15 @@ func TestScorebarSize(t *testing.T) {
 	contains(t, extractFunction(t, ov, "startPreview"), "applyScorebarSize(sizeOverride)")
 	contains(t, ov, "_params.get('size') || cfg.scorebar_size")
 	// Large eases back to fit the screen, never below medium.
-	contains(t, extractFunction(t, ov, "fitScorebar"), "Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth))")
+	fit := extractFunction(t, ov, "fitScorebar")
+	contains(t, fit, "Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth))")
+	// Then, at any size, long names are cut short rather than run the bowler off the edge
+	// (Block, Neon and Impact did at medium). The fit must run at every size, not only large.
+	contains(t, fit, "body.classList.add('sb-tight')", "--sb-name-max")
+	contains(t, ov, "body.sb-tight .batter-name, body.sb-tight #bowler-name {", "text-overflow: ellipsis")
+	if strings.Contains(ov, "if (_fitQueued || !document.body.classList.contains('size-large'))") {
+		t.Error("the scorebar fit only watches the large size: long names overflow at medium too")
+	}
 	panel := page(t, "control.html")
 	contains(t, panel, `<select id="scorebar_size">`, "'scorebar_style','scorebar_size'];")
 	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&size='")

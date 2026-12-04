@@ -45,6 +45,11 @@ body.size-small #scorebar, body.size-large #scorebar {
    nearly fills the screen at medium, and ran its bowler off the edge. The balls say what
    they are without the label. */
 body.size-large .seg-over-label { display: none; }
+/* Names too long for the bar (fitScorebar): cut short with an ellipsis, only as far as it takes. */
+body.sb-tight .batter-name, body.sb-tight #bowler-name {
+  display: inline-block; max-width: var(--sb-name-max, 220px); vertical-align: bottom;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .seg {
   display: flex; align-items: center; justify-content: center;
   padding: 0 16px; white-space: nowrap; flex-shrink: 0; overflow: hidden;
@@ -1974,31 +1979,46 @@ function applyScorebarSize(size) {
   fitScorebar();
 }
 
-// Large gives the bar less room across, and Block at its busiest (a chase, two long
-// surnames) has almost none to spare even at medium: its bowler ran off the edge. So at
-// large the bar is eased back, never below medium, until what's in it fits across the
-// screen. Watched rather than called from each place that fills the bar, so a new one
-// can't forget it.
+// Large gives the bar less room across, and at any size two long surnames and a long
+// bowler in a chase ran the bowler off the right edge (Block, Neon and Impact at medium).
+// So at large the bar is first eased back, never below medium, and then, at any size, the
+// names are cut short with an ellipsis until what's in the bar fits across the screen.
+// Watched rather than called from each place that fills the bar, so a new one can't
+// forget it.
 var _fitQueued = false;
 function fitScorebar() {
   var body = document.body;
   body.style.removeProperty('--sb-scale');
   body.style.removeProperty('--sb-h');
-  if (!body.classList.contains('size-large')) return;
+  body.style.removeProperty('--sb-name-max');
+  body.classList.remove('sb-tight');
   var bar = document.getElementById('scorebar');
   if (!bar) return;
-  // Laid out at the full large width, what's in it takes scrollWidth: more than the bar
+  // Laid out at its full width, what's in the bar takes scrollWidth: more than the bar
   // is wide means the end of it is off the screen.
   if (bar.scrollWidth <= bar.clientWidth) return;
-  var s = Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth));
-  body.style.setProperty('--sb-scale', s);
-  body.style.setProperty('--sb-h', (72 * s) + 'px');
+  if (body.classList.contains('size-large')) {
+    var s = Math.max(1, Math.min(1.1, 1920 / bar.scrollWidth));
+    body.style.setProperty('--sb-scale', s);
+    body.style.setProperty('--sb-h', (72 * s) + 'px');
+    if (bar.scrollWidth <= bar.clientWidth) return;
+  }
+  var longest = 0;
+  bar.querySelectorAll('.batter-name, #bowler-name').forEach(function(n) {
+    longest = Math.max(longest, n.scrollWidth);
+  });
+  body.classList.add('sb-tight');
+  for (var w = Math.floor(longest) - 5; w >= 110; w -= 5) {
+    body.style.setProperty('--sb-name-max', w + 'px');
+    if (bar.scrollWidth <= bar.clientWidth) return;
+  }
 }
 (function() {
   var bar = document.getElementById('scorebar');
   if (!bar || !window.MutationObserver) return;
+  // fitScorebar changes only <body>, so it never sets this off again.
   new MutationObserver(function() {
-    if (_fitQueued || !document.body.classList.contains('size-large')) return;
+    if (_fitQueued) return;
     _fitQueued = true;
     requestAnimationFrame(function() { _fitQueued = false; fitScorebar(); });
   }).observe(bar, { childList: true, subtree: true, characterData: true, attributes: true });

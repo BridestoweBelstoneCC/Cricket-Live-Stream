@@ -11,6 +11,10 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   that sit on the bar move with it. Medium is the bar as it was. Large drops the small
   "This over" label to make room, and if a busy bar (a chase, long surnames) still wouldn't
   fit across the screen it eases back towards medium rather than run off the edge.
+- **Long surnames no longer push the bowler off the scorebar.** Two long batters' names
+  and a long bowler in a chase ran the bowler's name and figures off the right edge in
+  the Block, Neon and Impact styles. Now, in any style and size, the names are cut short
+  with "…" only as far as it takes to fit.
 - **New in this version.** After an update the control panel lists what's new once, with a
   **Show me** link to each new setting, until someone presses **Got it**. A setting missing
   from `config.ini` has always just meant its default, so an update never broke anything,
