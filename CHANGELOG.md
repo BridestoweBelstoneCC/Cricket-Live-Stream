@@ -6,6 +6,11 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **Ready-made scorebar colours in Settings.** Each colour now has a row of one-click
+  swatches (your kit colour first, then black, white, navy, greens, maroon, red, gold and
+  more), and the one in use wears a tick. **More colours…** opens the full picker for
+  anything else. The browser's own picker has no OK button, so picking from it looked
+  unfinished until you clicked away.
 - **The four and six follow the scorebar colours too.** They kept every style's own
   colours: the band is now the pop-ups' colour, the number's tile the highlight, and the
   team's name, the six's arc, rays and sparks the highlight as it reads on the band.

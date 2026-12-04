@@ -392,7 +392,7 @@ func TestSetupPicksScorebarColours(t *testing.T) {
 	}
 	page := string(pageHTML)
 	for _, want := range []string{`id="scorebar_colour"`, `id="scorebar_highlight"`, `id="scorebar_colour_pick"`,
-		`id="scorebar_kit"`, "'scorebar_colour','scorebar_highlight'];", "'&bar=' + encodeURIComponent(sbColour('scorebar_colour'))",
+		"kit.id = 'scorebar_kit';", "var SB_SWATCHES = [", "b.classList.toggle('on', on);", "'scorebar_colour','scorebar_highlight'];", "'&bar=' + encodeURIComponent(sbColour('scorebar_colour'))",
 		"'&hl=' + encodeURIComponent(sbColour('scorebar_highlight'))"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("setup.html is missing %q", want)
