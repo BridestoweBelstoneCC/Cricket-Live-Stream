@@ -3123,6 +3123,10 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.19', items: [
+    {text: 'The scorebar colours have moved to Settings on the laptop, beside the full-size preview. The panel shows the colours saved.', tab: 'graphics', field: 'scorebar_colours'},
+    {text: 'Full screen on the setup page’s preview now has a way back out: a button, Esc, or a double-click.'},
+  ]},
   {version: '3.0.0-beta.18', items: [
     {text: 'Scorebar size: small, medium or large, with a preview.', tab: 'graphics', field: 'scorebar_size'},
     {text: 'Two new scorebar styles: Scoreboard, the old ground scoreboard with the numbers on tiles, and TV, a two-row broadcast bar. Their panels and player cards match.', tab: 'graphics', field: 'scorebar_style'},

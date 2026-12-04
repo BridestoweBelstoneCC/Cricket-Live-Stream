@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.19 — colours in Settings (2026-12-04)
 
 - **The scorebar colours have moved to Settings** (the setup page in CricketStream's
   window), under the styles, beside its full-size preview. They're saved in `config.ini`
