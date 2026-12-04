@@ -221,3 +221,41 @@ func jpegCoarse(data []byte) bool {
 	}
 	return false
 }
+
+var (
+	adviceMu    sync.Mutex
+	adviceCache = map[string]badgeAdvice{}
+)
+
+type badgeAdvice struct {
+	mod  time.Time
+	size int64
+	text string
+}
+
+// AdviceFor is BadgeAdvice for a file, worked out once per file (and again if it
+// changes): the Pictures tab shows it under every badge.
+func AdviceFor(path string) string {
+	st, err := os.Stat(path)
+	if err != nil {
+		return ""
+	}
+	adviceMu.Lock()
+	if a, ok := adviceCache[path]; ok && a.mod.Equal(st.ModTime()) && a.size == st.Size() {
+		adviceMu.Unlock()
+		return a.text
+	}
+	adviceMu.Unlock()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	text := BadgeAdvice(data)
+	adviceMu.Lock()
+	if len(adviceCache) >= 4*badgeCutMax {
+		adviceCache = map[string]badgeAdvice{}
+	}
+	adviceCache[path] = badgeAdvice{mod: st.ModTime(), size: st.Size(), text: text}
+	adviceMu.Unlock()
+	return text
+}

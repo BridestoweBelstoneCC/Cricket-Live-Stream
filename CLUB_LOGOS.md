@@ -10,6 +10,15 @@ middle of the bar. You add them in the control panel — no folders, no renaming
 
 ## Adding badges
 
+Most badges arrive by themselves: when today's match is fetched (Match day → **Fetch today's
+match**), a club with no badge yet gets the one from its own PlayCricket site. To get every
+club you'll play this season in one go, press **Get this season's badges from PlayCricket**
+in Pictures → Club badges. A badge you've added yourself is never replaced, and a club that
+hasn't put a badge on its PlayCricket site is listed so you can add one by hand.
+
+Under every badge is a blue strip: the badge as the stream will show it. A tip in orange
+under it means it won't look its best; press it to see why.
+
 Control panel → **Pictures** → **Club badges**:
 
 - **Our badge** — press **Upload…** and choose the image. Once is enough; it's used every

@@ -15,6 +15,8 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+
+	"cricketstream/internal/logobg"
 )
 
 type libraryKind struct {
@@ -104,6 +106,12 @@ func LibraryList(kind string) (M, error) {
 			item := M{"file": e.Name(), "name": stem}
 			if info != nil {
 				item["size"], item["mtime"] = info.Size(), float64(info.ModTime().Unix())
+			}
+			if kind == "badges" {
+				// How it'll look on the stream (logobg.BadgeAdvice), under the badge.
+				if a := logobg.AdviceFor(filepath.Join(dir, e.Name())); a != "" {
+					item["advice"] = a
+				}
 			}
 			items = append(items, item)
 		}
