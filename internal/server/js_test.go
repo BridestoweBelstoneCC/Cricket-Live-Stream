@@ -701,7 +701,7 @@ func TestScorebarSize(t *testing.T) {
 		t.Error("the scorebar fit only watches the large size: long names overflow at medium too")
 	}
 	panel := page(t, "control.html")
-	contains(t, panel, `<select id="scorebar_size">`, "'scorebar_style','scorebar_size'];")
+	contains(t, panel, `<select id="scorebar_size">`, "'scorebar_style','scorebar_size',")
 	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&size='")
 	if DefaultState()["scorebar_size"] != "medium" {
 		t.Error("scorebar_size must default to medium")

@@ -1201,6 +1201,111 @@ body.style-tv #player-card, body.style-tv #player-card-right {
   --pc-name-weight: 700; --pc-val-weight: 800;
 }
 
+/* ═══════════════════════════
+   SCOREBAR COLOURS a club picks (Graphics → Scorebar colours), on top of any style. Nothing
+   here applies until one is picked: body.sb-custom means either colour was, body.sb-bg that
+   the bar colour was. applyScorebarColours() sets the variables, and it never trusts a pick
+   to be readable: text on the bar is white or near-black, whichever reads (--sb-ink); the
+   pop-ups get the bar colour darkened until white text reads on it (--sb-panel); and the
+   highlight is used as text only where it reads, else the ink (--sb-hl-text, -panel, -card).
+   When only the bar is picked, the highlight is the style's own (STYLE_COLOURS), so a style
+   keeps its character. The plates (Impact's and Franchise's score, Block's black blocks) and
+   the team-colour blocks are never the bar: they stay what they are.
+═══════════════════════════ */
+body.sb-bg #scorebar {
+  background: linear-gradient(180deg, var(--sb-bg-hi) 0%, var(--sb-bg) 55%, var(--sb-bg-lo) 100%) !important;
+}
+body.sb-bg.style-scoreboard #scorebar {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 138px),
+    linear-gradient(180deg, var(--sb-bg-hi) 0%, var(--sb-bg) 55%, var(--sb-bg-lo) 100%) !important;
+}
+body.sb-bg .seg-light:not(#seg-score):not(#seg-target):not(.striker), body.sb-bg #seg-spacer {
+  background: transparent !important; border-right-color: var(--sb-rule) !important;
+}
+body.sb-bg.sb-classic #seg-score, body.sb-bg.sb-classic #seg-target, body.sb-bg.sb-classic .seg-batter,
+body.sb-bg.style-block #seg-bowler { background: transparent !important; }
+body.sb-bg.sb-classic #score-total { color: var(--sb-ink); }
+body.sb-bg:not(.style-scoreboard):not(.style-tv) #overs-display, body.sb-bg:not(.style-scoreboard) #status-text,
+body.sb-bg:not(.style-scoreboard) .batter-name, body.sb-bg:not(.style-scoreboard) .batter-runs,
+body.sb-bg:not(.style-scoreboard):not(.sb-classic) #bowler-name { color: var(--sb-ink) !important; }
+body.sb-bg:not(.style-scoreboard):not(.style-tv) #overs-display .muted, body.sb-bg:not(.style-scoreboard) .batter-balls,
+body.sb-bg:not(.style-scoreboard) .seg-over-label, body.sb-bg:not(.style-scoreboard) #target-detail,
+body.sb-bg:not(.style-scoreboard):not(.sb-classic) #bowler-figures { color: var(--sb-ink-dim) !important; }
+/* Things drawn for one kind of bar, light or dark, that need the ink on the other. */
+body.sb-bg.style-modern #innings-badge, body.sb-bg.style-minimal #innings-badge { background: var(--sb-rule); color: var(--sb-ink); }
+body.sb-bg.style-neon .seg-ball { color: var(--sb-ink); border-color: var(--sb-ink-dim); }
+/* The highlight, style by style: what each one draws in its one accent colour. */
+body.sb-custom.sb-classic #innings-badge { background: var(--sb-hl); color: var(--sb-hl-ink); }
+body.sb-custom.sb-classic #target-need { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-modern #score-total, body.sb-custom.style-minimal #score-total { color: var(--sb-hl-text); }
+body.sb-custom.style-minimal #target-need, body.sb-custom.style-franchise #target-need { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-modern .seg-batter.striker { box-shadow: inset 3px 0 0 var(--sb-hl); }
+body.sb-custom.style-minimal .seg-batter.striker { box-shadow: inset 0 -4px 0 var(--sb-hl); }
+body.sb-custom.style-impact #seg-score, body.sb-custom.style-franchise #seg-score {
+  background: linear-gradient(180deg, var(--sb-hl-hi) 0%, var(--sb-hl) 55%, var(--sb-hl-lo) 100%);
+}
+body.sb-custom.style-impact #score-total, body.sb-custom.style-franchise #score-total { color: var(--sb-hl-ink); }
+body.sb-custom.style-franchise #scorebar::before { background: var(--sb-hl); }
+body.sb-custom.style-franchise .batter-runs { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-franchise #bowler-figures, body.sb-custom.style-franchise .seg-over-label { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-franchise #innings-badge { color: var(--sb-hl-text); border-color: var(--sb-hl-text); }
+body.sb-custom.style-franchise .seg-batter.striker {
+  background: linear-gradient(180deg, var(--sb-hl-tint), transparent); box-shadow: inset 0 -4px 0 var(--sb-hl);
+}
+body.sb-custom.style-neon #score-total {
+  color: var(--sb-hl-text); text-shadow: 0 0 10px var(--sb-hl-glow), 0 0 24px var(--sb-hl-tint);
+}
+body.sb-custom.style-neon .batter-runs { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-neon .seg-batter.striker {
+  background: linear-gradient(180deg, var(--sb-hl-tint), transparent);
+  box-shadow: inset 0 -3px 0 var(--sb-hl), inset 0 -8px 12px -8px var(--sb-hl-glow);
+}
+body.sb-custom.style-block #seg-target { background: var(--sb-hl); }
+body.sb-custom.style-block #target-need, body.sb-custom.style-block #target-detail { color: var(--sb-hl-ink) !important; }
+body.sb-custom.style-block .seg-batter.striker .batter-balls { color: var(--sb-hl); }
+body.sb-custom.style-scoreboard #scorebar { --paint: var(--sb-hl-text); --paint-dim: var(--sb-hl-dim); }
+/* Its team names sit on the club colours, not the board: they keep the board's own paint. */
+body.sb-custom.style-scoreboard #batting-team-name, body.sb-custom.style-scoreboard #bowling-team-name { color: #efe6c8; }
+body.sb-custom.style-tv #score-total, body.sb-custom.style-tv .seg-batter.striker::before { color: var(--sb-hl-text); }
+body.sb-custom.style-tv #innings-badge { color: var(--sb-hl-text); border-color: var(--sb-hl-text); }
+body.sb-custom.style-tv #target-need { color: var(--sb-hl-text) !important; }
+body.sb-custom.style-tv .seg-ball.four, body.sb-custom.style-tv .seg-ball.six { background: var(--sb-hl); color: var(--sb-hl-ink); }
+/* The pop-ups: the bar's colour, darkened so their white type still reads; the highlight
+   on their accents, labels and numbers. */
+body.sb-bg .fow-body, body.sb-bg .partner-body, body.sb-bg .milestone-body,
+body.sb-bg .lineup-body, body.sb-bg .summary-body,
+body.sb-bg #over-summary-panel, body.sb-bg #partnership-display,
+body.sb-bg #winpred-display, body.sb-bg #over-commentary-display,
+body.sb-bg #runrate-display, body.sb-bg #prematch-panel,
+body.sb-bg #pregame-form-home, body.sb-bg #pregame-form-away,
+body.sb-bg #league-table-panel, body.sb-bg #h2h-panel, body.sb-bg #countdown-panel,
+body.sb-bg #break-panel, body.sb-bg #leaders-panel, body.sb-bg #radar-panel,
+body.sb-bg #weather-widget, body.sb-bg #replay-banner, body.sb-bg #club-strap,
+body.sb-bg #scorecard-panel { background: var(--sb-panel) !important; }
+body.sb-custom .over-accent, body.sb-custom .oc-accent, body.sb-custom .milestone-accent { background: var(--sb-hl-panel) !important; }
+body.sb-custom .over-runs, body.sb-custom .pship-runs, body.sb-custom .milestone-runs,
+body.sb-custom .partner-milestone, body.sb-custom .summary-total, body.sb-custom .wp-pct,
+body.sb-custom .over-label, body.sb-custom .oc-label, body.sb-custom .rr-header,
+body.sb-custom .pship-label, body.sb-custom .wp-label, body.sb-custom .sc-bwl-head,
+body.sb-custom .lineup-title, body.sb-custom .summary-col-title { color: var(--sb-hl-panel) !important; }
+body.sb-custom .sc-header { background: var(--sb-hl) !important; }
+body.sb-custom .sc-header #sc-team, body.sb-custom .sc-header #sc-total { color: var(--sb-hl-ink) !important; }
+/* The player card: the bar itself, so the card and the bar are one look. */
+body.sb-custom #player-card, body.sb-custom #player-card-right {
+  --pc-label: var(--sb-hl-card); --pc-val: var(--sb-hl-card); --pc-apps: var(--sb-hl-card);
+  --pc-rule: var(--sb-hl); --pc-accent: var(--sb-hl);
+}
+body.sb-bg #player-card, body.sb-bg #player-card-right {
+  --pc-bg: linear-gradient(180deg, var(--sb-bg-hi) 0%, var(--sb-bg) 55%, var(--sb-bg-lo) 100%);
+  --pc-name: var(--sb-ink); --pc-key: var(--sb-ink-dim); --pc-div: var(--sb-rule);
+}
+body.sb-custom.style-block #player-card .pc-label, body.sb-custom.style-block #player-card-right .pc-label,
+body.sb-custom.style-block #pc-club .pc-stat, body.sb-custom.style-block #pc-club-right .pc-stat { background: var(--sb-hl); }
+body.sb-custom.style-block #player-card, body.sb-custom.style-block #player-card-right { --pc-label: var(--sb-hl-ink); --pc-apps: var(--sb-hl-ink); }
+body.sb-custom.style-block #pc-club .pc-stat-key, body.sb-custom.style-block #pc-club-right .pc-stat-key { color: var(--sb-hl-ink); }
+body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-scoreboard #player-card-right .pc-stat-val { color: #fff; }
+
 .graphic-panel {
   position: absolute;
   left: 0; right: 0; bottom: var(--sb-h);
@@ -2244,6 +2349,92 @@ const SCOREBAR_STYLES = ['modern', 'impact', 'minimal', 'franchise', 'neon', 'bl
 // Scorebar sizes with a body.size-* class. "medium" is the bar as it always was, so like
 // classic it's no class at all, and so is anything unknown.
 const SCOREBAR_SIZES = ['small', 'large'];
+// ── Scorebar colours a club picks ──
+// Each style's own bar, highlight and player-card colours: what a pick is measured against,
+// and the highlight used when only the bar colour is picked. Keep in step with the CSS.
+const STYLE_COLOURS = {
+  classic:    { bar: '#d0d4db', hl: '#c0392b', card: '#e9ebef' },
+  modern:     { bar: '#111a26', hl: '#ffffff', card: '#111a26' },
+  impact:     { bar: '#0c121a', hl: '#ffffff', card: '#0c121a' },
+  minimal:    { bar: '#f2f4f8', hl: '#0a1220', card: '#f5f7fa' },
+  franchise:  { bar: '#170c44', hl: '#f7c948', card: '#1d1050' },
+  neon:       { bar: '#09090f', hl: '#d4ff00', card: '#0a0a12' },
+  block:      { bar: '#ffffff', hl: '#ffde00', card: '#111111' },
+  scoreboard: { bar: '#1d3a29', hl: '#efe6c8', card: '#1a3425' },
+  tv:         { bar: '#163b94', hl: '#ff8a1f', card: '#163b94' },
+};
+const SB_VARS = ['--sb-bg', '--sb-bg-hi', '--sb-bg-lo', '--sb-ink', '--sb-ink-dim', '--sb-rule', '--sb-panel',
+  '--sb-hl', '--sb-hl-hi', '--sb-hl-lo', '--sb-hl-ink', '--sb-hl-text', '--sb-hl-panel', '--sb-hl-card',
+  '--sb-hl-dim', '--sb-hl-tint', '--sb-hl-glow'];
+function _sbRgb(hex) {
+  var m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  var n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function _sbLum(c) {
+  var l = c.map(function(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+function _sbContrast(a, b) {
+  var x = _sbLum(a), y = _sbLum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function _sbMix(c, to, t) { return c.map(function(v, i) { return Math.round(v + (to[i] - v) * t); }); }
+function _sbCss(c, a) { return a === undefined ? 'rgb(' + c.join(',') + ')' : 'rgba(' + c.join(',') + ',' + a + ')'; }
+var _SB_WHITE = [255, 255, 255], _SB_DARK = [13, 21, 32], _SB_BLACK = [0, 0, 0];
+// White or near-black, whichever reads better on c.
+function _sbInk(c) { return _sbContrast(c, _SB_WHITE) >= _sbContrast(c, _SB_DARK) ? _SB_WHITE : _SB_DARK; }
+// The highlight as text on a background: itself where it reads, else that background's ink.
+function _sbText(hl, on) { return _sbContrast(hl, on) >= 3 ? hl : _sbInk(on); }
+
+function applyScorebarColours(style, bar, highlight) {
+  var body = document.body;
+  SB_VARS.forEach(function(v) { body.style.removeProperty(v); });
+  var own = STYLE_COLOURS[style] || STYLE_COLOURS.classic;
+  var bg = _sbRgb(bar), picked = _sbRgb(highlight);
+  body.classList.toggle('sb-bg', !!bg);
+  // Classic is the base stylesheet with no style-* class, so the CSS needs a name for it.
+  body.classList.toggle('sb-classic', !STYLE_COLOURS[style] || style === 'classic');
+  body.classList.toggle('sb-custom', !!(bg || picked));
+  if (!bg && !picked) return;
+  var set = function(k, v) { body.style.setProperty(k, v); };
+  var barRgb = bg || _sbRgb(own.bar), card = bg || _sbRgb(own.card);
+  // The pop-ups are dark under every style, with white type: a dark bar's colour darkened
+  // until that type reads on it (7:1). A light bar darkened only goes grey, so then it's the
+  // highlight's colour, if that's a dark enough one to start from, or the usual near-black.
+  var panel = [11, 20, 34];
+  var hl = picked || _sbRgb(own.hl);
+  var darken = function(c) {
+    var out = c;
+    for (var t = 0.05; _sbContrast(out, _SB_WHITE) < 7 && t <= 1; t += 0.05) out = _sbMix(c, _SB_BLACK, t);
+    return out;
+  };
+  if (bg) {
+    var ink = _sbInk(bg);
+    set('--sb-bg', _sbCss(bg));
+    set('--sb-bg-hi', _sbCss(_sbMix(bg, _SB_WHITE, 0.14)));
+    set('--sb-bg-lo', _sbCss(_sbMix(bg, _SB_BLACK, 0.3)));
+    set('--sb-ink', _sbCss(ink));
+    set('--sb-ink-dim', _sbCss(ink, 0.62));
+    set('--sb-rule', _sbCss(ink, 0.16));
+    if (ink === _SB_WHITE) panel = darken(bg);
+    else if (_sbInk(hl) === _SB_WHITE) panel = darken(hl);
+    set('--sb-panel', _sbCss(panel, 0.95));
+  }
+  var text = _sbText(hl, barRgb);
+  set('--sb-hl', _sbCss(hl));
+  set('--sb-hl-hi', _sbCss(_sbMix(hl, _SB_WHITE, 0.3)));
+  set('--sb-hl-lo', _sbCss(_sbMix(hl, _SB_BLACK, 0.15)));
+  set('--sb-hl-ink', _sbCss(_sbInk(hl)));
+  set('--sb-hl-text', _sbCss(text));
+  set('--sb-hl-dim', _sbCss(text, 0.6));
+  set('--sb-hl-tint', _sbCss(hl, 0.12));
+  set('--sb-hl-glow', _sbCss(hl, 0.55));
+  set('--sb-hl-panel', _sbCss(_sbText(hl, panel)));
+  set('--sb-hl-card', _sbCss(_sbText(hl, card)));
+}
+
 function applyScorebarSize(size) {
   SCOREBAR_SIZES.forEach(function(z) {
     document.body.classList.toggle('size-' + z, size === z);
@@ -4879,6 +5070,7 @@ async function poll() {
     document.body.classList.toggle('style-' + s, cfg.scorebar_style === s);
   });
   applyScorebarSize(cfg.scorebar_size);
+  applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight);
   MAX_OVERS=cfg.max_overs||50;
   const home=cfg.home_team||'Home CC';
   const away=cfg.away_team||'Opposition CC';
@@ -5022,13 +5214,14 @@ function scheduleNext() {
 // and /commands pops the command queue, so a preview left open in a browser tab would eat
 // replay/scorecard commands meant for the real overlay. Hence the early return below
 // instead of a flag checked inside poll(). See CLAUDE.md.
-function startPreview(styleOverride, sizeOverride) {
+function startPreview(styleOverride, sizeOverride, barOverride, hlOverride) {
   if (styleOverride) {
     SCOREBAR_STYLES.forEach(function(s) {
       document.body.classList.toggle('style-' + s, styleOverride === s);
     });
   }
   applyScorebarSize(sizeOverride);
+  applyScorebarColours(styleOverride, barOverride, hlOverride);
   // The setup and settings pages pass the club's name and colours as they're being
   // edited (before anything is saved), so the preview is THEIR stream, not a stand-in.
   var homeName = (_params.get('name') || '').trim() || 'Home CC';
@@ -5132,7 +5325,11 @@ if (_params.get('preview') === '1') {
     .then(function(s){ cfg = s || {}; })
     .catch(function(){})
     .then(function(){
-      startPreview(_params.get('style') || cfg.scorebar_style, _params.get('size') || cfg.scorebar_size);
+      // The panel always sends bar= and hl= (empty for "the style's own"), so what it
+      // shows is what's being picked, saved or not.
+      startPreview(_params.get('style') || cfg.scorebar_style, _params.get('size') || cfg.scorebar_size,
+        _params.has('bar') ? _params.get('bar') : cfg.scorebar_colour,
+        _params.has('hl') ? _params.get('hl') : cfg.scorebar_highlight);
     });
 } else {
   poll().then(scheduleNext);

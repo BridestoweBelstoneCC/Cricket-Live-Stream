@@ -1,0 +1,121 @@
+package server
+
+import (
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// colourJS is the overlay's colour logic with a stand-in <body> that records what it sets.
+func colourJS(t *testing.T) string {
+	t.Helper()
+	ov := page(t, "overlay.html")
+	block := func(start, end string) string {
+		i := strings.Index(ov, start)
+		if i < 0 {
+			t.Fatalf("%q not in overlay.html", start)
+		}
+		j := strings.Index(ov[i:], end)
+		return ov[i:i+j+len(end)] + "\n"
+	}
+	js := `var classes = {}, props = {};
+var document = {body: {
+  classList: {toggle: function(c, on) { if (on) classes[c] = true; else delete classes[c]; }},
+  style: {setProperty: function(k, v) { props[k] = v; }, removeProperty: function(k) { delete props[k]; }},
+}};
+`
+	js += block("const STYLE_COLOURS = {", "};")
+	js += block("const SB_VARS = [", "];")
+	js += block("var _SB_WHITE", ";")
+	for _, f := range []string{"_sbRgb", "_sbLum", "_sbContrast", "_sbMix", "_sbCss", "_sbInk", "_sbText", "applyScorebarColours"} {
+		js += extractFunction(t, ov, f) + "\n"
+	}
+	return js + `
+function rgb(s) { return s.match(/[\d.]+/g).slice(0, 3).map(Number); }
+function run(style, bar, hl) { classes = {}; props = {}; applyScorebarColours(style, bar, hl);
+  return {classes: Object.keys(classes).sort(), props: Object.assign({}, props)}; }
+`
+}
+
+// Nothing picked changes nothing: the bar is exactly the style's own.
+func TestScorebarColoursOffByDefault(t *testing.T) {
+	var got map[string]any
+	runJS(t, colourJS(t)+`
+var r = run('tv', '', ''), bad = run('tv', 'red', 'url(x)');
+process.stdout.write(JSON.stringify({props: Object.keys(r.props).length, classes: r.classes,
+  badProps: Object.keys(bad.props).length, badClasses: bad.classes}));`, &got)
+	if got["props"].(float64) != 0 || got["badProps"].(float64) != 0 {
+		t.Errorf("a style's own colours set CSS variables: %v", got)
+	}
+	for _, k := range []string{"classes", "badClasses"} {
+		for _, c := range got[k].([]any) {
+			if c == "sb-bg" || c == "sb-custom" {
+				t.Errorf("%s: %v with nothing (or nothing valid) picked", k, c)
+			}
+		}
+	}
+}
+
+// Whatever a club picks, the words stay readable: the bar's ink, the highlight as text on
+// the bar, the card and the pop-ups, and white type on the pop-ups.
+func TestScorebarColoursStayReadable(t *testing.T) {
+	var got []map[string]any
+	runJS(t, colourJS(t)+`
+var picks = [['#ffffff', '#ffff00'], ['#000000', '#000000'], ['#ffd23f', '#ffd23f'], ['#0b6e4f', '#ffd23f'],
+  ['#808080', '#7f7f7f'], ['#1a3a5c', ''], ['', '#ffffff'], ['#ffffff', '']];
+var styles = Object.keys(STYLE_COLOURS), out = [];
+picks.forEach(function(p) { styles.forEach(function(s) {
+  var r = run(s, p[0], p[1]), v = r.props, bar = _sbRgb(p[0]) || _sbRgb(STYLE_COLOURS[s].bar);
+  var card = _sbRgb(p[0]) || _sbRgb(STYLE_COLOURS[s].card);
+  var panel = v['--sb-panel'] ? rgb(v['--sb-panel']) : [11, 20, 34];
+  out.push({pick: p.join(' '), style: s,
+    ink: v['--sb-ink'] ? _sbContrast(rgb(v['--sb-ink']), bar) : 99,
+    text: _sbContrast(rgb(v['--sb-hl-text']), bar),
+    onCard: _sbContrast(rgb(v['--sb-hl-card']), card),
+    onPanel: _sbContrast(rgb(v['--sb-hl-panel']), panel),
+    white: _sbContrast([255, 255, 255], panel),
+    onFill: _sbContrast(rgb(v['--sb-hl-ink']), rgb(v['--sb-hl']))});
+}); });
+process.stdout.write(JSON.stringify(out));`, &got)
+	if len(got) == 0 {
+		t.Fatal("nothing checked")
+	}
+	for _, r := range got {
+		for k, min := range map[string]float64{"ink": 4.5, "text": 3, "onCard": 3, "onPanel": 3, "white": 7, "onFill": 4.5} {
+			if r[k].(float64) < min {
+				t.Errorf("%s on %s: %s contrast %.2f, under %.1f", r["pick"], r["style"], k, r[k], min)
+			}
+		}
+	}
+}
+
+// Every style the overlay has must say what its own colours are, or a pick on it is
+// measured against the wrong background.
+func TestEveryStyleHasItsOwnColours(t *testing.T) {
+	overlay, _, js, _ := scorebarStyles(t)
+	m := regexp.MustCompile(`(?s)const STYLE_COLOURS = \{(.*?)\n\};`).FindStringSubmatch(overlay)
+	if m == nil {
+		t.Fatal("STYLE_COLOURS not found")
+	}
+	for _, s := range append([]string{"classic"}, js...) {
+		if !regexp.MustCompile(`\n\s*` + s + `:\s*\{ bar: '#[0-9a-f]{6}', hl: '#[0-9a-f]{6}', card: '#[0-9a-f]{6}' \}`).MatchString(m[1]) {
+			t.Errorf("STYLE_COLOURS has no colours for %q", s)
+		}
+	}
+	// Classic has no style-* class (TestClassicIsNotAStyleClass), so the CSS calls it sb-classic.
+	contains(t, extractFunction(t, overlay, "applyScorebarColours"), "body.classList.toggle('sb-classic'")
+	contains(t, extractFunction(t, overlay, "poll"), "applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight)")
+	contains(t, extractFunction(t, overlay, "startPreview"), "applyScorebarColours(styleOverride, barOverride, hlOverride)")
+}
+
+func TestPanelPicksScorebarColours(t *testing.T) {
+	panel := page(t, "control.html")
+	contains(t, panel, `id="scorebar_colour"`, `id="scorebar_highlight"`, `id="scorebar_colour_pick"`, `id="scorebar_highlight_pick"`,
+		"'scorebar_colour','scorebar_highlight'];")
+	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&bar='", "'&hl='")
+	for _, k := range []string{"scorebar_colour", "scorebar_highlight"} {
+		if v, ok := DefaultState()[k]; !ok || v != "" {
+			t.Errorf("%s must default to \"\" (the style's own), got %v", k, v)
+		}
+	}
+}

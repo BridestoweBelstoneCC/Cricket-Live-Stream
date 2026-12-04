@@ -4,13 +4,18 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.18 — your scorebar, your way (2026-12-04)
 
 - **The scorebar comes in three sizes: small, medium and large.** Under **Graphics →
   Scorebar style**, with the preview. Every style keeps its proportions, and the graphics
   that sit on the bar move with it. Medium is the bar as it was. Large drops the small
   "This over" label to make room, and if a busy bar (a chase, long surnames) still wouldn't
   fit across the screen it eases back towards medium rather than run off the edge.
+- **Scorebar colours.** Under **Graphics → Scorebar style**, pick the bar's colour and its
+  highlight (the score, the striker's marker, the accents) over any style, or **Use our kit
+  colour**. The pop-ups and the player card follow. Text is always kept readable: it's white
+  or near-black, whichever reads on the bar, and a highlight that wouldn't show up as text
+  is drawn in that instead. Left on **Style's own**, every style looks exactly as before.
 - **Two new scorebar styles: Scoreboard and TV.** *Scoreboard* is the old ground
   scoreboard: dark green boards, cream painted lettering, the total and the batters' scores
   on black number tiles, and a lamp lit beside the striker. *TV* is a two-row broadcast bar:
