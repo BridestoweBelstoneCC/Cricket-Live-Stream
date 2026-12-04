@@ -173,7 +173,7 @@ func TestSeasonBadges(t *testing.T) {
 	}
 	waitBackground(t)
 	st := seasonBadgesStatus()
-	if st["running"] != false || st["total"] != 2 || st["done"] != 2 {
+	if st["running"] != false || st["total"] != 2 || st["done"] != 2 || st["fixtures"] != 3 {
 		t.Fatalf("status %v", st)
 	}
 	saved3 := 0

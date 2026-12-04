@@ -252,6 +252,7 @@ func startSeasonBadges() bool {
 		}
 		badgeJobMu.Lock()
 		badgeJob["total"] = len(pages)
+		badgeJob["fixtures"] = len(matches)
 		badgeJobMu.Unlock()
 		for i, p := range pages {
 			if i > 0 {

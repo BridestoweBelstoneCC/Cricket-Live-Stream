@@ -1552,7 +1552,8 @@ async function fetchSeasonBadges() {
       if (s.error) throw new Error(s.error);
       var res = s.results || [], saved = res.filter(function (x) { return x.saved; });
       var none = res.filter(function (x) { return !x.saved; });
-      var text = !res.length ? 'Every club in this season\'s fixtures already has a badge here.'
+      var text = !s.fixtures ? 'PlayCricket has no fixtures for this season yet, so there\'s no club to fetch a badge for.'
+        : !res.length ? 'Every club in this season\'s fixtures already has a badge here.'
         : 'Saved ' + saved.length + ' badge' + (saved.length === 1 ? '' : 's') + ' from PlayCricket' +
           (saved.length ? ' (' + saved.map(function (x) { return x.club || x.club_id; }).join(', ') + ')' : '') + '.';
       if (none.length) text += ' No badge for ' + none.map(function (x) { return (x.club || 'club ' + x.club_id) + ' (' + x.why + ')'; }).join('; ') + '.';
