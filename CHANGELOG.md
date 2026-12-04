@@ -4,6 +4,14 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **Full screen on the setup page's preview has a way back out.** In the app's window there's
+  no browser bar saying "press Esc", and Esc did nothing, so the only way out was to close
+  the app. Now there's an **Exit full screen** button, and Esc and a double-click work too.
+
+---
+
 ## v3.0.0-beta.18 — your scorebar, your way (2026-12-04)
 
 - **The scorebar comes in three sizes: small, medium and large.** Under **Graphics →

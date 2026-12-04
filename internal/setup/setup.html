@@ -56,6 +56,12 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 .stage iframe{position:absolute;left:0;top:0;border:0;width:1920px;height:1080px;transform-origin:0 0;
   background:transparent;pointer-events:none}
 .stage:fullscreen{border-radius:0;border:0;background:#000}
+/* The way back out. A browser tab shows its own "press Esc" bar; the app's window shows
+   nothing, so without this button full screen looked like a trap. */
+.stage-exit{display:none;position:absolute;top:18px;right:18px;z-index:5;font:inherit;font-size:15px;
+  font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.stage:fullscreen .stage-exit{display:block}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--border);border-radius:999px;
   padding:6px 12px;background:var(--surface-2);color:var(--text);cursor:pointer}
@@ -183,6 +189,7 @@ button:disabled{opacity:.6;cursor:default}
       </svg>
       <img class="photo hidden" id="photo" alt="">
       <iframe id="preview" title="Stream preview" tabindex="-1"></iframe>
+      <button type="button" class="stage-exit" id="fullscreen_exit">Exit full screen (Esc) &#x2715;</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Show a graphic">
       <button type="button" class="chip" data-g="" aria-pressed="true">Scorebar</button>
@@ -490,6 +497,13 @@ $('fullscreen').addEventListener('click', function () {
   if (s.requestFullscreen) s.requestFullscreen().then(scalePreview).catch(function () {});
 });
 document.addEventListener('fullscreenchange', function () { setTimeout(scalePreview, 50); });
+// Out again by the button, Esc or a double-click: the app's window doesn't do Esc for us.
+function leaveFullscreen() {
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+}
+$('fullscreen_exit').addEventListener('click', leaveFullscreen);
+$('stage').addEventListener('dblclick', leaveFullscreen);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') leaveFullscreen(); });
 try { var savedPhoto = localStorage.getItem('cs_preview_photo'); if (savedPhoto) showPhoto(savedPhoto); } catch (e) {}
 
 // ── Check buttons ──

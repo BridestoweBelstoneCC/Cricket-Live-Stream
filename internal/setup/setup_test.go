@@ -349,3 +349,20 @@ func TestTheAppsOwnFolderIsntNVPlays(t *testing.T) {
 		t.Errorf("a folder inside it is fine: %v", p)
 	}
 }
+
+// Full screen on the preview must have a way back out: in the app's window there's no
+// browser bar saying "press Esc", and a club found itself stuck until it closed the app.
+func TestPreviewFullScreenHasAWayOut(t *testing.T) {
+	for _, want := range []string{
+		`id="fullscreen_exit"`,
+		".stage:fullscreen .stage-exit{display:block}",
+		"$('fullscreen_exit').addEventListener('click', leaveFullscreen);",
+		"$('stage').addEventListener('dblclick', leaveFullscreen);",
+		"if (e.key === 'Escape') leaveFullscreen();",
+		"document.exitFullscreen()",
+	} {
+		if !strings.Contains(string(pageHTML), want) {
+			t.Errorf("setup.html is missing %q", want)
+		}
+	}
+}
