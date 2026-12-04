@@ -284,6 +284,18 @@ func (c *ctx) doPOST() {
 		c.sponsorUpload()
 		return
 	}
+	if path == "/badges/fetch" {
+		// Every club in this season's fixtures with no badge yet, from PlayCricket.
+		if !c.originOK() {
+			c.json(M{"ok": false, "error": "Cross-origin request rejected"}, 403)
+			return
+		}
+		if !c.checkToken() {
+			return
+		}
+		c.json(M{"ok": true, "started": startSeasonBadges(), "status": seasonBadgesStatus()})
+		return
+	}
 	if path == "/library/upload" {
 		c.libraryUpload()
 		return

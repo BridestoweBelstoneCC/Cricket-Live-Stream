@@ -334,6 +334,15 @@ problem + what to do + pause) or print and `console.Pause()`.
   off its charger, so the warning names the charger first. A real temperature needs admin
   rights on Windows (the ACPI thermal zone), so it isn't used. `{"available": false}` on
   Linux.
+- **Club badges come from PlayCricket's public match page** (`badgefetch.go`,
+  `website/results/<match id>`: no key; the left cell `team-cov` is home, `team-att` away,
+  the names beneath checked against the fixture's). Only from PlayCricket's own store
+  (`badgeURLOK`), saved through `LibrarySave` (so it must be a real picture), and never
+  over a badge already in the folder. After "Fetch today's match", and for the whole
+  season from Pictures (`POST /badges/fetch`, one page per club, 700ms apart). Tests stub
+  `badgePageGet`/`badgeImageGet` in `sandbox`; `CRICKETSTREAM_PC_MATCH=<id>` runs the real
+  fetch. The Pictures tab's strip (`picLooks` in control.html) copies the overlay's
+  `badgeLooks` rules: change both together.
 - **Club badges are cut out as they're served** (`/logo/<id>?cut=1`, `logobg.Badge`:
   plain background removed, trimmed to its edges, 400px at most, cached by mtime; the
   setup server serves the same for its preview). The overlay's `badgeLooks()` reads the
@@ -543,6 +552,10 @@ problem + what to do + pause) or print and `console.Pause()`.
     `--kiosk`. The daily check never runs during match day or within 10 minutes of a
     touch. The boot check waits up to 90s for the network: a Pi switched on at the plug
     starts before its wifi joins (the club's Pi sat on beta 9 after beta 10, 2026-11-16).
+    **Raspberry Pi's daily desktop images since 2026-11-30 have no Chromium** (the `.info`
+    package list beside each image says so), and betas 16-20 shipped an image with no
+    browser. `build-pi-image.sh` now picks the newest image whose `.info` lists `chromium`
+    (not `raspios_arm64_latest`) and fails if the result has none.
     A check that still found no internet (`updCantCheck`) is tried again every 15 minutes
     when quiet, and a laptop status `version` newer than the screen's makes it check at the
     next quiet moment (once per laptop version: `followWant`/`followDone`). Before beta 11

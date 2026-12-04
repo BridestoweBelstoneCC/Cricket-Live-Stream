@@ -47,6 +47,18 @@
   .pic img{width:100%;height:78px;object-fit:contain;border-radius:4px;
     background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/12px 12px}
   .pic .nm{word-break:break-word;color:var(--text);text-align:center}
+  /* A badge as the stream shows it: the cut-out copy on a scorebar-like strip, sized and
+     edged by the overlay's own rules (picLooks mirrors overlay.html's badgeLooks). */
+  .pic .look{height:52px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#2350b8,#0e2b70)}
+  .pic .look img{width:auto;height:42px;max-width:88%;background:none;border-radius:0;object-fit:contain;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+  .pic .look img.ink{filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
+  .pic .look img.small{height:auto;max-height:42px}
+  .pic .look img.wide{height:auto;max-height:30px}
+  .pic .look img.disc{width:34px;height:34px;border-radius:50%;background:#fff;filter:none;object-fit:contain}
+  .pic .verdict{text-align:center;color:var(--muted)}
+  .pic .verdict.warn{color:#f0b429;cursor:pointer;text-decoration:underline dotted}
   .pic .tag{color:var(--accent);text-align:center;font-weight:600}
   .pic .acts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
   .pic .acts button,.pic-row button,.pic-quick button,.pic-squad button{font:inherit;font-size:11px;padding:3px 8px;border-radius:5px;cursor:pointer;
@@ -1324,13 +1336,18 @@
 <div class="grid">
   <div class="card">
     <h2>Club badges</h2>
-    <p class="hint">The round badge beside each team's name on the scorebar. Upload ours once; the
-      opposition's each week (or keep a library — every club you've played stays here).</p>
+    <p class="hint">Beside each team's name on the scorebar and on the graphics. CricketStream cuts
+      each one out of its background; the blue strip under each badge is how it'll look on the stream.
+      When today's match is fetched, a club with no badge here gets the one from its PlayCricket site.</p>
     <div class="pic-quick" id="pics-badges-quick"></div>
     <div class="pic-grid" id="pics-badges-grid"></div>
     <div class="pic-row">
       <input type="text" id="pics-badge-id" placeholder="Another club's PlayCricket ID (the number in its play-cricket.com address)">
       <label class="pic-add" style="margin:0;white-space:nowrap"><button type="button" onclick="pickBadgeFile(this)">Add badge…</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="addBadgeByID(this)"></label>
+    </div>
+    <div class="pic-row">
+      <button type="button" id="badges-fetch-btn" onclick="fetchSeasonBadges()">Get this season's badges from PlayCricket</button>
+      <span class="hint" style="margin:0">Every club in this season's fixtures that has no badge here yet. A badge you've added is never replaced.</span>
     </div>
     <div class="pic-msg" id="pics-badges-msg"></div>
   </div>
@@ -1426,7 +1443,9 @@ function renderPictures(kind) {
     box.className = 'pic' + ((it.who || (kind === 'sponsors' && it.name === d.current)) ? ' mark' : '');
     var img = document.createElement('img'); img.src = picURL(kind, it); img.alt = it.name; img.loading = 'lazy';
     var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
-    box.appendChild(img); box.appendChild(nm);
+    box.appendChild(img);
+    if (kind === 'badges') addBadgeLook(box, it);
+    box.appendChild(nm);
     var tag = it.who === 'home' ? 'Our badge' : it.who === 'away' ? "Today's opposition" :
       (kind === 'sponsors' && it.name === d.current) ? 'This weekend' : '';
     if (tag) { var tg = document.createElement('div'); tg.className = 'tag'; tg.textContent = tag; box.appendChild(tg); }
@@ -1473,6 +1492,77 @@ async function removePicture(kind, it) {
   picMsg(kind, d.ok ? 'Removed ' + it.name + '.' : (d.error || 'Could not remove it.'), !d.ok);
   loadPictures(kind);
   if (kind === 'badges') refreshBadgeStatus();
+}
+
+// How a badge will look on the stream: the server's cut-out copy, judged by the same
+// rules as the overlay's badgeLooks() (keep the two in step), with a word on what it does.
+function picLooks(img) {
+  var w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+  var out = {cut: false, ink: false, small: Math.max(w, h) < 64, wide: h > 0 && w / h > 2.2};
+  try {
+    var n = 40, c = document.createElement('canvas'); c.width = n; c.height = n;
+    var x = c.getContext('2d'); x.drawImage(img, 0, 0, n, n);
+    var d = x.getImageData(0, 0, n, n).data, seen = 0, light = 0, dark = 0, clear = 0;
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 16) clear++;
+      if (d[i + 3] < 128) continue;
+      var l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      seen++; if (l > 140) light++; if (l < 70) dark++;
+    }
+    out.cut = clear / (n * n) > 0.04;
+    out.ink = out.cut && seen > 0 && dark / seen > 0.3 && dark >= light;
+  } catch (e) {}
+  return out;
+}
+function addBadgeLook(box, it) {
+  var look = document.createElement('div'); look.className = 'look';
+  var im = document.createElement('img'); im.alt = 'On the stream';
+  var v = document.createElement('div'); v.className = 'verdict';
+  im.onload = function () {
+    var k = picLooks(im);
+    im.className = !k.cut ? 'disc' : [k.ink ? 'ink' : '', k.small ? 'small' : '', k.wide ? 'wide' : ''].join(' ').trim();
+    v.textContent = !k.cut ? 'In a circle: can\'t cut it out' : k.small ? 'Small: shown at its own size'
+      : k.wide ? 'A name: shown smaller' : k.ink ? 'Cut out, light edge added' : 'Cut out ✓';
+    if (it.advice) {
+      v.className = 'verdict warn'; v.title = it.advice;
+      v.onclick = function () { picMsg('badges', (it.name || 'This badge') + ': ' + it.advice); };
+    }
+  };
+  im.onerror = function () { look.style.display = 'none'; };
+  im.src = '/logo/' + encodeURIComponent(it.name) + '?cut=1&t=' + (it.mtime || 0);
+  look.appendChild(im); box.appendChild(look); box.appendChild(v);
+}
+
+// Every club in this season's fixtures with no badge yet, from PlayCricket (badgefetch.go).
+async function fetchSeasonBadges() {
+  var btn = document.getElementById('badges-fetch-btn');
+  btn.disabled = true;
+  picMsg('badges', 'Looking through this season\'s fixtures…');
+  try {
+    var r = await apiFetch('/badges/fetch', {method: 'POST'});
+    var d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || ('Failed (' + r.status + ')'));
+    for (;;) {
+      await new Promise(function (res) { setTimeout(res, 1500); });
+      var s = await (await apiFetch('/badges/fetch')).json();
+      if (s.running) {
+        picMsg('badges', s.total ? 'Fetching badges from PlayCricket: ' + s.done + ' of ' + s.total + ' clubs…' : 'Looking through this season\'s fixtures…');
+        continue;
+      }
+      if (s.error) throw new Error(s.error);
+      var res = s.results || [], saved = res.filter(function (x) { return x.saved; });
+      var none = res.filter(function (x) { return !x.saved; });
+      var text = !s.fixtures ? 'PlayCricket has no fixtures for this season yet, so there\'s no club to fetch a badge for.'
+        : !res.length ? 'Every club in this season\'s fixtures already has a badge here.'
+        : 'Saved ' + saved.length + ' badge' + (saved.length === 1 ? '' : 's') + ' from PlayCricket' +
+          (saved.length ? ' (' + saved.map(function (x) { return x.club || x.club_id; }).join(', ') + ')' : '') + '.';
+      if (none.length) text += ' No badge for ' + none.map(function (x) { return (x.club || 'club ' + x.club_id) + ' (' + x.why + ')'; }).join('; ') + '.';
+      picMsg('badges', text);
+      break;
+    }
+  } catch (e) { picMsg('badges', e.message, true); }
+  btn.disabled = false;
+  loadPictures('badges');
 }
 
 // Badges: ours and today's opposition first, by the IDs CricketStream already knows.
@@ -3124,6 +3214,12 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.21', items: [
+    {text: 'Club badges come from PlayCricket by themselves: when today’s match is fetched, a club with no badge gets the one from its PlayCricket site. Pictures has a button to get the whole season’s at once. A badge you’ve added is never replaced.', tab: 'pictures'},
+    {text: 'Every badge in Pictures shows how it’ll look on the stream, with a tip when it won’t look its best.', tab: 'pictures'},
+    {text: 'The clubhouse screen wears your badge (in the top bar, big and faint behind it all, and while it sleeps), and its settings have a choice of looks: Pavilion green, Club colours, Night and Light.'},
+    {text: 'Fixed: the clubhouse screen’s Raspberry Pi image had no web browser in betas 16 to 20.'},
+  ]},
   {version: '3.0.0-beta.20', items: [
     {text: 'Club badges are cut out of their background and shown bigger, with no circle. In TV, Modern, Neon and Scoreboard the team blocks blend into the bar, with both badges big and faint behind it. The badge is on the four, six, player cards, fifty, wicket, scorecard and head to head too.'},
     {text: 'Uploading a badge in Pictures now says if it won’t look its best: too small, a name rather than a crest, a background it can’t cut out.', tab: 'pictures'},

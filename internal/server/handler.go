@@ -872,6 +872,10 @@ func (c *ctx) doGET() {
 	case strings.HasPrefix(path, "/headshot/"):
 		c.headshot()
 
+	case path == "/badges/fetch":
+		// How the season's badges fetch is getting on (Pictures tab).
+		c.json(seasonBadgesStatus())
+
 	case path == "/library":
 		// The Pictures tab's list (player names from the roster: behind the login).
 		if !c.checkToken() {
@@ -1810,6 +1814,9 @@ func (c *ctx) matchFetch() {
 			})
 			say("  API: auto-filled %v", sortedKeys(updates))
 		}
+		// A club with no badge yet gets the one from PlayCricket's match page (badgefetch.go).
+		fetchTodaysBadges(pyval.Str(orNil(result["match_id"])), pyval.Str(orNil(result["home_club_id"])),
+			pyval.Str(orNil(result["away_club_id"])), gs(s, "home_team", ""), pyval.Str(orNil(opp)))
 	}
 	_, failed := result["error"]
 	c.json(M{"ok": !failed, "result": result})

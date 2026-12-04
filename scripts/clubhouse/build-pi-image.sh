@@ -8,7 +8,8 @@
 #
 # Runs on Linux as root (it loop-mounts the image); CI runs it on the release
 # (.github/workflows/build-executables.yml). BASE_URL picks the Raspberry Pi OS image
-# (default: the newest, checked against Raspberry Pi's own SHA-256).
+# (default: the newest desktop image that has Chromium, checked against Raspberry Pi's own
+# SHA-256).
 #
 # What it adds, all system-wide because Raspberry Pi Imager (or the first-boot wizard)
 # creates the user later:
@@ -23,7 +24,8 @@ set -euo pipefail
 
 BIN="${1:?usage: build-pi-image.sh <CricketStream-linux-arm64> [out.img.xz]}"
 OUT="${2:-CricketStream-clubhouse-pi.img.xz}"
-BASE_URL="${BASE_URL:-https://downloads.raspberrypi.com/raspios_arm64_latest}"
+BASE_URL="${BASE_URL:-}"
+IMAGES="https://downloads.raspberrypi.com/raspios_arm64/images/"
 VERSION="${VERSION:-dev}"
 GROW_MB="${GROW_MB:-256}"
 
@@ -50,6 +52,24 @@ cleanup() {
 trap cleanup EXIT
 
 # ── The base image, checked ──
+# Raspberry Pi publishes a desktop image most days, and since 2026-11-30 some come without
+# Chromium (its package list, the .info beside each image, has no "chromium"): an image
+# built on one has no browser, so the screen never shows. Betas 16-20 shipped like that.
+# So: the newest image whose package list has Chromium, not raspios_arm64_latest.
+if [[ -z "$BASE_URL" ]]; then
+  for d in $(curl -fsSL --retry 3 "$IMAGES" | grep -oE 'raspios_arm64-[0-9]{4}-[0-9]{2}-[0-9]{2}/' | sort -ru | head -40); do
+    day="${d#raspios_arm64-}"; day="${day%/}"
+    name="$(curl -fsSL --retry 2 "$IMAGES$d" | grep -oE "href=\"[^\"]*\.img\.xz\"" | head -1 | sed 's/^href="//; s/"$//')" || true
+    [[ -n "$name" ]] || continue
+    info="$(curl -fsSL --retry 2 "$IMAGES$d${name%.img.xz}.info" || true)"  # whole: grep -q would cut it off
+    if grep -qE '^ii +chromium +' <<<"$info"; then
+      BASE_URL="$IMAGES$d$name"
+      break
+    fi
+    echo "Skipping $day: no Chromium in it"
+  done
+  [[ -n "$BASE_URL" ]] || { echo "No recent Raspberry Pi OS image has Chromium" >&2; exit 1; }
+fi
 url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$BASE_URL")"
 base="$(basename "$url")"
 echo "Base: $base"
@@ -93,8 +113,9 @@ ln -sf /etc/systemd/system/cricketstream-autologin.service \
 printf 'CricketStream clubhouse screen image\nversion=%s\nbase=%s\nbuilt=%s\n' \
   "$VERSION" "$base" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/etc/cricketstream-image"
 
-# Chromium comes with the desktop image; say so loudly if a future one drops it.
-ls "$root"/usr/bin/chromium* >/dev/null 2>&1 || echo "::warning::No Chromium in $base — the screen can't open full screen"
+# Chromium comes with the desktop image (picked for it above). Without it the screen never
+# shows, so no image is better than this one.
+ls "$root"/usr/bin/chromium* >/dev/null 2>&1 || { echo "::error::No Chromium in $base — the screen couldn't open" >&2; exit 1; }
 
 sync
 umount "$root/boot/firmware"

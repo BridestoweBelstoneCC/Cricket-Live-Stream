@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -77,6 +78,11 @@ func sandbox(t *testing.T, password string) string {
 	obs.ConfigDir = func() string { return filepath.Join(dir, "obs-config") }
 	obs.FindOBS = func() string { return "" }
 	t.Cleanup(func() { obs.ConfigDir, obs.FindOBS = savedCfg, savedFind })
+	// No test reaches PlayCricket for a badge (a fixture fetch starts one).
+	savedPage, savedImg := badgePageGet, badgeImageGet
+	badgePageGet = func(string) (string, error) { return "", errors.New("no network in tests") }
+	badgeImageGet = func(string) ([]byte, error) { return nil, errors.New("no network in tests") }
+	t.Cleanup(func() { badgePageGet, badgeImageGet = savedPage, savedImg })
 	savedOpen, savedFolder := browser.Open, browser.OpenFolder // no test opens a window
 	browser.Open = func(string) error { return nil }
 	browser.OpenFolder = func(string) error { return nil }
