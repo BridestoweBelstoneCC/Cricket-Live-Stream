@@ -358,7 +358,7 @@ Wake-on-LAN: **[`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md)**.
 ## Requirements
 
 **Hardware:**
-- Any laptop or PC running Windows or macOS
+- Any laptop or PC running Windows or macOS, ideally with a hardware video encoder (most recent AMD, Intel and NVIDIA graphics have one). A mini PC of about £400 is plenty: [Tested computers](TESTED_COMPUTERS.md) has the measurements
 - A camera (HDMI camera via capture card, USB webcam, an IP camera, or a phone — see below)
 - A stable internet connection for streaming
 
