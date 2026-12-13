@@ -170,7 +170,10 @@ problem + what to do + pause) or print and `console.Pause()`.
   `CRICKETSTREAM_MATCHDAY=1`, about 30 minutes): the real app on a portable OBS, with everything
   on, measuring the bytes that reach a local receiver while the server's killed and hung, OBS
   crashes and freezes, the line drops and slows, and the scorer's file goes bad. Run it before a
-  beta. Cameras are looping files there, so it says nothing about RTSP.
+  beta. Cameras are looping files there, so it says nothing about RTSP. Its sibling
+  `bench_windows_test.go` (`CRICKETSTREAM_BENCH=1`, about 15 minutes) measures how much of a
+  computer match day uses, 2 then 4 cameras then the processor kept busy; results go in
+  `TESTED_COMPUTERS.md`. Both must run as the signed-in user at the desktop (OBS needs it).
 - **`overlay.html` JS brace balance baseline is 4** (it isn't zero — there are intentional
   unmatched braces in template strings). Don't "fix" it to zero.
 - **A match keeps one id when it changes mid-innings.** `CurrentMatchID()` is the

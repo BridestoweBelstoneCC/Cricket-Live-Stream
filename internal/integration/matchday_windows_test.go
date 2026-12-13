@@ -778,9 +778,11 @@ func TestMatchDayWithEverythingOn(t *testing.T) {
 			scenesSeen[s.scene]++
 		}
 		smu.Unlock()
+		// Over the time that passed, not the samples taken: a sample waits for /health, so with
+		// the server hung each one spans several seconds (the mini PC's run read 30846 kbps).
 		kbps := int64(0)
-		if seconds > 0 {
-			kbps = total * 8 / seconds / 1000
+		if el := int64(time.Since(phaseStart).Seconds()); el > 0 {
+			kbps = total * 8 / el / 1000
 		}
 		t.Logf("RESULT %-26s %4ds, %5d kbps, longest silence on the line %3ds, overlay's slowest poll %3.0fs, health unanswered %ds, scenes %v, connections so far %d",
 			name, seconds, kbps, worst, maxPoll, len(bad), scenesSeen, line.conns.Load())
