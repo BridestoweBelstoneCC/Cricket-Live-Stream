@@ -86,7 +86,32 @@ func renderInBrowserWith(t *testing.T, path string, budget time.Duration, prepar
 		Handler{}.ServeHTTP(w, r)
 	}))
 	t.Cleanup(srv.Close)
-	profile := t.TempDir()
+	// GitHub's macOS runners now and then leave headless Chrome hanging on a page it
+	// loads fine the next time (2026-12-14: the same commit passed, then hung), so one
+	// hang gets a fresh browser; two fail.
+	var out []byte
+	var err error
+	for try := 1; ; try++ {
+		var hung bool
+		out, err, hung = runChrome(chrome, t.TempDir(), budget, srv.URL+path)
+		if !hung {
+			break
+		}
+		if try == 2 {
+			browserHung.Store(true)
+			t.Fatalf("browser didn't finish in 90s, twice (%s): %v", chrome, err)
+		}
+		t.Logf("browser didn't finish in 90s (%s): %v; trying once more", chrome, err)
+	}
+	if err != nil && len(out) == 0 {
+		t.Fatalf("browser: %v", err)
+	}
+	return string(out), log.all()
+}
+
+// runChrome dumps the page's DOM after budget of the page's own time; hung is true when
+// Chrome didn't finish within 90 real seconds.
+func runChrome(chrome, profile string, budget time.Duration, url string) (out []byte, err error, hung bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	// --use-mock-keychain / --password-store=basic: headless Chrome on macOS (and some
@@ -94,21 +119,14 @@ func renderInBrowserWith(t *testing.T, path string, budget time.Duration, prepar
 	// seen on GitHub's macOS runners, where every browser test sat out its 90 seconds.
 	cmd := exec.CommandContext(ctx, chrome, "--headless=new", "--disable-gpu", "--no-first-run",
 		"--no-default-browser-check", "--use-mock-keychain", "--password-store=basic", "--user-data-dir="+profile, "--window-size=1920,1080",
-		"--virtual-time-budget="+strconv.Itoa(int(budget/time.Millisecond)), "--dump-dom", srv.URL+path)
+		"--virtual-time-budget="+strconv.Itoa(int(budget/time.Millisecond)), "--dump-dom", url)
 	// The timeout kills only Chrome's main process; its helpers inherit stdout and keep
 	// it open, so without WaitDelay Output() waits on them for ever — on a Mac
 	// (2026-11-01) the whole package ran into go test's 10-minute limit instead of
 	// failing at 90s.
 	cmd.WaitDelay = 5 * time.Second
-	out, err := cmd.Output()
-	if ctx.Err() != nil {
-		browserHung.Store(true)
-		t.Fatalf("browser didn't finish in 90s (%s): %v", chrome, err)
-	}
-	if err != nil && len(out) == 0 {
-		t.Fatalf("browser: %v", err)
-	}
-	return string(out), log.all()
+	out, err = cmd.Output()
+	return out, err, ctx.Err() != nil
 }
 
 // Anything but reading the page, its assets and /state once is a failure.
