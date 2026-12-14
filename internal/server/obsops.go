@@ -124,9 +124,10 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 	if playSide || (keep && sideRecordWanted(state)) {
 		side = make(chan string, 1)
 		sideEnd = replayClock()
+		cut := sideOnClipFor // read here: the cut may outlive this replay (a kept one isn't waited for)
 		go func() {
 			defer func() { recover() }()
-			p, why := sideOnClipFor(state, float64(gi(state, "replay_side_on_seconds", 25)))
+			p, why := cut(state, float64(gi(state, "replay_side_on_seconds", 25)))
 			if why != "" {
 				say("  ⚠  No side-on replay: %s", why)
 			}
