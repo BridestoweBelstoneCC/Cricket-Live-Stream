@@ -228,6 +228,22 @@ problem + what to do + pause) or print and `console.Pause()`.
   sign-in is read from this laptop's OBS; the recording folder is this laptop's too). A reconnecting stream is still `outputActive`: that's why "the stream has
   stopped" never fired for an outage. The fault test's line must REFUSE connections while
   cut (it used to accept-and-close, which a TCP probe reads as up).
+- **Every replay is kept, both angles** (`replayarchive.go`, `replay_archive`, on by
+  default): the replay folder is a rolling buffer (`max_clips`), so each replay's clip is
+  hard-linked (a copy across drives) into `<replay folder>/match-replays/<date>/` as
+  "14-03-22 SIX - Smith 45 - 120-4 (23.2 ov) - camera 1.mp4" (the replay's caption), and with a camera 2, camera 2's same seconds are cut from
+  the side-on ring for EVERY replay (not just wickets) and kept as "... - camera 2.mp4",
+  played or not. So camera 2's recorder runs when either `replay_side_on` or this is on
+  (`sideRecordWanted`). A subfolder, so `listClips` never plays one; nothing kept under
+  10 GB free.
+- **Replays timed by the delivery** (`replaytime.go`, `autocam_replay_timing`, BETA, off by
+  default): the AI camera operator's director (`autocam.go`, which then runs watch-only if
+  the camera operator itself is off: no crop moves, no restore file) records each release;
+  a replay finds the last one within 40s of the scorer's entry, waits until 9s after it
+  before saving (a quick scorer), and seeks the ReplayClip there (`SetMediaInputCursor`,
+  after the cut: OBS restarts a media source when it goes live) to 4s before the ball,
+  showing 13s. The release is on the sub-stream's clock: OBS's picture is `autocam_delay`
+  later. No delivery seen: the replay plays as before.
 - **The backup recording never goes in the replay folder** (`backup_recording`, on by
   default): every video there is a replay (the newest is played, the oldest deleted), so it
   records into `<replay folder>/match-recordings`. OBS has one folder for recordings and

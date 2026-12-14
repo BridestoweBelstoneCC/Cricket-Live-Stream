@@ -52,6 +52,7 @@ func Start() {
 	StartReplayWatch()
 	StartPCSBridgeSync()
 	StartSideCam()
+	StartAutocam()
 	StartTalkWatch()
 	TalkResume() // only after a crash: a clean stop leaves nothing to pick up
 	if CloudflareTunnel {
@@ -172,6 +173,7 @@ func Run(opts Options) error {
 	}
 	stopCloudflareTunnel()
 	StopSideCam()
+	StopAutocam()
 	TalkOff()
 	if stopped {
 		return nil

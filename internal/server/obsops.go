@@ -6,6 +6,7 @@ package server
 import (
 	"database/sql"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -97,22 +98,49 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 		folder = defaultReplayFolder()
 	}
 	// A wicket replays side-on from camera 2 too (sidecam.go), cut from its recording at
-	// the same moment OBS saves the main clip, so both cover the same seconds.
+	// the same moment OBS saves the main clip, so both cover the same seconds. Keeping
+	// every replay (replayarchive.go) cuts camera 2's view of every replay, played or not.
 	var side chan string
-	if reason == "Wicket" && sideOnEnabled(state) {
+	playSide := reason == "Wicket" && sideOnEnabled(state)
+	keep := replayArchiveOn(state)
+	at := time.Now()
+	label := caption // "SIX · Smith 45* · 120-4 (23.2 ov)": who, as well as what
+	if label == "" {
+		label = reason
+	}
+	// Timed by the delivery the AI camera operator saw (replaytime.go, beta, off by
+	// default): a quick scorer's replay waits until the reaction's been recorded.
+	trig := replayClock()
+	rel, timed := replayTimed(state, trig)
+	if timed {
+		if wait := math.Min(rel+replayAfter.Seconds()-trig, 12); wait > 0 {
+			say("  ⏱  Replay timed by the delivery %.0fs before: waiting %.0fs for the reaction", trig-rel, wait)
+			replaySleep(time.Duration(wait * float64(time.Second)))
+		} else {
+			say("  ⏱  Replay timed by the delivery %.0fs before", trig-rel)
+		}
+	}
+	sideEnd := 0.0 // when camera 2's clip was cut: its last second
+	if playSide || (keep && sideRecordWanted(state)) {
 		side = make(chan string, 1)
+		sideEnd = replayClock()
+		cut := sideOnClipFor // read here: the cut may outlive this replay (a kept one isn't waited for)
 		go func() {
 			defer func() { recover() }()
-			p, why := sideOnClipFor(state, float64(gi(state, "replay_side_on_seconds", 25)))
+			p, why := cut(state, float64(gi(state, "replay_side_on_seconds", 25)))
 			if why != "" {
 				say("  ⚠  No side-on replay: %s", why)
 			}
 			side <- p
 		}()
 	}
-	replays := float64(duration) + hold.Seconds()
-	if side != nil {
-		replays += float64(duration)
+	clipShow := float64(duration)
+	if timed {
+		clipShow = (replayBefore + replayAfter).Seconds()
+	}
+	replays := clipShow + hold.Seconds()
+	if playSide {
+		replays += clipShow
 	}
 	noteReplay(replays + 15) // the clips, and up to ten seconds' saving: no quality step in it
 	setReplayBusy(time.Duration(replays+15) * time.Second)
@@ -169,24 +197,45 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 	}
 	enforceClipLimit(folder, gi(LoadState(), "max_clips", MaxClips))
 	say("  ✓  Clip found: %s", filepath.Base(clip))
+	if keep {
+		archiveReplay(state, clip, label, "camera 1", at) // a hard link: instant
+	}
+	if side != nil && !playSide {
+		// Kept, not played: whenever camera 2's clip is cut.
+		go func() {
+			defer func() { recover() }()
+			select {
+			case p := <-side:
+				archiveReplay(state, p, label, "camera 2", at)
+			case <-time.After(30 * time.Second):
+			}
+		}()
+	}
 	// Tag the clip with why it was captured — feeds the highlights compiler.
 	logReplayClip(clip, reason, caption)
 	if caption != "" {
 		say("  🏷  Tagged: %s", caption)
 	}
 	send("SetInputSettings", M{"inputName": "ReplayClip", "inputSettings": M{"local_file": clip}})
-	if wait := time.Duration((asked + hold.Seconds() - now()) * float64(time.Second)); wait > 0 {
+	if wait := time.Duration((trig + hold.Seconds() - now()) * float64(time.Second)); wait > 0 {
 		replaySleep(wait) // the four/six animation is still on air
 	}
 	gen := replayLatest.Add(1)
 	send("SetCurrentProgramScene", M{"sceneName": replay})
 	say("  ▶  Switched to %s scene", replay)
-	replaySleep(time.Duration(duration) * time.Second)
-	if side != nil {
+	show := float64(duration)
+	if timed {
+		show = replaySeek(c, rel, asked, show)
+	}
+	replaySleep(time.Duration(show * float64(time.Second)))
+	if playSide {
 		var p string
 		select {
 		case p = <-side:
 		case <-time.After(5 * time.Second):
+		}
+		if p != "" && keep {
+			go archiveReplay(state, p, label, "camera 2", at)
 		}
 		if p != "" {
 			// The same Replay scene, the side-on clip: restart the source on the new file.
@@ -194,7 +243,11 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 			send("TriggerMediaInputAction", M{"inputName": "ReplayClip", "mediaAction": "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"})
 			setCommand("replay_caption", strings.TrimSpace("Side-on · "+caption))
 			say("  ▶  Side-on replay from camera 2")
-			replaySleep(time.Duration(duration) * time.Second)
+			show := float64(duration)
+			if timed {
+				show = replaySeek(c, rel, sideEnd, show)
+			}
+			replaySleep(time.Duration(show * float64(time.Second)))
 		}
 	}
 	// A newer replay has the scene now, and its own end cuts back: going back from this one

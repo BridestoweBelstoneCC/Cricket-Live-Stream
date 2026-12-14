@@ -156,6 +156,8 @@
   /* Toggle */
   .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1a2a40}
   .toggle-row:last-child{border-bottom:none}
+  .beta-sticker{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:4px;background:var(--warn);color:#1a1200;
+    font-size:11px;font-weight:800;letter-spacing:.06em;vertical-align:middle;transform:rotate(-2deg)}
   .toggle-label{font-size:13px;color:var(--text)}
   .toggle-desc{font-size:10px;color:var(--muted);margin-top:1px}
   .toggle{position:relative;width:40px;height:22px;flex-shrink:0}
@@ -645,6 +647,47 @@
     </div>
     <div id="spotter-status" style="font-size:12px;"></div>
     <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
+  </div>
+  <div class="card" id="autocam-card">
+    <h2>AI camera operator <span class="beta-sticker">&#9888; WARNING &mdash; BETA</span></h2>
+    <p class="hint" style="margin-top:0">Camera 1 follows each delivery by itself: close on the bowler as they run in, a cut to the batter as the ball's bowled, then back to the whole picture. <strong>Untested at a real match</strong> &mdash; it was worked out on last season's recordings only. Expect it to miss some balls and to follow the odd fielder; switch it off if it gets in the way. It needs camera 1 to be a fixed wide camera (not one that moves) with its address in Setup &rarr; Cameras, and FFmpeg.</p>
+    <div class="toggle-row">
+      <div><div class="toggle-label">AI camera operator</div>
+           <div class="toggle-desc">Moves camera 1's crop in OBS's Main scene. Switched off, or when CricketStream stops, the whole picture comes straight back.</div></div>
+      <label class="toggle"><input type="checkbox" id="autocam_enabled" onchange="refreshAutocam()"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Time the replays by the delivery <span class="beta-sticker">&#9888; BETA</span></div>
+           <div class="toggle-desc">Each replay starts 4 seconds before the ball it saw bowled and runs 9 seconds after it: the run-up, the shot and the reaction, however quickly or slowly the scorer entered the four, six or wicket. If the scorer is very quick it waits a few seconds so the reaction is in the clip. Works with the camera operator above switched off too (it only watches). If it didn't see the ball, the replay plays as it always has. Needs the stumps marked.</div></div>
+      <label class="toggle"><input type="checkbox" id="autocam_replay_timing" onchange="refreshAutocam()"><span class="track"></span></label>
+    </div>
+    <input type="hidden" id="autocam_stumps">
+    <div style="margin-top:8px">
+      <button class="btn btn-test" onclick="openStumpsPicker()">&#127951; Mark the stumps</button>
+      <span class="hint" id="autocam-stumps-hint" style="margin-left:8px">Each match: the strip moves.</span>
+    </div>
+    <div id="autocam-picker" style="display:none;margin-top:8px">
+      <p class="hint" id="autocam-picker-step" style="margin:0 0 6px">Click the bottom of the left-hand stumps.</p>
+      <div style="position:relative;display:inline-block;max-width:100%;cursor:crosshair">
+        <img id="autocam-snap" alt="Camera 1" style="display:block;max-width:100%;border-radius:6px" onclick="stumpsClick(event)">
+        <div id="autocam-marks"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>How close it zooms</label>
+      <select id="autocam_zoom">
+        <option value="close">Close: just the bowler, just the batter</option>
+        <option value="medium">Medium: the bowler and the umpire, the batter and the keeper</option>
+        <option value="wide">Wide: about half the pitch</option>
+      </select>
+    </div>
+    <p class="hint" style="margin-top:2px">Closer looks blurrier: it's a crop of camera 1's picture. Changes take effect at the next ball.</p>
+    <div class="field" style="margin-top:8px">
+      <label>Delay the moves by (seconds, 0 to 5)</label>
+      <input type="number" id="autocam_delay" min="0" max="5" step="0.1" style="width:90px">
+    </div>
+    <p class="hint" style="margin-top:2px">OBS shows the camera a moment late. If the cut to the batter comes before you see the bowler reach the crease, add a little here (start with 0.5).</p>
+    <div id="autocam-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
   </div>
   <div class="card">
     <h2>Replays</h2>
@@ -1307,6 +1350,11 @@
         <span id="clip-count-display" style="color:var(--text);">— clips saved</span>
         <span style="color:var(--muted);margin-left:auto;font-size:10px;overflow:hidden;
                      text-overflow:ellipsis;max-width:180px;" id="clip-folder-display"></span>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Keep every replay</div>
+             <div class="toggle-desc">Every replay (four, six, wicket, fifty&hellip;) is also kept for good in the replay folder's <code>match-replays</code> folder, one folder a day, named by the time, what it was and who (one folder a day, named by the time and what it was.ldquo;14-03-22 SIX - Smith 45 - 120-4 (23.2 ov)one folder a day, named by the time and what it was.rdquo;). With a camera 2 set up, camera 2's view of the same moment is kept beside it. About 30 MB a replay with two cameras; stops keeping them if the drive has under 10 GB free.</div></div>
+        <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
       </div>
       <div class="field">
         <label>Max clips to keep (rolling buffer)</label>
@@ -2986,14 +3034,14 @@ function updatePreview() {
 const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbrev','home_colour','away_colour',
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
-  'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene',
+  'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene','autocam_stumps','autocam_zoom',
   'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size'];
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
-const DECIMAL_FIELDS = ['graphics_delay_seconds'];   // numbers that may have a decimal point
+const DECIMAL_FIELDS = ['graphics_delay_seconds','autocam_delay'];   // numbers that may have a decimal point
 const BOOL_FIELDS = ['demo_mode','junior_mode','graphics_fow','graphics_partnership',
   'graphics_lineup','graphics_boundary_flash','graphics_milestones',
-  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on'];
+  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','replay_archive','autocam_enabled','autocam_replay_timing'];
 
 function badgeError(side) {
   document.getElementById('badge-'+side+'-img').style.display = 'none';
@@ -3500,6 +3548,71 @@ async function testReplay() {
     showStatus(d.ok ? 'Replay sent to the overlay — watch OBS (the overlay must be on screen)' : ('Error: '+(d.error||'unknown'))  , d.ok?'ok':'err');
   } catch(e) { showStatus('Could not reach server','err'); }
 }
+
+// The AI camera operator (BETA, autocam.go). The stumps are marked on a still from camera 1:
+// two clicks, kept as fractions of the picture, and saved with the other settings.
+let STUMP_CLICKS = [];
+async function openStumpsPicker() {
+  const box = document.getElementById('autocam-picker'), img = document.getElementById('autocam-snap');
+  const step = document.getElementById('autocam-picker-step');
+  STUMP_CLICKS = [];
+  drawStumpMarks();
+  box.style.display = 'block';
+  step.textContent = 'Getting a picture from camera 1…';
+  try {
+    const r = await apiFetch('/autocam/snapshot');
+    if (!r.ok) { const d = await r.json(); step.textContent = d.error || 'No picture from camera 1.'; img.removeAttribute('src'); return; }
+    // A data: URL: the panel's security policy allows those for pictures, not blob:.
+    const blob = await r.blob();
+    img.src = await new Promise(function (ok, bad) {
+      const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = bad; fr.readAsDataURL(blob);
+    });
+    step.textContent = 'Click the bottom of the LEFT-hand stumps (where they go into the ground).';
+  } catch (e) { step.textContent = 'Could not reach server'; }
+}
+function stumpsClick(ev) {
+  const img = ev.target, r = img.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+  if (STUMP_CLICKS.length >= 2) STUMP_CLICKS = [];
+  STUMP_CLICKS.push([x, y]);
+  drawStumpMarks();
+  const step = document.getElementById('autocam-picker-step');
+  if (STUMP_CLICKS.length === 1) { step.textContent = 'Now the bottom of the RIGHT-hand stumps.'; return; }
+  const [a, b] = STUMP_CLICKS;
+  if (Math.abs(b[0] - a[0]) < 0.05) { step.textContent = 'Those are too close together — click the left stumps again.'; STUMP_CLICKS = []; drawStumpMarks(); return; }
+  document.getElementById('autocam_stumps').value = [a[0], a[1], b[0], b[1]].map(v => v.toFixed(4)).join(',');
+  step.textContent = 'Saved. Click again to mark them afresh.';
+  saveState();
+  refreshAutocam();
+}
+function drawStumpMarks() {
+  const box = document.getElementById('autocam-marks');
+  box.textContent = '';
+  STUMP_CLICKS.forEach(function (p) {
+    const m = document.createElement('div');
+    m.style.cssText = 'position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--warn);border-radius:50%;pointer-events:none';
+    m.style.left = (p[0] * 100) + '%'; m.style.top = (p[1] * 100) + '%';
+    box.appendChild(m);
+  });
+}
+const AUTOCAM_SHOTS = {wide: 'the whole picture', runup: 'following the bowler', striker: 'on the batter'};
+async function refreshAutocam() {
+  const box = document.getElementById('autocam-status'), on = document.getElementById('autocam_enabled');
+  const hint = document.getElementById('autocam-stumps-hint');
+  if (!box || !on) return;
+  const marked = (document.getElementById('autocam_stumps').value || '').split(',').length === 4;
+  hint.textContent = marked ? 'Stumps marked. Mark them again each match: the strip moves.' : 'Not marked yet. Each match: the strip moves.';
+  const timing = document.getElementById('autocam_replay_timing');
+  if (!on.checked && !(timing && timing.checked)) { box.textContent = ''; return; }
+  try {
+    const d = await (await apiFetch('/autocam/status')).json();
+    let t = d.running ? '● On — ' + (on.checked ? (AUTOCAM_SHOTS[d.shot] || 'watching') : 'timing the replays, not moving the camera') + '. Deliveries seen: ' + (d.deliveries || 0)
+      : 'Not running: ' + (d.status === 'off' ? 'starts within a few seconds of saving' : d.status);
+    box.textContent = t;
+    box.style.color = d.running ? 'var(--ok)' : 'var(--warn, #c87800)';
+  } catch (e) {}
+}
+setInterval(refreshAutocam, 5000);
 
 // The camera cut test (POST/GET /camera/cut_test): runs on the server, steps polled here.
 // Side-on replays (sidecam.go): is camera 2 being recorded? Shown under the switch while
