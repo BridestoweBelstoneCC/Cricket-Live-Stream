@@ -1015,6 +1015,31 @@ func (c *ctx) doGET() {
 		}
 		c.json(M{"ready": true, "scorers": scorers, "bowlers": bowlers, "leaders": leaders})
 
+	case path == "/autocam/status":
+		// The AI camera operator (autocam.go): what it's doing, for the panel.
+		if !c.checkToken() {
+			return
+		}
+		c.json(AutocamStatus())
+
+	case path == "/autocam/snapshot":
+		// Camera 1's picture, whole (the source, not the cropped scene item), for marking
+		// the stumps on. Behind the login: it's the camera, before the stream's delay.
+		if !c.checkToken() {
+			return
+		}
+		st := LoadState()
+		cams := spotterCameras(st)
+		var jpeg []byte
+		if len(cams) > 0 {
+			jpeg = obsFrame(st, cams[0][1])
+		}
+		if jpeg == nil {
+			c.json(M{"ok": false, "error": "No picture from camera 1 — is OBS open with the camera in it?"}, 503)
+			return
+		}
+		c.bytes(jpeg, "image/jpeg")
+
 	case path == "/camera/side-on":
 		// Whether camera 2 is being recorded for side-on replays (sidecam.go), for the panel.
 		if !c.checkToken() {

@@ -299,7 +299,7 @@ func TestSideCamLoopStartsAndStops(t *testing.T) {
 		t.Fatalf("args %v", got)
 	}
 	mu.Unlock()
-	UpdateState(func(s M) { s["replay_side_on"] = false })
+	UpdateState(func(s M) { s["replay_side_on"], s["replay_archive"] = false, false }) // nothing wants camera 2
 	for i := 0; i < 100 && gb(SideCamStatus(), "running", false); i++ {
 		time.Sleep(100 * time.Millisecond)
 	}

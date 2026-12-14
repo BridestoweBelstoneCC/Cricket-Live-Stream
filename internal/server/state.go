@@ -108,8 +108,17 @@ func DefaultState() M {
 		"camera_walkout_hold": 35,
 		// A wicket replays side-on from camera 2 too (sidecam.go): FFmpeg records camera 2
 		// while this is on. Opt-in; a no-op without camera 2.
-		"replay_side_on":            false,
-		"replay_side_on_seconds":    25,
+		"replay_side_on":         false,
+		"replay_archive":         true, // keep every replay, both cameras (replayarchive.go)
+		"replay_side_on_seconds": 25,
+		// The AI camera operator (BETA, autocam.go): crops camera 1 to follow each delivery.
+		// Off by default: untested at a real match. The stumps ("lx,ly,rx,ry", fractions of
+		// camera 1's picture) are marked on the panel each match: the strip moves.
+		"autocam_enabled":           false,
+		"autocam_stumps":            "",
+		"autocam_delay":             0.0,      // seconds each move waits, to line up with OBS's picture
+		"autocam_replay_timing":     false,    // time replays by the delivery it saw (replaytime.go, beta)
+		"autocam_zoom":              "medium", // close, medium or wide
 		"youtube_chapters":          true,
 		"youtube_thumbnail":         true, // the match video's thumbnail, after the stream (ytafter.go)
 		"youtube_highlights":        true, // a highlights video, once the match has a result

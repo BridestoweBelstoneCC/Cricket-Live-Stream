@@ -126,7 +126,7 @@ func sideCamLoop() {
 	fails := 0
 	for {
 		st := LoadState()
-		if !sideOnEnabled(st) {
+		if !sideRecordWanted(st) {
 			setSideStatus(false, "off")
 			if !sideSleep(10 * time.Second) {
 				return
@@ -169,7 +169,7 @@ func sideCamLoop() {
 			case <-time.After(5 * time.Second):
 				// Switched off, or camera 2 changed: stop, and the loop starts again.
 				now := LoadState()
-				if !sideOnEnabled(now) || trim(gs(now, "camera2_rtsp_url", "")) != rtsp {
+				if !sideRecordWanted(now) || trim(gs(now, "camera2_rtsp_url", "")) != rtsp {
 					cmd.Process.Kill()
 					<-done
 					break watch
