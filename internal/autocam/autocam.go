@@ -64,6 +64,12 @@ type mark struct {
 	ok bool
 }
 
+// bowlerMark is a bowler's own mark, at the end (0 the right, 1 the left) they bowl from.
+type bowlerMark struct {
+	mark
+	end int
+}
+
 // arrival is a slow mover reaching the crease: maybe a spinner's delivery.
 type arrival struct {
 	t      time.Duration
@@ -226,8 +232,12 @@ type Director struct {
 	// scorer's feed records a ball just after a slow mover reached the crease.
 	learnt   [2]mark
 	arrivals []arrival
-	arrived  time.Duration
-	walker   *runner // who arrived: still walking, and not a bowler for 3s
+	// Each bowler's own mark, by the name the scorer's feed gives: a spinner back for a
+	// second spell is known from their first ball. endBowler is who's at each end.
+	marks     map[string]bowlerMark
+	endBowler [2]string
+	arrived   time.Duration
+	walker    *runner // who arrived: still walking, and not a bowler for 3s
 
 	// Every ball of an over is bowled from the same end. overEnd is that end (1 from the
 	// right, -1 from the left, 0 not known yet), learnt from the balls the feed records
@@ -238,7 +248,8 @@ type Director struct {
 	overEnd   int
 	endMiss   int
 	otherSeen time.Duration
-	busy      float64 // how much of the field is moving (0-1)
+	busy      float64 // how much of the corridor around the pitch is moving (0-1)
+	corridor  []int   // where busy is measured (setCorridor)
 
 	holdUntil time.Duration // no run-ups before this (the change of ends)
 
@@ -254,13 +265,12 @@ func New(st Stumps, set Settings) *Director {
 	return &Director{st: st, set: set.withDefaults(), shot: ShotWide, target: Full, cur: Full}
 }
 
-// Hold ignores run-ups until t. The server calls it when the scorer's feed says an over
-// has just finished: at the change of ends fielders jog across along the pitch's line,
-// which is the commonest thing taken for a bowler.
 // NewInnings forgets each end's bowlers and which end is bowling: the other side bowls now.
 func (d *Director) NewInnings() {
 	d.overEnd, d.endMiss = 0, 0
 	d.learnt = [2]mark{}
+	d.endBowler = [2]string{}
+	d.marks = nil
 }
 
 // OverEnd says the feed has an over finished: the next comes from the other end.
@@ -268,6 +278,48 @@ func (d *Director) OverEnd() {
 	d.overEnd, d.endMiss = -d.overEnd, 0
 }
 
+// Bowling says the scorer's feed names this over's bowler. A bowler whose mark it learnt
+// in an earlier spell from this end is followed from their first ball back; a new bowler
+// at an end means the last one's mark is no use there. "" says nothing.
+func (d *Director) Bowling(name string) {
+	if name != "" && d.overEnd != 0 {
+		d.setBowler(endIndex(d.overEnd), name)
+	}
+}
+
+// setBowler puts name at end i (0 the right, 1 the left), with their mark if they have
+// one from that end.
+func (d *Director) setBowler(i int, name string) {
+	if d.endBowler[i] == name {
+		return
+	}
+	old := d.endBowler[i]
+	d.endBowler[i] = name
+	if old == "" && d.learnt[i].ok {
+		// Learnt before anyone was named at this end: it was this bowler's.
+		d.keepMark(i)
+		return
+	}
+	if m, ok := d.marks[name]; ok && m.end == i {
+		d.learnt[i] = m.mark
+	} else {
+		d.learnt[i] = mark{}
+	}
+}
+
+// keepMark remembers end i's mark as its bowler's own.
+func (d *Director) keepMark(i int) {
+	if n := d.endBowler[i]; n != "" && d.learnt[i].ok {
+		if d.marks == nil {
+			d.marks = map[string]bowlerMark{}
+		}
+		d.marks[n] = bowlerMark{d.learnt[i], i}
+	}
+}
+
+// Hold ignores run-ups until t. The server calls it when the scorer's feed says an over
+// has just finished: at the change of ends fielders jog across along the pitch's line,
+// which is the commonest thing taken for a bowler.
 func (d *Director) Hold(until time.Duration) {
 	if until > d.holdUntil {
 		d.holdUntil = until
@@ -275,17 +327,23 @@ func (d *Director) Hold(until time.Duration) {
 }
 
 // Ball says the scorer's feed has just recorded a ball (a few seconds after it was
-// bowled). If a slow mover reached the crease just before and no run-up explains the
-// ball, that was the bowler: where they started is this end's mark from now on.
-func (d *Director) Ball(t time.Duration) {
+// bowled) by bowler ("" if the feed doesn't say). If a slow mover reached the crease
+// just before and no run-up explains the ball, that was the bowler: where they started
+// is this end's mark (and the bowler's own) from now on.
+func (d *Director) Ball(t time.Duration, bowler string) {
 	// Which end it came from: the delivery it showed, else someone reaching the crease.
 	end := 0
-	for _, e := range d.events {
+	for i := len(d.events) - 1; i >= 0; i-- { // the newest that fits; older ones can stop the look
+		e := d.events[i]
+		if e.RunUp < t-time.Minute {
+			break
+		}
 		if e.Release > 0 && e.Release >= t-25*time.Second && e.Release <= t-time.Second {
 			end = 1
 			if e.FromEnd == "left" {
 				end = -1
 			}
+			break
 		}
 	}
 	if end == 0 && d.overEnd != 0 && d.otherSeen >= t-25*time.Second && d.otherSeen <= t-time.Second {
@@ -310,6 +368,10 @@ func (d *Director) Ball(t time.Duration) {
 			d.overEnd, d.endMiss = end, 0
 		}
 	}
+	// The ball came from this over's end (or can't be told): that's where the bowler is.
+	if (end == 0 || end == d.overEnd) && d.endMiss == 0 {
+		d.Bowling(bowler)
+	}
 	var got *arrival
 	for i := range d.arrivals {
 		a := &d.arrivals[i]
@@ -318,8 +380,8 @@ func (d *Director) Ball(t time.Duration) {
 		}
 	}
 	if got != nil {
-		for _, e := range d.events {
-			if e.Release > 0 && e.Release >= got.t-3*time.Second && e.Release <= t {
+		for i := len(d.events) - 1; i >= 0 && d.events[i].RunUp >= got.t-time.Minute; i-- {
+			if e := d.events[i]; e.Release > 0 && e.Release >= got.t-3*time.Second && e.Release <= t {
 				got = nil // a run-up it saw explains the ball
 				break
 			}
@@ -327,6 +389,7 @@ func (d *Director) Ball(t time.Duration) {
 	}
 	if got != nil && got.end == d.overEnd {
 		d.learnt[endIndex(got.end)] = mark{got.startX, true}
+		d.keepMark(endIndex(got.end))
 		if Trace != nil {
 			Trace("  learnt the %s end's mark at x %.0f (%.1fs)", map[int]string{1: "right", -1: "left"}[got.end], got.startX, t.Seconds())
 		}
@@ -355,6 +418,15 @@ func (d *Director) Shot() Shot {
 
 // Events are the deliveries seen so far, oldest first.
 func (d *Director) Events() []Event { return append([]Event(nil), d.events...) }
+
+// Latest is how many deliveries it's seen and the newest (to tell when Events changed
+// without copying them every frame).
+func (d *Director) Latest() (int, Event) {
+	if len(d.events) == 0 {
+		return 0, Event{}
+	}
+	return len(d.events), d.events[len(d.events)-1]
+}
 
 // geometry, in analysis pixels.
 func (d *Director) geo() (lx, ly, rx, ry, L, ph float64) {
@@ -386,6 +458,7 @@ func (d *Director) Feed(gray []byte, w, h int, t time.Duration) {
 		d.fg = make([]bool, w*h)
 		d.prev = append([]byte(nil), gray[:w*h]...)
 		d.still = make([]uint8, w*h)
+		d.setCorridor()
 		d.now = t
 		return
 	}
@@ -400,19 +473,63 @@ func (d *Director) Feed(gray []byte, w, h int, t time.Duration) {
 	d.decide(t)
 }
 
+// corridor is the strip around the pitch where "busy" is measured: each column's rows
+// from corridor[2x] to corridor[2x+1] (empty where lo > hi). The change of ends, which
+// is what the busy rule is for, crosses it; a cloud's shadow on the outfield, spectators
+// near the camera or cars on a road don't, and they once blocked real deliveries.
+func (d *Director) setCorridor() {
+	lx, _, rx, _, L, ph := d.geo()
+	d.corridor = make([]int, 2*d.w)
+	for x := 0; x < d.w; x++ {
+		lo, hi := 1, 0
+		if fx := float64(x); fx >= lx-1.2*L && fx <= rx+1.2*L {
+			ly := d.lineY(fx)
+			lo = int(math.Max(0, ly-3*ph))
+			hi = int(math.Min(float64(d.h-1), ly+2*ph))
+		}
+		d.corridor[2*x], d.corridor[2*x+1] = lo, hi
+	}
+}
+
+// brightness is how much lighter (or darker) the picture is than the background, over
+// the corridor: the median difference of every 4th pixel each way. A cloud or the
+// camera's exposure moves every pixel together, which isn't anyone moving; the median
+// isn't moved by a few players.
+func (d *Director) brightness(gray []byte) float32 {
+	var hist [511]int
+	n := 0
+	for x := 0; x < d.w; x += 4 {
+		for y := d.corridor[2*x]; y <= d.corridor[2*x+1]; y += 4 {
+			i := y*d.w + x
+			hist[int(float32(gray[i])-d.bg[i])+255]++
+			n++
+		}
+	}
+	if n == 0 {
+		return 0
+	}
+	seen := 0
+	for v, c := range hist {
+		if seen += c; seen*2 >= n {
+			return float32(v - 255)
+		}
+	}
+	return 0
+}
+
 // foreground marks what's moving: far from the background, which follows the picture
 // slowly (a fielder who stops is soon part of it; so is a cloud's shadow, in a while).
 func (d *Director) foreground(gray []byte) {
 	thr := float32(d.set.FgThreshold)
 	moving, total := 0, 0
-	_, _, _, _, _, ph := d.geo()
-	// The field only: below the far boundary, roughly. Above the stumps by 4 people's
-	// height is trees and sky, whose movement means nothing.
-	top := int(math.Max(0, math.Min(d.st.LY, d.st.RY)*float64(d.h)-4*ph))
+	// The whole picture getting lighter or darker isn't movement: measured against the
+	// background less that change. The background still follows the real picture, so
+	// the change shrinks to nothing as it catches up.
+	off := d.brightness(gray)
 	for i, v := range gray[:d.w*d.h] {
 		b := d.bg[i]
 		diff := float32(v) - b
-		f := diff > thr || diff < -thr
+		f := diff-off > thr || diff-off < -thr
 		a := float32(0.04)
 		if f {
 			a = 0.01
@@ -435,7 +552,7 @@ func (d *Director) foreground(gray []byte) {
 		}
 		d.fg[i] = f
 		d.bg[i] = b + a*diff
-		if i/d.w >= top {
+		if x, y := i%d.w, i/d.w; y >= d.corridor[2*x] && y <= d.corridor[2*x+1] {
 			total++
 			if f {
 				moving++
@@ -592,23 +709,21 @@ func (d *Director) decide(t time.Duration) {
 			d.target = Full
 			return
 		}
-		if best, bestV := d.look(t, lx, rx, L, ph); best != nil {
-			d.start(t, best, bestV, lx, rx, L, ph)
+		if best, bestV, vx := d.look(t, lx, rx, L, ph); best != nil {
+			d.start(t, best, bestV, vx, lx, rx, L, ph)
 		}
 		d.target = Full
 	case ShotRunUp:
 		if d.trial {
 			// Following a slow mover quietly (the non-striker backing up, a fielder
 			// walking in): the real bowler may be running in behind them.
-			keep := d.bowler.vx // look sets each runner's speed to its 0.6s average
-			nb, v := d.look(t, lx, rx, L, ph)
-			d.bowler.vx = keep
+			nb, v, nvx := d.look(t, lx, rx, L, ph)
 			if nb != nil && nb != d.bowler && v/0.6 >= d.set.FastSpeed*ph {
 				if Trace != nil {
 					Trace("  someone faster at %.1fs: following them instead", t.Seconds())
 				}
 				d.trial = false
-				d.start(t, nb, v, lx, rx, L, ph)
+				d.start(t, nb, v, nvx, lx, rx, L, ph)
 				d.target = Full
 				return
 			}
@@ -668,6 +783,7 @@ func (d *Director) decide(t time.Duration) {
 			d.bowler = nil
 			if d.known {
 				d.learnt[endIndex(d.end)].x = d.startX // follow the mark as it drifts
+				d.keepMark(endIndex(d.end))
 			}
 		} else if stalled {
 			if Trace != nil {
@@ -735,10 +851,12 @@ func clamp(win Window, minW float64) Window {
 }
 
 // look finds the best run-up under way: the runner going fastest toward this over's
-// bowling end from well beyond its stumps (nil if nobody is).
-func (d *Director) look(t time.Duration, lx, rx, L, ph float64) (*runner, float64) {
+// bowling end from well beyond its stumps (nil if nobody is), how far they went in the
+// last 0.6s, and their speed over it. It changes nobody: only the runner start() takes
+// is given that speed (the tracker predicts everyone else from their own).
+func (d *Director) look(t time.Duration, lx, rx, L, ph float64) (*runner, float64, float64) {
 	var best *runner
-	bestV := 0.0
+	bestV, bestVX := 0.0, 0.0
 	for _, r := range d.runners {
 		if t-r.seen > 200*time.Millisecond || (r == d.walker && t-d.arrived < 3*time.Second) {
 			continue
@@ -772,16 +890,16 @@ func (d *Director) look(t time.Duration, lx, rx, L, ph float64) (*runner, float6
 				continue
 			}
 			if ok && d.busy < d.set.MaxBusy && (d1+d2) > bestV {
-				best, bestV = r, d1+d2
-				r.vx = (r.x - x0) / 0.6
+				best, bestV, bestVX = r, d1+d2, (r.x-x0)/0.6
 			}
 		}
 	}
-	return best, bestV
+	return best, bestV, bestVX
 }
 
-// start begins following best (found by look).
-func (d *Director) start(t time.Duration, best *runner, bestV, lx, rx, L, ph float64) {
+// start begins following best (found by look), going at vx.
+func (d *Director) start(t time.Duration, best *runner, bestV, vx, lx, rx, L, ph float64) {
+	best.vx = vx
 	if Trace != nil {
 		Trace("run-up at %.1fs: x %.0f (pitch %.0f-%.0f, length %.0f), %.1f heights/s, seen %.1fs, mass %.0f, field busy %.3f",
 			t.Seconds(), best.x, lx, rx, L, math.Abs(best.vx)/ph, (best.seen - best.born).Seconds(), best.mass, d.busy)

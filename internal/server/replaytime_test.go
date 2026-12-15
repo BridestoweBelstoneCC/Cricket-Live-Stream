@@ -32,11 +32,13 @@ func TestReplayWindow(t *testing.T) {
 func seenAt(t *testing.T, rel float64) {
 	t.Helper()
 	start := time.Unix(0, int64((rel-100)*1e9))
+	clk := newACClock(acFPS)
+	clk.frame(start) // frame time 0 came at start
 	acMu.Lock()
-	acStarted = start
+	acClk = clk
 	acEvents = []autocam.Event{{RunUp: 97 * time.Second, Release: 100 * time.Second, FromEnd: "left"}}
 	acMu.Unlock()
-	t.Cleanup(func() { acMu.Lock(); acStarted, acEvents = time.Time{}, nil; acMu.Unlock() })
+	t.Cleanup(func() { acMu.Lock(); acClk, acEvents = nil, nil; acMu.Unlock() })
 }
 
 func TestAutocamLastRelease(t *testing.T) {

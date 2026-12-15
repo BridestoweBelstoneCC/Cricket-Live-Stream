@@ -182,7 +182,7 @@ func TestSpinnerLearntFromTheFeed(t *testing.T) {
 	if len(first) != 1 || first[0] != ShotWide {
 		t.Fatalf("first ball %v: unknown, so it stays wide", first)
 	}
-	d.Ball(16 * time.Second) // the scorer records it
+	d.Ball(16*time.Second, "") // the scorer records it
 	if !d.learnt[1].ok {
 		t.Fatal("the feed's ball should teach the left end's mark")
 	}
@@ -202,6 +202,71 @@ func TestSpinnerLearntFromTheFeed(t *testing.T) {
 	play(d, 60, 10, func(t float64) []person { return []person{{200}, {90 + (t-60)*14}} })
 	if len(d.Events()) != d2 {
 		t.Fatalf("a walker from another spot was taken for the spinner: %+v", d.Events())
+	}
+}
+
+// A spinner's mark is their own: another bowler at that end doesn't inherit it, and the
+// spinner back for a second spell is followed from their first ball.
+func TestSpinnerMarkKeptForTheirNextSpell(t *testing.T) {
+	d := New(testStumps, Settings{})
+	warm(d)
+	spin := func(from float64) func(t float64) []person {
+		return func(t float64) []person {
+			if t < from {
+				return []person{{200}}
+			}
+			return []person{{200}, {40 + (t-from)*14}}
+		}
+	}
+	play(d, 3, 9, spin(3))
+	d.Ball(16*time.Second, "Smith")
+	if !d.learnt[1].ok || d.marks["Smith"].end != 1 {
+		t.Fatalf("Smith's mark should be learnt at the left end: %+v %+v", d.learnt, d.marks)
+	}
+	// Two overs on, Jones bowls from the left: Smith's mark is no use for him.
+	d.OverEnd()
+	d.OverEnd()
+	d.Bowling("Jones")
+	if d.learnt[1].ok {
+		t.Fatal("Jones took over Smith's mark")
+	}
+	// Smith back for a second spell: known from his first ball, the whole sequence.
+	d.OverEnd()
+	d.OverEnd()
+	d.Bowling("Smith")
+	shots, _ := play(d, 40, 10, spin(40))
+	want := []Shot{ShotWide, ShotRunUp, ShotStriker, ShotWide}
+	if len(shots) != len(want) {
+		t.Fatalf("Smith's first ball back: %v, want %v", shots, want)
+	}
+	for i := range want {
+		if shots[i] != want[i] {
+			t.Fatalf("Smith's first ball back: %v, want %v", shots, want)
+		}
+	}
+	// A new innings: the other side bowls, nobody's marks carry over.
+	d.NewInnings()
+	if d.learnt[1].ok || len(d.marks) != 0 {
+		t.Fatal("a new innings should forget the marks")
+	}
+}
+
+// look() only judges; it doesn't change the speed of runners it didn't pick, which the
+// tracker uses to find them in the next frame.
+func TestLookChangesNobody(t *testing.T) {
+	d := New(testStumps, Settings{})
+	warm(d)
+	play(d, 3, 1.5, func(t float64) []person { return []person{{200}, {20 + (t-3)*35}} })
+	before := map[*runner]float64{}
+	for _, r := range d.runners {
+		before[r] = r.vx
+	}
+	lx, _, rx, _, L, ph := d.geo()
+	d.look(d.now, lx, rx, L, ph)
+	for _, r := range d.runners {
+		if r.vx != before[r] {
+			t.Fatalf("look changed a runner's speed: %v → %v", before[r], r.vx)
+		}
 	}
 }
 
@@ -290,7 +355,7 @@ func TestTheOverIsBowledFromOneEnd(t *testing.T) {
 		return func(t float64) []person { return []person{{200}, {315 - (t-from)*20}} }
 	}
 	play(d, 3, 10, fromLeft(3))
-	d.Ball(15 * time.Second)
+	d.Ball(15*time.Second, "")
 	if d.overEnd != -1 {
 		t.Fatalf("the feed's ball should set the end to the left, got %d", d.overEnd)
 	}
@@ -313,7 +378,7 @@ func TestTheEndPutsItselfRight(t *testing.T) {
 	d.overEnd = -1 // wrong: they're bowling from the right
 	for i, from := range []float64{3, 30} {
 		play(d, from, 8, func(t float64) []person { return []person{{200}, {315 - (t-from)*20}} })
-		d.Ball(time.Duration(from+12) * time.Second)
+		d.Ball(time.Duration(from+12)*time.Second, "")
 		if i == 0 && d.overEnd != -1 {
 			t.Fatal("one ball shouldn't change the end")
 		}

@@ -111,10 +111,24 @@ python director.py work/clips/cullompton.det.jsonl --mode follow --pitch 0.38,0.
 `internal/autocam` is the director the server runs (`internal/server/autocam.go`), with a
 card on the control panel's Match day tab under a WARNING — BETA sticker. Switched on, it:
 
-- reads camera 1's **sub-stream** (a Reolink's `_main` becomes `_sub`) through FFmpeg at
-  640x360 grey, ten frames a second: about 1ms a frame, around 1% of one core, nothing
-  on the graphics card, so it fits on the mini PC's Radeon 780M beside OBS (320x180
-  scored the same on the old footage; 640 leaves room for a camera further back);
+- reads camera 1's **sub-stream** through FFmpeg at 640x360 grey, ten frames a second:
+  about 1ms a frame, around 1% of one core, nothing on the graphics card, so it fits on
+  the mini PC's Radeon 780M beside OBS (320x180 scored the same on the old footage; 640
+  leaves room for a camera further back). The sub-stream is the one the camera named
+  when Find cameras found it (ONVIF: the smallest profile at least 640 wide), else the
+  usual makes' sub-stream in place of their main one (Reolink `_main` → `_sub`,
+  Hikvision `101` → `102`, Dahua/Amcrest `subtype=0` → `1`, Tapo `stream1` → `stream2`,
+  Uniview `s0` → `s1`). The card warns if it's watching a full-size stream, if the
+  sub-stream sends under 10 frames a second, or if frames arrive in bursts;
+- times each frame by its place in the stream, not when it arrived: a camera on wifi
+  stalls and then sends several at once, which (timed by arrival) put the cut to the
+  batter 1.4s early or missed the ball. The director is kept for the match through
+  reconnects and settings changes, so the bowlers' marks and the bowling end aren't
+  forgotten each time the stream drops, and each bowler's mark is their own (by the
+  scorer's feed's name): a spinner back for a second spell is known from their first ball;
+- measures how busy the field is only in a corridor around the pitch, and after taking
+  out any change in the whole picture's brightness: a cloud, the camera's exposure or a
+  patch of shade on the outfield used to block real deliveries;
 - finds who's moving along the pitch's line (background subtraction), follows them by
   position and speed (no detector ids to lose), and calls a run-up when someone runs
   steadily toward the stumps from well beyond them while the rest of the field is still.
