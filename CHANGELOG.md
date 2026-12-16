@@ -6,6 +6,13 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **Keep the raw camera footage** (Cameras, off by default). Records every camera's
+  full-quality picture and sound for the whole of match day into `raw-footage\<date>` in
+  the replay folder, in ten-minute files named by the time they started, with the
+  scorer's ball-by-ball feed timed beside them (`scorer-feed.jsonl`): material for
+  training on your own ground's pictures. The streams are copied, not re-encoded, so it's
+  next to no work for the laptop, but two 4K cameras fill about 7 GB an hour; it stops
+  itself under 20 GB free.
 - **AI camera operator (beta): steadier on a real ground.** Frames are timed by when the
   camera took them, not when they arrived, so a camera on wifi that stalls and catches
   up no longer cuts to the batter early or misses the ball. A cloud, the camera changing

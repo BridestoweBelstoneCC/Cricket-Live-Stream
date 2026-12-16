@@ -111,6 +111,10 @@ func DefaultState() M {
 		"replay_side_on":         false,
 		"replay_archive":         true, // keep every replay, both cameras (replayarchive.go)
 		"replay_side_on_seconds": 25,
+		// Keep each camera's full-quality stream all match day, with the scorer's feed
+		// timed beside it (rawcam.go), for training on the ground's own pictures. Opt-in:
+		// two 4K cameras are about 7 GB an hour.
+		"raw_footage": false,
 		// The AI camera operator (BETA, autocam.go): crops camera 1 to follow each delivery.
 		// Off by default: untested at a real match. The stumps ("lx,ly,rx,ry", fractions of
 		// camera 1's picture) are marked on the panel each match: the strip moves.

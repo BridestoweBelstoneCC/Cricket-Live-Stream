@@ -479,6 +479,17 @@ problem + what to do + pause) or print and `console.Pause()`.
   kill-on-close job object on Windows, Pdeathsig on Linux) so it can't outlive a server
   the launcher killed; macOS has no tie, so each FFmpeg run also ends itself after 30
   minutes. Never log camera 2's URL — it holds the password.
+- **Raw footage** (`rawcam.go`, `raw_footage`, off by default, GET `/camera/raw`): one
+  FFmpeg per camera copies its main RTSP stream (video and sound, no re-encode) into
+  10-minute MPEG-TS files, `camera<N>_<start time>.ts`, in
+  `<replays>/raw-footage/<date>/` — a subfolder, so never taken for a replay. MPEG-TS
+  because the recorder is killed on every stop and a killed .ts stays readable. Tied to
+  the server like the side-on recorder, restarted hourly (a new day's folder), stopped
+  under 20 GB free. `RawFootageNoteFrame` (on the overlay's /live poll) appends each
+  change in the scorer's frame, timed when first seen, to `scorer-feed.jsonl` there:
+  the `balls` table's `ts` can't do that (every write of an over re-stamps all its
+  balls). The scorer lags the ball, so a line's time is an upper bound. Never log a
+  camera's URL.
 - **The control panel's Match-day checklist** (`ChecklistStatus()` / `ChecklistAction()`,
   `GET /checklist`, `POST /checklist/action`, both token-gated — they start OBS and go live,
   so NEVER the overlay's loopback carve-out). Every item is detected, none ticked by hand
