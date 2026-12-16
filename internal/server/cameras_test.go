@@ -10,10 +10,14 @@ import (
 
 func stubCameras(t *testing.T, cams []onvif.Camera, stream func(xaddr, user, pass string) (string, error), reachable bool) {
 	t.Helper()
-	sd, ss, sr := discoverCameras, cameraStreamURL, cameraReachable
-	t.Cleanup(func() { discoverCameras, cameraStreamURL, cameraReachable = sd, ss, sr })
+	sd, ss, sr, sub := discoverCameras, cameraStreamURL, cameraReachable, cameraSubStreamURL
+	t.Cleanup(func() { discoverCameras, cameraStreamURL, cameraReachable, cameraSubStreamURL = sd, ss, sr, sub })
 	discoverCameras = func() ([]onvif.Camera, error) { return cams, nil }
 	cameraStreamURL = stream
+	cameraSubStreamURL = func(xaddr, user, pass string) (string, error) {
+		u, err := stream(xaddr, user, pass)
+		return strings.Replace(u, "_main", "_sub", 1), err
+	}
 	cameraReachable = func(string) bool { return reachable }
 }
 
@@ -46,6 +50,9 @@ func TestFindAndUseACamera(t *testing.T) {
 	}
 	if LoadState()["camera_rtsp_url"] != "rtsp://admin:hunter2@192.168.1.50:554/h264Preview_01_main" {
 		t.Errorf("not saved: %v", LoadState()["camera_rtsp_url"])
+	}
+	if LoadState()["camera_sub_rtsp_url"] != "rtsp://admin:hunter2@192.168.1.50:554/h264Preview_01_sub" {
+		t.Errorf("the camera's sub-stream wasn't kept: %v", LoadState()["camera_sub_rtsp_url"])
 	}
 	if r := s.get("/state"); strings.Contains(string(r.body), "hunter2") {
 		t.Error("GET /state shows the camera password")

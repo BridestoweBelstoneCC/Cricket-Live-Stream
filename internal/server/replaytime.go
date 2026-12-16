@@ -31,17 +31,22 @@ var replayClock = func() float64 { return now() }
 func autocamLastRelease(st M, at float64) (float64, bool) {
 	acMu.Lock()
 	defer acMu.Unlock()
-	if acStarted.IsZero() {
+	if acClk == nil {
 		return 0, false
 	}
-	start := float64(acStarted.UnixNano()) / 1e9
-	delay := math.Max(0, math.Min(5, gf(st, "autocam_delay", 0)))
+	delay := autocamDelay(st).Seconds()
 	best, ok := 0.0, false
 	for _, e := range acEvents {
 		if e.Release <= 0 {
 			continue
 		}
-		r := start + e.Release.Seconds() + delay
+		// The release by the wall clock: when the camera took that frame (acClock), not
+		// when it reached us, so a stream that stalls doesn't make the replay late.
+		w, known := acClk.wall(e.Release)
+		if !known {
+			continue
+		}
+		r := float64(w.UnixNano())/1e9 + delay
 		if r <= at && r >= at-replayLookBack.Seconds() && r > best {
 			best, ok = r, true
 		}

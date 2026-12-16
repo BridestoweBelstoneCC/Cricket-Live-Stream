@@ -21,9 +21,11 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -51,10 +53,76 @@ var (
 	acStatus  = "off"
 	acShot    autocam.Shot
 	acEvents  []autocam.Event
-	acStarted time.Time // the director's time 0: an event's wall-clock time is this plus its own
+	acClk     *acClock   // the director's clock: an event's wall-clock time is acClk.wall(its own)
+	acSource  acInput    // what FFmpeg says the camera's stream is
+	acSess    *acSession // the director kept for the match (only the loop's goroutine changes it)
 	acStop    = make(chan struct{})
 	acOnce    sync.Once
 )
+
+// acSession is one match's director, kept across reconnects and settings changes: a new
+// one forgot the spinners' marks, which end was bowling and the last delivery (which the
+// replay timing needs) every time the camera's wifi dropped.
+type acSession struct {
+	key   string
+	d     *autocam.Director
+	clock *acClock
+	// What the scorer's feed said last, so a reconnect doesn't miss an over's end.
+	lastOvers  float64
+	lastBall   string
+	lastBowler string
+}
+
+// acSessionGap: stopped longer than this, it's not the same match any more.
+const acSessionGap = 2 * time.Hour
+
+// autocamSession is the director for these stumps today: the one kept from the last run,
+// or a new one. Keyed on the stumps (marked each match) and the day, not the match id,
+// which can change mid-innings (a late "Fetch today's match").
+func autocamSession(st M, stumps autocam.Stumps) *acSession {
+	key := fmt.Sprint(time.Now().Format("2006-01-02"), " ", gs(st, "autocam_stumps", ""))
+	acMu.Lock()
+	defer acMu.Unlock()
+	if s := acSess; s != nil && s.key == key && (!s.clock.any || time.Since(s.clock.lastArr) < acSessionGap) {
+		s.d.Rebase() // the picture may have jumped: learn the background again
+		return s
+	}
+	acSess = &acSession{key: key, d: autocam.New(stumps, autocam.Settings{Zoom: autocamZoom(st)}),
+		clock: newACClock(acFPS), lastOvers: -1}
+	return acSess
+}
+
+// acInput is the stream FFmpeg opened: its size and frame rate (0: not known).
+type acInput struct {
+	W, H int
+	FPS  float64
+}
+
+var (
+	reACInput = regexp.MustCompile(`Stream #\d+:\d+.*: Video: .*?, (\d{2,5})x(\d{2,5})\b`)
+	reACFPS   = regexp.MustCompile(`([\d.]+) (?:fps|tbr)\b`)
+)
+
+// acParseInput reads FFmpeg's description of the input stream (the lines before
+// "Output #0", which describe what it sends us).
+func acParseInput(r io.Reader) acInput {
+	var in acInput
+	sc := bufio.NewScanner(r)
+	for sc.Scan() {
+		line := sc.Text()
+		if strings.HasPrefix(strings.TrimSpace(line), "Output #") {
+			break
+		}
+		if m := reACInput.FindStringSubmatch(line); m != nil && in.W == 0 {
+			in.W, _ = strconv.Atoi(m[1])
+			in.H, _ = strconv.Atoi(m[2])
+			if f := reACFPS.FindStringSubmatch(line); f != nil {
+				in.FPS, _ = strconv.ParseFloat(f[1], 64)
+			}
+		}
+	}
+	return in
+}
 
 // autocamItem is camera 1 in the Main scene, as found in OBS.
 type autocamItem struct {
@@ -98,18 +166,52 @@ func autocamStumps(st M) (autocam.Stumps, bool) {
 	return s, s.Valid()
 }
 
-// autocamStreamURL is what the director watches: the camera's sub-stream when its address
-// names the main one (Reolink: h264Preview_01_main / _sub), else the address itself.
+// autocamStreamURL is what the director watches: the camera's sub-stream. Decoding the
+// main one (4K, say) ten times a second takes a real share of the processor OBS needs.
+// The sub-stream the camera itself named when it was found (ONVIF, camera_sub_rtsp_url)
+// if it's still the same camera, else the main address with the usual makes' sub-stream
+// in place of their main one, else the address itself (the panel warns if it's big).
 func autocamStreamURL(st M) string {
 	u := trim(gs(st, "camera_rtsp_url", ""))
-	if strings.Contains(u, "_main") {
-		return strings.Replace(u, "_main", "_sub", 1)
+	if sub := trim(gs(st, "camera_sub_rtsp_url", "")); sub != "" && sameCameraHost(sub, u) {
+		return sub
+	}
+	return subStreamGuess(u)
+}
+
+func sameCameraHost(a, b string) bool {
+	ua, err1 := url.Parse(a)
+	ub, err2 := url.Parse(b)
+	return err1 == nil && err2 == nil && ua.Hostname() != "" && strings.EqualFold(ua.Hostname(), ub.Hostname())
+}
+
+// The usual makes' main stream → their sub-stream.
+var subStreamPatterns = []struct {
+	re  *regexp.Regexp
+	sub string
+}{
+	{regexp.MustCompile(`_main\b`), "_sub"},                              // Reolink: h264Preview_01_main, h265Preview_01_main
+	{regexp.MustCompile(`(?i)(/Streaming/Channels/\d*?)01\b`), "${1}02"}, // Hikvision, HiWatch, ANNKE: 101 → 102
+	{regexp.MustCompile(`(?i)([?&]subtype=)0\b`), "${1}1"},               // Dahua, Amcrest, Lorex
+	{regexp.MustCompile(`(?i)(/unicast/c\d+/)s0(/live)`), "${1}s1${2}"},  // Uniview
+	{regexp.MustCompile(`(?i)/stream1($|\?)`), "/stream2${1}"},           // TP-Link Tapo
+}
+
+func subStreamGuess(u string) string {
+	for _, p := range subStreamPatterns {
+		if p.re.MatchString(u) {
+			return p.re.ReplaceAllString(u, p.sub)
+		}
 	}
 	return u
 }
 
+// autocamArgs: -nostats with info logging, so FFmpeg says what the input stream is (its
+// size and frame rate, for the panel) and then nothing more; nobuffer and low_delay so
+// frames come as soon as they're decoded.
 func autocamArgs(url string) []string {
-	return []string{"-nostdin", "-hide_banner", "-loglevel", "error",
+	return []string{"-nostdin", "-hide_banner", "-nostats", "-loglevel", "info",
+		"-fflags", "nobuffer", "-flags", "low_delay",
 		"-rtsp_transport", "tcp", "-timeout", "10000000", "-i", url, "-an",
 		"-vf", fmt.Sprintf("fps=%d,scale=%d:%d,format=gray", acFPS, acW, acH),
 		"-f", "rawvideo", "-"}
@@ -136,7 +238,22 @@ var startAutocamFFmpeg = func(args []string) (acProc, io.ReadCloser, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	return acCmd{cmd}, out, proc.StartTied(cmd)
+	errs, err := cmd.StderrPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := proc.StartTied(cmd); err != nil {
+		return nil, nil, err
+	}
+	go func() {
+		defer func() { recover() }()
+		in := acParseInput(errs)
+		acMu.Lock()
+		acSource = in
+		acMu.Unlock()
+		io.Copy(io.Discard, errs) // the rest, so FFmpeg never blocks writing it
+	}()
+	return acCmd{cmd}, out, nil
 }
 
 // acOverHold is how long after an over's last ball run-ups are ignored: fielders
@@ -225,7 +342,37 @@ func AutocamStatus() M {
 	for _, e := range acEvents[from:] {
 		ev = append(ev, M{"runup_at": e.RunUp.Seconds(), "release_at": e.Release.Seconds(), "from": e.FromEnd})
 	}
-	return M{"running": acRunning, "status": acStatus, "shot": string(acShot), "deliveries": len(acEvents), "recent": ev}
+	out := M{"running": acRunning, "status": acStatus, "shot": string(acShot), "deliveries": len(acEvents), "recent": ev}
+	if w := autocamWarning(); w != "" {
+		out["warning"] = w
+	}
+	return out
+}
+
+// acStutterWarn: the last minute's frames came this far apart (95th percentile) or more.
+const acStutterWarn = 250 * time.Millisecond
+
+// autocamWarning is what's wrong with the camera's stream, in words for the panel ("" if
+// nothing). Called with acMu held.
+func autocamWarning() string {
+	if !acRunning {
+		return ""
+	}
+	var w []string
+	if acSource.W > 1280 {
+		w = append(w, fmt.Sprintf("It's watching the camera's full-size stream (%dx%d), which uses a lot of the "+
+			"processor: switch on the camera's sub-stream (Setup → Cameras → Find cameras finds it for most cameras).", acSource.W, acSource.H))
+	}
+	if acSource.FPS > 0 && acSource.FPS < acFPS-0.5 {
+		w = append(w, fmt.Sprintf("The camera's sub-stream sends %g frames a second: set it to %d or more in the camera's own settings.", acSource.FPS, acFPS))
+	}
+	if acClk != nil {
+		if s := acClk.stutter(); s >= acStutterWarn {
+			w = append(w, fmt.Sprintf("The camera's picture is arriving in fits and starts (gaps of %.1fs): moves may be late. "+
+				"A cable to the camera, or a stronger wifi link, fixes it.", s.Seconds()))
+		}
+	}
+	return strings.Join(w, " ")
 }
 
 // StartAutocam runs the operator's loop for the server's life.
@@ -343,10 +490,16 @@ func autocamZoom(st M) float64 {
 	return 1.7
 }
 
-// autocamKey is everything that, changed, means starting again.
+// autocamKey is everything that, changed, means starting again. Not the zoom or the
+// delay: they're read as it runs (a restart used to forget the bowlers' marks).
 func autocamKey(st M) string {
 	return fmt.Sprint(autocamEnabled(st), autocamTiming(st), gs(st, "autocam_stumps", ""), autocamStreamURL(st),
-		gs(st, "obs_main_scene", ""), gs(st, "obs_camera_name", ""), gf(st, "autocam_delay", 0))
+		gs(st, "obs_main_scene", ""), gs(st, "obs_camera_name", ""))
+}
+
+// autocamDelay is how far OBS's picture is behind the sub-stream watched here.
+func autocamDelay(st M) time.Duration {
+	return time.Duration(math.Max(0, math.Min(5, gf(st, "autocam_delay", 0))) * float64(time.Second))
 }
 
 func autocamLoop() {
@@ -403,7 +556,8 @@ func autocamLoop() {
 }
 
 // autocamRun follows one stream until it ends or the settings change: (server stopping,
-// how long it ran). The crop is put back on every way out.
+// how long it ran). The crop is put back on every way out. The director and its clock
+// are the match's (autocamSession), so a reconnect carries on where it left off.
 func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran time.Duration) {
 	started := time.Now()
 	moving := autocamEnabled(st) // else only watching, to time the replays
@@ -413,15 +567,24 @@ func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran 
 		}
 		defer autocamPutBack(LoadState(), it)
 	}
+	sess := autocamSession(st, stumps)
+	d, clk := sess.d, sess.clock
+	d.SetZoom(autocamZoom(st))
 	acMu.Lock()
-	acStarted, acEvents = started, nil
+	clk.newRun()
+	acClk, acEvents, acSource = clk, d.Events(), acInput{}
 	acMu.Unlock()
 	cmd, out, err := startAutocamFFmpeg(autocamArgs(autocamStreamURL(st)))
 	if err != nil {
 		setAutocamStatus(false, "couldn't start FFmpeg: "+err.Error())
 		return false, 0
 	}
-	d := autocam.New(stumps, autocam.Settings{Zoom: autocamZoom(st)})
+	// now is the director's clock at this moment (limit: see acClock.now).
+	now := func(limit time.Duration) time.Duration {
+		acMu.Lock()
+		defer acMu.Unlock()
+		return clk.now(time.Now(), limit)
+	}
 	var dmu sync.Mutex
 	done := make(chan struct{})
 	frames := make(chan struct{}, 1)
@@ -430,17 +593,28 @@ func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran 
 		defer func() { recover() }()
 		rd := bufio.NewReaderSize(out, acW*acH*2)
 		buf := make([]byte, acW*acH)
+		seen, last := 0, autocam.Event{}
 		for {
 			if _, err := io.ReadFull(rd, buf); err != nil {
 				return
 			}
+			acMu.Lock()
+			ft := clk.frame(time.Now())
+			acMu.Unlock()
 			dmu.Lock()
-			d.Feed(buf, acW, acH, time.Since(started))
-			shot, ev := d.Shot(), d.Events()
+			d.Feed(buf, acW, acH, ft)
+			shot := d.Shot()
+			var ev []autocam.Event
+			if n, e := d.Latest(); n != seen || e != last {
+				seen, last, ev = n, e, d.Events()
+			}
 			dmu.Unlock()
 			// Not logged per ball (six hundred lines a match): the panel shows the count.
 			acMu.Lock()
-			acShot, acEvents = shot, ev
+			acShot = shot
+			if ev != nil {
+				acEvents = ev
+			}
 			acMu.Unlock()
 			select {
 			case frames <- struct{}{}:
@@ -456,12 +630,12 @@ func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran 
 	defer check.Stop()
 	last := [4]int{-1, -1, -1, -1}
 	live := false
-	lastOvers := -1.0
-	lastBall := ""
+	var stepAt time.Duration // the last Step's time: it never goes back
 	// OBS buffers the camera, so its picture is usually a little behind the sub-stream
 	// watched here: each move waits autocam_delay seconds, or the cut to the batter
-	// lands before viewers see the bowler reach the crease.
-	delay := time.Duration(math.Max(0, math.Min(5, gf(st, "autocam_delay", 0))) * float64(time.Second))
+	// lands before viewers see the bowler reach the crease. Read as it runs: changing it
+	// mid-match doesn't start again.
+	delay := autocamDelay(st)
 	type move struct {
 		at time.Time
 		c  [4]int
@@ -488,37 +662,43 @@ func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran 
 				}
 			}
 		case <-check.C:
-			now := LoadState()
-			feed := replayFeed(now)
-			if k := acBallKey(feed); k != lastBall {
-				if lastBall != "" && k != "" {
-					// A ball's just been recorded: it teaches a spinner's mark (Ball).
-					dmu.Lock()
-					d.Ball(time.Since(started))
-					dmu.Unlock()
-				}
-				lastBall = k
-			}
+			cur := LoadState()
+			feed := replayFeed(cur)
+			bowler := strings.TrimSpace(gs(gm(feed, "bowler"), "name", ""))
+			// Worked out first: on the write that finishes an over, the feed's bowler is
+			// already the next over's, and the ball was the last one's.
+			oc := acOverChange(feed, &sess.lastOvers)
+			t := now(0)
 			dmu.Lock()
-			d.SetZoom(autocamZoom(now)) // no restart: it'd forget the bowlers' marks
-			dmu.Unlock()
-			switch acOverChange(feed, &lastOvers) {
+			if k := acBallKey(feed); k != sess.lastBall {
+				if sess.lastBall != "" && k != "" {
+					// A ball's just been recorded: it teaches a spinner's mark (Ball).
+					who := bowler
+					if oc == 1 {
+						who = sess.lastBowler
+					}
+					d.Ball(t, who)
+				}
+				sess.lastBall = k
+			}
+			d.SetZoom(autocamZoom(cur)) // no restart: it'd forget the bowlers' marks
+			switch oc {
 			case 1:
-				dmu.Lock()
-				d.Hold(time.Since(started) + acOverHold)
+				d.Hold(t + acOverHold)
 				d.OverEnd() // the next over's from the other end
-				dmu.Unlock()
 			case -1:
-				dmu.Lock()
 				d.NewInnings() // other bowlers, the end not known
-				dmu.Unlock()
 			}
+			d.Bowling(bowler)
 			if acOutOfPlay(feed) {
-				dmu.Lock()
-				d.Hold(time.Since(started) + acCheckEvery + time.Second)
-				dmu.Unlock()
+				d.Hold(t + acCheckEvery + time.Second)
 			}
-			if autocamKey(now) != key {
+			dmu.Unlock()
+			sess.lastBowler = bowler
+			if nd := autocamDelay(cur); nd != delay {
+				delay, queue = nd, nil // the moves waiting were for the old delay
+			}
+			if autocamKey(cur) != key {
 				cmd.Kill()
 				<-done
 				cmd.Wait()
@@ -528,15 +708,25 @@ func autocamRun(st M, it autocamItem, stumps autocam.Stumps) (stopped bool, ran 
 			if !live || !moving {
 				continue
 			}
+			// Between frames it keeps easing, but no more than 0.2s past the last one
+			// (a stall), and never back in time (frames that arrive in a burst).
+			stepAt = max(stepAt, now(200*time.Millisecond))
 			dmu.Lock()
-			w := d.Step(time.Since(started))
+			w := d.Step(stepAt)
 			dmu.Unlock()
 			l, r, t, b := autocamCrop(it, w)
-			now := time.Now()
-			queue = append(queue, move{now, [4]int{l, r, t, b}})
+			wallNow := time.Now()
+			// The move belongs to the moment its frame was taken, by the wall clock.
+			acMu.Lock()
+			at, ok := clk.wall(stepAt)
+			acMu.Unlock()
+			if !ok || at.After(wallNow) {
+				at = wallNow
+			}
+			queue = append(queue, move{at, [4]int{l, r, t, b}})
 			var c [4]int
 			due := false
-			for len(queue) > 0 && now.Sub(queue[0].at) >= delay {
+			for len(queue) > 0 && wallNow.Sub(queue[0].at) >= delay {
 				c, due = queue[0].c, true
 				queue = queue[1:]
 			}

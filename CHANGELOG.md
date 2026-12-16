@@ -6,6 +6,19 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **AI camera operator (beta): steadier on a real ground.** Frames are timed by when the
+  camera took them, not when they arrived, so a camera on wifi that stalls and catches
+  up no longer cuts to the batter early or misses the ball. A cloud, the camera changing
+  its exposure, or shade moving across the outfield no longer stops it following a
+  delivery. The camera dropping its stream, or a change to the delay, no longer makes it
+  forget the bowlers' run-ups or which end they're bowling from, and a spinner back for
+  a second spell is followed from their first ball.
+- **AI camera operator (beta): watches the camera's small stream on more makes.** Find
+  cameras now keeps the camera's own sub-stream, and Hikvision, Dahua, Amcrest, Tapo and
+  Uniview addresses get theirs, like Reolink's. The card says if it's watching a
+  full-size stream (heavy on the computer), the stream sends too few frames a second, or
+  the picture is arriving in fits and starts.
+
 ## v3.0.0-beta.21 — badges from PlayCricket, and a better-looking clubhouse screen (2026-12-04)
 
 - **Club badges from PlayCricket.** When today's match is fetched, a club with no badge yet gets the one from its PlayCricket site (from the match's public page: no key needed). **Get this season's badges from PlayCricket** in Pictures does every club in the season's fixtures at once. A badge already added is never replaced.

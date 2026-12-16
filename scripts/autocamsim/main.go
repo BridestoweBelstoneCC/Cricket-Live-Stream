@@ -115,7 +115,7 @@ func main() {
 			abs := *from - warm + at.Seconds()
 			for ti < len(ticks) && ticks[ti] <= abs {
 				if ticks[ti] > *from-warm {
-					d.Ball(at)
+					d.Ball(at, "")
 				}
 				ti++
 			}
@@ -368,7 +368,7 @@ func runGrid(src string, st autocam.Stumps, out, truth, spec string) {
 		// The scorer's feed recording a ball, as the scorebar showed it.
 		for ti < len(ticks) && ticks[ti] <= sec {
 			for _, d := range ds {
-				d.Ball(at)
+				d.Ball(at, "")
 			}
 			ti++
 		}

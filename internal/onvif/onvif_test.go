@@ -79,6 +79,10 @@ func newFakeCamera(t *testing.T, pass string) *fakeCamera {
 			f.got = append(f.got, "uri")
 			io.WriteString(w, `<s:Envelope><s:Body><trt:GetStreamUriResponse><trt:MediaUri><tt:Uri>rtsp://192.168.1.64:554/h264Preview_01_main?a=1&amp;b=2</tt:Uri>`+
 				`</trt:MediaUri></trt:GetStreamUriResponse></s:Body></s:Envelope>`)
+		case strings.Contains(s, "GetStreamUri") && strings.Contains(s, ">001<"):
+			f.got = append(f.got, "sub")
+			io.WriteString(w, `<s:Envelope><s:Body><trt:GetStreamUriResponse><trt:MediaUri><tt:Uri>rtsp://192.168.1.64:554/h264Preview_01_sub</tt:Uri>`+
+				`</trt:MediaUri></trt:GetStreamUriResponse></s:Body></s:Envelope>`)
 		default:
 			w.WriteHeader(400)
 			io.WriteString(w, `<s:Envelope><s:Body><s:Fault/></s:Body></s:Envelope>`)
@@ -157,6 +161,37 @@ func TestFindsACameraAndItsStream(t *testing.T) {
 	}
 	if m := Masked(u); strings.Contains(m, "s3cret") || !strings.HasPrefix(m, "rtsp://admin:•••@127.0.0.1:554/") {
 		t.Errorf("masked %q", m)
+	}
+	// Its sub-stream, for the AI camera operator: profiles with no sizes, named as one.
+	if s, err := SubStreamURL(c.XAddr, "admin", "s3cret&<pass>"); err != nil || s != "rtsp://admin:s3cret&%3Cpass%3E@127.0.0.1:554/h264Preview_01_sub" {
+		t.Errorf("sub-stream %q, %v", s, err)
+	}
+}
+
+// The sub-stream is the smallest profile at least 640 wide that isn't the main one (a
+// Hikvision-like answer: main, a tiny third stream, and the sub-stream).
+func TestSubStreamProfile(t *testing.T) {
+	profile := func(token, name string, w, h int) string {
+		return `<trt:Profiles token="` + token + `" fixed="true"><tt:Name>` + name + `</tt:Name>` +
+			`<tt:VideoSourceConfiguration token="VSC"><tt:Bounds x="0" y="0" width="3840" height="2160"/></tt:VideoSourceConfiguration>` +
+			`<tt:VideoEncoderConfiguration token="VEC_` + token + `"><tt:Name>enc</tt:Name><tt:Encoding>H264</tt:Encoding>` +
+			`<tt:Resolution><tt:Width>` + itoa(w) + `</tt:Width><tt:Height>` + itoa(h) + `</tt:Height></tt:Resolution></tt:VideoEncoderConfiguration></trt:Profiles>`
+	}
+	wrap := func(p ...string) string {
+		return `<trt:GetProfilesResponse>` + strings.Join(p, "") + `</trt:GetProfilesResponse>`
+	}
+	cases := []struct {
+		xml, want string
+	}{
+		{wrap(profile("Profile_1", "mainStream", 3840, 2160), profile("Profile_2", "subStream", 640, 360), profile("Profile_3", "third", 1280, 720)), "Profile_2"},
+		{wrap(profile("Profile_1", "mainStream", 3840, 2160), profile("Profile_2", "subStream", 352, 288), profile("Profile_3", "third", 1280, 720)), "Profile_3"},
+		{wrap(profile("Profile_1", "mainStream", 3840, 2160), profile("Profile_2", "subStream", 352, 288)), ""}, // too small to see anyone
+		{wrap(profile("Profile_1", "mainStream", 1920, 1080)), ""},                                              // only one
+	}
+	for i, c := range cases {
+		if got := subProfile(c.xml); got != c.want {
+			t.Errorf("case %d: %q, want %q", i, got, c.want)
+		}
 	}
 }
 

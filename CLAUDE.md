@@ -242,8 +242,12 @@ problem + what to do + pause) or print and `console.Pause()`.
   a replay finds the last one within 40s of the scorer's entry, waits until 9s after it
   before saving (a quick scorer), and seeks the ReplayClip there (`SetMediaInputCursor`,
   after the cut: OBS restarts a media source when it goes live) to 4s before the ball,
-  showing 13s. The release is on the sub-stream's clock: OBS's picture is `autocam_delay`
-  later. No delivery seen: the replay plays as before.
+  showing 13s. The release is on the director's frame clock (`autocamclock.go`: a
+  frame's time is its number in the stream, never when it arrived, because a camera on
+  wifi stalls then bursts), turned into wall time by the least-delayed recent frame;
+  OBS's picture is `autocam_delay` later. No delivery seen: the replay plays as before.
+  One director is kept per day and stumps (`acSession`), through reconnects and changes
+  of zoom or delay, never keyed on the match id (it can change mid-innings).
 - **The backup recording never goes in the replay folder** (`backup_recording`, on by
   default): every video there is a replay (the newest is played, the oldest deleted), so it
   records into `<replay folder>/match-recordings`. OBS has one folder for recordings and

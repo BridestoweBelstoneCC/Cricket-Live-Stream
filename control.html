@@ -3608,8 +3608,10 @@ async function refreshAutocam() {
     const d = await (await apiFetch('/autocam/status')).json();
     let t = d.running ? '● On — ' + (on.checked ? (AUTOCAM_SHOTS[d.shot] || 'watching') : 'timing the replays, not moving the camera') + '. Deliveries seen: ' + (d.deliveries || 0)
       : 'Not running: ' + (d.status === 'off' ? 'starts within a few seconds of saving' : d.status);
+    // The camera's stream itself: full-size, too few frames, or arriving in bursts.
+    if (d.warning) t += ' ⚠ ' + d.warning;
     box.textContent = t;
-    box.style.color = d.running ? 'var(--ok)' : 'var(--warn, #c87800)';
+    box.style.color = d.running && !d.warning ? 'var(--ok)' : 'var(--warn, #c87800)';
   } catch (e) {}
 }
 setInterval(refreshAutocam, 5000);

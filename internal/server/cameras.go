@@ -23,7 +23,9 @@ import (
 var (
 	discoverCameras = func() ([]onvif.Camera, error) { return onvif.Discover(3 * time.Second) }
 	cameraStreamURL = onvif.StreamURL
-	cameraReachable = func(rtsp string) bool {
+	// The camera's own sub-stream, for the AI camera operator to watch (autocam.go).
+	cameraSubStreamURL = onvif.SubStreamURL
+	cameraReachable    = func(rtsp string) bool {
 		u, err := url.Parse(rtsp)
 		if err != nil || u.Hostname() == "" {
 			return false
@@ -121,7 +123,20 @@ func CamerasUse(d M) (M, int) {
 	if slot == "2" {
 		key = "camera2_rtsp_url"
 	}
-	UpdateState(func(st M) { st[key] = rtsp })
+	// Camera 1's sub-stream, while the camera's answering: "" if it has none (or it wasn't
+	// found by ONVIF), so another camera's is never left behind.
+	sub := ""
+	if slot != "2" && how == "onvif" {
+		if s, err := cameraSubStreamURL(cam.XAddr, user, pass); err == nil {
+			sub = s
+		}
+	}
+	UpdateState(func(st M) {
+		st[key] = rtsp
+		if slot != "2" {
+			st["camera_sub_rtsp_url"] = sub
+		}
+	})
 	note := "Saved — press Add camera to OBS."
 	if how == "usual" {
 		note = "Saved the usual address for a " + strings.TrimSpace(cam.Make) + " camera (the camera wouldn't say its own) — press Add camera to OBS, and check the picture."

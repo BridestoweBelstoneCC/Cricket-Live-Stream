@@ -302,6 +302,49 @@ var (
 // StreamURL asks the camera (its ONVIF device service, xaddr) for its main stream's RTSP
 // address, with user and pass put into it as OBS needs.
 func StreamURL(xaddr, user, pass string) (string, error) {
+	return streamURL(xaddr, user, pass, false)
+}
+
+// SubStreamURL is the camera's smaller stream, for watching rather than showing (the AI
+// camera operator decodes it ten times a second; a 4K main stream takes a real share of
+// the processor OBS needs): the smallest profile at least 640 wide that isn't the main
+// one. "" with no error if the camera has only one.
+func SubStreamURL(xaddr, user, pass string) (string, error) {
+	return streamURL(xaddr, user, pass, true)
+}
+
+var (
+	reProfileBlock = regexp.MustCompile(`(?s)<(?:[A-Za-z0-9]+:)?Profiles\b[^>]*\btoken="([^"]+)"[^>]*>(.*?)</(?:[A-Za-z0-9]+:)?Profiles>`)
+	reEncoderWidth = regexp.MustCompile(`(?s)VideoEncoderConfiguration\b.*?<(?:[A-Za-z0-9]+:)?Width>\s*(\d+)\s*<`)
+	reProfileName  = regexp.MustCompile(`<(?:[A-Za-z0-9]+:)?Name>([^<]*)<`)
+)
+
+// subProfile picks the sub-stream's profile token from a GetProfiles answer ("" if none).
+// By the encoder's width where the camera gives it; else a profile named as one ("sub").
+func subProfile(profiles string) string {
+	blocks := reProfileBlock.FindAllStringSubmatch(profiles, -1)
+	if len(blocks) < 2 {
+		return ""
+	}
+	best, bestW := "", 0
+	for _, b := range blocks[1:] { // the first is the main stream
+		w, _ := strconv.Atoi(first(reEncoderWidth, b[2]))
+		if w >= 640 && (bestW == 0 || w < bestW) {
+			best, bestW = b[1], w
+		}
+	}
+	if best != "" {
+		return best
+	}
+	for _, b := range blocks[1:] {
+		if first(reEncoderWidth, b[2]) == "" && strings.Contains(strings.ToLower(first(reProfileName, b[2])), "sub") {
+			return b[1]
+		}
+	}
+	return ""
+}
+
+func streamURL(xaddr, user, pass string, sub bool) (string, error) {
 	skew := clockSkew(xaddr)
 	caps, err := call(xaddr, user, pass, `<tds:GetCapabilities><tds:Category>Media</tds:Category></tds:GetCapabilities>`, skew)
 	if err != nil {
@@ -319,6 +362,11 @@ func StreamURL(xaddr, user, pass string) (string, error) {
 	token := first(reProfile, profiles) // the first profile is the main (full-quality) stream
 	if token == "" {
 		return "", errors.New("the camera listed no video profiles")
+	}
+	if sub {
+		if token = subProfile(profiles); token == "" {
+			return "", nil
+		}
 	}
 	su, err := call(media, user, pass, `<trt:GetStreamUri><trt:StreamSetup><tt:Stream>RTP-Unicast</tt:Stream>`+
 		`<tt:Transport><tt:Protocol>RTSP</tt:Protocol></tt:Transport></trt:StreamSetup>`+

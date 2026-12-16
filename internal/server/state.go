@@ -169,6 +169,7 @@ func DefaultState() M {
 // secret field in this list.
 var SecretKeys = []string{"anthropic_api_key", "playcricket_api_key", "api_token",
 	"weather_api_key", "obs_password", "camera_rtsp_url", "camera2_rtsp_url",
+	"camera_sub_rtsp_url",
 	"control_token", "club_password", "youtube_stream_key", "pcs_bridge_token"}
 
 const SecretSentinel = "••••••••"
