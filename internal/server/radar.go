@@ -273,6 +273,8 @@ func outlookFrom(times, rain []any) M {
 			return out
 		}
 	}
-	out["outlook"] = "No rain forecast for the next three hours"
+	out["outlook"] = dryOutlook
 	return out
 }
+
+const dryOutlook = "No rain forecast for the next three hours"

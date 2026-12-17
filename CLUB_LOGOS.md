@@ -39,7 +39,7 @@ phone can go straight up.
 
 The scorebar finds a badge by the club's PlayCricket ID, which comes with the day's
 fixture. If it isn't there — a cup match, a friendly, a club without an ID — use **Home
-badge** / **Away badge** in Graphics & sponsor → **Team colours & badges** to pick any badge
+badge** / **Away badge** in Graphics → **Team colours & badges** to pick any badge
 you've added for either side. The choice is saved with the match.
 
 ---

@@ -168,13 +168,30 @@ func Setup(o SetupOptions) (bool, []string) {
 		}
 	}
 
+	// ── The Overlay in Replay too ──
+	// The same browser source (one page, no extra work), so replays carry the scorebar, the
+	// REPLAY tag in the corner and the side-on caption. Without it, everything the overlay
+	// draws during a replay went unseen (the game-day test's OBS, 2026-12-16). Added on top,
+	// once: a club that hides it in Replay keeps it hidden.
+	if r, err := req("GetSceneItemList", map[string]any{"sceneName": "Replay"}); ok(r, err) {
+		in := false
+		for _, it := range items(r) {
+			if it["sourceName"] == "Overlay" {
+				in = true
+			}
+		}
+		if !in && ok(req("CreateSceneItem", map[string]any{"sceneName": "Replay", "sourceName": "Overlay", "sceneItemEnabled": true})) {
+			log.add("Overlay added to the Replay scene (the REPLAY tag and the scorebar show during replays)", "ok")
+		}
+	}
+
 	// ── Graphics on top, replay clip full-screen ──
 	// OBS puts every newly added source on TOP of its scene, so a camera added after this
 	// setup covered the Overlay in Main and the ReplayClip in Replay (verified on OBS
 	// 32.1.1). Re-asserting the order every run also repairs an install where that
 	// already happened. The ReplayClip is fitted to the canvas because replays are
 	// recorded at the OUTPUT resolution (720p by default).
-	for _, pair := range [][2]string{{"Main", "Overlay"}, {"Replay", "ReplayClip"}} {
+	for _, pair := range [][2]string{{"Main", "Overlay"}, {"Replay", "ReplayClip"}, {"Replay", "Overlay"}} {
 		scene, source := pair[0], pair[1]
 		lst := items(must(req("GetSceneItemList", map[string]any{"sceneName": scene})))
 		var item map[string]any

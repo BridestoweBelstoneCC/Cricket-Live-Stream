@@ -128,6 +128,20 @@
   }
   .commentary-meta{font-size:10px;color:#5b3a7a;margin-top:5px;font-style:normal}
   .card.full{grid-column:1/-1}
+  /* Ready for the match? (the pre-match check) */
+  .pc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pc-verdict{flex:1;min-width:220px;font-size:17px;font-weight:700}
+  .pc-verdict.ok{color:var(--ok)} .pc-verdict.warn{color:var(--warn)} .pc-verdict.bad{color:var(--bad)}
+  .pc-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .pc-row .pc-mark{font-weight:700;width:1.2em;flex-shrink:0;font-size:15px}
+  .pc-row .pc-body{flex:1;min-width:0}
+  .pc-row .pc-fix{color:var(--muted);font-size:12px;margin-top:2px}
+  .pc-row .btn{width:auto;flex:0 0 auto;padding:5px 12px;font-size:12px;min-height:0;white-space:nowrap}
+  .pc-head-btns .btn{width:auto}
+  .pc-row.bad{background:rgba(220,60,60,.06)} .pc-row.warn{background:rgba(230,170,40,.05)}
+  #precheck-results details summary{cursor:pointer;color:var(--muted);padding:8px 0;font-size:12px}
+  .flash-card{animation:flashCard 1.6s ease-out 1}
+  @keyframes flashCard{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
   .card h2{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);margin-bottom:12px;font-weight:600}
   .field{margin-bottom:10px}
   label{display:block;font-size:12px;color:var(--text-2);margin-bottom:3px;font-weight:500}
@@ -313,6 +327,20 @@
     #status-line1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #save-btn{padding:0 18px}
   }
+.source-choice{display:grid;gap:8px;margin:8px 0 12px}
+.source-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);cursor:pointer}
+.source-opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.source-opt input{margin-top:3px;flex:none;width:auto}
+.source-opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-weight:400}
+.source-steps{margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.source-steps h3,.card h3{font-size:14px;margin:0 0 8px}
+ol.steps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li{margin-bottom:6px}
+.ps-row{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 130px auto;gap:6px;margin-bottom:6px;align-items:center}
+.ps-look{font-size:11px;color:var(--muted);line-height:1.2}
+.ps-look img{display:block;height:34px;max-width:126px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:4px;box-sizing:border-box}
+.ps-row .ps-remove{width:auto;padding:0 10px}
+@media (max-width:640px){.ps-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -491,14 +519,33 @@
 <!-- ── Tabs, by the moment you need them (2026-10 refresh) ── -->
 <nav id="tabbar" role="tablist">
   <button type="button" role="tab" data-tab="match" onclick="showTab('match')">Match day</button>
-  <button type="button" role="tab" data-tab="graphics" onclick="showTab('graphics')">Graphics<span class="long"> &amp; sponsor</span></button>
-  <button type="button" role="tab" data-tab="after" onclick="showTab('after')">After<span class="long"> the match</span></button>
+  <button type="button" role="tab" data-tab="scoring" onclick="showTab('scoring')">Scoring</button>
+  <button type="button" role="tab" data-tab="cameras" onclick="showTab('cameras')">Cameras<span class="long"> &amp; replays</span></button>
+  <button type="button" role="tab" data-tab="graphics" onclick="showTab('graphics')">Graphics</button>
+  <button type="button" role="tab" data-tab="players" onclick="showTab('players')">Players<span class="long"> &amp; sponsors</span></button>
   <button type="button" role="tab" data-tab="pictures" onclick="showTab('pictures')">Pictures</button>
+  <button type="button" role="tab" data-tab="after" onclick="showTab('after')">YouTube<span class="long"> &amp; after</span></button>
   <button type="button" role="tab" data-tab="setup" onclick="showTab('setup')">Setup</button>
 </nav>
 
 <section class="tab-panel active" id="tab-match" role="tabpanel">
 <div class="grid">
+  <div class="card full" id="precheck-card">
+    <h2>Ready for the match?</h2>
+    <div class="pc-head">
+      <div class="pc-verdict" id="precheck-verdict">Not checked yet</div>
+      <div class="pc-head-btns">
+        <button class="btn btn-test" id="precheck-btn" onclick="runPrecheck()">&#9989; Check everything now</button>
+      </div>
+    </div>
+    <p class="hint" id="precheck-intro" style="margin:4px 0 0;">
+      Tries every login and connection for real &mdash; YouTube, PlayCricket, the AI key, OBS, the cameras,
+      the scorer's feed, the internet's upload speed, disk space &mdash; and says what to do about anything wrong.
+      Nothing is changed. It also runs by itself every six hours while CricketStream is on; run it again at the
+      ground on the day (the internet and the cameras are only there).
+    </p>
+    <div id="precheck-results" style="margin-top:10px;font-size:13px;"></div>
+  </div>
   <div class="card">
     <h2>Today's match</h2>
     <button class="btn" onclick="fetchTodaysMatch()"
@@ -596,133 +643,24 @@
       way to cut while you're watching the play. The live angle is highlighted.
     </p>
     <div id="camera-cut-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Camera 2 at the over change</div>
-           <div class="toggle-desc">At the end of each over, cut to camera 2 and back to camera 1 after the time below — set it to about how long your over changes take. Never cuts back over a replay. Needs camera 2 (Setup → Cameras); run <strong>Test the camera cut</strong> before your first match with it.</div></div>
-      <label class="toggle"><input type="checkbox" id="graphics_camera_auto_cut"><span class="track"></span></label>
-    </div>
-    <div class="field" style="margin-top:6px">
-      <label>Seconds on camera 2 at the over change</label>
-      <input type="number" id="camera_over_hold" min="3" max="120" style="width:90px">
-    </div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Walking out and off on camera 2</div>
-           <div class="toggle-desc">After a wicket (once its replay's done), camera 2 while the new batter walks out; at the end of an innings, the teams walking off. Best when camera 2 looks at the pavilion. Back to camera 1 after the time below, or as soon as the next ball's bowled.</div></div>
-      <label class="toggle"><input type="checkbox" id="camera_walkout"><span class="track"></span></label>
-    </div>
-    <div class="field" style="margin-top:6px">
-      <label>Seconds on camera 2 for a walk-out</label>
-      <input type="number" id="camera_walkout_hold" min="10" max="180" style="width:90px">
-    </div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Hold the graphics back to match the camera</div>
-           <div class="toggle-desc">A camera's picture arrives a second or more late, so with a quick scorer the score can change before viewers see the ball. With this on, the scorebar and every graphic wait the time below; replays are cut that much later too. Buttons you press here are never held. Leave it off unless you've seen the score beat the picture.</div></div>
-      <label class="toggle"><input type="checkbox" id="graphics_delay"><span class="track"></span></label>
-    </div>
-    <div class="field" style="margin-top:6px">
-      <label>Seconds to hold the graphics back (0.5 to 10)</label>
-      <input type="number" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
-      <button class="btn btn-test" style="margin-left:8px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
-    </div>
-    <p class="hint" style="margin-top:4px;">To measure: press the button (a clock shows on the stream for a minute), and have someone hold a phone showing a clock with seconds up to the camera. In OBS, the phone's clock is behind the big one by the camera's delay: that's the number to enter.</p>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Side-on wicket replays</div>
-           <div class="toggle-desc">Each wicket replays twice: camera 1 as now, then camera 2's view of the same moment. CricketStream records camera 2 itself while this is on (it copies the stream — next to no work for the laptop). Needs FFmpeg and camera 2.</div></div>
-      <label class="toggle"><input type="checkbox" id="replay_side_on"><span class="track"></span></label>
-    </div>
-    <div id="side-on-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
     <div style="margin-top:8px">
       <button class="btn btn-test" id="cut-test-btn" onclick="runCutTest()">&#9654; Test the camera cut</button>
       <span class="hint" style="margin-left:8px">Before going live: checks both cameras are in every scene, cuts to the bowler's end and back as a match does, and watches both pictures.</span>
       <ul id="cut-test-steps" style="margin:8px 0 0;padding-left:0;list-style:none;font-size:13px"></ul>
     </div>
-    <div class="toggle-row">
-      <div><div class="toggle-label">AI camera spotter</div>
-           <div class="toggle-desc">While live, Claude looks at each camera every few minutes and warns here about a fogged or wet lens, a knocked camera, glare, a blocked or frozen picture. Uses your AI key: about 10&ndash;15p for a 5-hour match.</div></div>
-      <label class="toggle"><input type="checkbox" id="camera_spotter"><span class="track"></span></label>
-    </div>
-    <div class="field" style="margin-top:6px">
-      <label>Check every (minutes)</label>
-      <input type="number" id="camera_spotter_minutes" min="1" max="30" style="width:80px">
-    </div>
-    <div id="spotter-status" style="font-size:12px;"></div>
+        <div id="spotter-status" style="font-size:12px;"></div>
     <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
   </div>
-  <div class="card" id="autocam-card">
-    <h2>AI camera operator <span class="beta-sticker">&#9888; WARNING &mdash; BETA</span></h2>
-    <p class="hint" style="margin-top:0">Camera 1 follows each delivery by itself: close on the bowler as they run in, a cut to the batter as the ball's bowled, then back to the whole picture. <strong>Untested at a real match</strong> &mdash; it was worked out on last season's recordings only. Expect it to miss some balls and to follow the odd fielder; switch it off if it gets in the way. It needs camera 1 to be a fixed wide camera (not one that moves) with its address in Setup &rarr; Cameras, and FFmpeg.</p>
-    <div class="toggle-row">
-      <div><div class="toggle-label">AI camera operator</div>
-           <div class="toggle-desc">Moves camera 1's crop in OBS's Main scene. Switched off, or when CricketStream stops, the whole picture comes straight back.</div></div>
-      <label class="toggle"><input type="checkbox" id="autocam_enabled" onchange="refreshAutocam()"><span class="track"></span></label>
-    </div>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Time the replays by the delivery <span class="beta-sticker">&#9888; BETA</span></div>
-           <div class="toggle-desc">Each replay starts 4 seconds before the ball it saw bowled and runs 9 seconds after it: the run-up, the shot and the reaction, however quickly or slowly the scorer entered the four, six or wicket. If the scorer is very quick it waits a few seconds so the reaction is in the clip. Works with the camera operator above switched off too (it only watches). If it didn't see the ball, the replay plays as it always has. Needs the stumps marked.</div></div>
-      <label class="toggle"><input type="checkbox" id="autocam_replay_timing" onchange="refreshAutocam()"><span class="track"></span></label>
-    </div>
-    <input type="hidden" id="autocam_stumps">
-    <div style="margin-top:8px">
-      <button class="btn btn-test" onclick="openStumpsPicker()">&#127951; Mark the stumps</button>
-      <span class="hint" id="autocam-stumps-hint" style="margin-left:8px">Each match: the strip moves.</span>
-    </div>
-    <div id="autocam-picker" style="display:none;margin-top:8px">
-      <p class="hint" id="autocam-picker-step" style="margin:0 0 6px">Click the bottom of the left-hand stumps.</p>
-      <div style="position:relative;display:inline-block;max-width:100%;cursor:crosshair">
-        <img id="autocam-snap" alt="Camera 1" style="display:block;max-width:100%;border-radius:6px" onclick="stumpsClick(event)">
-        <div id="autocam-marks"></div>
-      </div>
-    </div>
-    <div class="field" style="margin-top:8px">
-      <label>How close it zooms</label>
-      <select id="autocam_zoom">
-        <option value="close">Close: just the bowler, just the batter</option>
-        <option value="medium">Medium: the bowler and the umpire, the batter and the keeper</option>
-        <option value="wide">Wide: about half the pitch</option>
-      </select>
-    </div>
-    <p class="hint" style="margin-top:2px">Closer looks blurrier: it's a crop of camera 1's picture. Changes take effect at the next ball.</p>
-    <div class="field" style="margin-top:8px">
-      <label>Delay the moves by (seconds, 0 to 5)</label>
-      <input type="number" id="autocam_delay" min="0" max="5" step="0.1" style="width:90px">
-    </div>
-    <p class="hint" style="margin-top:2px">OBS shows the camera a moment late. If the cut to the batter comes before you see the bowler reach the crease, add a little here (start with 0.5).</p>
-    <div id="autocam-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
-  </div>
   <div class="card">
-    <h2>Replays</h2>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Enable instant replay</div>
-           <div class="toggle-desc">Auto-triggers on wickets &amp; boundaries</div></div>
-      <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
-    </div>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Replay on centuries</div>
-           <div class="toggle-desc">Always triggers a replay when a batter reaches 100+</div></div>
-      <!-- display-only (always on); no id — it must not shadow the real #replay_enabled above -->
-      <label class="toggle"><input type="checkbox" disabled checked style="opacity:0.4"></label>
-    </div>
-    <div class="toggle-row" style="margin-bottom:10px">
-      <div><div class="toggle-label">Replay on fifties</div>
-           <div class="toggle-desc">Also replay when a batter reaches 50, 150, 200...</div></div>
-      <label class="toggle"><input type="checkbox" id="replay_on_fifty"><span class="track"></span></label>
-    </div>
-    <div class="field">
-      <label>Replay scene duration (seconds)</label>
-      <input type="number" id="replay_duration" min="5" max="60" style="width:90px">
-      <p class="hint">How long to stay on the Replay scene before returning</p>
-    </div>
-    <button class="btn btn-test" onclick="testReplay()">&#9654; Test replay now</button>
-  </div>
-  <div class="card">
-    <h2>On-screen extras</h2>
-    <p class="section-note">Shows current conditions at your ground in the top-left corner of the stream. Use during rain delays.</p>
+    <h2>Show on screen now</h2>
+    <p class="section-note">Put a graphic up yourself. The weather card shows the conditions at your ground in the top corner (handy in a rain delay).</p>
     <div class="btn-row" style="margin-top:4px;">
       <button class="btn btn-test" onclick="showWeather()" style="flex:1;">&#9728; Show weather</button>
       <button class="btn btn-test" onclick="hideWeather()" style="flex:1;background:#3a1a1a;">&#10005; Hide weather</button>
       <button class="btn btn-test" onclick="showScorecard()" style="flex:1;">&#9783; Show scorecard</button>
       <button class="btn btn-test" onclick="showPlayerCards()" style="flex:1;">&#9786; Show player cards</button>
       <button class="btn btn-test" onclick="showH2H()" style="flex:1;">&#8644; Show head-to-head</button>
+      <button class="btn btn-test" style="flex:1;" onclick="testReplay()">&#9654; Test a replay</button>
     </div>
     <div id="weather-preview" style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:12px;color:var(--accent);">Click "Show weather" to fetch current conditions</div>
   </div>
@@ -736,52 +674,18 @@
       <button class="btn btn-test" onclick="endBreak()" style="flex:1;background:#3a1a1a;">&#9654; End the break</button>
     </div>
     <div id="break-status" style="margin-top:8px;font-size:12px;min-height:16px;color:var(--muted);">No break on.</div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Replays in breaks</div>
-           <div class="toggle-desc">Plays the match's best saved replays (wickets, fifties, sixes, fours) through the Replay scene between the break graphics. Needs replays switched on.</div></div>
-      <label class="toggle"><input type="checkbox" id="break_reel"><span class="track"></span></label>
-    </div>
   </div>
   <div class="card">
     <h2>Stream quality</h2>
   <p class="section-note">
-    OBS's dynamic bitrate (enabled automatically by setup) flexes with the connection
-    seamlessly. If the line struggles badly for a sustained period, quality can also be
-    stepped down a ladder — each step briefly restarts the stream (viewers see a few
-    seconds of buffering; the broadcast survives). With auto scaling on, it also climbs
-    back up one step at a time once the line has been clean for 10 minutes, at a break in
-    play. <b style="color:var(--warn);">Requires
-    streaming with a plain stream key</b> — OBS's connected-YouTube-account mode with
-    auto-stop ENDS the broadcast when the stream stops, so a quality step would kill it.
-    In YouTube Studio copy the stream key and paste it into OBS Settings &rarr; Stream.
+    What's reaching YouTube, live. OBS's dynamic bitrate rides out a wobbly line by itself;
+    for a line that stays bad, the quality can be stepped down (each step restarts the stream
+    for about 2 seconds). The usual bitrate, auto quality and the backup recording are in
+    <a href="#" onclick="showTab('setup');return false;">Setup &rarr; Stream quality</a>.
   </p>
   <div id="stream-monitor-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
        background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:32px;">
     Waiting for the stream to start&hellip;
-  </div>
-  <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Auto quality scaling</div>
-      <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"
-           onchange="saveState()"><span class="track"></span></label>
-  </div>
-  <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Backup recording on this laptop</div>
-      <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="backup_recording"
-           onchange="saveState()"><span class="track"></span></label>
-  </div>
-  <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Warn about silence and a frozen picture</div>
-      <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="stream_av_watch"
-           onchange="saveState()"><span class="track"></span></label>
   </div>
   <div class="btn-row" style="margin-top:8px;">
     <button class="btn btn-test" onclick="streamQuality('down')" style="flex:1;">&#9660; Reduce quality now</button>
@@ -827,103 +731,6 @@
   </div>
     </div>
   </div>
-  <div class="card" id="pcs-monitor">
-      <h2>&#128200; PCS Pro — Live Data Feed</h2>
-      <p class="section-note">Live view of what is being received from the PCS Pro output file and sent to the overlay.</p>
-      <div id="pcs-monitor-body">
-        <div style="color:var(--muted);font-size:12px;padding:10px 0;">
-          Waiting for PCS data — set the scoreboard folder in Setup → Scoring source, and start scoring.
-        </div>
-      </div>
-    </div>
-  <div class="card">
-    <h2>YouTube Broadcast</h2>
-    <p class="section-note">
-      Sets your live broadcast's title, description, privacy, category and "made for kids"
-      flag over the YouTube API — the settings you'd normally use OBS's <em>Manage
-      Broadcast</em> panel for, which disappears when you stream with a stream key.
-      Requires the one-time Google OAuth setup below.
-    </p>
-    <div class="field">
-      <label>Title template</label>
-      <input type="text" id="youtube_title_template" placeholder="LIVE: {home} vs {away}">
-      <p class="hint">{home} and {away} are replaced with the team names automatically</p>
-    </div>
-    <div class="field">
-      <label>Description</label>
-      <textarea id="youtube_description" rows="3" placeholder="Live grassroots cricket. {home} v {away}."></textarea>
-      <p class="hint">{home} and {away} work here too</p>
-    </div>
-    <div class="half-grid">
-      <div class="field">
-        <label>Privacy</label>
-        <select id="youtube_privacy">
-          <option value="unlisted">Unlisted (link only)</option>
-          <option value="public">Public</option>
-          <option value="private">Private</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Category</label>
-        <select id="youtube_category">
-          <option value="17">Sports</option>
-          <option value="24">Entertainment</option>
-          <option value="22">People &amp; Blogs</option>
-          <option value="19">Travel &amp; Events</option>
-          <option value="28">Science &amp; Technology</option>
-          <option value="25">News &amp; Politics</option>
-          <option value="20">Gaming</option>
-        </select>
-      </div>
-    </div>
-    <p class="hint" style="margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:5px;color:#d2c08a;">
-      <strong>"Made for kids"</strong> can't be changed here — YouTube only allows it when
-      the broadcast is created. Set it in <em>YouTube Studio → Go Live</em> (grassroots
-      cricket is normally "No, not made for kids").
-    </p>
-    <button class="btn btn-test" onclick="updateYouTubeBroadcast()" style="margin-top:8px;">&#9654; Update YouTube broadcast now</button>
-    <div id="youtube-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Chapters on the match video</div>
-           <div class="toggle-desc">After the stream ends, the video's description gets a timestamp for each innings, wicket, fifty, hundred and five-for, so viewers can jump to them. Your own description is kept; the chapters go at the end.</div></div>
-      <label class="toggle"><input type="checkbox" id="youtube_chapters"><span class="track"></span></label>
-    </div>
-    <div style="margin-top:8px">
-      <button class="btn btn-test" onclick="youtubeChapters(true)">Preview the chapters</button>
-      <button class="btn btn-test" onclick="youtubeChapters(false)">Add them to the video now</button>
-    </div>
-    <div id="youtube-chapters-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <pre id="youtube-chapters" style="display:none;margin-top:6px;padding:8px;background:var(--surface-2);border-radius:5px;font-size:11px;white-space:pre-wrap;"></pre>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Thumbnail on the match video</div>
-           <div class="toggle-desc">After the stream, the video's thumbnail becomes both clubs' badges, the teams and the result, in the club's colours. YouTube only allows this on a verified channel (youtube.com/verify — once).</div></div>
-      <label class="toggle"><input type="checkbox" id="youtube_thumbnail"><span class="track"></span></label>
-    </div>
-    <div style="margin-top:8px">
-      <button class="btn btn-test" onclick="youtubeThumbnail(true)">Preview the thumbnail</button>
-      <button class="btn btn-test" onclick="youtubeThumbnail(false)">Set it on the video now</button>
-    </div>
-    <div id="youtube-thumb-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <img id="youtube-thumb" alt="" style="display:none;margin-top:6px;width:100%;max-width:480px;border-radius:5px;">
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Highlights video</div>
-           <div class="toggle-desc">Once the match has a result and the stream has ended, the match's replays go up as a separate video, captioned, with a chapter for each and a link to the full match — same privacy as the match video. Needs FFmpeg and at least three replays; uploading takes a while on a slow line.</div></div>
-      <label class="toggle"><input type="checkbox" id="youtube_highlights"><span class="track"></span></label>
-    </div>
-    <div style="margin-top:8px">
-      <button class="btn btn-test" onclick="youtubeHighlights()">Upload the highlights now</button>
-    </div>
-    <div id="youtube-highlights-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <div style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:11px;color:var(--muted);line-height:1.6;">
-      <strong style="color:var(--accent);">One-time setup:</strong><br>
-      1. Go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent);">console.cloud.google.com</a><br>
-      2. Create a project → Enable YouTube Data API v3<br>
-      3. Create OAuth2 credentials (Desktop app) → Download JSON<br>
-      4. Rename file to <strong style="color:var(--text);">yt_credentials.json</strong> and put it in the CricketStream folder (next to the app)<br>
-      5. Click the button above — a browser window will open to authorise once<br>
-      <span style="color:var(--warn);">Tip: create the broadcast first (YouTube Studio → Go Live → Stream), then click Update to fill in its details.</span>
-    </div>
-  </div>
   <div class="card">
     <h2>Practice match</h2>
     <p class="hint" style="margin-top:3px;margin-bottom:10px;">
@@ -954,6 +761,275 @@
     </div>
     <button class="btn btn-test" id="practice-btn" onclick="togglePractice()" style="width:100%;">&#9654; Start a practice match</button>
     <div id="practice-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+  </div>
+</div>
+</section>
+
+<section class="tab-panel" id="tab-scoring" role="tabpanel">
+<div class="grid">
+  <div class="card full" id="score-source-card">
+    <h2>Where the score comes from</h2>
+    <p class="section-note">The scorer keeps the book in NV Play (or PCS Pro) as usual. CricketStream reads the
+      score from it after every ball. Pick the one that's true at your ground:</p>
+    <div class="source-choice" role="radiogroup" aria-label="Where the score comes from">
+      <label class="source-opt"><input type="radio" name="score_from" value="agent" onchange="setScoreFrom('agent')">
+        <span><b>The scorer's laptop, over the club wifi</b><small>Most clubs. NV Play runs on the scorer's own
+        laptop in the scorer's hut; this laptop collects the score from it over the wifi.</small></span></label>
+      <label class="source-opt"><input type="radio" name="score_from" value="local" onchange="setScoreFrom('local')">
+        <span><b>NV Play on this laptop</b><small>The scorer scores on this same laptop.</small></span></label>
+      <label class="source-opt"><input type="radio" name="score_from" value="bridge" onchange="setScoreFrom('bridge')">
+        <span><b>The scorer's computer somewhere else</b><small>Not on the same wifi: reached over the internet
+        (Tailscale) with the bridge. See BRIDGE.md.</small></span></label>
+    </div>
+
+    <div id="from-agent" class="source-steps" style="display:none">
+      <h3>Connect the scorer's laptop (once)</h3>
+      <ol class="steps">
+        <li>On the scorer's laptop, install CricketStream and open it. When it asks what the computer is for,
+          choose <b>The scorer's laptop</b>. It finds NV Play's scoreboard file by itself and shows a
+          <b>pairing code</b> (like <code>K8Q2-7WMX</code>).</li>
+        <li>Still on the scorer's laptop, in NV Play: <b>Tools &rarr; Configuration &rarr; Scoreboard &rarr; Template File &rarr;
+          scoreboard.template</b>, then OK. CricketStream put that file there; this tells NV Play to write the score in the
+          form CricketStream reads. NV Play remembers it, so it's once per laptop. (The box below says if it's been missed.)</li>
+        <li>Check both laptops are on the same wifi.</li>
+        <li>Here, press <b>Find the scorer's laptop</b>. If it isn't found (some routers block the search),
+          type the pairing code from the scorer's laptop and press <b>Connect</b>.</li>
+        <li>The box below turns green: <i>Connected to &hellip;</i>. That's it. On match days it reconnects by
+          itself, and if the router gives the scorer's laptop a new address, it finds it again.</li>
+      </ol>
+      <button type="button" class="btn" onclick="discoverAgent()" style="width:100%;background:var(--accent-strong);">&#128269; Find the scorer's laptop</button>
+      <div style="display:flex;gap:6px;align-items:flex-end;margin-top:10px;">
+        <div style="flex:1;">
+          <label for="agent_code">Pairing code <span style="color:var(--muted);font-weight:400;">(shown on the scorer's laptop)</span></label>
+          <input type="text" id="agent_code" placeholder="e.g. K8Q2-7WMX" autocomplete="off" spellcheck="false"
+                 style="text-transform:uppercase;letter-spacing:.06em" onkeydown="agentCodeKey(event)">
+        </div>
+        <button type="button" class="btn btn-test" onclick="pairAgent()" style="white-space:nowrap;width:auto;">Connect</button>
+      </div>
+      <div id="agent-status" class="hint" style="margin-top:10px;padding:8px;border-radius:4px;background:#150f03;border:1px solid #3a2c00;color:#8a6a20;">
+        Checking&hellip;
+      </div>
+      <details style="margin-top:8px;"><summary class="hint" style="cursor:pointer;">Type its address instead</summary>
+        <div class="field" style="margin-top:6px;">
+          <label for="agent_host">Scorer's laptop address <span style="color:var(--muted);font-weight:400;">(blank = find it automatically)</span></label>
+          <input type="text" id="agent_host" placeholder="found automatically, or type e.g. 192.168.1.40:8788">
+          <p class="hint">Then press Save. Only needed if neither Find nor the pairing code works. TWO_LAPTOP_SETUP.md has the details.</p>
+        </div>
+      </details>
+    </div>
+
+    <div id="from-local" class="source-steps" style="display:none">
+      <h3>NV Play's scoreboard folder on this laptop</h3>
+      <div class="field">
+        <label for="pcs_output_folder">Scoreboard output folder</label>
+        <input type="text" id="pcs_output_folder" placeholder="e.g. C:/Users/Scorer/Documents/Cricket Matches/_Scoreboards/Output">
+        <p class="hint">Where NV Play (or PCS Pro) writes its scoreboard file. Blank: CricketStream looks in the usual places.
+          Then press Save. The <b>Live data feed</b> below shows what's being read.</p>
+      </div>
+    </div>
+
+    <div id="from-bridge" class="source-steps" style="display:none">
+      <h3>The bridge on the scorer's computer</h3>
+      <div class="field">
+        <label for="pcs_bridge_url">Bridge address</label>
+        <input type="text" id="pcs_bridge_url" placeholder="e.g. http://100.101.102.103:5050 (shown in CricketStream's window on that computer)" style="margin-bottom:6px;">
+        <label for="pcs_bridge_token">Bridge token</label>
+        <input type="text" id="pcs_bridge_token" placeholder="shown beside the address, with a Copy button">
+        <p class="hint">Both are shown in CricketStream's window on the scorer's computer. A Tailscale address is the
+          way to reach it. Then press Save. See BRIDGE.md.</p>
+      </div>
+    </div>
+
+    <input type="hidden" id="pcs_source" value="local">
+    <input type="checkbox" id="pcs_source_agent" hidden>
+    <div class="toggle-row" style="margin-top:8px;">
+      <div>
+        <div class="toggle-label">If the scorer's feed stops, use PlayCricket's live score</div>
+        <div class="toggle-desc">Only if PlayCricket's live scoring is being used too. Slower and less detailed (no ball-by-ball), but better than a frozen scorebar. Leave off if the scorer only uses NV Play or PCS Pro.</div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="use_widget"><span class="track"></span></label>
+    </div>
+  </div>
+  <div class="card" id="pcs-monitor">
+      <h2>&#128200; Live data feed</h2>
+      <p class="section-note">What's arriving from the scorer's file, live, and going to the overlay. Check it here when the scorebar looks wrong.</p>
+      <div id="pcs-monitor-body">
+        <div style="color:var(--muted);font-size:12px;padding:10px 0;">
+          Waiting for PCS data — choose where the score comes from (above), and start scoring.
+        </div>
+      </div>
+    </div>
+</div>
+</section>
+
+<section class="tab-panel" id="tab-cameras" role="tabpanel">
+<div class="grid">
+  <div class="card">
+    <h2>Connect the cameras</h2>
+    <div class="field">
+      <button class="btn btn-test" type="button" onclick="findCameras()">&#128269; Find cameras on this network</button>
+      <div id="cam-found"></div>
+      <p class="hint">Finds the club's IP cameras (ONVIF — on in most cameras, sometimes under the camera's own
+        Network settings) and fills in the address below, so nobody types an RTSP address. The camera's password
+        stays on this laptop.</p>
+    </div>
+    <div class="field">
+      <label>Camera RTSP URL <span style="color:var(--muted);font-weight:400;">(adds the match camera to OBS for you)</span></label>
+      <input type="text" id="camera_rtsp_url" placeholder="rtsp://user:pass@192.168.1.50:554/stream">
+    </div>
+    <div class="field">
+      <label>Camera source name</label>
+      <input type="text" id="obs_camera_name" placeholder="Cricket Camera">
+    </div>
+    <button class="btn btn-test" onclick="addCameraToObs(1)" style="width:100%;">&#128247; Add camera to OBS</button>
+    <div id="camera-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <hr>
+    <p class="section-note">
+      Second camera (at the bowler's end, or side-on from the pavilion) &mdash; optional,
+      leave the URL blank to skip. <strong>New, not yet verified against real two-camera
+      hardware</strong> &mdash; test it on a real match before relying on it. Both cameras
+      end up placed in Main, the bowler-end scene, and Replay, so switching never leaves a
+      camera deactivated (see CLAUDE.md's camera-source gotcha).
+    </p>
+    <div class="field">
+      <label>Camera 2 RTSP URL</label>
+      <input type="text" id="camera2_rtsp_url" placeholder="rtsp://user:pass@192.168.1.51:554/stream">
+    </div>
+    <div class="half-grid">
+      <div class="field">
+        <label>Camera 2 source name</label>
+        <input type="text" id="obs_camera2_name" placeholder="Bowler End Camera">
+      </div>
+      <div class="field">
+        <label>Camera 2 scene name</label>
+        <input type="text" id="obs_bowler_scene" placeholder="Main-Bowler">
+      </div>
+    </div>
+    <button class="btn btn-test" onclick="addCameraToObs(2)" style="width:100%;">&#128247; Add camera 2 to OBS</button>
+    <div id="camera2-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+  </div>
+  <div class="card">
+    <h2>Camera cuts</h2>
+    <p class="section-note">When CricketStream cuts between the cameras by itself, and keeping the
+      graphics in step with the picture. The buttons to cut by hand are on <b>Match day</b>.</p>
+<div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Camera 2 at the over change</div>
+           <div class="toggle-desc">At the end of each over, cut to camera 2 and back to camera 1 after the time below — set it to about how long your over changes take. Never cuts back over a replay. Needs camera 2 (Connect the cameras, above); run <strong>Test the camera cut</strong> before your first match with it.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_camera_auto_cut"><span class="track"></span></label>
+    </div>
+    <div class="field" style="margin-top:6px">
+      <label>Seconds on camera 2 at the over change</label>
+      <input type="number" id="camera_over_hold" min="3" max="120" style="width:90px">
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Walking out and off on camera 2</div>
+           <div class="toggle-desc">After a wicket (once its replay's done), camera 2 while the new batter walks out; at the end of an innings, the teams walking off. Best when camera 2 looks at the pavilion. Back to camera 1 after the time below, or as soon as the next ball's bowled.</div></div>
+      <label class="toggle"><input type="checkbox" id="camera_walkout"><span class="track"></span></label>
+    </div>
+    <div class="field" style="margin-top:6px">
+      <label>Seconds on camera 2 for a walk-out</label>
+      <input type="number" id="camera_walkout_hold" min="10" max="180" style="width:90px">
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Hold the graphics back to match the camera</div>
+           <div class="toggle-desc">A camera's picture arrives a second or more late, so with a quick scorer the score can change before viewers see the ball. With this on, the scorebar and every graphic wait the time below; replays are cut that much later too. Buttons you press here are never held. Leave it off unless you've seen the score beat the picture.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_delay"><span class="track"></span></label>
+    </div>
+    <div class="field" style="margin-top:6px">
+      <label>Seconds to hold the graphics back (0.5 to 10)</label>
+      <input type="number" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
+      <button class="btn btn-test" style="margin-left:8px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
+    </div>
+    <p class="hint" style="margin-top:4px;">To measure: press the button (a clock shows on the stream for a minute), and have someone hold a phone showing a clock with seconds up to the camera. In OBS, the phone's clock is behind the big one by the camera's delay: that's the number to enter.</p>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Side-on wicket replays</div>
+           <div class="toggle-desc">Each wicket replays twice: camera 1 as now, then camera 2's view of the same moment. CricketStream records camera 2 itself while this is on (it copies the stream — next to no work for the laptop). Needs FFmpeg and camera 2.</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_side_on"><span class="track"></span></label>
+    </div>
+    <div id="side-on-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
+  </div>
+  <div class="card">
+    <h2>Replays</h2>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Enable instant replay</div>
+           <div class="toggle-desc">Auto-triggers on wickets &amp; boundaries</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Replay on centuries</div>
+           <div class="toggle-desc">Always triggers a replay when a batter reaches 100+</div></div>
+      <!-- display-only (always on); no id — it must not shadow the real #replay_enabled above -->
+      <label class="toggle"><input type="checkbox" disabled checked style="opacity:0.4"></label>
+    </div>
+    <div class="toggle-row" style="margin-bottom:10px">
+      <div><div class="toggle-label">Replay on fifties</div>
+           <div class="toggle-desc">Also replay when a batter reaches 50, 150, 200...</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_on_fifty"><span class="track"></span></label>
+    </div>
+    <div class="field">
+      <label>Replay scene duration (seconds)</label>
+      <input type="number" id="replay_duration" min="5" max="60" style="width:90px">
+      <p class="hint">How long to stay on the Replay scene before returning. <b>Test a replay</b> is on Match day &rarr; Show on screen now.</p>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Replays in breaks</div>
+           <div class="toggle-desc">Plays the match's best saved replays (wickets, fifties, sixes, fours) through the Replay scene between the break graphics. Needs replays switched on.</div></div>
+      <label class="toggle"><input type="checkbox" id="break_reel"><span class="track"></span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>AI camera spotter</h2>
+<div class="toggle-row">
+      <div><div class="toggle-label">AI camera spotter</div>
+           <div class="toggle-desc">While live, Claude looks at each camera every few minutes and warns here about a fogged or wet lens, a knocked camera, glare, a blocked or frozen picture. Uses your AI key: about 10&ndash;15p for a 5-hour match.</div></div>
+      <label class="toggle"><input type="checkbox" id="camera_spotter"><span class="track"></span></label>
+    </div>
+    <div class="field" style="margin-top:6px">
+      <label>Check every (minutes)</label>
+      <input type="number" id="camera_spotter_minutes" min="1" max="30" style="width:80px">
+    </div>
+    <p class="hint" style="margin-top:6px">What it finds shows on <b>Match day</b> &rarr; Cameras, with a <b>Check cameras now</b> button.</p>
+  </div>
+  <div class="card" id="autocam-card">
+    <h2>AI camera operator <span class="beta-sticker">&#9888; WARNING &mdash; BETA</span></h2>
+    <p class="hint" style="margin-top:0">Camera 1 follows each delivery by itself: close on the bowler as they run in, a cut to the batter as the ball's bowled, then back to the whole picture. <strong>Untested at a real match</strong> &mdash; it was worked out on last season's recordings only. Expect it to miss some balls and to follow the odd fielder; switch it off if it gets in the way. It needs camera 1 to be a fixed wide camera (not one that moves) with its address in Connect the cameras (on this tab), and FFmpeg.</p>
+    <div class="toggle-row">
+      <div><div class="toggle-label">AI camera operator</div>
+           <div class="toggle-desc">Moves camera 1's crop in OBS's Main scene. Switched off, or when CricketStream stops, the whole picture comes straight back.</div></div>
+      <label class="toggle"><input type="checkbox" id="autocam_enabled" onchange="refreshAutocam()"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Time the replays by the delivery <span class="beta-sticker">&#9888; BETA</span></div>
+           <div class="toggle-desc">Each replay starts 4 seconds before the ball it saw bowled and runs 9 seconds after it: the run-up, the shot and the reaction, however quickly or slowly the scorer entered the four, six or wicket. If the scorer is very quick it waits a few seconds so the reaction is in the clip. Works with the camera operator above switched off too (it only watches). If it didn't see the ball, the replay plays as it always has. Needs the stumps marked.</div></div>
+      <label class="toggle"><input type="checkbox" id="autocam_replay_timing" onchange="refreshAutocam()"><span class="track"></span></label>
+    </div>
+    <input type="hidden" id="autocam_stumps">
+    <div style="margin-top:8px">
+      <button class="btn btn-test" onclick="openStumpsPicker()">&#127951; Mark the stumps</button>
+      <span class="hint" id="autocam-stumps-hint" style="margin-left:8px">Each match: the strip moves.</span>
+    </div>
+    <div id="autocam-picker" style="display:none;margin-top:8px">
+      <p class="hint" id="autocam-picker-step" style="margin:0 0 6px">Click the bottom of the left-hand stumps.</p>
+      <div style="position:relative;display:inline-block;max-width:100%;cursor:crosshair">
+        <img id="autocam-snap" alt="Camera 1" style="display:block;max-width:100%;border-radius:6px" onclick="stumpsClick(event)">
+        <div id="autocam-marks"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:8px">
+      <label>How close it zooms</label>
+      <select id="autocam_zoom">
+        <option value="close">Close: just the bowler, just the batter</option>
+        <option value="medium">Medium: the bowler and the umpire, the batter and the keeper</option>
+        <option value="wide">Wide: about half the pitch</option>
+      </select>
+    </div>
+    <p class="hint" style="margin-top:2px">Closer looks blurrier: it's a crop of camera 1's picture. Changes take effect at the next ball.</p>
+    <div class="field" style="margin-top:8px">
+      <label>Delay the moves by (seconds, 0 to 5)</label>
+      <input type="number" id="autocam_delay" min="0" max="5" step="0.1" style="width:90px">
+    </div>
+    <p class="hint" style="margin-top:2px">OBS shows the camera a moment late. If the cut to the batter comes before you see the bowler reach the crease, add a little here (start with 0.5).</p>
+    <div id="autocam-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
   </div>
 </div>
 </section>
@@ -1036,6 +1112,13 @@
       <label class="toggle"><input type="checkbox" id="graphics_player_card"><span class="track"></span></label>
     </div>
     <div class="toggle-row">
+      <div><div class="toggle-label">Player card at a wicket, a fifty or a hundred</div>
+           <div class="toggle-desc">With the player card on: the batter who's out, after their replay
+             ("Out · 34 (41) · Caught by Jones · bowled by Patel"), until the next batter's card replaces
+             it; and a batter reaching 50 or 100, after the milestone graphic. Never in junior mode.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_player_card_events"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row">
       <div><div class="toggle-label">Player milestones</div>
            <div class="toggle-desc">Gold graphic at 50 and 100 runs</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_milestones"><span class="track"></span></label>
@@ -1093,56 +1176,6 @@
       <div><div class="toggle-label">Win predictor</div>
            <div class="toggle-desc">Each team's chance of winning after every over (and the projected score in the first innings), from this season's PlayCricket scorecards — loaded by "Refresh season stats". Shown after the run rate worm.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_win_predictor"><span class="track"></span></label>
-    </div>
-  </div>
-  <div class="card">
-    <h2>Weekend sponsor</h2>
-    <div class="field">
-      <label>Weekend sponsor name</label>
-      <input type="text" id="sponsor_name" placeholder="e.g. Acme Builders — leave blank to disable">
-      <p class="hint">Shown after the over summary/partnership/AI commentary sequence at the end of each over (not with the run rate chart). Blank = off.</p>
-    </div>
-    <div class="field" style="margin-top:8px;">
-      <label>Weekend sponsor image ID</label>
-      <input type="text" id="sponsor_id" placeholder="e.g. 3 — matches sponsors/3.png"
-             oninput="showSponsorPreview()">
-      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
-        <img id="sponsor-preview" alt="" style="max-height:48px;max-width:160px;display:none;
-             background:var(--line);border-radius:4px;padding:4px;flex:0 0 auto;">
-        <label class="btn" style="background:var(--accent-strong);cursor:pointer;margin:0;flex:1 1 auto;
-               text-align:center;">
-          Upload logo…
-          <input type="file" id="sponsor-file" accept="image/png,image/jpeg,image/webp,image/gif"
-                 style="display:none;" onchange="uploadSponsorLogo(this)">
-        </label>
-      </div>
-      <div id="sponsor-upload-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
-      <button type="button" class="btn" style="background:#2b3d57;margin-top:8px;font-size:12px;padding:8px;"
-              onclick="openBgChooser(false)">Make background transparent…</button>
-      <div id="sponsor-bg-chooser" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);
-           border-radius:6px;background:var(--surface-2);">
-        <div style="font-size:11px;color:var(--text-2);margin-bottom:8px;">
-          Shown as it will look on the stream's dark strap. Pick the one that looks right:</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="bg-choice" onclick="pickBg('outside')">
-            <span class="bg-stage"><img id="bg-prev-outside" alt=""></span>
-            <strong>Around the logo</strong><small>Best for badges and round logos — keeps any white inside them</small>
-          </button>
-          <button type="button" class="bg-choice" onclick="pickBg('everywhere')">
-            <span class="bg-stage"><img id="bg-prev-everywhere" alt=""></span>
-            <strong>Everywhere</strong><small>Best for words and lettering — clears the insides of letters too</small>
-          </button>
-        </div>
-        <button type="button" onclick="closeBgChooser()" style="margin-top:8px;background:none;border:none;
-                color:var(--accent);font-size:11px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
-      </div>
-      <div id="sponsor-bg-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
-      <p class="hint">Upload a logo from this device (PNG, JPEG, WebP or GIF, up to 8 MB) and it's saved on the streaming laptop and used straight away. Or type the ID of an image already in the sponsors/ folder (sponsors/3.png, ...). Optional — the name still shows on its own without one.</p>
-    </div>
-    <div class="field" style="margin-top:8px;">
-      <label>Sponsor airtime today</label>
-      <div id="sponsor-airtime" style="font-size:12px;color:var(--text-2);">—</div>
-      <p class="hint">How long the sponsor's strap has been on screen while the stream was live, to pass on to the sponsor. Time on screen before going live isn't counted. If YouTube is connected (Setup), it also estimates viewer-minutes from YouTube's live viewer count. Past days: <code>/sponsor/airtime?date=YYYY-MM-DD</code></p>
     </div>
   </div>
   <div class="card">
@@ -1258,8 +1291,179 @@
 </div>
 </section>
 
+<section class="tab-panel" id="tab-players" role="tabpanel">
+<div class="grid">
+  <div class="card">
+    <h2>Squad roster</h2>
+    <label>Squad Roster — tells brothers apart</label>
+    <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (e.g. <code>21 = Peter Smith</code>). The shirt number is unique per player, so this resolves same-surname brothers to the right stats and photo even when the scorebar shows only the surname. Add photos in the <b>Pictures</b> tab, which lists who in the squad still needs one. Enter it once per season.</p>
+    <textarea id="roster-text" rows="8" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
+    <button class="btn btn-test" onclick="saveRoster()" style="margin-top:8px;width:100%;">Save roster</button>
+    <span id="roster-status" style="margin-left:10px;font-size:12px;"></span>
+  </div>
+  <div class="card full" id="player-sponsors-card">
+    <h2>Player sponsors</h2>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season. When the
+      player comes in to bat, their card says <b>Sponsored by</b> with the sponsor's <b>logo</b> (just the name if
+      there's no logo). Only your own club's players, and never in a junior match. The sponsor's time on screen goes
+      in the airtime report (the <b>Weekend sponsor</b> card below), ready to send them.</p>
+    <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b> (or put
+      them in the <code>sponsors</code> folder beside CricketStream), each <b>named after the sponsor</b>:
+      <code>Acme Builders.png</code> for Acme Builders (Ltd). They're then found by themselves. Otherwise pick one in
+      the list. A logo on a white background is fine: the card puts every logo on a white plate.</p>
+    <div id="ps-rows"></div>
+    <datalist id="ps-players"></datalist>
+    <div class="btn-row" style="margin-top:8px;">
+      <button type="button" class="btn btn-test" onclick="addPlayerSponsorRow()" style="flex:1;">+ Add a player sponsor</button>
+      <button type="button" class="btn" onclick="savePlayerSponsors()" style="flex:1;background:var(--accent-strong);">Save player sponsors</button>
+    </div>
+    <div id="ps-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
+    <p class="hint">Type the player's full name as it is in the squad roster (it suggests them). Two brothers? The
+      squad roster's shirt numbers tell them apart; without one, neither card shows a sponsor rather than risk the wrong one.</p>
+  </div>
+  <div class="card">
+    <h2>Weekend sponsor</h2>
+    <div class="field">
+      <label>Weekend sponsor name</label>
+      <input type="text" id="sponsor_name" placeholder="e.g. Acme Builders — leave blank to disable">
+      <p class="hint">Shown after the over summary/partnership/AI commentary sequence at the end of each over (not with the run rate chart). Blank = off.</p>
+    </div>
+    <div class="field" style="margin-top:8px;">
+      <label>Weekend sponsor image ID</label>
+      <input type="text" id="sponsor_id" placeholder="e.g. 3 — matches sponsors/3.png"
+             oninput="showSponsorPreview()">
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+        <img id="sponsor-preview" alt="" style="max-height:48px;max-width:160px;display:none;
+             background:var(--line);border-radius:4px;padding:4px;flex:0 0 auto;">
+        <label class="btn" style="background:var(--accent-strong);cursor:pointer;margin:0;flex:1 1 auto;
+               text-align:center;">
+          Upload logo…
+          <input type="file" id="sponsor-file" accept="image/png,image/jpeg,image/webp,image/gif"
+                 style="display:none;" onchange="uploadSponsorLogo(this)">
+        </label>
+      </div>
+      <div id="sponsor-upload-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
+      <button type="button" class="btn" style="background:#2b3d57;margin-top:8px;font-size:12px;padding:8px;"
+              onclick="openBgChooser(false)">Make background transparent…</button>
+      <div id="sponsor-bg-chooser" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);
+           border-radius:6px;background:var(--surface-2);">
+        <div style="font-size:11px;color:var(--text-2);margin-bottom:8px;">
+          Shown as it will look on the stream's dark strap. Pick the one that looks right:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="bg-choice" onclick="pickBg('outside')">
+            <span class="bg-stage"><img id="bg-prev-outside" alt=""></span>
+            <strong>Around the logo</strong><small>Best for badges and round logos — keeps any white inside them</small>
+          </button>
+          <button type="button" class="bg-choice" onclick="pickBg('everywhere')">
+            <span class="bg-stage"><img id="bg-prev-everywhere" alt=""></span>
+            <strong>Everywhere</strong><small>Best for words and lettering — clears the insides of letters too</small>
+          </button>
+        </div>
+        <button type="button" onclick="closeBgChooser()" style="margin-top:8px;background:none;border:none;
+                color:var(--accent);font-size:11px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
+      </div>
+      <div id="sponsor-bg-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
+      <p class="hint">Upload a logo from this device (PNG, JPEG, WebP or GIF, up to 8 MB) and it's saved on the streaming laptop and used straight away. Or type the ID of an image already in the sponsors/ folder (sponsors/3.png, ...). Optional — the name still shows on its own without one.</p>
+    </div>
+    <div class="field" style="margin-top:8px;">
+      <label>Sponsor airtime today</label>
+      <div id="sponsor-airtime" style="font-size:12px;color:var(--text-2);">—</div>
+      <p class="hint">How long the sponsor's strap has been on screen while the stream was live, to pass on to the sponsor. Time on screen before going live isn't counted. If YouTube is connected (YouTube &amp; after tab), it also estimates viewer-minutes from YouTube's live viewer count. Past days: <code>/sponsor/airtime?date=YYYY-MM-DD</code></p>
+    </div>
+  </div>
+</div>
+</section>
+
 <section class="tab-panel" id="tab-after" role="tabpanel">
 <div class="grid">
+  <div class="card">
+    <h2>YouTube Broadcast</h2>
+    <p class="section-note">
+      Sets your live broadcast's title, description, privacy, category and "made for kids"
+      flag over the YouTube API — the settings you'd normally use OBS's <em>Manage
+      Broadcast</em> panel for, which disappears when you stream with a stream key.
+      Requires the one-time Google OAuth setup below.
+    </p>
+    <div class="field">
+      <label>Title template</label>
+      <input type="text" id="youtube_title_template" placeholder="LIVE: {home} vs {away}">
+      <p class="hint">{home} and {away} are replaced with the team names automatically</p>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="youtube_description" rows="3" placeholder="Live grassroots cricket. {home} v {away}."></textarea>
+      <p class="hint">{home} and {away} work here too</p>
+    </div>
+    <div class="half-grid">
+      <div class="field">
+        <label>Privacy</label>
+        <select id="youtube_privacy">
+          <option value="unlisted">Unlisted (link only)</option>
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="youtube_category">
+          <option value="17">Sports</option>
+          <option value="24">Entertainment</option>
+          <option value="22">People &amp; Blogs</option>
+          <option value="19">Travel &amp; Events</option>
+          <option value="28">Science &amp; Technology</option>
+          <option value="25">News &amp; Politics</option>
+          <option value="20">Gaming</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:5px;color:#d2c08a;">
+      <strong>"Made for kids"</strong> can't be changed here — YouTube only allows it when
+      the broadcast is created. Set it in <em>YouTube Studio → Go Live</em> (grassroots
+      cricket is normally "No, not made for kids").
+    </p>
+    <button class="btn btn-test" onclick="updateYouTubeBroadcast()" style="margin-top:8px;">&#9654; Update YouTube broadcast now</button>
+    <div id="youtube-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Chapters on the match video</div>
+           <div class="toggle-desc">After the stream ends, the video's description gets a timestamp for each innings, wicket, fifty, hundred and five-for, so viewers can jump to them. Your own description is kept; the chapters go at the end.</div></div>
+      <label class="toggle"><input type="checkbox" id="youtube_chapters"><span class="track"></span></label>
+    </div>
+    <div style="margin-top:8px">
+      <button class="btn btn-test" onclick="youtubeChapters(true)">Preview the chapters</button>
+      <button class="btn btn-test" onclick="youtubeChapters(false)">Add them to the video now</button>
+    </div>
+    <div id="youtube-chapters-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <pre id="youtube-chapters" style="display:none;margin-top:6px;padding:8px;background:var(--surface-2);border-radius:5px;font-size:11px;white-space:pre-wrap;"></pre>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Thumbnail on the match video</div>
+           <div class="toggle-desc">After the stream, the video's thumbnail becomes both clubs' badges, the teams and the result, in the club's colours. YouTube only allows this on a verified channel (youtube.com/verify — once).</div></div>
+      <label class="toggle"><input type="checkbox" id="youtube_thumbnail"><span class="track"></span></label>
+    </div>
+    <div style="margin-top:8px">
+      <button class="btn btn-test" onclick="youtubeThumbnail(true)">Preview the thumbnail</button>
+      <button class="btn btn-test" onclick="youtubeThumbnail(false)">Set it on the video now</button>
+    </div>
+    <div id="youtube-thumb-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <img id="youtube-thumb" alt="" style="display:none;margin-top:6px;width:100%;max-width:480px;border-radius:5px;">
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Highlights video</div>
+           <div class="toggle-desc">Once the match has a result and the stream has ended, the match's replays go up as a separate video, captioned, with a chapter for each and a link to the full match — same privacy as the match video. Needs FFmpeg and at least three replays; uploading takes a while on a slow line.</div></div>
+      <label class="toggle"><input type="checkbox" id="youtube_highlights"><span class="track"></span></label>
+    </div>
+    <div style="margin-top:8px">
+      <button class="btn btn-test" onclick="youtubeHighlights()">Upload the highlights now</button>
+    </div>
+    <div id="youtube-highlights-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <div style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <strong style="color:var(--accent);">One-time setup:</strong><br>
+      1. Go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent);">console.cloud.google.com</a><br>
+      2. Create a project → Enable YouTube Data API v3<br>
+      3. Create OAuth2 credentials (Desktop app) → Download JSON<br>
+      4. Rename file to <strong style="color:var(--text);">yt_credentials.json</strong> and put it in the CricketStream folder (next to the app)<br>
+      5. Click the button above — a browser window will open to authorise once<br>
+      <span style="color:var(--warn);">Tip: create the broadcast first (YouTube Studio → Go Live → Stream), then click Update to fill in its details.</span>
+    </div>
+  </div>
   <div class="card full">
     <h2>&#128221; Match Report &amp; Social Posts</h2>
     <p class="section-note">Generate an AI-written match report or a short social media post from the match so far. Needs an Anthropic API key (Setup → Accounts &amp; keys). Best run at the end of the match.</p>
@@ -1402,7 +1606,7 @@
   <div class="card">
     <h2>Player photos</h2>
     <p class="hint">Shown on the player card when a batter comes in. Name each photo after the
-      player ("John Walker"), or by shirt number if the squad roster (Setup tab) has them.</p>
+      player ("John Walker"), or by shirt number if the squad roster (Players &amp; sponsors tab) has them.</p>
     <div id="pics-headshots-squad"></div>
     <div class="pic-grid" id="pics-headshots-grid"></div>
     <div id="pics-headshots-pending"></div>
@@ -1412,7 +1616,7 @@
   <div class="card">
     <h2>Sponsor logos</h2>
     <p class="hint">Every sponsor's logo, kept from week to week. <b>Use this weekend</b> puts one on the
-      sponsor strap (the name and transparent-background tools are in Graphics &amp; sponsor).</p>
+      sponsor strap (the name and transparent-background tools are in Players &amp; sponsors &rarr; Weekend sponsor).</p>
     <div class="pic-grid" id="pics-sponsors-grid"></div>
     <label class="btn btn-test pic-add">Add a sponsor logo…<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="addSponsorPicture(this)"></label>
     <div class="pic-msg" id="pics-sponsors-msg"></div>
@@ -1767,16 +1971,6 @@ async function useSponsor(id) {
     <a class="btn" id="open-settings" href="/settings" style="text-align:center;text-decoration:none;">&#9881;&#65039; Open settings</a>
   </div>
   <div class="card">
-    <h2>Pre-match check</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">
-      Run this a few days before a match. It tries every login and connection for real &mdash;
-      YouTube, PlayCricket, the AI key, OBS, the scorer feed and disk space &mdash; so an expired
-      login turns up now, not on the day. Nothing is changed.
-    </p>
-    <button class="btn btn-test" id="precheck-btn" onclick="runPrecheck()" style="width:100%;">&#9989; Run pre-match check</button>
-    <div id="precheck-results" style="margin-top:10px;font-size:13px;"></div>
-  </div>
-  <div class="card">
     <h2>OBS</h2>
     <div class="field">
       <label>OBS WebSocket password</label>
@@ -1808,103 +2002,63 @@ async function useSponsor(id) {
       <p class="hint">Where OBS saves replay buffer clips. Max 100 clips — oldest deleted automatically.</p>
     </div>
   </div>
-  <div class="card">
-    <h2>Cameras</h2>
-    <div class="field">
-      <button class="btn btn-test" type="button" onclick="findCameras()">&#128269; Find cameras on this network</button>
-      <div id="cam-found"></div>
-      <p class="hint">Finds the club's IP cameras (ONVIF — on in most cameras, sometimes under the camera's own
-        Network settings) and fills in the address below, so nobody types an RTSP address. The camera's password
-        stays on this laptop.</p>
-    </div>
-    <div class="field">
-      <label>Camera RTSP URL <span style="color:var(--muted);font-weight:400;">(adds the match camera to OBS for you)</span></label>
-      <input type="text" id="camera_rtsp_url" placeholder="rtsp://user:pass@192.168.1.50:554/stream">
-    </div>
-    <div class="field">
-      <label>Camera source name</label>
-      <input type="text" id="obs_camera_name" placeholder="Cricket Camera">
-    </div>
-    <button class="btn btn-test" onclick="addCameraToObs(1)" style="width:100%;">&#128247; Add camera to OBS</button>
-    <div id="camera-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <hr>
-    <p class="section-note">
-      Second camera (at the bowler's end, or side-on from the pavilion) &mdash; optional,
-      leave the URL blank to skip. <strong>New, not yet verified against real two-camera
-      hardware</strong> &mdash; test it on a real match before relying on it. Both cameras
-      end up placed in Main, the bowler-end scene, and Replay, so switching never leaves a
-      camera deactivated (see CLAUDE.md's camera-source gotcha).
-    </p>
-    <div class="field">
-      <label>Camera 2 RTSP URL</label>
-      <input type="text" id="camera2_rtsp_url" placeholder="rtsp://user:pass@192.168.1.51:554/stream">
-    </div>
+  <div class="card" id="stream-settings-card">
+    <h2>Stream quality</h2>
+    <p class="section-note">What the stream is sent at. It must fit in what the ground's internet can
+      <em>send</em> (its upload), with room to spare: a stream that doesn't fit buffers for viewers.</p>
     <div class="half-grid">
       <div class="field">
-        <label>Camera 2 source name</label>
-        <input type="text" id="obs_camera2_name" placeholder="Bowler End Camera">
+        <label for="usual-bitrate">Usual bitrate (kbps)</label>
+        <input type="number" id="usual-bitrate" min="500" max="20000" step="100" placeholder="from the upload test">
       </div>
       <div class="field">
-        <label>Camera 2 scene name</label>
-        <input type="text" id="obs_bowler_scene" placeholder="Main-Bowler">
+        <label for="usual-res">Resolution</label>
+        <select id="usual-res">
+          <option value="">From the upload test</option>
+          <option value="720p">720p</option>
+          <option value="1080p">1080p</option>
+          <option value="manual">Leave OBS's own setting alone</option>
+        </select>
       </div>
     </div>
-    <button class="btn btn-test" onclick="addCameraToObs(2)" style="width:100%;">&#128247; Add camera 2 to OBS</button>
-    <div id="camera2-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    <button class="btn btn-test" onclick="saveStreamUsual()" style="width:100%;">Save the usual bitrate</button>
+    <div id="usual-msg" class="hint" style="margin-top:6px;min-height:14px;"></div>
+    <p class="hint">A rough guide: about two-thirds of the upload. An upload of about 3 Mbps: 2000 kbps at 720p.
+      10 Mbps or more: 6000 kbps at 1080p. Blank uses the last upload test. Match day puts it on OBS each time it opens OBS.</p>
+    <h3 style="margin-top:14px;">Upload test</h3>
+    <p class="hint">Run it at the ground, on the ground's internet, with nothing else using it. A test taken at home says nothing about the ground.</p>
+    <div id="stream-check-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
+       background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:36px;">
+    Waiting to run…
   </div>
-  <div class="card">
-    <h2>Scoring source</h2>
-    <div class="field" style="padding:10px;background:#0a1f0a;border:1px solid #1e4a1e;border-radius:5px;margin-bottom:10px;">
-      <label style="color:var(--ok);">&#9679; PCS Pro output folder <span style="color:#3d7a3d;font-size:10px;font-weight:400;">— recommended data source</span></label>
-      <input type="text" id="pcs_output_folder" placeholder="e.g. C:/Users/Scorer/Documents/Cricket Matches/_Scoreboards/Output">
-      <p class="hint" style="color:#3d7a3d;">Paste the scorer's PCS Pro output folder. Gives batter names, bowler, run rate — updated every ball. No internet needed.</p>
-    </div>
-    <div class="field" style="padding:10px;background:#0a1428;border:1px solid var(--line);border-radius:5px;margin-bottom:10px;">
-      <label style="color:var(--accent);">&#9679; NV Play on separate hardware <span style="color:var(--muted);font-size:10px;font-weight:400;">— optional, instead of the folder above</span></label>
-      <input type="text" id="pcs_bridge_url" placeholder="e.g. http://100.101.102.103:5050 (shown in CricketStream's window on that machine)" style="margin-bottom:6px;">
-      <input type="text" id="pcs_bridge_token" placeholder="Bridge token (shown beside the address, with a Copy button)">
-      <p class="hint" style="color:var(--muted);">If NV Play runs on its own machine (not this one) so its heat/CPU doesn't share the
-      streaming machine's budget, leave the folder above blank and point this at that machine's bridge instead — a Tailscale
-      IP is the recommended way to reach it.</p>
-    </div>
-    <input type="hidden" id="pcs_source" value="local">
-    <div class="field" style="padding:10px;background:#1a1405;border:1px solid #4a3800;border-radius:5px;margin-bottom:10px;">
-      <div class="toggle-row" style="margin:0;">
-        <div>
-          <div class="toggle-label" style="color:#c8a000;">Run the stream from a second laptop</div>
-          <div class="toggle-desc">The scorer opens CricketStream (set up as <b>The scorer's laptop</b>) at the start of the day and leaves it alone;
-          this laptop finds it on the club wifi automatically. See TWO_LAPTOP_SETUP.md.</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="pcs_source_agent" onchange="onAgentToggle()"><span class="track"></span></label>
-      </div>
-      <div id="agent-box" style="display:none;margin-top:10px;">
-        <div style="display:flex;gap:8px;align-items:flex-end;">
-          <div style="flex:1;">
-            <label>Scorer laptop address <span style="color:#8a6a20;font-size:10px;font-weight:400;">— leave blank to find it automatically</span></label>
-            <input type="text" id="agent_host" placeholder="found automatically — or type e.g. 192.168.1.40:8788">
-          </div>
-          <button type="button" onclick="discoverAgent()" style="white-space:nowrap;">Find scorer laptop</button>
-        </div>
-        <div style="display:flex;gap:6px;align-items:flex-end;margin-top:8px;">
-          <div style="flex:1;">
-            <label>Pairing code <span style="color:var(--muted);font-weight:400;">— shown in CricketStream on the scorer's laptop, if Find doesn't find it</span></label>
-            <input type="text" id="agent_code" placeholder="e.g. K8Q2-7WMX" autocomplete="off" spellcheck="false"
-                   style="text-transform:uppercase;letter-spacing:.06em" onkeydown="agentCodeKey(event)">
-          </div>
-          <button type="button" onclick="pairAgent()" style="white-space:nowrap;">Connect</button>
-        </div>
-        <div id="agent-status" class="hint" style="margin-top:8px;padding:8px;border-radius:4px;background:#150f03;border:1px solid #3a2c00;color:#8a6a20;">
-          Checking&hellip;
-        </div>
-      </div>
-    </div>
+  <button class="btn" onclick="runStreamHealthCheck(true)"
+          style="background:var(--accent-strong);margin-top:10px;">
+    &#128225; Test the upload now
+  </button>
     <div class="toggle-row" style="margin-top:8px;">
-      <div>
-        <div class="toggle-label">Use widget as fallback</div>
-        <div class="toggle-desc">Poll PlayCricket widget if PCS file not found. Disable if PCS is always in use.</div>
-      </div>
-      <label class="toggle"><input type="checkbox" id="use_widget"><span class="track"></span></label>
+    <div>
+      <div class="toggle-label">Auto quality scaling</div>
+      <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
     </div>
+    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"
+           onchange="saveState()"><span class="track"></span></label>
+  </div>
+  <div class="toggle-row" style="margin-top:8px;">
+    <div>
+      <div class="toggle-label">Backup recording on this laptop</div>
+      <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="backup_recording"
+           onchange="saveState()"><span class="track"></span></label>
+  </div>
+  <div class="toggle-row" style="margin-top:8px;">
+    <div>
+      <div class="toggle-label">Warn about silence and a frozen picture</div>
+      <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="stream_av_watch"
+           onchange="saveState()"><span class="track"></span></label>
+  </div>
   </div>
   <div class="card">
     <h2>Accounts &amp; keys</h2>
@@ -1932,23 +2086,6 @@ async function useSponsor(id) {
   </div>
   </div>
   <div class="card">
-    <h2>Stream health check</h2>
-  <p class="section-note">
-    Measures your actual upload speed and recommends a bitrate and resolution from it. Both
-    are applied to OBS for you the next time CricketStream starts (pin your own in config.ini's
-    [Stream] section). It also picks OBS's video encoder: a hardware one if this
-    laptop has one. Runs automatically once per session.
-  </p>
-  <div id="stream-check-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
-       background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:36px;">
-    Waiting to run…
-  </div>
-  <button class="btn" onclick="runStreamHealthCheck(true)"
-          style="background:var(--accent-strong);margin-top:10px;">
-    &#128225; Check now
-  </button>
-  </div>
-  <div class="card">
     <h2>Where pictures are kept</h2>
     <p class="hint">Add badges, player photos, sponsor logos and match photos in the <b>Pictures</b> tab —
       no folders needed. Only if the club already keeps them somewhere else (a shared drive), point
@@ -1969,14 +2106,6 @@ async function useSponsor(id) {
       <input type="text" id="socials_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/socials">
       <p class="hint">Match photos for social posts (JPG/PNG). The match report tool lists these so you can attach one.</p>
     </div>
-  </div>
-  <div class="card">
-    <h2>Squad roster</h2>
-    <label>Squad Roster — tells brothers apart</label>
-    <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (e.g. <code>21 = Peter Smith</code>). The shirt number is unique per player, so this resolves same-surname brothers to the right stats and photo even when the scorebar shows only the surname. Add photos in the <b>Pictures</b> tab, which lists who in the squad still needs one. Enter it once per season.</p>
-    <textarea id="roster-text" rows="8" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
-    <button class="btn btn-test" onclick="saveRoster()" style="margin-top:8px;width:100%;">Save roster</button>
-    <span id="roster-status" style="margin-left:10px;font-size:12px;"></span>
   </div>
 </div>
 </section>
@@ -1999,6 +2128,9 @@ function showTab(name) {
   // click can only happen after that has run.)
   if (name === 'graphics' && typeof scaleScorebarPreview === 'function') scaleScorebarPreview();
   // On page load this runs before the main script (apiFetch) exists: wait for it.
+  // Logos added in Pictures since, and the roster's names for the suggestions.
+  if (name === 'players' && typeof loadPlayerSponsors === 'function') loadPlayerSponsors();
+  if (name === 'setup' && typeof loadStreamUsual === 'function') loadStreamUsual();
   if (name === 'pictures') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { loadAllPictures(); }, {once: true});
     else loadAllPictures();
@@ -2260,9 +2392,13 @@ async function pollStreamMonitor() {
       : dr.recording_note
       ? '<div style="color:var(--warn);margin-top:4px;">&#9888; Backup recording: ' + esc(dr.recording_note) + '</div>'
       : '';
+    // A restart of ours that didn't hold (streamdrop.go): the stream comes back by itself.
+    const back = dr.bringing_back
+      ? '<div style="color:var(--warn);margin-top:4px;">&#9888; ' + esc(dr.bring_back_note
+        || 'The stream starts again as soon as the internet is back.') + '</div>' : '';
     if (!d.streaming) {
-      body.innerHTML = '<span style="color:var(--text-2);">Not streaming — the monitor watches '
-        + 'congestion automatically once you go live.</span>' + rec + dyn + modeNote;
+      body.innerHTML = (back || '<span style="color:var(--text-2);">Not streaming — the monitor watches '
+        + 'congestion automatically once you go live.</span>') + rec + dyn + modeNote;
       return;
     }
     if (dr.reconnecting) {
@@ -2285,6 +2421,15 @@ async function pollStreamMonitor() {
       + (d.bitrate_warning ? '<div style="color:var(--bad);margin-top:3px;">&#9888; ' + esc(d.bitrate_warning) + '</div>' : '')
       + '<div style="color:var(--text-2);margin-top:3px;">' + esc(d.verdict || '') + '</div>';
     if (d.upshift) html += '<div style="color:var(--text-2);margin-top:3px;">&#9206; ' + esc(d.upshift) + '</div>';
+    // Auto off with the stream still stepped down: nothing will bring it back up by itself
+    // (at the club test it stayed on the lowest step all afternoon).
+    if (d.step > 0 && !d.auto) {
+      html += '<div style="color:var(--warn);margin-top:6px;">&#9888; Auto quality is off, and the stream is still on '
+        + 'the lower ' + esc(d.current_kbps || '?') + ' kbps. It stays there until you bring it back: '
+        + '<button onclick="streamQuality(\'restore\')" style="font-size:11px;padding:3px 10px;'
+        + 'margin-left:4px;border:none;border-radius:4px;background:var(--accent-strong);color:#fff;'
+        + 'cursor:pointer;">Back to full quality (' + esc(d.baseline_kbps || '?') + ' kbps)</button></div>';
+    }
     (d.shifts || []).slice(-2).forEach(function (s) {
       const up = s.kbps_to > s.kbps_from;
       html += '<div style="color:' + (up ? 'var(--ok)' : 'var(--warn)') + ';margin-top:3px;">'
@@ -2449,7 +2594,7 @@ async function checkCamerasNow() {
     const d = await res.json();
     if (!res.ok) { if (box) box.textContent = d.error || 'Check failed'; return; }
     renderSpotter(d);
-    if (!d.cameras.length && box) box.textContent = 'No cameras set up yet (Setup → Cameras).';
+    if (!d.cameras.length && box) box.textContent = 'No cameras set up yet (Cameras & replays → Connect the cameras).';
     else if (!d.used_ai && box) box.appendChild(document.createTextNode(' (no AI key: frozen-picture check only)'));
   } catch (e) { if (box) box.textContent = 'Could not reach the server'; }
 }
@@ -2655,54 +2800,103 @@ function updatePrecheckAlert(d) {
 }
 
 function openPrecheck() {
-  showTab('setup');
-  const card = document.getElementById('precheck-results');
-  if (card) card.scrollIntoView({behavior: 'smooth', block: 'center'});
+  goToCard('match', 'Ready for the match?');
 }
 
+// Where each check is put right in the panel: [tab, the card's heading]. A check not
+// listed has nothing here to change (the software version, the clubhouse screen).
+const PRECHECK_GO = {
+  youtube: ['after', 'YouTube Broadcast'], playcricket: ['setup', 'Accounts'], anthropic: ['setup', 'Accounts'],
+  obs: ['setup', 'OBS'], scorer: ['scoring', 'Where the score comes from'],
+  scorer_link: ['scoring', 'Where the score comes from'], disk: ['setup', 'Where pictures are kept'],
+  obs_bitrate: ['setup', 'Stream quality'], upload: ['setup', 'Stream quality'],
+  connection: ['setup', 'Stream quality'], auto_quality: ['setup', 'Stream quality'],
+  backup_recording: ['setup', 'Stream quality'], cameras: ['cameras', 'Connect the cameras'],
+  fixture: ['match', "Today's match"], badge: ['pictures', 'Club badges'], surnames: ['players', 'Squad roster'],
+  discord: ['setup', 'Settings']
+};
+// goToCard shows a tab and brings the card with that heading into view, briefly lit.
+function goToCard(tab, heading) {
+  showTab(tab);
+  const panel = document.getElementById('tab-' + tab);
+  if (!panel) return;
+  const h = Array.prototype.find.call(panel.querySelectorAll('.card h2'), function (x) {
+    return x.textContent.indexOf(heading) >= 0;
+  });
+  const card = h && h.closest('.card');
+  if (!card) return;
+  card.scrollIntoView({behavior: 'smooth', block: 'start'});
+  card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
+}
+function precheckRow(c) {
+  const mark = PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
+  const row = document.createElement('div');
+  row.className = 'pc-row ' + c.status;
+  const icon = document.createElement('span');
+  icon.className = 'pc-mark';
+  icon.textContent = mark[0];
+  icon.style.color = mark[1];
+  const body = document.createElement('div');
+  body.className = 'pc-body';
+  const head = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = c.name + ': ';
+  head.appendChild(name);
+  head.appendChild(document.createTextNode(c.detail));
+  body.appendChild(head);
+  if (c.fix && c.status !== 'ok') {
+    const fix = document.createElement('div');
+    fix.className = 'pc-fix';
+    fix.textContent = c.fix;
+    body.appendChild(fix);
+  }
+  row.appendChild(icon);
+  row.appendChild(body);
+  const go = PRECHECK_GO[c.id];
+  if (go && (c.status === 'bad' || c.status === 'warn')) {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.type = 'button';
+    b.textContent = 'Go there \u2192';
+    b.onclick = function () { goToCard(go[0], go[1]); };
+    row.appendChild(b);
+  }
+  return row;
+}
+// Problems first, then things to look at, then the rest folded away: the card's for what
+// needs doing.
 function renderPrecheck(d) {
   const box = document.getElementById('precheck-results');
   if (!box) return;
   box.textContent = '';
   box.style.color = '';
   updatePrecheckAlert(d);
-  {
-    (d.checks || []).forEach(function (c) {
-      const mark = PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);';
-      const icon = document.createElement('span');
-      icon.textContent = mark[0];
-      icon.style.cssText = 'color:' + mark[1] + ';font-weight:700;width:1.2em;flex-shrink:0;';
-      const body = document.createElement('div');
-      const head = document.createElement('div');
-      const name = document.createElement('strong');
-      name.textContent = c.name + ': ';
-      head.appendChild(name);
-      head.appendChild(document.createTextNode(c.detail));
-      body.appendChild(head);
-      if (c.fix) {
-        const fix = document.createElement('div');
-        fix.textContent = c.fix;
-        fix.style.color = 'var(--muted)';
-        fix.style.fontSize = '12px';
-        body.appendChild(fix);
-      }
-      row.appendChild(icon);
-      row.appendChild(body);
-      box.appendChild(row);
-    });
-    const summary = document.createElement('div');
-    summary.style.cssText = 'margin-top:8px;font-weight:600;color:' + (d.ok ? 'var(--ok)' : 'var(--bad)') + ';';
-    summary.textContent = d.ok ? 'Nothing broken. ' + (d.checks.some(function (c) { return c.status === 'warn'; }) ? 'Have a look at the ⚠ items.' : 'All set.')
-                               : 'Something needs fixing before the match — see ✗ above.';
-    box.appendChild(summary);
-    if (d.ran_at) {
-      const when = document.createElement('div');
-      when.style.cssText = 'margin-top:2px;font-size:11px;color:var(--muted);';
-      when.textContent = 'Checked ' + d.ran_at.replace('T', ' at ');
-      box.appendChild(when);
-    }
+  const checks = d.checks || [];
+  const of = function (st) { return checks.filter(function (c) { return c.status === st; }); };
+  const bad = of('bad'), warn = of('warn'), fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
+  const v = document.getElementById('precheck-verdict');
+  if (v) {
+    v.className = 'pc-verdict ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
+    v.textContent = bad.length ? '\u2717 ' + bad.length + ' thing' + (bad.length === 1 ? '' : 's') + ' to fix before the match'
+      + (warn.length ? ', ' + warn.length + ' to look at' : '')
+      : warn.length ? '\u26A0 Nothing broken \u2014 ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
+      : '\u2713 All set: ' + of('ok').length + ' checks passed';
+  }
+  bad.concat(warn).forEach(function (c) { box.appendChild(precheckRow(c)); });
+  if (fine.length) {
+    const det = document.createElement('details');
+    if (!bad.length && !warn.length) det.open = true;
+    const sum = document.createElement('summary');
+    sum.textContent = of('ok').length + ' fine' + (of('skip').length ? ', ' + of('skip').length + ' not in use' : '') + ' \u2014 show';
+    det.appendChild(sum);
+    fine.forEach(function (c) { det.appendChild(precheckRow(c)); });
+    box.appendChild(det);
+  }
+  if (d.ran_at) {
+    const when = document.createElement('div');
+    when.style.cssText = 'margin-top:6px;font-size:11px;color:var(--muted);';
+    when.textContent = 'Checked ' + d.ran_at.replace('T', ' at ');
+    box.appendChild(when);
   }
 }
 loadPrecheckLast();
@@ -2737,6 +2931,144 @@ async function pollSponsorAirtime() {
 }
 pollSponsorAirtime();
 setInterval(pollSponsorAirtime, 30000);
+
+// ── Player sponsors (Players & sponsors tab): state "player_sponsors" ──
+// {"Peter Smith": {"sponsor": "Acme Builders", "logo": "3"}}; the logo is a name from
+// Pictures → Sponsor logos, optional. Built with text and value, never innerHTML: every
+// field is something someone typed.
+var PS_LOGOS = [];
+function playerSponsorRow(player, sponsor, logo) {
+  var row = document.createElement('div');
+  row.className = 'ps-row';
+  var p = document.createElement('input');
+  p.type = 'text'; p.className = 'ps-player'; p.placeholder = 'Player, e.g. Peter Smith';
+  p.setAttribute('list', 'ps-players'); p.value = player || '';
+  var s = document.createElement('input');
+  s.type = 'text'; s.className = 'ps-sponsor'; s.placeholder = 'Sponsor, e.g. Acme Builders'; s.value = sponsor || '';
+  var l = document.createElement('select');
+  l.className = 'ps-logo';
+  var none = document.createElement('option'); none.value = ''; none.textContent = 'Logo named after the sponsor';
+  l.appendChild(none);
+  PS_LOGOS.concat(logo && PS_LOGOS.indexOf(logo) < 0 ? [logo] : []).forEach(function (n) {
+    var o = document.createElement('option'); o.value = n; o.textContent = n; l.appendChild(o);
+  });
+  l.value = logo || '';
+  // What the card will show: the logo (picked, or saved under the sponsor's name, as the
+  // server finds it: playersponsor.go's sponsorLogoFor), else the name.
+  var look = document.createElement('div');
+  look.className = 'ps-look';
+  function refresh() {
+    var id = psLogoFor(l.value, s.value);
+    look.textContent = '';
+    if (id) {
+      var img = document.createElement('img');
+      img.src = '/sponsor/' + encodeURIComponent(id) + '?t=' + Date.now(); img.alt = id;
+      look.appendChild(img);
+    } else {
+      look.textContent = s.value.trim() ? 'No logo: the card shows the name' : '';
+    }
+  }
+  s.addEventListener('input', refresh); l.addEventListener('change', refresh);
+  var x = document.createElement('button');
+  x.type = 'button'; x.className = 'btn btn-test ps-remove'; x.textContent = '✕'; x.title = 'Remove this player sponsor';
+  x.onclick = function () { row.remove(); };
+  [p, s, l, look, x].forEach(function (el) { row.appendChild(el); });
+  refresh();
+  return row;
+}
+function psLogoKey(n) { return (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '').replace(/(ltd|limited|plc|llp)$/, ''); }
+function psLogoFor(picked, sponsor) {
+  if (picked && PS_LOGOS.indexOf(picked) >= 0) return picked;
+  var want = psLogoKey(sponsor);
+  if (!want) return '';
+  for (var i = 0; i < PS_LOGOS.length; i++) if (psLogoKey(PS_LOGOS[i]) === want) return PS_LOGOS[i];
+  return '';
+}
+function addPlayerSponsorRow() {
+  var rows = document.getElementById('ps-rows');
+  var r = playerSponsorRow('', '', '');
+  rows.appendChild(r);
+  r.querySelector('.ps-player').focus();
+}
+async function loadPlayerSponsors() {
+  var rows = document.getElementById('ps-rows');
+  if (!rows) return;
+  try {
+    var st = await (await apiFetch('/state')).json();
+    try {
+      var lib = await (await apiFetch('/library?kind=sponsors')).json();
+      PS_LOGOS = (lib.items || []).map(function (it) { return it.name; });
+    } catch (e) { PS_LOGOS = []; }
+    var dl = document.getElementById('ps-players');
+    dl.textContent = '';
+    Object.keys(st.roster || {}).forEach(function (k) {
+      var o = document.createElement('option'); o.value = st.roster[k]; dl.appendChild(o);
+    });
+    rows.textContent = '';
+    var list = st.player_sponsors || {};
+    Object.keys(list).sort().forEach(function (name) {
+      var rec = list[name] || {};
+      rows.appendChild(playerSponsorRow(name, rec.sponsor || '', rec.logo || ''));
+    });
+    if (!rows.children.length) rows.appendChild(playerSponsorRow('', '', ''));
+  } catch (e) {}
+}
+async function savePlayerSponsors() {
+  var out = {}, msg = document.getElementById('ps-status'), dupes = [];
+  document.querySelectorAll('#ps-rows .ps-row').forEach(function (r) {
+    var p = r.querySelector('.ps-player').value.trim().replace(/\s+/g, ' ');
+    var s = r.querySelector('.ps-sponsor').value.trim();
+    if (!p || !s) return;
+    if (out[p]) dupes.push(p);
+    out[p] = {sponsor: s, logo: r.querySelector('.ps-logo').value};
+  });
+  if (dupes.length) { msg.textContent = dupes.join(', ') + ' is in the list twice: keep one.'; msg.style.color = '#e06060'; return; }
+  try {
+    var r = await apiFetch('/state', {method: 'POST', body: JSON.stringify({player_sponsors: out})});
+    var n = Object.keys(out).length;
+    msg.textContent = r.ok ? 'Saved: ' + n + ' player sponsor' + (n === 1 ? '' : 's') + '.' : 'Could not save.';
+    msg.style.color = r.ok ? 'var(--ok)' : '#e06060';
+    if (r.ok) loadPlayerSponsors();
+  } catch (e) { msg.textContent = 'Could not reach the server.'; msg.style.color = '#e06060'; }
+}
+
+// ── The usual stream bitrate (Setup → Stream quality): config.ini [Stream] ──
+async function loadStreamUsual() {
+  var b = document.getElementById('usual-bitrate');
+  if (!b) return;
+  try {
+    var d = await (await apiFetch('/stream/usual')).json();
+    // "manual" (or off/no) means CricketStream leaves OBS's own setting alone: kept unless
+    // the field's changed, or a Save would quietly switch it off.
+    var manualKb = /^(manual|off|no)$/.test(d.bitrate_kbps || '');
+    b.dataset.manual = manualKb ? '1' : '';
+    b.value = manualKb ? '' : (d.bitrate_kbps || '');
+    b.placeholder = manualKb ? 'OBS\'s own (manual)' : 'from the upload test';
+    var res = document.getElementById('usual-res');
+    res.value = /^(manual|off|no)$/.test(d.output_resolution || '') ? 'manual'
+      : (d.output_resolution === '720p' || d.output_resolution === '1080p') ? d.output_resolution : '';
+    var m = document.getElementById('usual-msg'), parts = [];
+    if (manualKb) parts.push('config.ini says "manual": CricketStream leaves OBS\'s bitrate alone.');
+    else if (d.effective_kbps) parts.push('Match day uses ' + d.effective_kbps + ' kbps' + (d.from === 'config' ? ' (set here).' : ' (from the upload test).'));
+    if (d.upload_mbps) parts.push('Last upload test: ' + d.upload_mbps + ' Mbps' + (d.recommended_kbps ? ', which suggests ' + d.recommended_kbps + ' kbps at ' + d.recommended_resolution : '') + '.');
+    if (d.upload_here === false) parts.push('That test was taken on a different network from this one.');
+    m.textContent = parts.join(' ');
+    m.style.color = 'var(--muted)';
+  } catch (e) {}
+}
+async function saveStreamUsual() {
+  var m = document.getElementById('usual-msg');
+  try {
+    var r = await apiFetch('/stream/usual', {method: 'POST', body: JSON.stringify({
+      bitrate_kbps: (function (b) { return b.value.trim() || (b.dataset.manual ? 'manual' : ''); })(document.getElementById('usual-bitrate')),
+      output_resolution: document.getElementById('usual-res').value})});
+    var d = await r.json();
+    if (!d.ok) { m.textContent = d.error || 'Could not save.'; m.style.color = '#e06060'; return; }
+    await loadStreamUsual();
+    m.textContent = d.message + ' ' + m.textContent;
+    m.style.color = 'var(--ok)';
+  } catch (e) { m.textContent = 'Could not reach the server.'; m.style.color = '#e06060'; }
+}
 
 async function streamQuality(action) {
   const body = document.getElementById('stream-monitor-body');
@@ -3041,7 +3373,7 @@ const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_po
 const DECIMAL_FIELDS = ['graphics_delay_seconds','autocam_delay'];   // numbers that may have a decimal point
 const BOOL_FIELDS = ['demo_mode','junior_mode','graphics_fow','graphics_partnership',
   'graphics_lineup','graphics_boundary_flash','graphics_milestones',
-  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','replay_archive','autocam_enabled','autocam_replay_timing'];
+  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_player_card_events','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','replay_archive','autocam_enabled','autocam_replay_timing'];
 
 function badgeError(side) {
   document.getElementById('badge-'+side+'-img').style.display = 'none';
@@ -3234,8 +3566,7 @@ async function loadState() {
   refreshScorebarPreview();
   updateDemoStyle(!!s.demo_mode);
   checkBadges(s.home_club_id||'', s.away_club_id||'', s.home_abbrev||'Home', s.away_abbrev||'Away');
-  document.getElementById('pcs_source_agent').checked = (s.pcs_source === 'agent');
-  onAgentToggle();
+  setScoreFrom(scoreFromOf(s));
   showSponsorPreview();
   const cams = document.getElementById('topbar-cams');
   if (cams) cams.style.display = s.camera2_configured ? 'flex' : 'none';
@@ -3389,16 +3720,32 @@ async function saveState() {
 // ── Score source: local folder/bridge vs scorer laptop over the network ────
 let AGENT_POLL = null;
 
-function onAgentToggle() {
-  const on = document.getElementById('pcs_source_agent').checked;
-  document.getElementById('pcs_source').value = on ? 'agent' : 'local';
-  document.getElementById('agent-box').style.display = on ? '' : 'none';
-  if (on) {
+// Three plain choices (Scoring tab). The settings underneath are unchanged: agent mode is
+// pcs_source = "agent"; the bridge is pcs_source = "local" with a bridge address, which wins
+// over the folder (EffectivePCSFolder), so choosing "this laptop" has to clear it.
+function setScoreFrom(v) {
+  ['agent', 'local', 'bridge'].forEach(function (k) {
+    var box = document.getElementById('from-' + k);
+    if (box) box.style.display = k === v ? '' : 'none';
+  });
+  document.querySelectorAll('input[name="score_from"]').forEach(function (r) { r.checked = r.value === v; });
+  document.getElementById('pcs_source').value = v === 'agent' ? 'agent' : 'local';
+  document.getElementById('pcs_source_agent').checked = v === 'agent';
+  if (v === 'local') document.getElementById('pcs_bridge_url').value = '';
+  if (v === 'agent') {
     refreshAgentStatus();
     if (!AGENT_POLL) AGENT_POLL = setInterval(refreshAgentStatus, 5000);
   } else if (AGENT_POLL) {
     clearInterval(AGENT_POLL); AGENT_POLL = null;
   }
+}
+function scoreFromOf(s) {
+  if (s.pcs_source === 'agent') return 'agent';
+  return (s.pcs_bridge_url || '').trim() ? 'bridge' : 'local';
+}
+// Kept for pairAgent: pairing a laptop means the score comes from it.
+function onAgentToggle() {
+  setScoreFrom(document.getElementById('pcs_source_agent').checked ? 'agent' : scoreFromOf({pcs_bridge_url: document.getElementById('pcs_bridge_url').value}));
 }
 
 // The agent's hostname/address/file/error round-trip through an unauthenticated LAN
@@ -3428,7 +3775,7 @@ async function refreshAgentStatus() {
     const d = await (await apiFetch('/agent/status')).json();
     if (!d.address) {
       setAgentStatus('Not connected yet. Open CricketStream on the scoring laptop (set up as '
-                   + '<b>The scorer\'s laptop</b>), then press <b>Find scorer laptop</b>.', 'warn');
+                   + '<b>The scorer\'s laptop</b>), then press <b>Find the scorer\'s laptop</b> above.', 'warn');
       return;
     }
     // hostname/file/address/error all come from the scorer agent over the network
@@ -3437,10 +3784,15 @@ async function refreshAgentStatus() {
     const address  = escapeAgentText(d.address);
     const file     = escapeAgentText(d.file);
     const errText  = escapeAgentText(d.error);
-    if (d.connected && d.file) {
+    if (d.connected && d.file && d.template === 'other') {
+      setAgentStatus('&#9679; Connected to <b>' + hostname + '</b>, but NV Play there isn\'t using '
+                   + 'CricketStream\'s template, so the scorebar can\'t be filled in. On the scorer\'s laptop, in NV Play: '
+                   + '<b>Tools &rarr; Configuration &rarr; Scoreboard &rarr; Template File &rarr; scoreboard.template</b> (once: NV Play remembers it).', 'err');
+    } else if (d.connected && d.file) {
       setAgentStatus('&#9679; Connected to <b>' + hostname + '</b> ('
                    + address + ')<br>Reading <code>' + file + '</code> &mdash; '
-                   + describeAge(d.file_age), 'ok');
+                   + describeAge(d.file_age)
+                   + (d.template === 'ours' ? '<br>NV Play is using CricketStream\'s template &#10003;' : ''), 'ok');
     } else if (d.connected) {
       setAgentStatus('&#9679; Connected to <b>' + hostname + '</b>, but '
                    + 'no scoreboard file yet.<br>' + (errText || 'Check that scoreboard '
@@ -4439,6 +4791,8 @@ document.getElementById('away_abbrev')?.addEventListener('input',updatePreview);
 loadState().then(refreshSideOn);
 loadLogoOptions();
 loadRoster();
+loadPlayerSponsors();
+loadStreamUsual();
 loadDataStatus();
 
 // ── Match-day checklist ──────────────────────────────────────

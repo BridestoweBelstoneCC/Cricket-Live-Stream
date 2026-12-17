@@ -392,7 +392,11 @@ func (c *ctx) doPOST() {
 			c.json(M{"ok": false, "error": why + " — is CricketStream open on the scorer's laptop, on the same network?"}, 200)
 			return
 		}
-		UpdateState(func(st M) { st["agent_host"], st["pcs_source"] = addr, "agent" })
+		// Its name too: if the router later gives it a new address, it's found again by name.
+		UpdateState(func(st M) {
+			st["agent_host"], st["pcs_source"] = addr, "agent"
+			st["agent_paired_name"] = valOr(info, "hostname", "")
+		})
 		ResetAgentClient()
 		c.json(M{"ok": true, "address": addr, "hostname": valOr(info, "hostname", ""), "file": info["file"]})
 
@@ -427,6 +431,17 @@ func (c *ctx) doPOST() {
 	case path == "/checklist/action":
 		status, out := ChecklistAction(str(jsonObject(body), "action", ""))
 		c.json(out, status)
+
+	case path == "/player/sponsor/airtime":
+		// The overlay's beacon for a sponsored player card (playersponsor.go).
+		d := jsonObject(body)
+		event := str(d, "event", "")
+		if event != "show" && event != "hide" {
+			c.json(M{"ok": false, "error": "event must be show or hide"}, 400)
+			return
+		}
+		PlayerSponsorAirtimeEvent(truncRunes(str(d, "player", ""), 100), event, now())
+		c.json(M{"ok": true})
 
 	case path == "/sponsor/airtime":
 		// The overlay's show/hide beacon. Only the event is taken from the request: the
@@ -482,6 +497,13 @@ func (c *ctx) doPOST() {
 				agentMu.Lock()
 				agentResolved, agentLastError, agentNextDiscover = "", "", 0
 				agentMu.Unlock()
+			}
+			// A new address is a laptop of its own: the old one's name (kept by pairing, for
+			// finding it again when its address moves) would make that search look for, and
+			// switch back to, the laptop the club has stopped using. Pairing or the next
+			// successful search names the new one.
+			if changed("agent_host") {
+				cur["agent_paired_name"] = ""
 			}
 			for k, v := range incoming {
 				cur[k] = v
@@ -804,6 +826,10 @@ func (c *ctx) doPOST() {
 		say("  ⚠  All sessions revoked by [%s]", ip)
 		authLogAdd("logout_all", ip)
 		c.json(M{"ok": true})
+
+	case path == "/stream/usual":
+		out, code := saveStreamUsual(body)
+		c.json(out, code)
 
 	case path == "/stream/dynamic":
 		// One-click enable of OBS's Dynamic Bitrate — the same WebSocket write obs-setup

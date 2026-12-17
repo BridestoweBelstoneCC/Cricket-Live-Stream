@@ -185,9 +185,19 @@ var breakObs = func(st M, clip, scene string) bool {
 	}
 	defer c.Close()
 	if clip != "" {
-		if r, err := c.Request("SetInputSettings", M{"inputName": "ReplayClip", "inputSettings": M{"local_file": clip}}); err != nil || !r.OK {
+		// The break's clips are both cameras' kept replays, two sizes: loaded off air
+		// (Main is live between them), so a different size gets a fresh source.
+		showSideClip(c, scene, false) // left showing by a server that died mid side-on replay
+		if !loadClip(c, scene, "ReplayClip", clip, programSceneOn(c) == scene) {
 			return false
 		}
+	}
+	// The overlay's wipe, then the cut under it (replaysting.go). The caption is the
+	// break_clip command's, already on the overlay.
+	if clip != "" {
+		replaySting("in", "")
+	} else {
+		replaySting("out", "")
 	}
 	r, err := c.Request("SetCurrentProgramScene", M{"sceneName": scene})
 	return err == nil && r.OK

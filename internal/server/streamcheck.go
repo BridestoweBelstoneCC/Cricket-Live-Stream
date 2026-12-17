@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"time"
 
@@ -42,6 +43,23 @@ var measureUploadMbps = func() (float64, error) {
 	return float64(len(payload)) * 8 / elapsed / 1e6, nil
 }
 
+// uploadTestLAN names the network this computer is on, roughly: the first three parts of
+// its address on the way out (192.168.68 at the club, something else at home). Nothing is
+// sent: a UDP "connection" only picks the route. "" when it can't tell. A test seam.
+var uploadTestLAN = func() string {
+	c, err := net.Dial("udp", "192.0.2.1:9") // TEST-NET-1: never answered, never sent to
+	if err != nil {
+		return ""
+	}
+	defer c.Close()
+	a, _ := c.LocalAddr().(*net.UDPAddr)
+	if a == nil || a.IP.To4() == nil {
+		return ""
+	}
+	ip := a.IP.To4()
+	return fmt.Sprintf("%d.%d.%d", ip[0], ip[1], ip[2])
+}
+
 // uploadTestNeeded: would getUploadMbps run a real test rather than reuse the cache?
 func uploadTestNeeded(state M, force bool) bool {
 	at := gf(state, "network_test_at", 0)
@@ -60,6 +78,7 @@ func getUploadMbps(state M, force bool) (float64, bool, error) {
 	UpdateState(func(s M) {
 		s["network_test_mbps"] = pyfmt.Round(mbps, 2)
 		s["network_test_at"] = now()
+		s["network_test_lan"] = uploadTestLAN()
 	})
 	return mbps, true, nil
 }

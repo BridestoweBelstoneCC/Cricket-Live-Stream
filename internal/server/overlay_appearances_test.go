@@ -20,6 +20,7 @@ function fetch(u) {
   });
 }
 var _lastBattingTeam = 'Home CC 1st XI';
+function _loadSponsor() {}   // the sponsor line has its own test
 var settle = function () { return new Promise(function (r) { setImmediate(r); }); };
 var out = {};
 (async function () {

@@ -26,6 +26,7 @@ function triggerFOW(name, r, b, how, score, wkts) { shown.push('fow ' + score + 
 function walkOutCut() { shown.push('walk-out'); }
 function wicketReplayMs() { return 29000; }
 function triggerMilestone() {} function triggerPartnership() {} function showLineup() {}
+function eventCardsOn() { return false; } function queueMilestoneCard() {}
 function triggerInningsSummary() {} function showScorecard() {} function updateBreak() {}
 function walkOutBall() {} function updateSpell() {} function updateTicker() {}
 function checkBowlerFiveFor() {} function updatePartnership() {} function rrRecordOver() {}

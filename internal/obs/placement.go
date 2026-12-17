@@ -71,6 +71,11 @@ func itemIndex(it map[string]any) int { return pyval.IntOr(it["sceneItemIndex"],
 // the graphic up: lifting it past a camera that's been dragged over everything would
 // also lift it past the logos in between, which the club put above the scorebar on
 // purpose. items are GetSceneItemList's sceneItems; index 0 is the bottom.
+// SideClipName is the Replay scene's second media source, for camera 2's side-on replays
+// (internal/server/replayclip.go). It sits directly above ReplayClip on purpose, so
+// CoveringPictures never counts it as covering the replay (it does the Overlay).
+const SideClipName = "SideClip"
+
 func CoveringPictures(items []map[string]any, source string) []map[string]any {
 	var me map[string]any
 	for _, it := range items {
@@ -86,7 +91,8 @@ func CoveringPictures(items []map[string]any, source string) []map[string]any {
 	var above []map[string]any
 	for _, it := range items {
 		k, _ := it["inputKind"].(string)
-		if it["sourceName"] != source && IsPictureKind(k) && itemIndex(it) > mine {
+		side := source == "ReplayClip" && it["sourceName"] == SideClipName // above it on purpose
+		if it["sourceName"] != source && !side && IsPictureKind(k) && itemIndex(it) > mine {
 			above = append(above, it)
 		}
 	}

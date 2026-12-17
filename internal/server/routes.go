@@ -55,6 +55,8 @@ var routes = []route{
 	{"GET", "/match/page/latest", false, accOpen},
 	{"GET", "/match/scorecard", false, accOpen},
 	{"GET", "/overlay", false, accOpen},
+	{"GET", "/player/sponsor", false, accOpen},
+	{"GET", "/replay/sting", false, accOpen}, // when the next replay cut is (replaysting.go)
 	{"GET", "/player/stats", false, accOpen},
 	{"GET", "/remote/info", false, accOpen},
 	{"GET", "/remote/qr.png", false, accOpen},
@@ -106,6 +108,7 @@ var routes = []route{
 	{"GET", "/match/fixtures", false, accSession},
 	{"GET", "/match/page", false, accSession},
 	{"GET", "/obs/stream_check", false, accSession},
+	{"GET", "/stream/usual", false, accSession},
 	{"GET", "/player/stats/refresh", false, accSession},
 	{"GET", "/precheck/last", false, accSession},
 	{"GET", "/preview.jpg", false, accSession},
@@ -132,6 +135,7 @@ var routes = []route{
 	{"POST", "/login", false, accOpen},
 	// This laptop's own browser, or a login.
 	{"POST", "/break/end", false, accLocal},
+	{"POST", "/player/sponsor/airtime", false, accLocal},
 	{"POST", "/break/start", false, accLocal},
 	{"POST", "/camera/scene", false, accLocal},
 	{"POST", "/commentary/over/generate", false, accLocal},
@@ -175,6 +179,7 @@ var routes = []route{
 	{"POST", "/sync/show", false, accSession},
 	{"POST", "/stream/dynamic", false, accSession},
 	{"POST", "/stream/quality", false, accSession},
+	{"POST", "/stream/usual", false, accSession},
 	{"POST", "/talk/control", false, accSession},
 	{"POST", "/youtube/chapters", false, accSession},
 	{"POST", "/youtube/highlights", false, accSession},

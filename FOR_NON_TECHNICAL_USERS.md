@@ -237,7 +237,7 @@ when something needs changing, and OBS can only have its settings changed while 
 
 9. In the control panel, click **Compile highlights reel** — this automatically stitches all the replay clips into one video
 10. Click **Stop Streaming** in OBS
-11. In the control panel's **After the match** tab you can make a written match report, a social post, and an Instagram result picture — all from the scorer's figures, ready to copy
+11. In the control panel's **YouTube & after** tab you can make a written match report, a social post, and an Instagram result picture — all from the scorer's figures, ready to copy
 12. Still in **After the match**: **Make social clips** turns each wicket, four, six and
     milestone into a short upright video for Instagram, TikTok or YouTube Shorts, with a
     caption to copy. Each one has a Download button, which works from your phone too.
@@ -265,7 +265,7 @@ When the software is running, open **http://127.0.0.1:5000/control** in your bro
 - Update the YouTube stream title
 - Manually change the opposition name or kit colour
 - After the match: compile highlights, make social clips, open the match page, and make a match report, social post and Instagram result picture
-- A few days before a match: **Setup → Run pre-match check** tries every login and
+- A few days before a match: **Match day → Ready for the match?** (or the pre-match check on the match-day screen, before you start) tries every login and
   connection and tells you in plain words what (if anything) needs fixing
 - The night before: **Match day → Practice match** plays a made-up match through your
   stream, so you can see every graphic and replay working in OBS without a scorer. It
@@ -307,7 +307,7 @@ they will always have their badge shown whenever you play them again.
 
 **Checking badge status:**
 
-The control panel → Graphics & sponsor → Team colours & badges shows both teams' badges.
+The control panel → Graphics → Team colours & badges shows both teams' badges.
 A green tick means the badge file was found. An amber warning means it is missing.
 You can see this before you go live so you know exactly what will appear on stream.
 

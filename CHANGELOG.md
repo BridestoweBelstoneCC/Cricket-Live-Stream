@@ -6,6 +6,52 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+From the game-day test at Millaton (2026-12-16): the mini PC, both cameras, the scorer's
+laptop and the club's 4G line.
+
+- **Fixed: OBS crashing during replays.** OBS 33 can crash when one media source plays
+  clips of different picture sizes one after another (the stream dropping to 480p made the
+  replay buffer save smaller clips). Each replay now goes into a fresh source when its size
+  changes, with the old one's position, filters and volume, and the bottom rung of auto
+  quality keeps 720p (it lowers the bitrate only). Camera 2's side-on clip plays in a
+  source of its own (`SideClip`) for the same reason. On a portable OBS: 150 mixed-size
+  replays, no crash; the old way crashed within 24.
+- **The REPLAY tag is back, and the replay has a new wipe.** The Overlay is now in the
+  Replay scene too (OBS setup adds it), so the corner tag ("REPLAY · SIX · Smith 45*", or
+  SIDE-ON for camera 2) shows for the whole replay, with the scorebar. The wipe in and
+  out is in the club's colours and comes exactly as OBS cuts, covering the cut, instead of
+  seconds early on the live picture.
+- **The stream comes back after an internet outage.** A restart of ours that failed on a
+  line still down is tried again until the line's back, and stopping the stream on purpose
+  stops that. A line that's down no longer counts against the quality ladder.
+- **An OBS crash is seen at once**: a new crash report means OBS is restarted, even with
+  its window still on screen.
+- **The scorer's laptop is found again** when its address changes mid-match.
+- **Is NV Play using our template?** The scorer's laptop's window, and the Scoring tab,
+  say so, and say how to choose it when it isn't.
+- **Player sponsors.** "Sponsored by" and the sponsor's logo on each player's card, set
+  in the new **Players & sponsors** tab; time on screen goes in the airtime report.
+- **The player card at a wicket, a fifty or a hundred**: who's out, how and to whom, after
+  the replay, until the new batter's card replaces it; and the batter at 50 and 100.
+- **A clearer control panel.** Eight tabs: Match day, Scoring, Cameras & replays,
+  Graphics, Players & sponsors, Pictures, YouTube & after, Setup. **Scoring** starts with
+  one question, *where does the score come from?*, with numbered steps for the scorer's
+  laptop. Setup's new **Stream quality** card sets the usual bitrate and picture size
+  for every match.
+- **Ready for the match?** The pre-match check now heads the Match day tab, and the
+  match-day screen runs it by itself when it opens. Problems come first, each with what to
+  do and a **Go there** button to the setting; the rest fold away.
+- **Help for a slow line at the ground** — the thing most clubs will meet. The upload
+  check says what a speed gets you and what to try, a new **Wifi or cable** check spots a
+  laptop on wifi when the line has little to spare, and the new
+  [SLOW_INTERNET.md](SLOW_INTERNET.md) goes through it all: what CricketStream does by
+  itself, and what a club can do, cheapest first (a cable, keeping the wifi for the
+  stream, the router's signal and aerial, trying 5G on a phone before buying anything).
+- **The scorer's laptop shows how to choose the template in NV Play**, step by step with
+  pictures, the exact file and a button to open its folder, until NV Play is seen using it.
+- **Pre-match check:** a bitrate above what the line can carry is a warning, not an error,
+  and an upload test on a different network to the match day's says so.
+
 - **AI camera operator (beta): steadier on a real ground.** Frames are timed by when the
   camera took them, not when they arrived, so a camera on wifi that stalls and catches
   up no longer cuts to the batter early or misses the ball. A cloud, the camera changing

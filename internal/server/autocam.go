@@ -361,7 +361,7 @@ func autocamWarning() string {
 	var w []string
 	if acSource.W > 1280 {
 		w = append(w, fmt.Sprintf("It's watching the camera's full-size stream (%dx%d), which uses a lot of the "+
-			"processor: switch on the camera's sub-stream (Setup → Cameras → Find cameras finds it for most cameras).", acSource.W, acSource.H))
+			"processor: switch on the camera's sub-stream (Cameras & replays → Connect the cameras → Find cameras finds it for most cameras).", acSource.W, acSource.H))
 	}
 	if acSource.FPS > 0 && acSource.FPS < acFPS-0.5 {
 		w = append(w, fmt.Sprintf("The camera's sub-stream sends %g frames a second: set it to %d or more in the camera's own settings.", acSource.FPS, acFPS))
@@ -458,7 +458,7 @@ var autocamFind = func(st M) (autocamItem, string) {
 	tr := gm(t[0], "sceneItemTransform")
 	if bt := gs(tr, "boundsType", "OBS_BOUNDS_NONE"); bt == "OBS_BOUNDS_NONE" {
 		// Without bounds, a crop makes the picture smaller instead of zooming in.
-		return autocamItem{}, "camera 1 isn't fitted to the screen in OBS (add it from Setup → Cameras)"
+		return autocamItem{}, "camera 1 isn't fitted to the screen in OBS (add it from Cameras & replays → Connect the cameras)"
 	}
 	f := func(k string) float64 { v, _ := tr[k].(float64); return v }
 	it := autocamItem{Scene: main, ID: id, W: f("sourceWidth"), H: f("sourceHeight"),
@@ -514,7 +514,7 @@ func autocamLoop() {
 		case !ok:
 			why = "the stumps aren't marked yet (Set the stumps)"
 		case trim(gs(st, "camera_rtsp_url", "")) == "":
-			why = "needs camera 1's address (Setup → Cameras): it watches the camera itself"
+			why = "needs camera 1's address (Cameras & replays → Connect the cameras): it watches the camera itself"
 		case !ffmpegFound():
 			why = "FFmpeg isn't installed — the AI camera operator needs it"
 		}

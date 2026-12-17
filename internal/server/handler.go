@@ -989,6 +989,19 @@ func (c *ctx) doGET() {
 	case path == "/player/stats":
 		c.playerStats()
 
+	case path == "/replay/sting":
+		// The overlay's wipe, timed by the replay's cut: one request left open till the next.
+		c.replayStingRoute()
+
+	case path == "/player/sponsor":
+		// "Sponsored by ..." on a player's card (playersponsor.go). Open, like the stats:
+		// the overlay asks, and a sponsor's name is on the stream anyway.
+		out := playerSponsor(LoadState(), c.q("name"), c.q("num"), c.q("team"))
+		if out == nil {
+			out = M{}
+		}
+		c.json(out)
+
 	case path == "/season/top":
 		// Pre-game "season form" panel data: each team's own top scorer/wicket-taker.
 		// Same lazy-build-in-background pattern as /player/stats — never blocks the overlay.
@@ -1291,6 +1304,10 @@ func (c *ctx) doGET() {
 		// Live congestion/quality picture for the panel (no secrets — open)
 		c.json(streamMonitorStatus())
 
+	case path == "/stream/usual":
+		// The usual bitrate and resolution (streamusual.go).
+		c.json(streamUsual())
+
 	case path == "/preview.jpg":
 		// What's on air, small — the clubhouse screen's corner picture. Behind the
 		// login: it's the camera picture, before the stream's own delay.
@@ -1479,7 +1496,7 @@ func (c *ctx) pcsDebug() {
 		if address == "" {
 			c.json(M{"source": "agent", "address": "", "raw_pcs": nil, "diagnostics": nil, "keys": nil,
 				"search_note": "No scorer laptop found yet. Start CricketStream in scorer mode on " +
-					"the scoring laptop, then press Find scorer laptop in the control panel."})
+					"the scoring laptop, then press Find the scorer's laptop (control panel → Scoring)."})
 			return
 		}
 		ping, perr := AgentPing(address, 4*time.Second)

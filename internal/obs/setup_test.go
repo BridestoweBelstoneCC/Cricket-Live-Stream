@@ -384,3 +384,30 @@ func TestSandboxDoesntSeeTheOBSThatsOpen(t *testing.T) {
 		t.Error("guard let a sandbox connect to the open OBS")
 	}
 }
+
+// The Overlay goes in the Replay scene too, once: without it the REPLAY tag, the side-on
+// caption and the scorebar never showed during a replay (the game-day test's OBS).
+func TestOverlayIsAddedToTheReplayScene(t *testing.T) {
+	f, msgs := runFakeSetup(t, &fakeState{rbStarts: true}, SetupOptions{})
+	n := 0
+	for _, r := range f.Requests {
+		if r.Type == "CreateSceneItem" && r.Data["sceneName"] == "Replay" && r.Data["sourceName"] == "Overlay" {
+			n++
+		}
+	}
+	if n != 1 || !strings.Contains(joined(msgs), "Overlay added to the Replay scene") {
+		t.Fatal(n, msgs)
+	}
+
+	// Already there (shown or hidden by the club): left as it is.
+	st := &fakeState{rbStarts: true, sceneItems: map[string][]any{"Replay": {
+		map[string]any{"sceneItemId": float64(1), "sourceName": "ReplayClip", "inputKind": "ffmpeg_source", "sceneItemIndex": float64(0)},
+		map[string]any{"sceneItemId": float64(2), "sourceName": "Overlay", "inputKind": "browser_source", "sceneItemIndex": float64(1), "sceneItemEnabled": false},
+	}}}
+	f, _ = runFakeSetup(t, st, SetupOptions{})
+	for _, r := range f.Requests {
+		if r.Type == "CreateSceneItem" && r.Data["sceneName"] == "Replay" {
+			t.Fatal("added the Overlay to Replay twice")
+		}
+	}
+}

@@ -742,7 +742,7 @@ func (a *App) startPrecheck() error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.phase != phHome && a.phase != phStopped {
-		return errors.New("The pre-match check runs from the match-day screen (once match day is on, it's in the control panel's Setup tab).")
+		return errors.New("The pre-match check runs from the match-day screen (once match day is on, it's at the top of the control panel's Match day tab).")
 	}
 	if a.precheckRunning {
 		return nil
@@ -828,6 +828,9 @@ func feedHealth(folder string) map[string]any {
 	}
 	age := float64(time.Now().UnixNano())/1e9 - scorerfile.MTime(p)
 	out["file"], out["age"] = baseName(p), int(age)
+	if raw, err := scorerfile.ReadText(p); err == nil {
+		out["nvplay_template"] = scorerfile.Template(raw)
+	}
 	switch {
 	case age < 30:
 		out["health"] = "live"

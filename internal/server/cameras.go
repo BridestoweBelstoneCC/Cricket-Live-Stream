@@ -1,6 +1,6 @@
 package server
 
-// Finding the club's IP camera from the control panel (Setup → Cameras → Find cameras)
+// Finding the club's IP camera from the control panel (Cameras & replays → Connect the cameras → Find cameras)
 // instead of typing an RTSP address with the camera's password in it. internal/onvif
 // does the asking; this saves the result.
 //

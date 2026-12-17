@@ -101,7 +101,7 @@ func ChecklistStatus() M {
 			item("camera", "Camera", "done", fmt.Sprintf("%s (added in OBS): %dx%d coming in.", hand.Name, hand.Width, hand.Height), "", "")
 		}
 	case camURL == "":
-		item("camera", "Camera", "na", "No camera address set (Setup → Cameras). Fine if you've added your camera in OBS yourself.", "", "")
+		item("camera", "Camera", "na", "No camera address set (Cameras & replays → Connect the cameras). Fine if you've added your camera in OBS yourself.", "", "")
 	case !obsOK:
 		item("camera", "Camera", "todo", "Waiting for OBS.", "", "")
 	default:
@@ -154,7 +154,7 @@ func ChecklistStatus() M {
 	case fresh:
 		item("scorer", "Scorer feed", "done", detail, "", "")
 	case gs(st, "pcs_source", "") == "agent":
-		item("scorer", "Scorer feed", "todo", detail, "find_agent", "Find scorer laptop")
+		item("scorer", "Scorer feed", "todo", detail, "find_agent", "Find the scorer's laptop")
 	default:
 		item("scorer", "Scorer feed", "todo", detail, "", "")
 	}
@@ -271,6 +271,8 @@ func ChecklistAction(action string) (int, M) {
 	case "stop_stream":
 		// The clubhouse screen's "End the stream". Only the stream: the replay buffer and
 		// recording stay as they are (closing OBS at the end of match day deals with them).
+		// A restart the dropout watch is waiting to make would undo this: off it goes.
+		cancelStreamBack()
 		r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 		if r == nil {
 			return 200, M{"ok": false, "error": "Couldn't reach OBS."}

@@ -243,6 +243,19 @@ func TestPageCarriesItsKeyAndOnlyThePageCanDriveTheApp(t *testing.T) {
 	if r := ta.do("GET", "/brand/../config.example.ini.png", nil, nil); r.status == 200 {
 		t.Error("served a path outside brand/")
 	}
+	// Every picture of NV Play's settings the scorer's how-to shows is there; nothing
+	// outside that folder is.
+	for _, m := range regexp.MustCompile(`src="(/guide/nvplay/[^"]+)"`).FindAllStringSubmatch(pageHTML, -1) {
+		if r := ta.do("GET", m[1], nil, nil); r.status != 200 || !strings.HasPrefix(r.body, "\x89PNG") {
+			t.Errorf("%s: %d", m[1], r.status)
+		}
+	}
+	if !strings.Contains(pageHTML, "/guide/nvplay/") {
+		t.Error("the scorer's how-to has no pictures")
+	}
+	if r := ta.do("GET", "/guide/nvplay/..%2F..%2Fconfig.example.ini.png", nil, nil); r.status == 200 {
+		t.Error("served a path outside the guide's pictures")
+	}
 	if r := ta.do("GET", "/setup?app=1&role=scorer", nil, nil); r.status != 200 || !strings.Contains(r.body, "csApp") {
 		t.Errorf("setup page in the window: %d", r.status)
 	}

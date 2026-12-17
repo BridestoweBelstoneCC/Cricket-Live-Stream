@@ -57,7 +57,11 @@ no address to type, no token to copy.
    The first time, it also puts the CricketStream scoreboard template into NV
    Play's Templates folder and says so. If NV Play isn't using it yet, choose it
    once: **Tools → Configuration → Scoreboard → Template File →
-   `scoreboard.template`**. (CricketStream carries the template inside it — there's
+   `scoreboard.template`**. The window checks which template NV Play is using: a
+   red **NV Play isn't using CricketStream's template** means this step's still to do,
+   and **NV Play is using CricketStream's template ✓** means it's done. (The template
+   only decides how NV Play writes the score into its file; season figures and photos
+   come from PlayCricket and the Pictures tab, not from it.) (CricketStream carries the template inside it — there's
    no separate file to copy.)
 
    The first time, Windows asks whether to allow **CricketStream** through the
@@ -72,9 +76,11 @@ no address to type, no token to copy.
 ### On the streaming laptop
 
 1. Start CricketStream as usual and open the control panel.
-2. In the **Setup** tab, under **Scoring source**, switch on
-   **"Run the stream from a second laptop"**.
-3. Press **Find scorer laptop**.
+2. Go to the **Scoring** tab. The first card, **Where the score comes from**, asks
+   one question: choose **The scorer's laptop, over the club wifi**. The steps for both
+   laptops are listed underneath, in order.
+3. Press **Find the scorer's laptop**. (It can't find it? Open **Type its address
+   instead** and type the address the scorer's window shows.)
 4. It should find it by itself and go green:
 
    > ● Connected to **SCORER-PC** (192.168.1.40:8788)
@@ -87,6 +93,34 @@ works exactly as before. Only where the score comes from has changed.
 
 ---
 
+## The scoreboard template
+
+NV Play writes the score into a file on every ball, laid out by a **template**. The
+streaming laptop reads that file, so it has to be laid out CricketStream's way:
+CricketStream's `scoreboard.template` puts in the batters with their shirt numbers, the
+bowler's figures, the last wicket and the full scorecard. With NV Play's own template the
+stream shows dashes, or no score at all.
+
+The template only lays out what NV Play already knows. The season figures and photos on
+the player cards come from PlayCricket and the Pictures tab, on the streaming laptop.
+
+**Choosing it is once per scorer's laptop**, and it's the one step CricketStream can't do
+for you (it's a setting inside NV Play). The CricketStream window on the scorer's
+laptop walks through it with pictures under **Set up NV Play — once on this laptop**, with
+the exact file to choose and a button to open its folder. In short: NV Play → **Tools →
+Configuration → Scoreboard** → **Output File 1** → tick **Enabled** → **Template file:
+Browse…** → `scoreboard.template` in NV Play's Templates folder → **OK**.
+
+**How to tell it's right:** at the next ball the window says **NV Play is using
+CricketStream's template ✓**. If it says **NV Play isn't using CricketStream's template**
+(in red), the step above is still to do. The streaming laptop's **Scoring** tab says the
+same.
+
+A new version of CricketStream updates the template file itself (the old one is kept
+as `scoreboard.template.old`); NV Play's choice doesn't need making again.
+
+---
+
 ## On match day
 
 1. Scorer opens PCS Pro, then double-clicks CricketStream on the scoring laptop.
@@ -96,13 +130,15 @@ works exactly as before. Only where the score comes from has changed.
 
 If the scorer's laptop lands on a different IP address than last week — most club
 routers will do this eventually — you don't need to do anything. Your laptop
-finds it again automatically.
+finds it again automatically: when the old address stops answering, it looks for the
+same scorer's laptop (by its name) on the wifi and carries on from there, mid-match
+too.
 
 ---
 
 ## When it doesn't work
 
-**"Nothing answered" when you press Find scorer laptop**
+**"Nothing answered" when you press Find the scorer's laptop**
 
 Work down this list; it's nearly always one of the first two.
 

@@ -564,7 +564,7 @@ func TestEveryStyleKeepsTheSharedBarHeight(t *testing.T) {
 
 // ── The control panel's structure (tabs, pinned bar, preview, club accent) ──
 
-var tabs = []string{"match", "graphics", "after", "setup"}
+var tabs = []string{"match", "scoring", "cameras", "graphics", "players", "pictures", "after", "setup"}
 
 func panelIDs(panel string) []string {
 	var ids []string

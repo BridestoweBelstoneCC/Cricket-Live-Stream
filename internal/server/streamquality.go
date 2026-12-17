@@ -17,6 +17,7 @@ package server
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -45,9 +46,12 @@ const (
 var StreamLadder = []float64{1.0, 0.7, 0.5, 0.35}
 
 // StreamLadderHeight is the output height at each rung (0 = what the club streams at).
-// At 35% (1400 kbps from 4000) 720p is blocks; 480p at that bitrate is a clean picture.
-// Only ever lowers: a club already at 480p or below is left alone.
-var StreamLadderHeight = []int{0, 0, 0, 480}
+// Every rung keeps the club's size. The bottom one used to drop to 480p (720p at 1400 kbps
+// is blocky), but replays are recorded at the output size, and a replay of a new size in
+// the ReplayClip source crashed OBS 33 on air at the 2026-12-16 game-day test
+// (replayclip.go). A blocky stream beats a crashed one. applyLadderResolution stays, so a
+// height here would work again, and a stream an older version left smaller is put back.
+var StreamLadderHeight = []int{0, 0, 0, 0}
 
 const (
 	// OBS sending this much more than the setting, for a minute: the setting isn't what
@@ -144,6 +148,41 @@ func streamWindow(samples []StreamSample, now float64) ([]StreamSample, float64,
 	return recent, sum / float64(len(recent)), dropped
 }
 
+// lineStalled: over the last two readings (about 30s) the stream sent under a tenth of
+// its bitrate. A congested line still carries most of it (1.6-2.4 of 3 Mbps at the club
+// test); a line that's gone carries next to nothing.
+func lineStalled(samples []StreamSample, kbps int) bool {
+	if len(samples) < 3 || kbps <= 0 {
+		return false
+	}
+	a, b := samples[len(samples)-3], samples[len(samples)-1]
+	span := b.T - a.T
+	if span <= 0 {
+		return false
+	}
+	sent := float64(b.Bytes-a.Bytes) * 8 / 1000 / span
+	return sent < 0.1*float64(kbps)
+}
+
+// ladderStepFor is the step a downshift goes to: the first rung below the current one
+// that fits in what the line has been carrying (with a tenth spare), else the bottom.
+// One rung at a time took three restarts over six minutes to get from 6000 to 2100 kbps
+// at the club test, when what was getting through (1.6-2.4 Mbps) already said where it
+// would end. Dropped frames (the laptop struggling, not the line) go one rung. Never
+// fewer than one.
+func ladderStepFor(baseline, step, sentKbps int, reason string) int {
+	next := min(step+1, len(StreamLadder)-1)
+	if baseline <= 0 || sentKbps <= 0 || !strings.Contains(reason, "congestion") {
+		return next
+	}
+	for s := next; s < len(StreamLadder); s++ {
+		if streamLadderKbps(baseline, s) <= sentKbps*9/10 {
+			return s
+		}
+	}
+	return len(StreamLadder) - 1
+}
+
 // StreamClean: the last minute was clean enough to count towards a step up — next to no
 // congestion or drops, and the line really carried the current bitrate (OBS's Dynamic
 // Bitrate lowers what it sends without telling the ladder, so a quiet congestion figure
@@ -219,11 +258,15 @@ const (
 	// Early in the gap between overs: one can be as short as 45s at a club match, and a
 	// restart takes up to ~10s, so a step decided late in the gap ran into the next ball.
 	playOverGapSec = 30
-	playPauseSec   = 180 // nothing for this long: drinks, an innings break, rain...
-	// ...but only early in it: a pause can end at any moment, and a step decided at the
-	// end of drinks went out on the first ball after it (stress test).
-	playPauseEndSec = 240
-	playNoScoreSec  = 60 // no score on screen at all (before the match, after it)
+	// Nothing for this long: drinks, an innings break, rain... and for as long as it
+	// lasts. It used to be only the fourth minute (a pause can end at any moment, and a
+	// step decided at the end of drinks went out on the first ball after it, stress
+	// test), so a step up due in a long stoppage never came: at the club test it waited
+	// 19 clean minutes and never stepped up. A step is off air for about 2s (OBS's log,
+	// 2026-12-16), so the odd one landing on the first ball after a break is the lesser
+	// harm.
+	playPauseSec   = 180
+	playNoScoreSec = 60 // no score on screen at all (before the match, after it)
 )
 
 func playBreak(t float64) (bool, string) {
@@ -236,7 +279,7 @@ func playBreak(t float64) (bool, string) {
 		return true, "no match in play"
 	case playBalls > 0 && playBalls%6 == 0 && t-playChangeAt <= playOverGapSec:
 		return true, "end of the over"
-	case t-playChangeAt >= playPauseSec && t-playChangeAt <= playPauseEndSec:
+	case t-playChangeAt >= playPauseSec:
 		return true, "a pause in play"
 	}
 	return false, ""
@@ -271,6 +314,9 @@ func waitStopped(st M, polls int) (stopped, known bool) {
 // surviving: with the connected-YouTube-account integration + auto-stop, StopStream ENDS
 // the broadcast, and the restart goes out into a dead broadcast. So it checks it stayed up.
 func backOnAir(st M) (started, stayed bool) {
+	// The dropout watch keeps an eye on it from here: a start can be accepted and still
+	// fail a while later (OBS gives up connecting after ~20s), long after the check below.
+	defer noteOwnRestart()
 	for i := 0; i < 6; i++ {
 		if r := obsCall(st, []obsws.Req{{Type: "StartStream"}}, 8*time.Second); r != nil && r[0] != nil {
 			started = true
@@ -515,6 +561,9 @@ func applyQualityStepLocked(newStep int, reason, mode string) (ok bool, msg stri
 	if status == nil || status[0] == nil {
 		return false, "Could not reach OBS"
 	}
+	if gb(status[0], "outputReconnecting", false) {
+		return false, "The internet has dropped and OBS is reconnecting: change the quality once the stream's back"
+	}
 	// The ladder writes SimpleOutput/VBitrate — ignored in Advanced output mode, so a
 	// shift would restart the stream for NO quality change. Refuse instead.
 	if m := gsOr(status[1], "parameterValue", "Simple"); m != "Simple" {
@@ -716,6 +765,17 @@ func streamMonitorTick() (int, string) {
 		streamSamples = nil
 		return -1, ""
 	}
+	// OBS reconnecting is still "live" to OBS. A dead line isn't a slow one: a step here
+	// stops the stream, and the start after it fails into the dead line, which OBS never
+	// retries (the club test, 2026-12-16: the router went off, the ladder stepped 34s
+	// later, and the stream stayed off after the internet came back). OBS's own reconnect
+	// and the dropout watch (streamdrop.go) bring it back; the ladder waits.
+	if gb(s0, "outputReconnecting", false) {
+		streamSamples = nil
+		streamMon["clean_since"] = 0.0
+		streamMon["last_reason"] = "the internet has dropped: OBS is reconnecting, so no quality change until it's back"
+		return -1, ""
+	}
 	step := gi(streamMon, "step", 0)
 	// Stepped down, and OBS is at some other bitrate: someone changed it in OBS (seen on
 	// two ticks, so it's not a step of the ladder's own landing between the read and here).
@@ -759,9 +819,15 @@ func streamMonitorTick() (int, string) {
 		lastShift = 0
 	}
 	action, reason := EvaluateStreamSamples(streamSamples, t, lastShift)
+	if action == "downshift" && lineStalled(streamSamples, gi(streamMon, "current_kbps", vbitrate)) {
+		// Next to nothing getting out at all: the line has gone, not slowed. OBS takes a
+		// while to notice a dead connection (its send buffer fills first), and until then
+		// it reads as 100% congestion.
+		action, reason = "hold", "nothing is getting through: the internet looks down, not slow, so no quality change"
+	}
 	streamMon["last_reason"] = reason
 	if action == "downshift" && auto && step < len(StreamLadder)-1 {
-		return step + 1, reason
+		return ladderStepFor(gi(streamMon, "baseline_kbps", 0), step, gi(streamMon, "sent_kbps", 0), reason), reason
 	}
 	clean, why := StreamClean(streamSamples, t, gi(streamMon, "current_kbps", 0))
 	if !clean {
@@ -797,7 +863,31 @@ func StartStreamMonitor() {
 	streamMonMu.Unlock()
 	loop("Stream monitor", StreamPollSec*time.Second, func() {
 		if step, reason := streamMonitorTick(); step >= 0 {
-			ApplyStreamQualityStep(step, reason, "auto")
+			autoStep(LoadState(), step, reason)
 		}
 	})
+}
+
+// autoStep makes the monitor's step, but never a step down into a dead line: the stream's
+// own server must answer first. A step stops and starts the stream, and a start into a
+// dead line fails for good (OBS doesn't retry one).
+func autoStep(st M, step int, reason string) {
+	streamMonMu.Lock()
+	cur := gi(streamMon, "step", 0)
+	streamMonMu.Unlock()
+	if step > cur && lineDown(st) {
+		streamMonMu.Lock()
+		streamMon["last_reason"] = "YouTube's server isn't answering: the internet looks down, so no quality change"
+		streamSamples = nil
+		streamMonMu.Unlock()
+		return
+	}
+	ApplyStreamQualityStep(step, reason, "auto")
+}
+
+// lineDown: the server OBS streams to doesn't answer a knock. One it can't knock on (SRT,
+// OBS not answering) is never taken for down.
+func lineDown(st M) bool {
+	addr := streamServerAddr(st)
+	return addr != "" && !dialStreamServer(addr)
 }
