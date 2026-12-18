@@ -77,15 +77,16 @@ func New(password string, h Handler) *Server {
 			ws.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(4009, "Authentication failed."))
 			return
 		}
-		ws.WriteJSON(map[string]any{"op": 2, "d": map[string]any{"negotiatedRpcVersion": 1}})
 		subs := -1
 		if ident.D.EventSubscriptions != nil {
 			subs = *ident.D.EventSubscriptions
 		}
+		// Recorded before Identified goes back: a client that has its answer can ask Subs().
 		s.mu.Lock()
 		s.Subscriptions = append(s.Subscriptions, subs)
 		meters := s.Meters
 		s.mu.Unlock()
+		ws.WriteJSON(map[string]any{"op": 2, "d": map[string]any{"negotiatedRpcVersion": 1}})
 		if subs >= 0 && subs&(1<<16) != 0 && meters != nil {
 			// A listener: levels until it hangs up (it sends no requests).
 			for {
