@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.22 — fixes from the game day, player sponsors and a clearer panel (2026-12-18)
 
 From the game-day test at Millaton (2026-12-16): the mini PC, both cameras, the scorer's
 laptop and the club's 4G line.
@@ -14,8 +14,8 @@ laptop and the club's 4G line.
   replay buffer save smaller clips). Each replay now goes into a fresh source when its size
   changes, with the old one's position, filters and volume, and the bottom rung of auto
   quality keeps 720p (it lowers the bitrate only). Camera 2's side-on clip plays in a
-  source of its own (`SideClip`) for the same reason. On a portable OBS: 150 mixed-size
-  replays, no crash; the old way crashed within 24.
+  source of its own (`SideClip`) for the same reason. On a portable OBS 33: 120 mixed-size
+  replays re-made, no crash; the old way crashed within 10.
 - **The REPLAY tag is back, and the replay has a new wipe.** The Overlay is now in the
   Replay scene too (OBS setup adds it), so the corner tag ("REPLAY · SIX · Smith 45*", or
   SIDE-ON for camera 2) shows for the whole replay, with the scorebar. The wipe in and

@@ -241,7 +241,7 @@ problem + what to do + pause) or print and `console.Pause()`.
   ReplayClip went from a 720p clip to a 480p one — the 2026-12-16 game day, after the
   quality ladder dropped to 480p. `loadClip` ffprobes each clip (`clipSize`) and re-creates
   the source (settings, transform, index, filters, volume kept) when the size changes and
-  it isn't on air; 150 mixed plays, no crash. So the ladder's bottom rung keeps 720p
+  it isn't on air (proof below). So the ladder's bottom rung keeps 720p
   (`StreamLadderHeight` all 0), and camera 2's side-on clip has its own source,
   `SideClip` (hidden above ReplayClip; `CoveringPictures` ignores it for ReplayClip). A
   new thing that plays a clip must go through `loadClip`. **`RemoveInput` can't be trusted
