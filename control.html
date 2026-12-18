@@ -1084,7 +1084,7 @@ ol.steps li{margin-bottom:6px}
       <select id="scorebar_size">
         <option value="small">Small — leaves more of the picture showing</option>
         <option value="medium">Medium — the usual size</option>
-        <option value="large">Large — easier to read on a phone</option>
+        <option value="large">Large — a little bigger, for a big screen across the room</option>
       </select>
       <p class="hint">The whole bar grows or shrinks, and the graphics that sit on it move with it.</p>
       <!-- The colours are chosen on the laptop, in Settings (the setup page), beside the
@@ -3711,6 +3711,14 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.23', items: [
+    {text: 'Every setting saves itself as you change it: there’s no Save button any more. The top bar says Saved, Saving or Not saved.'},
+    {text: 'Once you’re live, what you need during play comes first on Match day, and ON AIR shows at the top. Back to normal puts camera 1 back, takes the weather down and ends a break.', tab: 'match'},
+    {text: 'Stopping match day while live ends the stream first, and End the stream is in the panel.', tab: 'match'},
+    {text: 'A practice match says so at the top, can’t go live, and keeps nothing.', tab: 'match'},
+    {text: 'Fill the squad roster from PlayCricket: everyone who’s played for the club in the last year, to tick.', tab: 'players'},
+    {text: 'Keep the raw camera footage (off unless you switch it on): every camera’s full picture all match day, with the scorer’s feed timed beside it.', tab: 'cameras'},
+  ]},
   {version: '3.0.0-beta.22', items: [
     {text: 'Fixed: OBS could crash during a replay after the stream dropped to a lower quality. Replays of different sizes now each get a fresh source.'},
     {text: 'The REPLAY tag shows for the whole replay, with the scorebar, and a new wipe in your club’s colours covers the cut in and out.'},

@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.23 — easier to use, and the squad from PlayCricket (2026-12-18)
 
 - **Keep the raw camera footage** (Cameras, off by default). Records every camera's
   full-quality picture and sound for the whole of match day into `raw-footage\<date>` in
@@ -61,6 +61,8 @@ From running the real app as a new volunteer would:
   or a match scored by hand; the panel shows the server's check without a reload.
 - Setup: phones and tablets can only be ticked with a club password; plainer words in the
   window's match-day log and setup.
+- The Large scorebar size no longer claims to be easier to read on a phone: it's a tenth
+  bigger, for a big screen across the room.
 
 ---
 
