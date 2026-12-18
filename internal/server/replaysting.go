@@ -19,9 +19,10 @@ import (
 	"time"
 )
 
-// stingLead is from telling the overlay to the cut: the overlay hears within its poll
-// (250ms), its wipe covers the screen from about 0.35s after that to 0.85s, and OBS's fade
-// takes 0.3s.
+// stingLead is from telling the overlay to the cut. The overlay hears within its poll
+// (250ms) and starts its wipe 280ms after the sting's "at" (STING_START_MS in overlay.html),
+// so the screen is covered from 0.63s to 1.13s: OBS's 0.3s fade, from 0.7s plus a frame, is
+// under it. Change one, change the other.
 const stingLead = 700 * time.Millisecond
 
 // stingSleep waits stingLead. Swappable: tests don't wait.

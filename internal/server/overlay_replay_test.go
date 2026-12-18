@@ -116,3 +116,53 @@ stingLoop();
 	mustEq(t, got.RunsOut, true)
 	mustEq(t, got.Held, 0) // never a held request: it stops a headless browser's clock
 }
+
+// The wipe starts STING_START_MS after the server's sting, however late in its poll the page
+// heard it, so OBS's cut (700ms + a 300ms fade) is always under it; heard too late, or from a
+// clock that disagrees with the server's, it starts at once.
+func TestReplayStingStartsAtAFixedTimeAfterTheSting(t *testing.T) {
+	src := overlayFunctions(t, "showReplayBanner", "hideReplayBanner", "playSting", "replayOnAir") + `
+var _replayOnAirUntil = 0, REPLAY_ON_AIR_MAX_MS = 120000, STING_START_MS = 280;
+var els = {};
+function mk(id) { return els[id] || (els[id] = { id: id, textContent: '', offsetWidth: 1,
+  classList: { s: {}, add: function (c) { this.s[c] = true; }, remove: function (c) { delete this.s[c]; },
+               contains: function (c) { return !!this.s[c]; } } }); }
+function el(id) { return mk(id); }
+var STING = { in: { label: 'Instant', word: 'Replay' }, side: { label: 'Camera 2', word: 'Side-on' }, out: { label: 'Back to', word: 'Live' } };
+var cfg = {}, replayBannerTimer = null;
+var clock = 1000000, timers = [];
+Date.now = function () { return clock; };
+function setTimeout(fn, ms) { timers.push({ at: clock + (ms || 0), fn: fn }); return timers.length; }
+function clearTimeout() {}
+function runTo(t) {
+  timers.sort(function (a, b) { return a.at - b.at; });
+  while (timers.length && timers[0].at <= t) { var x = timers.shift(); clock = x.at; x.fn(); timers.sort(function (a, b) { return a.at - b.at; }); }
+  clock = t;
+}
+function wipe() { return mk('replay-transition').classList.contains('active'); }
+function tag() { return mk('replay-banner').classList.contains('show'); }
+var out = {};
+var sting = clock;
+clock += 100; // heard 100ms after the sting
+playSting('in', 'SIX', sting / 1000);
+out.onAirAtOnce = replayOnAir();
+runTo(sting + 279); out.early = wipe();
+runTo(sting + 280); out.started = wipe();
+runTo(sting + 729); out.tagEarly = tag();
+runTo(sting + 730); out.tagAtCut = tag();
+runTo(sting + 2000);
+sting = clock; clock += 400; // heard after it should have started
+playSting('out', '', sting / 1000); out.lateAtOnce = wipe();
+runTo(clock + 2000);
+playSting('in', 'x', clock / 1000 + 30); out.otherClockAtOnce = wipe(); // a clock 30s apart
+process.stdout.write(JSON.stringify(out));`
+	var got map[string]bool
+	runJS(t, src, &got)
+	want := map[string]bool{"onAirAtOnce": true, "early": false, "started": true, "tagEarly": false, "tagAtCut": true,
+		"lateAtOnce": true, "otherClockAtOnce": true}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s = %v, want %v (all: %v)", k, got[k], v, got)
+		}
+	}
+}

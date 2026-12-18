@@ -2907,16 +2907,27 @@ function hideReplayBanner() {
 }
 
 // The wipe (replaysting.go): kind "in" to a replay, "side" to camera 2's clip, "out" back to
-// the match. The server cuts 450ms after telling us, under the wipe's middle; the tag goes up
-// or down at that same moment, unseen.
+// the match. The server cuts 700ms after the sting (`at`, its clock in seconds) and OBS's fade
+// takes 300ms more; the wipe covers the screen from 350ms to 850ms after it starts. Started
+// whenever the poll heard it (0-250ms late), the end of the fade could show; started
+// STING_START_MS after the sting itself, the whole fade is covered with 100ms to spare each
+// side, and the tag goes up or down at the cut, unseen. A clock that doesn't agree with the
+// server's (OBS on another computer) starts it at once, as before.
 const STING = {
   in:   { label: 'Instant', word: 'Replay' },
   side: { label: 'Camera 2', word: 'Side-on' },
   out:  { label: 'Back to', word: 'Live' },
 };
-function playSting(kind, caption) {
+const STING_START_MS = 280;
+function playSting(kind, caption, at) {
   const t = el('replay-transition'), g = STING[kind];
   if (!t || !g) return;
+  const late = typeof at === 'number' ? Date.now() - at * 1000 : -1;
+  if (late >= 0 && late < STING_START_MS) {
+    if (kind !== 'out') _replayOnAirUntil = Date.now() + REPLAY_ON_AIR_MAX_MS;
+    setTimeout(function () { playSting(kind, caption); }, STING_START_MS - late);
+    return;
+  }
   el('replay-transition-label').textContent = g.label;
   el('replay-transition-text').textContent = g.word;
   // The caption's first part ("SIX", "Wicket"), the rest is on the tag.
@@ -2934,9 +2945,8 @@ function playSting(kind, caption) {
   setTimeout(function () { t.classList.remove('active'); }, 1300);
 }
 
-// One request left open on the server until the next cut (no polling). A fresh page starts
-// from the server's count, so an old replay is never played; a restarted server's lower
-// count is taken as it is.
+// Asks the server for the next cut every 250ms. A fresh page starts from the server's count,
+// so an old replay is never played; a restarted server's lower count is taken as it is.
 var _stingSeq = -1;
 async function stingLoop() {
   for (;;) {
@@ -2944,7 +2954,7 @@ async function stingLoop() {
       // A quick question every 250ms, never a held one (replaysting.go says why).
       const r = await fetch(SERVER + '/replay/sting?wait=0&after=' + _stingSeq, { cache: 'no-store' });
       const d = await r.json();
-      if (d && d.kind && _stingSeq >= 0 && d.seq > _stingSeq) playSting(d.kind, d.caption || '');
+      if (d && d.kind && _stingSeq >= 0 && d.seq > _stingSeq) playSting(d.kind, d.caption || '', d.at);
       if (d && typeof d.seq === 'number') _stingSeq = d.seq;
       await new Promise(function (res) { setTimeout(res, d && typeof d.seq === 'number' ? 250 : 3000); });
     } catch (e) {
@@ -5758,7 +5768,7 @@ function previewPlayerCard(sfx, name) {
   if (sfx) demoLogo.style.display = 'none';
   else {
     demoLogo.src = 'data:image/svg+xml,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="40"><path d="M6 32 L20 8 L34 32 Z" fill="#d9480f"/>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="40"><path d="M6 32 L20 8 L34 32 Z" fill="#d9480f"/>' +
       '<text x="42" y="27" font-family="Arial" font-weight="700" font-size="17" fill="#1b2a41">ACME BUILDERS</text></svg>');
     demoLogo.style.display = '';
   }
