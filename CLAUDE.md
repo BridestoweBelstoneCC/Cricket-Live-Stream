@@ -465,6 +465,20 @@ problem + what to do + pause) or print and `console.Pause()`.
   outright (so do `/break/start` and `/break/end`, the break show). Any *new* endpoint the
   overlay calls needs the same carve-out, or it silently
   401/403s the moment `club_password` is set, with nothing but a console warning to show for it.
+- **The panel saves each setting as it changes, and sends only what changed** (`saveState` in
+  control.html diffs against `_savedState`, the values the page last read or saved). There's
+  no Save button any more: the top bar says Saved / Saving / Not saved. A new field in
+  `FIELDS`/`NUM_FIELDS`/`BOOL_FIELDS`/`DECIMAL_FIELDS` saves itself (`wireAutosave`); don't
+  go back to posting every field: a page left open on a phone put back old values, and a
+  switch that waited for Save read as on while it wasn't (Junior match among them).
+- **A pre-match warning says what kind it is** (`CheckResult.Group`): "" to sort out now,
+  `atGround(...)` for one only settled at the ground on the day, `extra(...)` for an
+  optional feature not set up. Only the first kind counts in the verdict and the checklist's
+  first step; the other two are folded away. A fresh install was seven warnings deep, and a
+  list that's always yellow stops being read.
+- **Once live, the Match day tab puts the during-play cards first** (`body.on-air`, set from
+  the checklist's Live step; cards marked `during-match` / `before-match`). A new card for
+  before the match needs `before-match`, one for during play `during-match`.
 - **Not every squad roster key is a shirt number.** "Fill from PlayCricket"
   (`rostersuggest.go`, `GET /roster/playcricket`) adds names with no number as `"?" + name`
   (`? = Name` in the panel), since PlayCricket has none. They can never answer a number from

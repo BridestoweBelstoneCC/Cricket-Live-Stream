@@ -14,6 +14,27 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   fell within seconds of the milestone. A wicket now drops a milestone card still waiting.
 - The Players & sponsors tab's cards fit together, with no gap beside the squad roster.
 
+Easier to use, from a human factors review of the panel, the setup page and the window:
+
+- **Every setting saves itself** as you change it, with a small "Saved" beside it, and the
+  top bar says Saved, Saving or Not saved. There's no Save button to forget: a switch that
+  waited for one (Junior match among them) read as on while it wasn't. Only what changed is
+  sent, so a page left open on a phone can't put back old values.
+- **Once you're live, what you need during play comes first** on Match day (cameras, show
+  on screen, breaks, stream quality); the before-the-match cards fold away.
+- **Back to normal**, in the top bar: camera 1, the weather card down, any break ended.
+- **The pre-match check sorts its warnings**: things to fix now, things only settled at the
+  ground on the day, and optional extras you haven't set up (folded away). It's also the
+  match-day checklist's first step, so there's one list to follow.
+- **The window puts Start match day first**, with the check's summary under it.
+- **Bigger text**: nothing under 12px (hints were 10-11px), and the longest hints rewritten
+  shorter.
+- **Plain words**: the camera card asks for the camera's address, not an "RTSP URL", with
+  the names in OBS under Advanced; the status bar says the scorer's software and
+  PlayCricket where it said PCS and Widget.
+- **Setup marks what's required** and takes you to a field that's missing.
+- Red is kept for trouble, and "Replay on centuries" is no longer a switch that wasn't one.
+
 ---
 
 ## v3.0.0-beta.22 — fixes from the game day, player sponsors and a clearer panel (2026-12-18)

@@ -44,7 +44,7 @@
   body.on-air .on-air-note{display:block;order:-2}
   body.on-air .during-match{order:-1}
   body.on-air:not(.show-before) .before-match{display:none}
-  body.on-air:not(.show-checklist) #checklist-items{display:none}
+  body.on-air:not(.show-checklist) #checklist-items{display:none !important}
   body.on-air #checklist-bar{padding:10px 18px}
   .split-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
   .half-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -4411,6 +4411,7 @@ async function cutToCameraScene(which) {
   markCameraLive(which);                       // optimistic: feels instant
   if (_camInFlight) { _camPending = which; return; }   // coalesce, don't queue
   _camInFlight = true;
+  let ok = false;
   try {
     const d = await (await apiFetch('/camera/scene', {method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({scene: sceneNameFor(which)})})).json();
@@ -4421,6 +4422,7 @@ async function cutToCameraScene(which) {
     } else if (msg) {
       msg.textContent = '';                    // success is shown by the highlight itself
     }
+    ok = !!d.ok;
   } catch (e) {
     camButtons(which).forEach(function (b) { b.classList.add('failed'); });
     if (msg) { msg.textContent = 'Could not reach server'; msg.style.color = 'var(--bad)'; }
@@ -4429,6 +4431,7 @@ async function cutToCameraScene(which) {
     if (_camPending && _camPending !== which) { const next = _camPending; _camPending = null; cutToCameraScene(next); }
     else { _camPending = null; }
   }
+  return ok;
 }
 
 // C toggles between the two angles. Ignored while typing, so it can't fire when someone
@@ -4505,8 +4508,9 @@ async function backToNormal() {
     const b = await (await apiFetch('/break')).json().catch(function () { return {}; });
     if (b && b.active) await endBreak();
     await hideWeather();
-    await cutToCameraScene('main');
-    showStatus('Back to normal: camera 1, the weather card down' + (b && b.active ? ', the break ended' : ''), 'ok');
+    const cut = await cutToCameraScene('main');
+    if (cut) showStatus('Back to normal: camera 1, the weather card down' + (b && b.active ? ', the break ended' : ''), 'ok');
+    else showStatus('Couldn\u2019t cut to camera 1: OBS didn\u2019t answer. The weather card is down' + (b && b.active ? ' and the break ended' : '') + '.', 'err');
   } catch (e) { showStatus('Could not reach CricketStream', 'err'); }
 }
 function toggleBeforeMatch() {
