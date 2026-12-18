@@ -25,6 +25,9 @@ section{background:var(--surface);border:1px solid var(--border);border-radius:v
 section .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
 label{display:block;font-weight:600;margin:12px 0 4px}
 label .opt{font-weight:400;color:var(--muted);font-size:13px}
+label .req{font-weight:600;color:#f0b429;font-size:12px;margin-left:4px}
+input.missing{border-color:#f85149;box-shadow:0 0 0 2px rgba(248,81,73,.35)}
+.field-err{color:#ff7b72;font-size:13px;margin:4px 0 0}
 input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 11px;
   border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -167,7 +170,7 @@ button:disabled{opacity:.6;cursor:default}
   <section>
     <h2>Club details</h2>
     <p class="hint">These appear on the scorebar and graphics.</p>
-    <label for="name">Club name</label>
+    <label for="name">Club name <span class="req">required</span></label>
     <input type="text" id="name" required placeholder="e.g. Home and District CC">
     <div class="row">
       <div><label for="abbrev">Abbreviation <span class="opt">(max 6 letters)</span></label>
@@ -252,7 +255,7 @@ button:disabled{opacity:.6;cursor:default}
     <p class="hint">Your club ID is the number in your club's play-cricket.com address.
     The API key lets CricketStream fetch today's fixture, season stats and result cards.</p>
     <div class="row">
-      <div><label for="pc_id">PlayCricket club ID</label><input type="text" id="pc_id" inputmode="numeric"></div>
+      <div><label for="pc_id">PlayCricket club ID <span class="req">required</span></label><input type="text" id="pc_id" inputmode="numeric"></div>
       <div><label for="pc_key">PlayCricket API key <span class="opt">(optional)</span></label>
         <div class="field-row"><input type="password" id="pc_key" data-secret>
           <button type="button" class="small" data-check="playcricket">Check</button></div>
@@ -840,6 +843,22 @@ $('move_import').addEventListener('change', function () {
     .catch(function (e) { moveResult('bad', String(e)); });
 });
 
+// missing takes you to a field that has to be filled in, says why beside it, and clears the
+// mark as soon as something's typed. The message at the bottom alone sat a page away from it.
+function missing(id, text) {
+  var el = $(id);
+  el.classList.add('missing');
+  var e = $(id + '-err');
+  if (!e) {
+    e = document.createElement('p'); e.id = id + '-err'; e.className = 'field-err';
+    el.insertAdjacentElement('afterend', e);
+    el.addEventListener('input', function () { el.classList.remove('missing'); e.remove(); }, {once: true});
+  }
+  e.textContent = text;
+  el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  el.focus({preventScroll: true});
+  msg(text, true);
+}
 function msg(text, kind) { var m = $('msg'); m.textContent = text; m.className = kind === true ? 'bad' : (kind || ''); }
 
 document.querySelectorAll('input[name=role]').forEach(function (el) { el.addEventListener('change', showForRole); });
@@ -864,8 +883,10 @@ $('form').addEventListener('submit', function (ev) {
            clear: Object.keys(clearing).filter(function (k) { return clearing[k]; }),
            desktop_shortcut: MODE === 'setup' && info.os === 'windows' && !info.have_config && $('desktop_shortcut').checked};
   FIELDS.forEach(function (k) { v[k] = $(k).value; });
-  if (v.role === 'streaming' && !v.name.trim()) { msg('The club name is required.', true); $('name').focus(); return; }
-  if (v.role === 'streaming' && !v.pc_id.trim()) { msg('The PlayCricket club ID is required.', true); $('pc_id').focus(); return; }
+  if (v.role === 'streaming' && !v.name.trim()) { missing('name', 'Type your club’s name.'); return; }
+  if (v.role === 'streaming' && !v.pc_id.trim()) {
+    missing('pc_id', 'Type your PlayCricket club ID: the number in your club’s play-cricket.com address.'); return;
+  }
   $('save').disabled = true;
   msg('Saving…');
   api('/save', v)
