@@ -283,7 +283,12 @@
           padding:10px 0;margin:-10px 0 4px;
           background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(10px)}
   #topbar #live-status{flex:1;min-width:0}
-  #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap}
+  #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap;background:var(--surface-2);color:var(--ok);border:1px solid var(--line)}
+  #save-btn[data-state="saving"]{color:var(--text-2)}
+  #save-btn[data-state="failed"]{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .saved-tick{position:fixed;z-index:200;background:var(--ok);color:#06210f;font-size:12px;font-weight:700;
+    padding:2px 8px;border-radius:5px;pointer-events:none;animation:savedfade 1.6s ease forwards}
+  @keyframes savedfade{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
   /* Camera cuts live in the pinned bar: the most frequent action during play, so never
      behind a tab or below the fold. Shown only when a bowler-end camera is set up. */
   #topbar-cams{display:flex;gap:6px;flex:0 0 auto}
@@ -492,7 +497,7 @@ ol.steps li{margin-bottom:6px}
     <button class="btn btn-test cam-btn" data-cam="bowler" onclick="cutToCameraScene('bowler')"
             title="Cut to camera 2 (or press C)">&#127909;<span class="long"> Camera 2</span></button>
   </div>
-  <button class="btn" id="save-btn" onclick="saveState()">Save<span class="long"> &amp; Update Overlay</span></button>
+  <button class="btn" id="save-btn" data-state="saved" onclick="saveState()" title="Every change saves itself as you make it.">✓ Saved</button>
 </div>
 <div class="status" id="status"></div>
 
@@ -1298,10 +1303,9 @@ ol.steps li{margin-bottom:6px}
     <label>Squad Roster — tells brothers apart</label>
     <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (e.g. <code>21 = Peter Smith</code>). The shirt number is unique per player, so this resolves same-surname brothers to the right stats and photo even when the scorebar shows only the surname. Add photos in the <b>Pictures</b> tab, which lists who in the squad still needs one. Enter it once per season.</p>
     <p class="hint" style="margin-bottom:8px;"><b>Fill from PlayCricket</b> lists everyone who's played for the club in the last year. PlayCricket has no shirt numbers, so they go in as <code>? = Name</code>: the names are enough for photos, sponsors and junior matches. Put the shirt number in place of the <b>?</b> for players who share a surname (they're marked).</p>
-    <textarea id="roster-text" rows="8" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
+    <textarea id="roster-text" rows="8" onchange="saveRoster()" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
     <div class="btn-row" style="margin-top:8px;">
       <button type="button" class="btn btn-test" id="roster-pc-btn" onclick="rosterFromPlayCricket()" style="flex:1;margin-top:0;">Fill from PlayCricket…</button>
-      <button class="btn btn-test" onclick="saveRoster()" style="flex:1;margin-top:0;background:var(--accent-strong);">Save roster</button>
     </div>
     <div id="roster-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
     <div id="roster-pc" style="display:none;margin-top:6px;">
@@ -1374,11 +1378,10 @@ ol.steps li{margin-bottom:6px}
       them in the <code>sponsors</code> folder beside CricketStream), each <b>named after the sponsor</b>:
       <code>Acme Builders.png</code> for Acme Builders (Ltd). They're then found by themselves. Otherwise pick one in
       the list. A logo on a white background is fine: the card puts every logo on a white plate.</p>
-    <div id="ps-rows"></div>
+    <div id="ps-rows" onchange="savePlayerSponsors(true)"></div>
     <datalist id="ps-players"></datalist>
     <div class="btn-row" style="margin-top:8px;">
       <button type="button" class="btn btn-test" onclick="addPlayerSponsorRow()" style="flex:1;">+ Add a player sponsor</button>
-      <button type="button" class="btn" onclick="savePlayerSponsors()" style="flex:1;background:var(--accent-strong);">Save player sponsors</button>
     </div>
     <div id="ps-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
     <p class="hint">Type the player's full name as it is in the squad roster (it suggests them). Two brothers? The
@@ -2053,24 +2056,21 @@ async function useSponsor(id) {
       <div class="toggle-label">Auto quality scaling</div>
       <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"><span class="track"></span></label>
   </div>
   <div class="toggle-row" style="margin-top:8px;">
     <div>
       <div class="toggle-label">Backup recording on this laptop</div>
       <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="backup_recording"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="backup_recording"><span class="track"></span></label>
   </div>
   <div class="toggle-row" style="margin-top:8px;">
     <div>
       <div class="toggle-label">Warn about silence and a frozen picture</div>
       <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="stream_av_watch"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="stream_av_watch"><span class="track"></span></label>
   </div>
   </div>
   <div class="card">
@@ -2984,7 +2984,7 @@ function playerSponsorRow(player, sponsor, logo) {
   s.addEventListener('input', refresh); l.addEventListener('change', refresh);
   var x = document.createElement('button');
   x.type = 'button'; x.className = 'btn btn-test ps-remove'; x.textContent = '✕'; x.title = 'Remove this player sponsor';
-  x.onclick = function () { row.remove(); };
+  x.onclick = function () { row.remove(); savePlayerSponsors(true); };
   [p, s, l, look, x].forEach(function (el) { row.appendChild(el); });
   refresh();
   return row;
@@ -3026,7 +3026,8 @@ async function loadPlayerSponsors() {
     if (!rows.children.length) rows.appendChild(playerSponsorRow('', '', ''));
   } catch (e) {}
 }
-async function savePlayerSponsors() {
+// Saved as each row changes (quiet: the rows aren't rebuilt under the typing).
+async function savePlayerSponsors(quiet) {
   var out = {}, msg = document.getElementById('ps-status'), dupes = [];
   document.querySelectorAll('#ps-rows .ps-row').forEach(function (r) {
     var p = r.querySelector('.ps-player').value.trim().replace(/\s+/g, ' ');
@@ -3039,9 +3040,9 @@ async function savePlayerSponsors() {
   try {
     var r = await apiFetch('/state', {method: 'POST', body: JSON.stringify({player_sponsors: out})});
     var n = Object.keys(out).length;
-    msg.textContent = r.ok ? 'Saved: ' + n + ' player sponsor' + (n === 1 ? '' : 's') + '.' : 'Could not save.';
+    msg.textContent = r.ok ? '✓ Saved: ' + n + ' player sponsor' + (n === 1 ? '' : 's') + '.' : 'Not saved: CricketStream refused it.';
     msg.style.color = r.ok ? 'var(--ok)' : '#e06060';
-    if (r.ok) loadPlayerSponsors();
+    if (r.ok && !quiet) loadPlayerSponsors();
   } catch (e) { msg.textContent = 'Could not reach the server.'; msg.style.color = '#e06060'; }
 }
 
@@ -3494,7 +3495,8 @@ function rosterPcAdd() {
   if (!add.length) { st.textContent = 'Nobody ticked.'; st.style.color = ''; return; }
   ta.value = (ta.value.replace(/\s+$/, '') + (ta.value.trim() ? '\n' : '') + add.join('\n'));
   document.getElementById('roster-pc').style.display = 'none';
-  st.textContent = 'Added ' + add.length + ' players. Put shirt numbers in place of the ? where you know them, then press Save roster.';
+  saveRoster();
+  st.textContent = 'Added and saved ' + add.length + ' players. Put shirt numbers in place of the ? where you know them.';
   st.style.color = 'var(--ok)';
 }
 async function loadRoster() {
@@ -3628,11 +3630,13 @@ function showScorebarColours(s) {
 
 async function loadState() {
   const s = await (await apiFetch('/state')).json();
+  clearTimeout(_saveTimer);
   FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   showScorebarColours(s);
   NUM_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   BOOL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.checked=!!s[id]; });
   DECIMAL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
+  noteSaved(); wireAutosave();
   updateSwatch(document.getElementById('home-swatch'), s.home_colour||'#1a3a5c');
   updateSwatch(document.getElementById('away-swatch'), s.away_colour||'#7b2d2d');
   updatePreview();
@@ -3773,7 +3777,12 @@ async function dismissWhatsNew() {
   } catch (e) { /* shown again next time: better than lost */ }
 }
 
-async function saveState() {
+// Every setting saves itself as it changes (wireAutosave), and a save sends only what's
+// changed since the page last read or saved it. Sending every field let a page left open on a
+// phone put back the old value of something changed on the laptop since, and a switch that
+// waited for a Save button at the top read as on while it wasn't (Junior match among them).
+var _savedState = null, _saveTimer = null, _saving = false, _saveAgain = false;
+function collectState() {
   const state = {};
   FIELDS.forEach(id     => { const el=document.getElementById(id); if(el) state[id]=el.value.trim(); });
   NUM_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) state[id]=parseInt(el.value)||0; });
@@ -3791,11 +3800,67 @@ async function saveState() {
   if (!state.replay_duration)  state.replay_duration  = 18;
   if (!state.camera_over_hold) state.camera_over_hold = 8;
   if (!state.camera_walkout_hold) state.camera_walkout_hold = 35;
+  return state;
+}
+function noteSaved() { _savedState = collectState(); setSaveState('saved'); }
+// setSaveState: the top bar says whether everything's saved.
+function setSaveState(how) {
+  const b = document.getElementById('save-btn');
+  if (!b) return;
+  b.dataset.state = how;
+  b.innerHTML = how === 'saving' ? 'Saving…' : how === 'failed' ? '⚠ Not saved — try again' : '✓ Saved';
+  b.title = how === 'failed' ? 'A change didn’t reach CricketStream. Click to try again.'
+                             : 'Every change saves itself as you make it.';
+}
+async function saveState() {
+  clearTimeout(_saveTimer);
+  if (_saving) { _saveAgain = true; return; }
+  const state = collectState();
+  const changed = {};
+  Object.keys(state).forEach(function (k) {
+    if (!_savedState || JSON.stringify(state[k]) !== JSON.stringify(_savedState[k])) changed[k] = state[k];
+  });
+  if (!Object.keys(changed).length) { setSaveState('saved'); return; }
+  _saving = true; setSaveState('saving');
   try {
-    const res = await apiFetch('/state', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
-    showStatus(res.ok ? 'Saved — overlay updates on its next poll' : 'Error saving', res.ok?'ok':'err');
-    if (res.ok) updatePreview();
-  } catch(e) { showStatus('Could not reach server: '+e.message,'err'); }
+    const res = await apiFetch('/state', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(changed)});
+    if (res.ok) {
+      _savedState = Object.assign({}, _savedState || {}, changed);
+      setSaveState('saved');
+      Object.keys(changed).forEach(function (k) { flashSaved(document.getElementById(k)); });
+      updatePreview();
+    } else { setSaveState('failed'); showStatus('Not saved: CricketStream refused the change', 'err'); }
+  } catch(e) { setSaveState('failed'); showStatus('Not saved: could not reach CricketStream ('+e.message+')','err'); }
+  _saving = false;
+  if (_saveAgain) { _saveAgain = false; saveState(); }
+}
+// flashSaved puts a small "Saved" beside what was just saved.
+function flashSaved(el) {
+  if (!el || !el.getBoundingClientRect) return;
+  const box = el.type === 'checkbox' ? (el.closest('.toggle') || el) : el;
+  const r = box.getBoundingClientRect();
+  if (!r.width) return;
+  const t = document.createElement('div');
+  t.className = 'saved-tick'; t.textContent = '✓ Saved';
+  t.style.left = Math.max(4, Math.min(innerWidth - 80, r.right - 70)) + 'px';
+  t.style.top = Math.max(4, r.top - 22) + 'px';
+  document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 1600);
+}
+// wireAutosave: a switch or list saves at once; typing saves a moment after it stops.
+function wireAutosave() {
+  FIELDS.concat(NUM_FIELDS, DECIMAL_FIELDS, BOOL_FIELDS).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.autosave) return;
+    el.dataset.autosave = '1';
+    el.addEventListener('change', saveState);
+    if (el.type !== 'checkbox' && el.tagName !== 'SELECT') {
+      el.addEventListener('input', function () {
+        setSaveState('saving'); clearTimeout(_saveTimer); _saveTimer = setTimeout(saveState, 800);
+      });
+    }
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && _saveTimer) saveState(); });
 }
 
 // ── Score source: local folder/bridge vs scorer laptop over the network ────
