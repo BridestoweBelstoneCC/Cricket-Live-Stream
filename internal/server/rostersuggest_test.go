@@ -13,7 +13,7 @@ func TestRosterFromPlayCricket(t *testing.T) {
 	f := careerFake(t) // today is 6 June 2026
 	f.seasons[2025] = append(f.seasons[2025], fixture("C", "01/09/2025", 100, 12, 300, 31))
 	f.details["C"] = M{"innings": []any{
-		innings(12, "Home CC 2nd XI", 80, 3, "20", []any{pcBat("P Smith", 12, "b"), pcBat("Karl Jones", 3, "ct")}, nil),
+		innings(12, "Home CC 2nd XI", 80, 3, "20", []any{pcBat("P Smith", 12, "b"), pcBat("Karl Jones", 3, "ct"), pcBat("Lily - Rose Woods", 1, "b")}, nil),
 	}}
 	UpdateState(func(s M) { s["roster"] = M{"7": "James Smith", "?Ann Able": "Ann Able"} })
 	out, err := RosterFromPlayCricket(LoadState())
@@ -26,7 +26,7 @@ func TestRosterFromPlayCricket(t *testing.T) {
 			fmt.Sprint(p["shares_surname"])}, "|"))
 	}
 	// A (2 June), today's match and C count; B (a year and a week ago) and OFF don't.
-	eqv(t, got, []string{"Karl Jones|3||false", "Peter Smith|2||true", "Ann Able|1|?|false"})
+	eqv(t, got, []string{"Karl Jones|3||false", "Peter Smith|2||true", "Ann Able|1|?|false", "Lily-Rose Woods|1||false"})
 	mustEq(t, gi(out, "matches", 0), 3)
 	if f.count("detail B") != 0 || f.count("season 2024") != 0 {
 		t.Fatalf("asked for more than the last year: %v", f.calls)

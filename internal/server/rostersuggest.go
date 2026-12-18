@@ -86,7 +86,8 @@ func RosterFromPlayCricket(st M) (M, error) {
 			seen := map[string]bool{}
 			for _, names := range careerTeamLists(md, m, site) {
 				for _, n := range names {
-					n = strings.Join(strings.Fields(n), " ")
+					// "Lily - Rose Woods" on a scorecard is Lily-Rose.
+					n = strings.ReplaceAll(strings.Join(strings.Fields(n), " "), " - ", "-")
 					k := normNameKey(n)
 					if k == "" || careerNobody(n) || blankName(n) || seen[k] {
 						continue
