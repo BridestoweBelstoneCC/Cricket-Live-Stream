@@ -354,8 +354,10 @@ func pcSurnames(st M) CheckResult {
 		}
 	}
 	rostered := map[string]bool{}
-	for _, v := range gm(st, "roster") {
-		rostered[strings.ToLower(trim(pyval.Str(v)))] = true
+	for num, v := range gm(st, "roster") {
+		if rosterNumbered(num) { // only a shirt number tells them apart
+			rostered[strings.ToLower(trim(pyval.Str(v)))] = true
+		}
 	}
 	var clashes []string
 	keys := make([]string, 0, len(bySurname))

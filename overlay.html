@@ -4362,6 +4362,7 @@ function detectEvents(state, allInnings) {
 
   // Wicket
   if (dWickets > 0) {
+    _wicketsFallen++;
     const newNames = [batter1.name, batter2.name];
     // Use on-strike batter as dismissed — reliable immediately at wicket time
     // (name comparison fails until scorer enters new batter, which can take 30s+)
@@ -4894,6 +4895,7 @@ function showPlayerCard(b, manual) {
 // the wipe), and only with player cards on (so never in a junior match).
 const OUT_CARD_MIN_MS = 8000, MILESTONE_CARD_MS = 15000;
 var _outCard = null;       // {b, runs, balls, howOut, shownAt}
+var _wicketsFallen = 0;    // counted by detectEvents: a fifty's card gives way to a wicket
 // The Replay scene's on air (playSting) until this time. A time, not a flag: if the way back
 // never says so (the server died mid-replay and the replay watch cut back), it runs out
 // rather than hold every card back for the rest of the match.
@@ -4950,15 +4952,17 @@ function showOutCard(state) {
   o.shownAt = Date.now();
 }
 // A fifty or hundred: after the milestone graphic, and its replay if there is one. Not over
-// a card already up (a new batter's, a wicket's): that one's more use.
+// a card already up (a new batter's, a wicket's): that one's more use. A wicket before it
+// shows drops it: the wicket's cards come next, and it may be this batter who's out.
 function queueMilestoneCard(b, milestone) {
   if (!eventCardsOn() || !b || !b.name) return;
+  var wickets = _wicketsFallen;
   var replay = cfg.replay_enabled && (milestone >= 100 || cfg.replay_on_fifty);
   var notBefore = Date.now() + (replay ? 14000 : (milestone >= 100 ? 10500 : 7500));
   var giveUp = Date.now() + 90000;
   var snap = { name: b.name, number: b.number || '' }, runs = b.runs, balls = b.balls;
   (function check() {
-    if (Date.now() > giveUp) return;
+    if (Date.now() > giveUp || _wicketsFallen !== wickets) return;
     if (Date.now() < notBefore || replayOnAir() || _playerCardVisible) { setTimeout(check, 1000); return; }
     var word = milestone >= 100 ? (milestone === 100 ? 'Hundred' : milestone) : 'Fifty';
     showPlayerEventCard('milestone', snap, String(word), runs + ' off ' + balls + ' ball' + (balls == 1 ? '' : 's'));

@@ -26,7 +26,7 @@ function triggerFOW(name, r, b, how, score, wkts) { shown.push('fow ' + score + 
 function walkOutCut() { shown.push('walk-out'); }
 function wicketReplayMs() { return 29000; }
 function triggerMilestone() {} function triggerPartnership() {} function showLineup() {}
-function eventCardsOn() { return false; } function queueMilestoneCard() {}
+function eventCardsOn() { return false; } function queueMilestoneCard() {} var _wicketsFallen = 0;
 function triggerInningsSummary() {} function showScorecard() {} function updateBreak() {}
 function walkOutBall() {} function updateSpell() {} function updateTicker() {}
 function checkBowlerFiveFor() {} function updatePartnership() {} function rrRecordOver() {}
@@ -180,4 +180,39 @@ out.noReplay = log;
 	eqv(t, got["withReplay"], []string{"33s out card Smith", "42s card Brown"})
 	// The wicket at 3s, the FOW graphic to 11.5s; Green came in at 6s.
 	eqv(t, got["noReplay"], []string{"12s out card Brown", "21s card Green"})
+}
+
+// A fifty's card waits for the milestone graphic; a wicket before it shows drops it, whoever's
+// out (the wicket's cards come next). With no wicket it shows.
+func TestOverlayMilestoneCardGivesWayToAWicket(t *testing.T) {
+	src := overlayFunctions(t, "queueMilestoneCard") + `
+var t = 1000000, timers = [], shown = [], _wicketsFallen = 0, cfg = { replay_enabled: false };
+var _playerCardVisible = false;
+Date.now = function () { return t; };
+setTimeout = function (f, ms) { timers.push({ at: t + ms, f: f }); };
+function run(secs) {
+  var end = t + secs * 1000;
+  while (true) {
+    timers.sort(function (a, b) { return a.at - b.at; });
+    if (!timers.length || timers[0].at > end) break;
+    var x = timers.shift(); t = x.at; x.f();
+  }
+  t = end;
+}
+function eventCardsOn() { return true; }
+function replayOnAir() { return false; }
+function showPlayerEventCard(kind, b, tag, text) { shown.push(tag + ' ' + b.name + ' ' + text); }
+var out = {};
+queueMilestoneCard({ name: 'Smith', runs: 50, balls: 41 }, 50);
+run(20);
+out.alone = shown; shown = [];
+queueMilestoneCard({ name: 'Smith', runs: 51, balls: 42 }, 50);
+run(3); _wicketsFallen++; run(60);
+out.wicket = shown;
+process.stdout.write(JSON.stringify(out));
+`
+	var got map[string][]string
+	runJS(t, src, &got)
+	eqv(t, got["alone"], []string{"Fifty Smith 50 off 41 balls"})
+	eqv(t, got["wicket"], []string(nil))
 }

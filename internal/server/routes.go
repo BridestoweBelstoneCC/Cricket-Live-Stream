@@ -104,6 +104,7 @@ var routes = []route{
 	{"GET", "/data/export", true, accSession},
 	{"GET", "/library", false, accSession},
 	{"GET", "/badges/fetch", false, accSession},
+	{"GET", "/roster/playcricket", false, accSession},
 	{"GET", "/match/fetch", false, accSession},
 	{"GET", "/match/fixtures", false, accSession},
 	{"GET", "/match/page", false, accSession},

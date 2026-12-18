@@ -4,6 +4,18 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **Fill the squad roster from PlayCricket.** Players & sponsors → Squad roster → **Fill from
+  PlayCricket** lists everyone who's played for the club in the last year, most games first,
+  with their teams; tick who to add. PlayCricket has no shirt numbers, so they go in as
+  `? = Name`, and players who share a surname are marked: they still need a number.
+- **Fixed: a fifty or hundred card could show after that batter was out**, when a wicket
+  fell within seconds of the milestone. A wicket now drops a milestone card still waiting.
+- The Players & sponsors tab's cards fit together, with no gap beside the squad roster.
+
+---
+
 ## v3.0.0-beta.22 — fixes from the game day, player sponsors and a clearer panel (2026-12-18)
 
 From the game-day test at Millaton (2026-12-16): the mini PC, both cameras, the scorer's

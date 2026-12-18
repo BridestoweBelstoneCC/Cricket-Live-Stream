@@ -1297,29 +1297,22 @@ ol.steps li{margin-bottom:6px}
     <h2>Squad roster</h2>
     <label>Squad Roster — tells brothers apart</label>
     <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (e.g. <code>21 = Peter Smith</code>). The shirt number is unique per player, so this resolves same-surname brothers to the right stats and photo even when the scorebar shows only the surname. Add photos in the <b>Pictures</b> tab, which lists who in the squad still needs one. Enter it once per season.</p>
+    <p class="hint" style="margin-bottom:8px;"><b>Fill from PlayCricket</b> lists everyone who's played for the club in the last year. PlayCricket has no shirt numbers, so they go in as <code>? = Name</code>: the names are enough for photos, sponsors and junior matches. Put the shirt number in place of the <b>?</b> for players who share a surname (they're marked).</p>
     <textarea id="roster-text" rows="8" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
-    <button class="btn btn-test" onclick="saveRoster()" style="margin-top:8px;width:100%;">Save roster</button>
-    <span id="roster-status" style="margin-left:10px;font-size:12px;"></span>
-  </div>
-  <div class="card full" id="player-sponsors-card">
-    <h2>Player sponsors</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season. When the
-      player comes in to bat, their card says <b>Sponsored by</b> with the sponsor's <b>logo</b> (just the name if
-      there's no logo). Only your own club's players, and never in a junior match. The sponsor's time on screen goes
-      in the airtime report (the <b>Weekend sponsor</b> card below), ready to send them.</p>
-    <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b> (or put
-      them in the <code>sponsors</code> folder beside CricketStream), each <b>named after the sponsor</b>:
-      <code>Acme Builders.png</code> for Acme Builders (Ltd). They're then found by themselves. Otherwise pick one in
-      the list. A logo on a white background is fine: the card puts every logo on a white plate.</p>
-    <div id="ps-rows"></div>
-    <datalist id="ps-players"></datalist>
     <div class="btn-row" style="margin-top:8px;">
-      <button type="button" class="btn btn-test" onclick="addPlayerSponsorRow()" style="flex:1;">+ Add a player sponsor</button>
-      <button type="button" class="btn" onclick="savePlayerSponsors()" style="flex:1;background:var(--accent-strong);">Save player sponsors</button>
+      <button type="button" class="btn btn-test" id="roster-pc-btn" onclick="rosterFromPlayCricket()" style="flex:1;margin-top:0;">Fill from PlayCricket…</button>
+      <button class="btn btn-test" onclick="saveRoster()" style="flex:1;margin-top:0;background:var(--accent-strong);">Save roster</button>
     </div>
-    <div id="ps-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
-    <p class="hint">Type the player's full name as it is in the squad roster (it suggests them). Two brothers? The
-      squad roster's shirt numbers tell them apart; without one, neither card shows a sponsor rather than risk the wrong one.</p>
+    <div id="roster-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
+    <div id="roster-pc" style="display:none;margin-top:6px;">
+      <div id="roster-pc-head" class="hint" style="margin-bottom:6px;"></div>
+      <div id="roster-pc-list" class="pic-squad" style="max-height:260px;"></div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button type="button" class="btn" onclick="rosterPcTick(true)" style="flex:1;background:#2b3d57;font-size:12px;">Tick all</button>
+        <button type="button" class="btn" onclick="rosterPcTick(false)" style="flex:1;background:#2b3d57;font-size:12px;">Untick all</button>
+        <button type="button" class="btn" onclick="rosterPcAdd()" style="flex:2;background:var(--accent-strong);font-size:12px;">Add the ticked players</button>
+      </div>
+    </div>
   </div>
   <div class="card">
     <h2>Weekend sponsor</h2>
@@ -1370,6 +1363,26 @@ ol.steps li{margin-bottom:6px}
       <div id="sponsor-airtime" style="font-size:12px;color:var(--text-2);">—</div>
       <p class="hint">How long the sponsor's strap has been on screen while the stream was live, to pass on to the sponsor. Time on screen before going live isn't counted. If YouTube is connected (YouTube &amp; after tab), it also estimates viewer-minutes from YouTube's live viewer count. Past days: <code>/sponsor/airtime?date=YYYY-MM-DD</code></p>
     </div>
+  </div>
+  <div class="card full" id="player-sponsors-card">
+    <h2>Player sponsors</h2>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season. When the
+      player comes in to bat, their card says <b>Sponsored by</b> with the sponsor's <b>logo</b> (just the name if
+      there's no logo). Only your own club's players, and never in a junior match. The sponsor's time on screen goes
+      in the airtime report (the <b>Weekend sponsor</b> card above), ready to send them.</p>
+    <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b> (or put
+      them in the <code>sponsors</code> folder beside CricketStream), each <b>named after the sponsor</b>:
+      <code>Acme Builders.png</code> for Acme Builders (Ltd). They're then found by themselves. Otherwise pick one in
+      the list. A logo on a white background is fine: the card puts every logo on a white plate.</p>
+    <div id="ps-rows"></div>
+    <datalist id="ps-players"></datalist>
+    <div class="btn-row" style="margin-top:8px;">
+      <button type="button" class="btn btn-test" onclick="addPlayerSponsorRow()" style="flex:1;">+ Add a player sponsor</button>
+      <button type="button" class="btn" onclick="savePlayerSponsors()" style="flex:1;background:var(--accent-strong);">Save player sponsors</button>
+    </div>
+    <div id="ps-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
+    <p class="hint">Type the player's full name as it is in the squad roster (it suggests them). Two brothers? The
+      squad roster's shirt numbers tell them apart; without one, neither card shows a sponsor rather than risk the wrong one.</p>
   </div>
 </div>
 </section>
@@ -3412,17 +3425,77 @@ function checkBadges(homeId, awayId, homeAbbrev, awayAbbrev) {
   check('away', awayId, awayAbbrev);
 }
 
+// A line with "?" (or nothing) for its number is a player from PlayCricket with no shirt
+// number yet: kept as "?" + name, which never matches a number in the scorer's feed.
 function parseRosterText(t) {
   var r = {};
   (t||'').split('\n').forEach(function(line){
     var m = line.match(/^\s*(\d+)\s*[=,:\-\s]\s*(.+?)\s*$/);
-    if (m) r[m[1]] = m[2].trim();
+    if (m) { r[m[1]] = m[2].trim(); return; }
+    m = line.match(/^\s*\??\s*[=:]\s*(.+?)\s*$/);
+    if (m && m[1].trim()) r['?' + m[1].trim()] = m[1].trim();
   });
   return r;
 }
 function rosterToText(r) {
-  return Object.keys(r||{}).sort(function(a,b){return (+a)-(+b);})
-    .map(function(k){ return k + ' = ' + r[k]; }).join('\n');
+  var keys = Object.keys(r||{});
+  var nums = keys.filter(function(k){ return /^\d+$/.test(k); }).sort(function(a,b){return (+a)-(+b);});
+  var rest = keys.filter(function(k){ return !/^\d+$/.test(k); })
+    .sort(function(a,b){ return String(r[a]).localeCompare(String(r[b])); });
+  return nums.map(function(k){ return k + ' = ' + r[k]; })
+    .concat(rest.map(function(k){ return '? = ' + r[k]; })).join('\n');
+}
+var _rosterPc = [];
+async function rosterFromPlayCricket() {
+  var st = document.getElementById('roster-status'), btn = document.getElementById('roster-pc-btn');
+  st.textContent = 'Reading the club’s scorecards on PlayCricket… (the first time can take a minute)'; st.style.color = '';
+  btn.disabled = true;
+  try {
+    var d = await (await apiFetch('/roster/playcricket')).json();
+    if (!d.ok) throw new Error(d.error || 'PlayCricket didn’t answer');
+    _rosterPc = d.players || [];
+    var inBox = {};
+    var cur = parseRosterText(document.getElementById('roster-text').value);
+    Object.keys(cur).forEach(function(k){ inBox[cur[k].toLowerCase().replace(/[^a-z0-9]/g, '')] = k; });
+    var list = document.getElementById('roster-pc-list'); list.innerHTML = '';
+    var fresh = 0;
+    _rosterPc.forEach(function(p, i){
+      var have = inBox[p.name.toLowerCase().replace(/[^a-z0-9]/g, '')];
+      var row = document.createElement('div');
+      var lab = document.createElement('label'); lab.style.cssText = 'display:flex;gap:8px;align-items:center;cursor:pointer;flex:1;';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.i = i;
+      cb.checked = !have; cb.disabled = !!have; if (!have) fresh++;
+      var txt = document.createElement('span');
+      txt.textContent = p.name + ' — ' + p.games + (p.games === 1 ? ' game' : ' games') + ((p.teams||[]).length ? ' · ' + p.teams.join(', ') : '');
+      lab.appendChild(cb); lab.appendChild(txt); row.appendChild(lab);
+      var note = document.createElement('span'); note.style.cssText = 'font-size:11px;white-space:nowrap;margin-left:8px;';
+      if (have) { note.textContent = /^\d+$/.test(have) ? 'in the roster, #' + have : 'in the roster'; note.style.color = 'var(--text-2)'; }
+      else if (p.shares_surname) { note.textContent = 'shares a surname: needs a number'; note.style.color = 'var(--warn)'; }
+      row.appendChild(note);
+      list.appendChild(row);
+    });
+    document.getElementById('roster-pc-head').textContent = _rosterPc.length
+      ? _rosterPc.length + ' players in ' + d.matches + ' matches since ' + d.since + ', most games first. ' + (fresh ? fresh + ' aren’t in the roster yet.' : 'Everyone’s in the roster already.')
+      : 'No scorecards with players on PlayCricket in the last year.';
+    document.getElementById('roster-pc').style.display = '';
+    st.textContent = '';
+  } catch(e) { st.textContent = 'Couldn’t fill from PlayCricket: ' + e.message; st.style.color = 'var(--bad)'; }
+  btn.disabled = false;
+}
+function rosterPcTick(on) {
+  document.querySelectorAll('#roster-pc-list input[type=checkbox]').forEach(function(cb){ if (!cb.disabled) cb.checked = on; });
+}
+function rosterPcAdd() {
+  var ta = document.getElementById('roster-text'), st = document.getElementById('roster-status');
+  var add = [];
+  document.querySelectorAll('#roster-pc-list input[type=checkbox]').forEach(function(cb){
+    if (cb.checked && !cb.disabled) add.push('? = ' + _rosterPc[+cb.dataset.i].name);
+  });
+  if (!add.length) { st.textContent = 'Nobody ticked.'; st.style.color = ''; return; }
+  ta.value = (ta.value.replace(/\s+$/, '') + (ta.value.trim() ? '\n' : '') + add.join('\n'));
+  document.getElementById('roster-pc').style.display = 'none';
+  st.textContent = 'Added ' + add.length + ' players. Put shirt numbers in place of the ? where you know them, then press Save roster.';
+  st.style.color = 'var(--ok)';
 }
 async function loadRoster() {
   try {
