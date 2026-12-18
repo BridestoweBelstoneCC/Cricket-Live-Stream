@@ -18,6 +18,9 @@ type clipOBS struct {
 	calls    []string
 	nextID   int
 	refuse   map[string]bool
+	// OBS 32.1.1: RemoveInput answers OK and leaves the input (stuckRemove); an input
+	// lingering with no scene item after its items are removed (linger).
+	stuckRemove, linger bool
 }
 
 func newClipOBS() *clipOBS {
@@ -56,7 +59,12 @@ func (o *clipOBS) Request(typ string, data any) (*obsws.Response, error) {
 			l = append(l, it)
 		}
 		return ok(M{"sceneItems": l})
+	case "GetSceneList":
+		return ok(M{"scenes": []any{M{"sceneName": "Replay"}}})
 	case "GetInputSettings":
+		if o.settings[gs(d, "inputName", "")] == nil {
+			return &obsws.Response{OK: false, Code: 600, Data: M{}}, nil
+		}
 		return ok(M{"inputKind": "ffmpeg_source", "inputSettings": o.settings[gs(d, "inputName", "")]})
 	case "GetSceneItemTransform":
 		return ok(M{"sceneItemTransform": M{"positionX": 0.0, "boundsType": "OBS_BOUNDS_SCALE_INNER", "boundsWidth": 1920.0,
@@ -75,7 +83,30 @@ func (o *clipOBS) Request(typ string, data any) (*obsws.Response, error) {
 		for k, v := range gm(d, "inputSettings") {
 			o.settings[n][k] = v
 		}
+	case "RemoveSceneItem":
+		var keep []M
+		n := ""
+		for _, it := range o.items {
+			if it["sceneItemId"] != d["sceneItemId"] {
+				keep = append(keep, it)
+			} else {
+				n = gs(it, "sourceName", "")
+			}
+		}
+		o.items = keep
+		if n != "" && o.item(n) == nil && !o.linger {
+			o.settings[n], o.filters[n] = nil, nil
+		}
+	case "CreateSceneItem":
+		n := gs(d, "sourceName", "")
+		o.nextID++
+		o.items = append(o.items, M{"sourceName": n, "sceneItemId": o.nextID, "sceneItemIndex": len(o.items),
+			"sceneItemEnabled": d["sceneItemEnabled"], "inputKind": "ffmpeg_source"})
+		return ok(M{"sceneItemId": o.nextID})
 	case "RemoveInput":
+		if o.stuckRemove {
+			break
+		}
 		n := gs(d, "inputName", "")
 		var keep []M
 		for _, it := range o.items {
@@ -86,6 +117,9 @@ func (o *clipOBS) Request(typ string, data any) (*obsws.Response, error) {
 		o.items, o.settings[n], o.filters[n] = keep, nil, nil
 	case "CreateInput":
 		n := gs(d, "inputName", "")
+		if o.settings[n] != nil {
+			return &obsws.Response{OK: false, Code: 601, Comment: "A source already exists by that input name.", Data: M{}}, nil
+		}
 		o.nextID++
 		o.items = append(o.items, M{"sourceName": n, "sceneItemId": o.nextID, "sceneItemIndex": len(o.items),
 			"sceneItemEnabled": d["sceneItemEnabled"], "inputKind": d["inputKind"]})
@@ -136,7 +170,7 @@ func TestClipOfANewSizeGetsAFreshSource(t *testing.T) {
 		t.Fatal("not loaded")
 	}
 	// First of the day: the source may hold anything, so it's made fresh.
-	mustEq(t, o.count("RemoveInput"), 1)
+	mustEq(t, o.count("RemoveSceneItem"), 1)
 	it := o.item("ReplayClip")
 	mustEq(t, gi(it, "sceneItemIndex", -1), 1) // under the sponsor logo, as before
 	mustEq(t, gs(o.settings["ReplayClip"], "local_file", ""), "a.mp4")
@@ -151,7 +185,7 @@ func TestClipOfANewSizeGetsAFreshSource(t *testing.T) {
 
 	o.calls = nil
 	loadClip(o, "Replay", "ReplayClip", "side.mp4", false)
-	mustEq(t, o.count("RemoveInput"), 1)
+	mustEq(t, o.count("RemoveSceneItem"), 1)
 	mustEq(t, gs(o.settings["ReplayClip"], "local_file", ""), "side.mp4")
 }
 
@@ -170,7 +204,7 @@ func TestClipSourceNeverRemadeOnAirOrBlind(t *testing.T) {
 	// The size after an unknown one is not known to match: fresh.
 	o.calls = nil
 	loadClip(o, "Replay", "ReplayClip", "a.mp4", false)
-	mustEq(t, o.count("RemoveInput"), 1)
+	mustEq(t, o.count("RemoveSceneItem"), 1)
 }
 
 // If OBS won't make it again as it was, a plain one is made: replays need somewhere to play.
@@ -265,4 +299,39 @@ func (r *refuseN) Request(typ string, data any) (*obsws.Response, error) {
 		return &obsws.Response{OK: false, Data: M{}}, nil
 	}
 	return r.o.Request(typ, data)
+}
+
+// OBS 32.1.1 answered RemoveInput with OK and kept ReplayClip, so every replay after the first
+// was skipped (the fault test, 2026-12-18). Its scene items are removed instead, which frees it.
+func TestClipSourceRemadeWhenRemoveInputDoesNothing(t *testing.T) {
+	clipSizes(t, map[string]string{"a.mp4": "1280x720", "b.mp4": "854x480"})
+	o := newClipOBS()
+	o.stuckRemove = true
+	for _, clip := range []string{"a.mp4", "b.mp4", "a.mp4"} {
+		if !loadClip(o, "Replay", "ReplayClip", clip, false) {
+			t.Fatal("not loaded:", clip)
+		}
+		mustEq(t, gs(o.settings["ReplayClip"], "local_file", ""), clip)
+	}
+	mustEq(t, o.count("CreateInput"), 3) // each made fresh, never refused
+	mustEq(t, gi(o.item("ReplayClip"), "sceneItemIndex", -1), 1)
+}
+
+// If the old one still won't go, it's put back where it was and given the clip: the replay
+// plays (maybe at risk, but never an empty scene), and nothing's left without a ReplayClip.
+func TestClipSourcePutBackWhenItWontGo(t *testing.T) {
+	clipSizes(t, map[string]string{"a.mp4": "1280x720"})
+	o := newClipOBS()
+	o.stuckRemove, o.linger = true, true
+	if !loadClip(o, "Replay", "ReplayClip", "a.mp4", false) {
+		t.Fatal("not loaded")
+	}
+	mustEq(t, o.count("CreateInput"), 0)
+	mustEq(t, o.count("CreateSceneItem"), 1)
+	it := o.item("ReplayClip")
+	if it == nil {
+		t.Fatal("ReplayClip not put back in the scene")
+	}
+	mustEq(t, gi(it, "sceneItemIndex", -1), 1)
+	mustEq(t, gs(o.settings["ReplayClip"], "local_file", ""), "a.mp4")
 }

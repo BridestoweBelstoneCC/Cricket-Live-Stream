@@ -143,10 +143,16 @@ func remakeClipSource(c obsRequester, scene, source, path string) bool {
 	idx := gi(item, "sceneItemIndex", 0)
 	enabled := gb(item, "sceneItemEnabled", true)
 
-	if !reqOK(c.Request("RemoveInput", M{"inputName": source})) {
+	if !removeClipSource(c, source) {
+		// Still there: put it back where it was, so this replay still has somewhere to play
+		// (loadClip then gives it the file, as on air).
+		if !sourceIn(c, scene, source) {
+			if back := reqData(c.Request("CreateSceneItem", M{"sceneName": scene, "sourceName": source, "sceneItemEnabled": enabled})); back["sceneItemId"] != nil {
+				placeClipItem(c, scene, back["sceneItemId"], tr, idx)
+			}
+		}
 		return false
 	}
-	replaySleep(200 * time.Millisecond) // OBS frees the old one on its own thread
 	made := reqData(c.Request("CreateInput", M{"sceneName": scene, "inputName": source, "inputKind": kind,
 		"inputSettings": settings, "sceneItemEnabled": enabled}))
 	newID, has := made["sceneItemId"]
@@ -168,10 +174,7 @@ func remakeClipSource(c obsRequester, scene, source, path string) bool {
 			}
 		}
 	}
-	if len(tr) > 0 {
-		c.Request("SetSceneItemTransform", M{"sceneName": scene, "sceneItemId": newID, "sceneItemTransform": tr})
-	}
-	c.Request("SetSceneItemIndex", M{"sceneName": scene, "sceneItemId": newID, "sceneItemIndex": idx})
+	placeClipItem(c, scene, newID, tr, idx)
 	for _, f := range filters {
 		c.Request("CreateSourceFilter", M{"sourceName": source, "filterName": gs(f, "filterName", ""),
 			"filterKind": gs(f, "filterKind", ""), "filterSettings": gm(f, "filterSettings")})
@@ -183,6 +186,51 @@ func remakeClipSource(c obsRequester, scene, source, path string) bool {
 		c.Request("SetInputVolume", M{"inputName": source, "inputVolumeMul": mul})
 	}
 	return true
+}
+
+// removeClipSource gets rid of the input `source`: true once OBS no longer knows the name.
+// RemoveInput alone isn't enough: on a portable OBS 32.1.1 it answered OK for ReplayClip and
+// left it there, scene item and all (the fault test, 2026-12-18; a camera input went fine),
+// so the CreateInput after it was refused ("A source already exists by that input name") and
+// every replay after the first was skipped. Removing its scene items frees it at once;
+// RemoveInput is only for whatever is left.
+func removeClipSource(c obsRequester, source string) bool {
+	gone := func() bool { return !reqOK(c.Request("GetInputSettings", M{"inputName": source})) }
+	for _, sc := range toMs(gl(reqData(c.Request("GetSceneList", nil)), "scenes")) {
+		name := gs(sc, "sceneName", "")
+		for _, it := range toMs(gl(reqData(c.Request("GetSceneItemList", M{"sceneName": name})), "sceneItems")) {
+			if gs(it, "sourceName", "") == source {
+				c.Request("RemoveSceneItem", M{"sceneName": name, "sceneItemId": it["sceneItemId"]})
+			}
+		}
+	}
+	if gone() {
+		return true
+	}
+	c.Request("RemoveInput", M{"inputName": source})
+	for i := 0; i < 15; i++ { // OBS may free it on its own thread
+		if gone() {
+			return true
+		}
+		replaySleep(200 * time.Millisecond)
+	}
+	return gone()
+}
+
+func sourceIn(c obsRequester, scene, source string) bool {
+	for _, it := range toMs(gl(reqData(c.Request("GetSceneItemList", M{"sceneName": scene})), "sceneItems")) {
+		if gs(it, "sourceName", "") == source {
+			return true
+		}
+	}
+	return false
+}
+
+func placeClipItem(c obsRequester, scene string, id any, tr M, idx int) {
+	if len(tr) > 0 {
+		c.Request("SetSceneItemTransform", M{"sceneName": scene, "sceneItemId": id, "sceneItemTransform": tr})
+	}
+	c.Request("SetSceneItemIndex", M{"sceneName": scene, "sceneItemId": id, "sceneItemIndex": idx})
 }
 
 // sideClipItem is SideClip's scene item in scene, made if it's missing: hidden, fitted

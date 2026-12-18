@@ -244,7 +244,13 @@ problem + what to do + pause) or print and `console.Pause()`.
   it isn't on air; 150 mixed plays, no crash. So the ladder's bottom rung keeps 720p
   (`StreamLadderHeight` all 0), and camera 2's side-on clip has its own source,
   `SideClip` (hidden above ReplayClip; `CoveringPictures` ignores it for ReplayClip). A
-  new thing that plays a clip must go through `loadClip`.
+  new thing that plays a clip must go through `loadClip`. **`RemoveInput` can't be trusted
+  to remove anything:** OBS 32.1.1 and 33.0.3 both answer it OK for ReplayClip and keep it,
+  scene item and all, so the re-make was refused and the 2026-12-18 fault test skipped every
+  replay after the first. `removeClipSource` removes the source's scene items (which frees
+  it) and checks the name is gone. The first proof of re-making used RemoveInput unchecked
+  and so proved nothing; rerun properly on 33.0.3, the mix crashed at round 2 the old way
+  and not in 120 plays re-made.
 - **The Overlay is in the Replay scene** (OBS setup adds it), for the REPLAY tag and the
   scorebar during replays: the game-day scene had none, which is why the tag "vanished".
   Every cut to or from Replay calls `replaySting` first (`replaysting.go`): the overlay

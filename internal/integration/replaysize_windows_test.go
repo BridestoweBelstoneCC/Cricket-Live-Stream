@@ -123,10 +123,20 @@ func TestReplayClipSizes(t *testing.T) {
 				time.Sleep(300 * time.Millisecond)
 			}
 			if mode == "recreate" {
-				send("RemoveInput", map[string]any{"inputName": "ReplayClip"})
+				// Not RemoveInput: OBS 32.1.1 and 33.0.3 both answer it OK and keep the
+				// input, so the CreateInput after it was refused and nothing was ever made
+				// fresh (as the first runs of this did, unnoticed). Removing its scene item
+				// frees it, as the server's removeClipSource does.
+				r, err := c.Request("GetSceneItemId", map[string]any{"sceneName": "Replay", "sourceName": "ReplayClip"})
+				if err != nil || !r.OK {
+					t.Fatalf("no ReplayClip in Replay at round %d", round)
+				}
+				send("RemoveSceneItem", map[string]any{"sceneName": "Replay", "sceneItemId": r.Data["sceneItemId"]})
 				time.Sleep(200 * time.Millisecond)
-				send("CreateInput", map[string]any{"sceneName": "Replay", "inputName": "ReplayClip", "inputKind": "ffmpeg_source",
-					"inputSettings": map[string]any{"local_file": clip, "is_local_file": true}})
+				if !send("CreateInput", map[string]any{"sceneName": "Replay", "inputName": "ReplayClip", "inputKind": "ffmpeg_source",
+					"inputSettings": map[string]any{"local_file": clip, "is_local_file": true}}) {
+					t.Fatalf("OBS wouldn't make ReplayClip again at round %d", round)
+				}
 			}
 			if !send("SetInputSettings", map[string]any{"inputName": "ReplayClip", "inputSettings": map[string]any{"local_file": clip}}) ||
 				!send("SetCurrentProgramScene", map[string]any{"sceneName": "Replay"}) {
