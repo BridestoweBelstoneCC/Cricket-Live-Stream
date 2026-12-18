@@ -37,6 +37,14 @@
   #remote-pill.via-cloudflare .dot{background:#f5a623}
   #remote-pill.via-local .dot{background:var(--text-2)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  /* On air (the checklist's Live step done): the controls for during play come first and the
+     cards for before the match fold away, so nothing needed mid-over is two screens down. */
+  .on-air-note{display:none}
+  body.on-air .on-air-note{display:block;order:-2}
+  body.on-air .during-match{order:-1}
+  body.on-air:not(.show-before) .before-match{display:none}
+  body.on-air:not(.show-checklist) #checklist-items{display:none}
+  body.on-air #checklist-bar{padding:10px 18px}
   .split-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
   .half-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   /* The Pictures tab: the club's badges, player photos, sponsor logos and match photos. */
@@ -284,6 +292,7 @@
           padding:10px 0;margin:-10px 0 4px;
           background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(10px)}
   #topbar #live-status{flex:1;min-width:0}
+  #normal-btn{width:auto;flex:0 0 auto;padding:0 16px;white-space:nowrap;margin:0}
   #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap;background:var(--surface-2);color:var(--ok);border:1px solid var(--line)}
   #save-btn[data-state="saving"]{color:var(--text-2)}
   #save-btn[data-state="failed"]{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -498,6 +507,8 @@ ol.steps li{margin-bottom:6px}
     <button class="btn btn-test cam-btn" data-cam="bowler" onclick="cutToCameraScene('bowler')"
             title="Cut to camera 2 (or press C)">&#127909;<span class="long"> Camera 2</span></button>
   </div>
+  <button class="btn btn-test" id="normal-btn" onclick="backToNormal()"
+          title="Cut to camera 1, take the weather card down and end any break">&#10226;<span class="long"> Back to normal</span></button>
   <button class="btn" id="save-btn" data-state="saved" onclick="saveState()" title="Every change saves itself as you make it.">✓ Saved</button>
 </div>
 <div class="status" id="status"></div>
@@ -515,7 +526,9 @@ ol.steps li{margin-bottom:6px}
 <div id="checklist-bar" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <span id="checklist-title" style="font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">Match-day checklist</span>
-    <span style="font-size:10px;color:var(--muted);">Ticks itself — use the buttons to do each step</span>
+    <span style="font-size:12px;color:var(--muted);">Ticks itself — use the buttons to do each step
+      <button type="button" id="checklist-more" class="btn btn-test" onclick="showChecklistSteps()"
+              style="display:none;margin:0 0 0 8px;padding:2px 10px;font-size:12px;width:auto">Show the steps</button></span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;" id="checklist-items">
     <div style="font-size:12px;color:var(--muted);padding:5px 8px;">Checking…</div>
@@ -536,7 +549,14 @@ ol.steps li{margin-bottom:6px}
 
 <section class="tab-panel active" id="tab-match" role="tabpanel">
 <div class="grid">
-  <div class="card full" id="precheck-card">
+  <div class="card full on-air-note" id="on-air-note">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><strong style="color:var(--bad)">&#9679; On air.</strong> What you need during play is first; the
+        before-the-match cards are folded away.</div>
+      <button type="button" class="btn btn-test" style="margin:0" onclick="toggleBeforeMatch()" id="before-match-btn">Show the before-the-match cards</button>
+    </div>
+  </div>
+  <div class="card full before-match" id="precheck-card">
     <h2>Ready for the match?</h2>
     <div class="pc-head">
       <div class="pc-verdict" id="precheck-verdict">Not checked yet</div>
@@ -552,7 +572,7 @@ ol.steps li{margin-bottom:6px}
     </p>
     <div id="precheck-results" style="margin-top:10px;font-size:13px;"></div>
   </div>
-  <div class="card">
+  <div class="card before-match">
     <h2>Today's match</h2>
     <button class="btn" onclick="fetchTodaysMatch()"
             style="background:var(--accent-strong);white-space:nowrap;height:38px;">
@@ -638,7 +658,7 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">Set to 0 to disable. Weather card shows automatically at the end of this over.</p>
     </div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Cameras</h2>
     <div class="half-grid" style="margin-top:8px;">
       <button class="btn btn-test cam-btn" id="cam-btn-main" data-cam="main" onclick="cutToCameraScene('main')">&#127909; Camera 1</button>
@@ -657,7 +677,7 @@ ol.steps li{margin-bottom:6px}
         <div id="spotter-status" style="font-size:12px;"></div>
     <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Show on screen now</h2>
     <p class="section-note">Put a graphic up yourself. The weather card shows the conditions at your ground in the top corner (handy in a rain delay).</p>
     <div class="btn-row" style="margin-top:4px;">
@@ -670,7 +690,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div id="weather-preview" style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:12px;color:var(--accent);">Click "Show weather" to fetch current conditions</div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Breaks</h2>
     <p class="section-note">Drinks (at the drinks over below) and the innings break start by themselves. For anything else — rain, bad light, an injury, drinks at another time — start one here (or on the clubhouse screen's Get ready tab). A break shows a break card, the scorecard, the season's stats and the weather (and the rain radar for rain), and replays the match's best moments so far; it ends by itself at the next ball.</p>
     <div class="btn-row" style="margin-top:4px;">
@@ -681,7 +701,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div id="break-status" style="margin-top:8px;font-size:12px;min-height:16px;color:var(--muted);">No break on.</div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Stream quality</h2>
   <p class="section-note">
     What's reaching YouTube, live. OBS's dynamic bitrate rides out a wobbly line by itself;
@@ -737,7 +757,7 @@ ol.steps li{margin-bottom:6px}
   </div>
     </div>
   </div>
-  <div class="card">
+  <div class="card before-match">
     <h2>Practice match</h2>
     <p class="hint" style="margin-top:3px;margin-bottom:10px;">
       No scorer needed: a made-up match plays through the real overlay &mdash; scorebar, wicket
@@ -2833,6 +2853,7 @@ function goToCard(tab, heading) {
   });
   const card = h && h.closest('.card');
   if (!card) return;
+  if (card.classList.contains('before-match') && !document.body.classList.contains('show-before')) toggleBeforeMatch();
   card.scrollIntoView({behavior: 'smooth', block: 'start'});
   card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
 }
@@ -2874,9 +2895,26 @@ function precheckRow(c) {
 }
 // Problems first, then things to look at, then the rest folded away: the card's for what
 // needs doing.
+var _lastPrecheck = null;
+// precheckStep is the checklist's first step, from the last pre-match check.
+function precheckStep() {
+  const d = _lastPrecheck;
+  const run = function () { openPrecheck(); runPrecheck(); };
+  if (!d || !d.checks) return {id: 'precheck', label: 'Pre-match check', state: 'todo', detail: 'Not run yet.',
+    action: 'precheck', action_label: 'Check everything now', run: run};
+  const bad = d.checks.filter(function (c) { return c.status === 'bad'; }).length;
+  const now = d.checks.filter(function (c) { return c.status === 'warn' && !c.group; }).length;
+  if (!bad && !now) return {id: 'precheck', label: 'Pre-match check', state: 'done', detail: 'Nothing to fix.'};
+  return {id: 'precheck', label: 'Pre-match check', state: 'todo',
+    detail: (bad ? bad + ' to fix' : '') + (bad && now ? ', ' : '') + (now ? now + ' to look at' : '') + ' \u2014 see Ready for the match?',
+    action: 'precheck', action_label: 'Show me', run: openPrecheck};
+}
 function renderPrecheck(d) {
   const box = document.getElementById('precheck-results');
   if (!box) return;
+  const was = JSON.stringify(_lastPrecheck && _lastPrecheck.checks);
+  _lastPrecheck = d;
+  if (was !== JSON.stringify(d.checks) && typeof refreshChecklist === 'function') setTimeout(refreshChecklist, 0);
   box.textContent = '';
   box.style.color = '';
   updatePrecheckAlert(d);
@@ -4494,6 +4532,23 @@ async function exportLatestCsv() {
     if (msg) { msg.textContent = 'Export failed: ' + e.message; msg.style.color = 'var(--bad)'; }
   }
 }
+// backToNormal: one press when something's on screen that shouldn't be: camera 1, no
+// weather card, no break. A replay already on air is cut away from by the camera cut.
+async function backToNormal() {
+  try {
+    const b = await (await apiFetch('/break')).json().catch(function () { return {}; });
+    if (b && b.active) await endBreak();
+    await hideWeather();
+    await cutToCameraScene('main');
+    showStatus('Back to normal: camera 1, the weather card down' + (b && b.active ? ', the break ended' : ''), 'ok');
+  } catch (e) { showStatus('Could not reach CricketStream', 'err'); }
+}
+function toggleBeforeMatch() {
+  const on = document.body.classList.toggle('show-before');
+  document.getElementById('before-match-btn').textContent = on ? 'Fold the before-the-match cards away' : 'Show the before-the-match cards';
+}
+function showChecklistSteps() { document.body.classList.toggle('show-checklist'); }
+
 async function hideWeather() {
   await apiFetch('/weather/hide', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   const prev = document.getElementById('weather-preview');
@@ -5020,6 +5075,11 @@ async function _renderChecklist() {
   if (!d || !d.items) return false;
   const grid = document.getElementById('checklist-items');
   grid.textContent = '';
+  // The pre-match check is the first step, so there's one list to follow: its details are
+  // the Ready for the match? card.
+  d.items = [precheckStep()].concat(d.items);
+  const live = d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
+  document.body.classList.toggle('on-air', live);
   d.items.forEach(function (item) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:5px;'
@@ -5041,7 +5101,7 @@ async function _renderChecklist() {
       btn.style.cssText = 'margin-top:5px;padding:3px 9px;font-size:11px;'
         + (item.action === 'go_live' ? 'background:#c62828;' : 'background:var(--accent-strong);');
       btn.textContent = item.action_label || 'Do it';
-      btn.onclick = function () { runChecklistAction(item.action, btn); };
+      btn.onclick = item.run || function () { runChecklistAction(item.action, btn); };
       text.appendChild(btn);
     }
     row.appendChild(text);
@@ -5049,8 +5109,11 @@ async function _renderChecklist() {
   });
   const counted = d.items.filter(function (i) { return i.state !== 'na'; });
   const done = counted.filter(function (i) { return i.state === 'done'; }).length;
-  document.getElementById('checklist-title').textContent =
-    'Match-day checklist (' + done + '/' + counted.length + ')';
+  document.getElementById('checklist-title').textContent = live
+    ? 'On air \u2014 match-day checklist (' + done + '/' + counted.length + ')'
+    : 'Match-day checklist (' + done + '/' + counted.length + ')';
+  const more = document.getElementById('checklist-more');
+  if (more) more.style.display = live ? '' : 'none';
   document.getElementById('checklist-bar').style.borderColor =
     done === counted.length ? 'var(--ok)' : 'var(--line)';
   return !!(d.job && d.job.running);
