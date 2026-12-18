@@ -661,7 +661,7 @@ ol.steps li{margin-bottom:6px}
     <p class="section-note">Put a graphic up yourself. The weather card shows the conditions at your ground in the top corner (handy in a rain delay).</p>
     <div class="btn-row" style="margin-top:4px;">
       <button class="btn btn-test" onclick="showWeather()" style="flex:1;">&#9728; Show weather</button>
-      <button class="btn btn-test" onclick="hideWeather()" style="flex:1;background:#3a1a1a;">&#10005; Hide weather</button>
+      <button class="btn btn-test" onclick="hideWeather()" style="flex:1;">&#10005; Hide weather</button>
       <button class="btn btn-test" onclick="showScorecard()" style="flex:1;">&#9783; Show scorecard</button>
       <button class="btn btn-test" onclick="showPlayerCards()" style="flex:1;">&#9786; Show player cards</button>
       <button class="btn btn-test" onclick="showH2H()" style="flex:1;">&#8644; Show head-to-head</button>
@@ -676,7 +676,7 @@ ol.steps li{margin-bottom:6px}
       <button class="btn btn-test" onclick="startBreak('rain')" style="flex:1;">&#9730; Rain delay</button>
       <button class="btn btn-test" onclick="startBreak('drinks')" style="flex:1;">&#9749; Drinks</button>
       <button class="btn btn-test" onclick="startBreak('break')" style="flex:1;">&#9208; Break in play</button>
-      <button class="btn btn-test" onclick="endBreak()" style="flex:1;background:#3a1a1a;">&#9654; End the break</button>
+      <button class="btn btn-test" onclick="endBreak()" style="flex:1;">&#9654; End the break</button>
     </div>
     <div id="break-status" style="margin-top:8px;font-size:12px;min-height:16px;color:var(--muted);">No break on.</div>
   </div>
@@ -957,14 +957,8 @@ ol.steps li{margin-bottom:6px}
     <h2>Replays</h2>
     <div class="toggle-row">
       <div><div class="toggle-label">Enable instant replay</div>
-           <div class="toggle-desc">Auto-triggers on wickets &amp; boundaries</div></div>
+           <div class="toggle-desc">Wickets, fours, sixes and hundreds each get a replay by themselves.</div></div>
       <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
-    </div>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Replay on centuries</div>
-           <div class="toggle-desc">Always triggers a replay when a batter reaches 100+</div></div>
-      <!-- display-only (always on); no id — it must not shadow the real #replay_enabled above -->
-      <label class="toggle"><input type="checkbox" disabled checked style="opacity:0.4"></label>
     </div>
     <div class="toggle-row" style="margin-bottom:10px">
       <div><div class="toggle-label">Replay on fifties</div>
