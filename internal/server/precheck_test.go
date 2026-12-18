@@ -705,3 +705,13 @@ func TestPrecheckWifiOrCable(t *testing.T) {
 	connectionKind = func() string { return "" }
 	mustEq(t, pcConnection(M{}).Status, "skip")
 }
+
+// A warning says whether it's one to sort out now, one only settled at the ground, or an
+// optional extra that isn't set up: the panel and the window list them apart.
+func TestPrecheckWarningsSayWhatKindTheyAre(t *testing.T) {
+	sandbox(t, "")
+	mustEq(t, pcUpload(M{}).Group, "ground")
+	mustEq(t, pcUpload(M{"network_test_mbps": 10, "network_test_at": now() - 30*86400}).Group, "ground")
+	mustEq(t, pcUpload(M{"network_test_mbps": 2, "network_test_at": now()}).Group, "", "a tight line is one to act on")
+	mustEq(t, pcYouTube(M{}).Group, "extra")
+}

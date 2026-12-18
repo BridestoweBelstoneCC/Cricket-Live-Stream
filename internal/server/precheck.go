@@ -56,13 +56,27 @@ const (
 var Version = ""
 
 // CheckResult is (status, detail, fix); status is ok | warn | bad | skip.
-type CheckResult struct{ Status, Detail, Fix string }
+// CheckResult is one check's answer. Group sorts a warning (⚠) for the reader: "" is one to
+// sort out now, "ground" one that's only settled at the ground on the day (OBS open, the
+// cameras, the line), "extra" an optional feature that isn't set up. A fresh install showed
+// seven warnings, mostly the last two kinds, and a list that's always yellow stops being read.
+type CheckResult struct{ Status, Detail, Fix, Group string }
 
-func chk(s, d, f string) CheckResult { return CheckResult{s, d, f} }
+func chk(s, d, f string) CheckResult { return CheckResult{Status: s, Detail: d, Fix: f} }
+
+// atGround is a warning that's expected away from the ground.
+func atGround(d, f string) CheckResult {
+	return CheckResult{Status: "warn", Detail: d, Fix: f, Group: "ground"}
+}
+
+// extra is an optional feature that isn't set up: a warning, folded away.
+func extra(d, f string) CheckResult {
+	return CheckResult{Status: "warn", Detail: d, Fix: f, Group: "extra"}
+}
 
 func pcYouTube(st M) CheckResult {
 	if !fileExists(YTCredsFile) {
-		return chk("warn", "YouTube isn't set up.", "Optional: without it the stream title won't update itself and there are "+
+		return extra("YouTube isn't set up.", "Optional: without it the stream title won't update itself and there are "+
 			"no sponsor viewer-minutes. See the YouTube section of the setup guide.")
 	}
 	yt, msg := precheckYT(false)
@@ -100,7 +114,7 @@ func pcPlayCricket(st M) CheckResult {
 	key := trim(gs(st, "playcricket_api_key", ""))
 	site := trim(gsOr(st, "home_club_id", ""))
 	if key == "" {
-		return chk("warn", "No PlayCricket API key.", "Fetch today's match, season stats and result cards need one (Setup).")
+		return extra("No PlayCricket API key.", "Fetch today's match, season stats and result cards need one (Setup).")
 	}
 	if !isDigits(site) {
 		return chk("warn", "Key set, but no club ID.", "Enter the club's PlayCricket ID (Setup).")
@@ -125,7 +139,7 @@ func pcPlayCricket(st M) CheckResult {
 func pcAnthropic(st M) CheckResult {
 	key := anthropicKey(st)
 	if key == "" {
-		return chk("warn", "No Anthropic API key.", "Optional: AI commentary, match reports and captions need one (Setup).")
+		return extra("No Anthropic API key.", "Optional: AI commentary, match reports and captions need one (Setup).")
 	}
 	err := ai.CheckKey(context.Background(), key) // free: no tokens used
 	switch ai.StatusCode(err) {
@@ -155,7 +169,7 @@ func pcOBS(st M) CheckResult {
 		port = 4455
 	}
 	if obsIsLocal(st) && !precheckPortOpen(port) {
-		return chk("warn", "OBS isn't open.", "Fine before match day — on the day, the checklist's Start OBS opens it.")
+		return atGround("OBS isn't open.", "Fine before match day — on the day, the checklist's Start OBS opens it.")
 	}
 	res := obsCall(st, []obsws.Req{{Type: "GetVersion"}}, 6*time.Second)
 	if res == nil || res[0] == nil {
@@ -173,7 +187,7 @@ func pcScorer(st M) CheckResult {
 	if strings.Contains(detail, "No scoreboard folder set") {
 		return chk("bad", detail, "Set where the scorer's file comes from (the Scoring tab).")
 	}
-	return chk("warn", detail, "Expected before the match — the scorer's software writes it once they start.")
+	return atGround(detail, "Expected before the match — the scorer's software writes it once they start.")
 }
 
 func pcDisk(st M) CheckResult {
@@ -316,7 +330,7 @@ func pcCameras(st M) CheckResult {
 	if len(down) > 0 {
 		// ⚠, not ✗: days before a match the cameras are at the ground and this laptop
 		// usually isn't — a ✗ would keep the panel's badge red all week.
-		return chk("warn", strings.Join(down, " and ")+" not answering.",
+		return atGround(strings.Join(down, " and ")+" not answering.",
 			"Expected away from the ground. On match day: is it powered on and on the same network as this laptop?")
 	}
 	s := ""
@@ -440,7 +454,7 @@ const (
 func pcUpload(st M) CheckResult {
 	mbps, at := gf(st, "network_test_mbps", 0), gf(st, "network_test_at", 0)
 	if mbps == 0 {
-		return chk("warn", "No upload-speed test yet — it's what decides the stream's quality.",
+		return atGround("No upload-speed test yet — it's what decides the stream's quality.",
 			"Run one at the ground, at about the time of a match: Setup → Stream quality → Test the upload now.")
 	}
 	days := (now() - at) / 86400
@@ -464,11 +478,11 @@ func pcUpload(st M) CheckResult {
 	// stream started at 6000 kbps from a 62 Mbps test at home three days before, on a line
 	// that carried about 2.
 	if where, here := gs(st, "network_test_lan", ""), uploadTestLAN(); where != "" && here != "" && where != here {
-		return chk("warn", fmt.Sprintf("Last upload test: %s Mbps, taken on a different network from this one.", pyfmt.Fixed(mbps, 1)),
+		return atGround(fmt.Sprintf("Last upload test: %s Mbps, taken on a different network from this one.", pyfmt.Fixed(mbps, 1)),
 			"Run one here: Setup → Stream quality → Test the upload now.")
 	}
 	if days > 7 {
-		return chk("warn", note, "That test is old — run a fresh one at the ground on the day.")
+		return atGround(note, "That test is old — run a fresh one at the ground on the day.")
 	}
 	if mbps < tightLineMbps {
 		fix := "Switch on Auto quality (Setup → Stream quality), keep the wifi to the streaming laptop if you can, " +
@@ -912,13 +926,17 @@ collect:
 	for i, c := range Prechecks {
 		r := results[i]
 		if r == nil {
-			r = &CheckResult{"bad", fmt.Sprintf("No answer within %ss.", strconv.FormatFloat(precheckTimeout.Seconds(), 'f', -1, 64)),
-				"Check the internet connection, then run it again."}
+			r = &CheckResult{Status: "bad", Detail: fmt.Sprintf("No answer within %ss.", strconv.FormatFloat(precheckTimeout.Seconds(), 'f', -1, 64)),
+				Fix: "Check the internet connection, then run it again."}
 		}
 		if r.Status == "bad" {
 			ok = false
 		}
-		out = append(out, M{"id": c.ID, "name": c.Name, "status": r.Status, "detail": r.Detail, "fix": r.Fix})
+		group := r.Group
+		if r.Status != "warn" {
+			group = ""
+		}
+		out = append(out, M{"id": c.ID, "name": c.Name, "status": r.Status, "detail": r.Detail, "fix": r.Fix, "group": group})
 	}
 	result := M{"ok": ok, "checks": out, "ran_at": nowISO()}
 	precheckLastMu.Lock()

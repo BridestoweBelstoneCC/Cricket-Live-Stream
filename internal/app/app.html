@@ -180,19 +180,6 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       </div>
       <p class="hint" id="obs_result" style="margin-top:8px"></p>
     </section>
-    <section id="pc_card">
-      <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0" id="pc_verdict">Ready for the match?</h2></div>
-      <p class="hint">The pre-match check tries every login and connection for real — PlayCricket, YouTube, the AI
-        key, OBS, the cameras, the scorer's feed, the internet's upload speed — and says what to do about anything
-        wrong. It runs when this screen opens; run it again at the ground (the internet and cameras are only there).</p>
-      <ul class="steps" id="pc_list"></ul>
-      <details id="pc_fine" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_fine_sum" style="cursor:pointer"></summary>
-        <ul class="steps" id="pc_fine_list"></ul></details>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn" type="button" id="pc_run">Run the pre-match check</button>
-        <span class="hint" id="pc_when" style="margin:0"></span>
-      </div>
-    </section>
     <section>
       <h2>Who uses the control panel today?</h2>
       <div class="choice">
@@ -222,6 +209,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       <a class="btn" href="/setup?app=1" id="home_settings">Settings</a>
       <button class="btn quiet" type="button" data-open="app">Open the CricketStream folder</button>
     </div>
+    <p class="hint" id="pc_mini" style="margin:8px 0 0;cursor:pointer"></p>
     <div id="as_card" class="hidden" style="margin-top:14px">
       <label class="tick"><input type="checkbox" id="as_on"><span>Start match day by itself
         <select id="as_minutes" style="margin:0 4px"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select>
@@ -232,6 +220,23 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
     </div>
     <p class="hint" style="margin-top:14px">A practice can be stopped, or another started, from the control panel:
       <strong>Match day → Practice match</strong>. Don't go live during one: viewers would see the made-up match.</p>
+    <section id="pc_card" style="margin-top:18px">
+      <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0" id="pc_verdict">Ready for the match?</h2></div>
+      <p class="hint">The pre-match check tries every login and connection for real — PlayCricket, YouTube, the AI
+        key, OBS, the cameras, the scorer's feed, the internet's upload speed — and says what to do about anything
+        wrong. It runs when this screen opens; run it again at the ground (the internet and cameras are only there).</p>
+      <ul class="steps" id="pc_list"></ul>
+      <details id="pc_ground" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_ground_sum" style="cursor:pointer"></summary>
+        <ul class="steps" id="pc_ground_list"></ul></details>
+      <details id="pc_extra" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_extra_sum" style="cursor:pointer"></summary>
+        <ul class="steps" id="pc_extra_list"></ul></details>
+      <details id="pc_fine" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_fine_sum" style="cursor:pointer"></summary>
+        <ul class="steps" id="pc_fine_list"></ul></details>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" type="button" id="pc_run">Run the pre-match check</button>
+        <span class="hint" id="pc_when" style="margin:0"></span>
+      </div>
+    </section>
 
 
     <!-- The optional clubhouse screen (CLUBHOUSE_SCREEN.md): a touch screen that switches
@@ -667,14 +672,22 @@ function renderOBS() {
 // The pre-match check: problems first, each with what to do about it, and the fine ones
 // folded away. It runs by itself once when this screen first shows with no result.
 var pcShown = '', pcAuto = false;
+// windowWords: the check's advice names the control panel's tabs, which this screen doesn't
+// have before match day starts. Settings here holds the same things as Setup there.
+function windowWords(t) {
+  t = String(t || '').replace(/\(Setup\)/g, '(Settings)').replace(/\(the Scoring tab\)/g, '(Settings → Scoring software)');
+  if (/\b(Match day|Scoring|Cameras|Graphics|Players|Pictures|Setup|YouTube)( &)?[^.]*(→| tab\b)/.test(t))
+    t += ' (In the control panel, once match day has started.)';
+  return t;
+}
 function pcItem(c) {
   var li = document.createElement('li');
-  li.className = {ok: 'ok', warn: 'warn', bad: 'bad'}[c.status] || 'plain';
+  li.className = c.group ? 'plain' : ({ok: 'ok', warn: 'warn', bad: 'bad'}[c.status] || 'plain');
   var b = document.createElement('strong'); b.textContent = c.name + ': ';
   li.appendChild(b);
   li.appendChild(document.createTextNode(c.detail || ''));
   if (c.fix && c.status !== 'ok') {
-    var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0'; f.textContent = c.fix;
+    var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0'; f.textContent = windowWords(c.fix);
     li.appendChild(f);
   }
   return li;
@@ -688,14 +701,22 @@ function renderPrecheck() {
   $('pc_run').disabled = !!p.running;
   $('pc_run').textContent = p.running ? 'Checking… (up to 20 seconds)' : (r ? 'Run it again' : 'Run the pre-match check');
   var checks = (r && r.checks) || [];
+  // Warnings in three kinds (the server's precheck.go): to sort out now, only settled at the
+  // ground, and optional extras that aren't set up. Only the first counts against the match.
+  var grp = function (g) { return checks.filter(function (c) { return c.status === 'warn' && (c.group || '') === g; }); };
   var bad = checks.filter(function (c) { return c.status === 'bad'; }),
-      warn = checks.filter(function (c) { return c.status === 'warn'; }),
+      warn = grp(''), ground = grp('ground'), extras = grp('extra'),
       fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
   $('pc_light').className = 'light ' + (p.running ? 'busy' : !r ? '' : bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
   txt('pc_verdict', p.running && !r ? 'Checking everything…' : !r ? 'Ready for the match?'
     : bad.length ? bad.length + ' thing' + (bad.length === 1 ? '' : 's') + ' to fix before the match'
     : warn.length ? 'Nothing broken — ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
-    : 'All set for the match');
+    : ground.length ? 'Nothing to fix — ' + ground.length + ' to check at the ground' : 'All set for the match');
+  var mini = $('pc_mini');
+  mini.textContent = !r ? '' : bad.length ? '✗ ' + $('pc_verdict').textContent + ' — see below'
+    : warn.length ? '⚠ ' + $('pc_verdict').textContent + ' — see below' : '✓ ' + $('pc_verdict').textContent;
+  mini.style.color = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
+  mini.onclick = function () { $('pc_card').scrollIntoView({behavior: 'smooth', block: 'start'}); };
   $('pc_card').style.borderColor = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
   txt('pc_when', r && r.ran_at ? 'Last run ' + String(r.ran_at).replace('T', ' ').slice(0, 16) : '');
   var key = JSON.stringify(r || null);
@@ -704,6 +725,12 @@ function renderPrecheck() {
   var ul = $('pc_list'), fl = $('pc_fine_list');
   ul.textContent = ''; fl.textContent = '';
   bad.concat(warn).forEach(function (c) { ul.appendChild(pcItem(c)); });
+  [['pc_ground', ground, 'To check at the ground on the day'], ['pc_extra', extras, 'Optional extras you haven’t set up']].forEach(function (g) {
+    var list = $(g[0] + '_list'); list.textContent = '';
+    g[1].forEach(function (c) { list.appendChild(pcItem(c)); });
+    $(g[0]).classList.toggle('hidden', !g[1].length);
+    txt(g[0] + '_sum', g[2] + ' (' + g[1].length + ') — show');
+  });
   fine.forEach(function (c) { fl.appendChild(pcItem(c)); });
   $('pc_fine').classList.toggle('hidden', !fine.length);
   $('pc_fine').open = !!r && !bad.length && !warn.length;

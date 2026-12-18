@@ -132,6 +132,7 @@
   .pc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .pc-verdict{flex:1;min-width:220px;font-size:17px;font-weight:700}
   .pc-verdict.ok{color:var(--ok)} .pc-verdict.warn{color:var(--warn)} .pc-verdict.bad{color:var(--bad)}
+  .pc-group{margin-top:8px} .pc-group summary{cursor:pointer;color:var(--text-2);font-size:13px;padding:4px 0}
   .pc-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start}
   .pc-row .pc-mark{font-weight:700;width:1.2em;flex-shrink:0;font-size:15px}
   .pc-row .pc-body{flex:1;min-width:0}
@@ -2836,7 +2837,8 @@ function goToCard(tab, heading) {
   card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
 }
 function precheckRow(c) {
-  const mark = PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
+  const mark = c.group === 'extra' ? ['\u25CB', 'var(--muted)'] : c.group === 'ground' ? ['\u25F7', 'var(--text-2)']
+    : PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
   const row = document.createElement('div');
   row.className = 'pc-row ' + c.status;
   const icon = document.createElement('span');
@@ -2880,16 +2882,33 @@ function renderPrecheck(d) {
   updatePrecheckAlert(d);
   const checks = d.checks || [];
   const of = function (st) { return checks.filter(function (c) { return c.status === st; }); };
-  const bad = of('bad'), warn = of('warn'), fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
+  const grp = function (g) { return of('warn').filter(function (c) { return (c.group || '') === g; }); };
+  // Warnings in three kinds (precheck.go's Group): to sort out now, only settled at the
+  // ground on the day, and optional extras that aren't set up. Only the first counts.
+  const bad = of('bad'), warn = grp(''), ground = grp('ground'), extras = grp('extra'),
+        fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
   const v = document.getElementById('precheck-verdict');
   if (v) {
     v.className = 'pc-verdict ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
     v.textContent = bad.length ? '\u2717 ' + bad.length + ' thing' + (bad.length === 1 ? '' : 's') + ' to fix before the match'
       + (warn.length ? ', ' + warn.length + ' to look at' : '')
       : warn.length ? '\u26A0 Nothing broken \u2014 ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
-      : '\u2713 All set: ' + of('ok').length + ' checks passed';
+      : '\u2713 Nothing to fix' + (ground.length ? ' \u2014 ' + ground.length + ' to check at the ground' : ': ' + of('ok').length + ' checks passed');
   }
   bad.concat(warn).forEach(function (c) { box.appendChild(precheckRow(c)); });
+  const section = function (title, list, open) {
+    if (!list.length) return;
+    const det = document.createElement('details');
+    det.className = 'pc-group';
+    det.open = open;
+    const sum = document.createElement('summary');
+    sum.textContent = title + ' (' + list.length + ')';
+    det.appendChild(sum);
+    list.forEach(function (c) { det.appendChild(precheckRow(c)); });
+    box.appendChild(det);
+  };
+  section('To check at the ground on the day', ground, !bad.length && !warn.length);
+  section('Optional extras you haven\u2019t set up', extras, false);
   if (fine.length) {
     const det = document.createElement('details');
     if (!bad.length && !warn.length) det.open = true;
