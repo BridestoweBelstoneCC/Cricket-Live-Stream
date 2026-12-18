@@ -345,11 +345,41 @@ func TestPanelNoManualTicksLeft(t *testing.T) {
 }
 
 func TestPanelGoingLiveAsksFirst(t *testing.T) {
-	if !strings.Contains(after(t, controlSource(t), "async function runChecklistAction(", 500), "action === 'go_live' && !confirm(") {
+	if !strings.Contains(after(t, controlSource(t), "async function runChecklistAction(", 900), "action === 'go_live' && !confirm(") {
 		t.Fatal("go live doesn't confirm")
 	}
 }
 
 func TestPanelChecklistRefreshedAfterLogin(t *testing.T) {
 	mustEq(t, strings.Count(controlSource(t), "refreshChecklist();        // same: /checklist is token-gated"), 2)
+}
+
+// Once live, the step offers the way out: the panel had no way to end the stream, and
+// the window's "Stop match day" left it running.
+func TestChecklistLiveOffersEndTheStream(t *testing.T) {
+	f := newChecklistFake(t)
+	f.up(true, true, playing)
+	eqv(t, checklistItems()["live"]["action"], "stop_stream")
+}
+
+// A practice match would go out to viewers: going live waits for it to stop (as a
+// practice already waits for the stream).
+func TestChecklistGoLiveRefusedDuringAPractice(t *testing.T) {
+	f := newChecklistFake(t)
+	f.up(true, false, playing)
+	f.obs["StartStream"] = M{}
+	pretendPractice(t)
+	_, out := ChecklistAction("go_live")
+	if out["ok"] != false || !strings.Contains(gs(out, "error", ""), "practice") || f.sentAny("StartStream") {
+		t.Fatal(out, f.sent)
+	}
+}
+
+func TestChecklistNoGoLiveDuringAPractice(t *testing.T) {
+	f := newChecklistFake(t)
+	f.up(true, false, playing)
+	pretendPractice(t)
+	if it := checklistItems()["live"]; it["action"] != nil || !strings.Contains(gs(it, "detail", ""), "practice") {
+		t.Fatal(it)
+	}
 }

@@ -88,6 +88,8 @@ type App struct {
 	phase       string
 	obsOpenNow  bool // OBS open, as last asked (obsOpenCached)
 	obsOpenAt   time.Time
+	obsOut      [2]bool // streaming, recording, as last asked (obsOutputsCached)
+	obsOutAt    time.Time
 	panelURL    string
 	panelToken  string
 	serverGone  bool // match day's restarts ran out; it's trying again every minute
@@ -297,7 +299,26 @@ var (
 	// stopRunningAgent is the agent's Stop, which tests slow down.
 	stopRunningAgent = (*agent.Running).Stop
 	finishOBS        = func() (bool, string) { return obs.Finish(setup.ConfigFile()) }
-	obsOpen          = obs.Running
+	obsOutputs       = func() (bool, bool, bool) { return obs.Outputs(setup.ConfigFile()) }
+	endOBSOutputs    = func() error { return obs.EndOutputs(setup.ConfigFile()) }
+	endStreamPoll    = 500 * time.Millisecond
+	// serverEndStream asks the running server to end the stream (the checklist's action).
+	serverEndStream = func(base, token string) bool {
+		req, _ := http.NewRequest("POST", base+"/checklist/action", strings.NewReader(`{"action":"stop_stream"}`))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := (&http.Client{Timeout: 15 * time.Second}).Do(req)
+		if err != nil {
+			return false
+		}
+		defer resp.Body.Close()
+		var d struct {
+			OK bool `json:"ok"`
+		}
+		json.NewDecoder(resp.Body).Decode(&d)
+		return d.OK
+	}
+	obsOpen = obs.Running
 	// stopThenCloseDone, if set, is told when "Stop and close" has done all it will (tests).
 	stopThenCloseDone func()
 )
@@ -344,6 +365,53 @@ func (a *App) obsOpenCached() bool {
 		a.obsOpenNow, a.obsOpenAt = obsOpen(), time.Now()
 	}
 	return a.obsOpenNow
+}
+
+// obsOutputsCached is whether OBS is streaming and recording, asked at most every few
+// seconds and only with OBS open. Asked outside the lock: it's a WebSocket call.
+func (a *App) obsOutputsCached() (streaming, recording bool) {
+	if !a.obsOpenCached() {
+		return false, false
+	}
+	a.mu.Lock()
+	fresh, out := time.Since(a.obsOutAt) < 4*time.Second, a.obsOut
+	a.mu.Unlock()
+	if fresh {
+		return out[0], out[1]
+	}
+	s, r, _ := obsOutputs()
+	a.mu.Lock()
+	a.obsOut, a.obsOutAt = [2]bool{s, r}, time.Now()
+	a.mu.Unlock()
+	return s, r
+}
+
+// endStream ends the stream for "Stop match day" with "End the stream first" ticked:
+// through the server while it's up (it calls off a restart the dropout watch has waiting,
+// and the backup recording then stops with match day), else straight to OBS.
+func (a *App) endStream() error {
+	defer func() {
+		a.mu.Lock()
+		a.obsOutAt = time.Time{}
+		a.mu.Unlock()
+	}()
+	if base, token := (chHost{a}).Server(); base != "" && serverEndStream(base, token) {
+		fmt.Println("  ■  Stream ended")
+		// The backup recording stops with it, as the stop screen says. The server's own
+		// end-of-match-day stop looks once, while OBS is still winding the stream down
+		// (seen in the real app: the recording ran on): wait for the stream to finish.
+		for i := 0; i < 60; i++ {
+			if s, _, known := obsOutputs(); !known || !s {
+				break
+			}
+			time.Sleep(endStreamPoll)
+		}
+	}
+	if err := endOBSOutputs(); err != nil {
+		return err
+	}
+	fmt.Println("  ■  Stream ended")
+	return nil
 }
 
 // ── What this computer does ──
@@ -798,6 +866,10 @@ func (a *App) status(since int) map[string]any {
 		a.mu.Unlock()
 		if phase == phRunning {
 			out["obs_open"] = a.obsOpenCached() // the close screen offers to close it too
+		}
+		if phase == phRunning || phase == phStopped {
+			// Stopping match day takes the graphics off, not the stream: both screens say so.
+			out["obs_live"], out["obs_recording"] = a.obsOutputsCached()
 		}
 	case phAgent:
 		out["agent"] = agentInfo(agentRun, folder, how, agentErr)

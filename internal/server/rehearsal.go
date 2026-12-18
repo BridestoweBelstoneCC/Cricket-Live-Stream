@@ -211,12 +211,23 @@ func StartRehearsal(scenario string, overs int) error {
 
 	path := filepath.Join(folder, simulate.OutputFilename)
 	settings := LoadState()
+	// The simulator's sides are "Home CC" and "Rival CC": played as they are, the club's own
+	// name ended up on the bowling side against a made-up "HOME". The club bats first.
+	names := map[string]string{
+		simulate.HomeTeam: orStr(trim(gs(settings, "home_team", "")), simulate.HomeTeam),
+		simulate.AwayTeam: orStr(trim(gs(settings, "away_team", "")), simulate.AwayTeam),
+	}
 	scale := rehearsalBallSec / realBallSec
 	safeGo("practice match", func() {
 		defer close(done)
 		defer endRehearsal()
 		var prev simulate.Frame
 		for i, fr := range frames {
+			for _, k := range []string{"batting_team", "bowling_team"} {
+				if n, ok := names[fr.Data[k]]; ok {
+					fr.Data[k] = n
+				}
+			}
 			b, _ := json.Marshal(fr.Data)
 			tmp := path + ".tmp"
 			if os.WriteFile(tmp, b, 0o644) == nil {

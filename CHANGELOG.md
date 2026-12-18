@@ -14,6 +14,47 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   fell within seconds of the milestone. A wicket now drops a milestone card still waiting.
 - The Players & sponsors tab's cards fit together, with no gap beside the squad roster.
 
+Easier to use, from a human factors review of the panel, the setup page and the window:
+
+- **Every setting saves itself** as you change it, with a small "Saved" beside it, and the
+  top bar says Saved, Saving or Not saved. There's no Save button to forget: a switch that
+  waited for one (Junior match among them) read as on while it wasn't. Only what changed is
+  sent, so a page left open on a phone can't put back old values.
+- **Once you're live, what you need during play comes first** on Match day (cameras, show
+  on screen, breaks, stream quality); the before-the-match cards fold away.
+- **Back to normal**, in the top bar: camera 1, the weather card down, any break ended.
+- **The pre-match check sorts its warnings**: things to fix now, things only settled at the
+  ground on the day, and optional extras you haven't set up (folded away). It's also the
+  match-day checklist's first step, so there's one list to follow.
+- **The window puts Start match day first**, with the check's summary under it.
+- **Bigger text**: nothing under 12px (hints were 10-11px), and the longest hints rewritten
+  shorter.
+- **Plain words**: the camera card asks for the camera's address, not an "RTSP URL", with
+  the names in OBS under Advanced; the status bar says the scorer's software and
+  PlayCricket where it said PCS and Widget.
+- **Setup marks what's required** and takes you to a field that's missing.
+- Red is kept for trouble, and "Replay on centuries" is no longer a switch that wasn't one.
+
+From running the real app as a new volunteer would:
+
+- **Stopping match day while live ends the stream first** (ticked by default), with the
+  backup recording. It used to say "Match day is over, thanks for streaming" while OBS
+  carried on streaming the camera with no score. If OBS is still streaming or recording
+  afterwards, the window says so and ends it with one button.
+- **End the stream** in the control panel (the Live step, and the on-air card). There
+  wasn't one.
+- **ON AIR** in the pinned bar while streaming; the score line says "Score:", not "Live".
+- **A practice match says so** (PRACTICE MATCH in the pinned bar), can't go live, keeps
+  no replays or recording, plays under the club's own name, and asks no report question.
+  No AI key, no report question either.
+- Messages from buttons show at the bottom of the screen, wherever the page is scrolled.
+- Demo mode asks first while live.
+- The pre-match check: an empty scorer folder is a warning (it's fine when scoring by
+  hand or with the scorer's laptop); the window leaves the scorer's feed out for a practice
+  or a match scored by hand; the panel shows the server's check without a reload.
+- Setup: phones and tablets can only be ticked with a club password; plainer words in the
+  window's match-day log and setup.
+
 ---
 
 ## v3.0.0-beta.22 — fixes from the game day, player sponsors and a clearer panel (2026-12-18)

@@ -222,6 +222,8 @@ func dropWatchTick() {
 		return
 	}
 	switch {
+	case live && !recording && rehearsalMatchID() != "":
+		// A practice match keeps nothing, so no recording of it either.
 	case live && !recording:
 		dropMu.Lock()
 		wait := t < drop.nextRecTry

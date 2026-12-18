@@ -27,11 +27,7 @@ func Finish(configPath string) (ok bool, why string) {
 	if !Running() {
 		return true, ""
 	}
-	cfg, _ := ini.Load(configPath)
-	target := obsws.Target{Host: "localhost", Port: WSPort}
-	if cfg != nil {
-		target.Password = cfg.Get("OBS", "obs_password", "")
-	}
+	target := finishTarget(configPath)
 	st := obsws.Call(target, []obsws.Req{{Type: "GetStreamStatus"}, {Type: "GetRecordStatus"}}, 5*time.Second)
 	if len(st) == 2 {
 		if st[0] != nil && st[0]["outputActive"] == true {
@@ -57,4 +53,44 @@ var resumeAfterFinish = func() {
 	if ResumeUpdateCheck(ConfigDir()) {
 		fmt.Println("  OBS's update check is back on.")
 	}
+}
+
+func finishTarget(configPath string) obsws.Target {
+	target := obsws.Target{Host: "localhost", Port: WSPort}
+	if cfg, _ := ini.Load(configPath); cfg != nil {
+		target.Password = cfg.Get("OBS", "obs_password", "")
+	}
+	return target
+}
+
+// Outputs is whether OBS is streaming and recording. known is false when OBS didn't
+// answer. The window asks it once match day has stopped: the graphics stop then, but a
+// stream someone forgot carries on, camera only, for as long as nobody notices.
+func Outputs(configPath string) (streaming, recording, known bool) {
+	st := obsws.Call(finishTarget(configPath), []obsws.Req{{Type: "GetStreamStatus"}, {Type: "GetRecordStatus"}}, 3*time.Second)
+	if len(st) != 2 || st[0] == nil || st[1] == nil {
+		return false, false, false
+	}
+	return st[0]["outputActive"] == true, st[1]["outputActive"] == true, true
+}
+
+// EndOutputs stops the stream, then the recording (the backup recording is left running
+// at the end of match day while the stream is live, so the two end together).
+func EndOutputs(configPath string) error {
+	target := finishTarget(configPath)
+	st := obsws.Call(target, []obsws.Req{{Type: "GetStreamStatus"}, {Type: "GetRecordStatus"}}, 5*time.Second)
+	if len(st) != 2 || st[0] == nil || st[1] == nil {
+		return fmt.Errorf("OBS didn't answer — stop the stream in OBS itself (Stop Streaming, bottom right)")
+	}
+	if st[0]["outputActive"] == true {
+		if r := obsws.Call(target, []obsws.Req{{Type: "StopStream"}}, 8*time.Second); len(r) == 0 || r[0] == nil {
+			return fmt.Errorf("OBS wouldn't stop the stream — stop it in OBS itself (Stop Streaming, bottom right)")
+		}
+	}
+	if st[1]["outputActive"] == true {
+		if r := obsws.Call(target, []obsws.Req{{Type: "StopRecord"}}, 10*time.Second); len(r) == 0 || r[0] == nil {
+			return fmt.Errorf("the stream has ended, but OBS wouldn't stop recording — stop it in OBS itself")
+		}
+	}
+	return nil
 }

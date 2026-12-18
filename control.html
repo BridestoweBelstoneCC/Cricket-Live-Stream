@@ -30,18 +30,27 @@
   h1 span{color:var(--accent);font-weight:400;font-size:12px;display:block;margin-top:2px}
   #remote-pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--surface-2);
       border:1px solid var(--line);border-radius:20px;padding:6px 12px 6px 10px;cursor:pointer;
-      font-size:11px;color:var(--text-2);white-space:nowrap}
+      font-size:12px;color:var(--text-2);white-space:nowrap}
   #remote-pill:hover{border-color:#2a5a8c}
   #remote-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0}
   #remote-pill.via-tailscale .dot{background:var(--accent)}
   #remote-pill.via-cloudflare .dot{background:#f5a623}
   #remote-pill.via-local .dot{background:var(--text-2)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  /* On air (the checklist's Live step done): the controls for during play come first and the
+     cards for before the match fold away, so nothing needed mid-over is two screens down. */
+  .on-air-note{display:none}
+  details.advanced{margin:6px 0 10px} details.advanced>summary{cursor:pointer;color:var(--text-2);font-size:13px;padding:4px 0}
+  body.on-air .on-air-note{display:block;order:-2}
+  body.on-air .during-match{order:-1}
+  body.on-air:not(.show-before) .before-match{display:none}
+  body.on-air:not(.show-checklist) #checklist-items{display:none !important}
+  body.on-air #checklist-bar{padding:10px 18px}
   .split-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
   .half-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   /* The Pictures tab: the club's badges, player photos, sponsor logos and match photos. */
   .pic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:10px 0}
-  .pic{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:11px;
+  .pic{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px;
     display:flex;flex-direction:column;gap:4px;min-width:0}
   .pic.mark{border-color:var(--accent)}
   .pic img{width:100%;height:78px;object-fit:contain;border-radius:4px;
@@ -61,7 +70,7 @@
   .pic .verdict.warn{color:#f0b429;cursor:pointer;text-decoration:underline dotted}
   .pic .tag{color:var(--accent);text-align:center;font-weight:600}
   .pic .acts{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-  .pic .acts button,.pic-row button,.pic-quick button,.pic-squad button{font:inherit;font-size:11px;padding:3px 8px;border-radius:5px;cursor:pointer;
+  .pic .acts button,.pic-row button,.pic-quick button,.pic-squad button{font:inherit;font-size:12px;padding:3px 8px;border-radius:5px;cursor:pointer;
     background:var(--surface-3);color:var(--text);border:1px solid var(--line)}
   .pic .acts button.sure{border-color:#ff6b6b;color:#ff6b6b}
   .pic input,.pic-row input{width:100%;font:inherit;font-size:12px;padding:4px 6px;box-sizing:border-box;
@@ -93,7 +102,7 @@
   .bg-choice{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;
     background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--text);}
   .bg-choice:hover{border-color:var(--accent)}
-  .bg-choice strong{font-size:12px} .bg-choice small{font-size:10px;color:var(--muted)}
+  .bg-choice strong{font-size:12px} .bg-choice small{font-size:12px;color:var(--muted)}
   .bg-stage{display:flex;align-items:center;justify-content:center;height:90px;border-radius:4px;
     background-color:var(--bg);background-size:16px 16px;
     background-image:linear-gradient(45deg,var(--surface-3) 25%,transparent 25%,transparent 75%,var(--surface-3) 75%),
@@ -102,13 +111,13 @@
   .bg-stage img{max-width:100%;max-height:82px;object-fit:contain}
   .pcs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:10px}
   .pcs-cell{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-  .pcs-cell-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
+  .pcs-cell-label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
   .pcs-cell-value{font-size:16px;font-weight:700;color:var(--text)}
-  .pcs-cell-sub{font-size:10px;color:var(--muted);margin-top:1px}
+  .pcs-cell-sub{font-size:12px;color:var(--muted);margin-top:1px}
   .pcs-cell.live .pcs-cell-label{color:var(--ok)}
   .pcs-ball-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
   .pcs-ball{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-            font-size:11px;font-weight:800;color:#fff;background:var(--line)}
+            font-size:12px;font-weight:800;color:#fff;background:var(--line)}
   .pcs-ball.four{background:var(--accent-strong)}
   .pcs-ball.six{background:#7c3ab5}
   .pcs-ball.wicket{background:#c0392b}
@@ -126,31 +135,32 @@
     border-radius:5px;font-size:14px;font-style:italic;color:#e8e0f0;
     min-height:44px;line-height:1.5;
   }
-  .commentary-meta{font-size:10px;color:#5b3a7a;margin-top:5px;font-style:normal}
+  .commentary-meta{font-size:12px;color:#5b3a7a;margin-top:5px;font-style:normal}
   .card.full{grid-column:1/-1}
   /* Ready for the match? (the pre-match check) */
   .pc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .pc-verdict{flex:1;min-width:220px;font-size:17px;font-weight:700}
   .pc-verdict.ok{color:var(--ok)} .pc-verdict.warn{color:var(--warn)} .pc-verdict.bad{color:var(--bad)}
+  .pc-group{margin-top:8px} .pc-group summary{cursor:pointer;color:var(--text-2);font-size:13px;padding:4px 0}
   .pc-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start}
   .pc-row .pc-mark{font-weight:700;width:1.2em;flex-shrink:0;font-size:15px}
   .pc-row .pc-body{flex:1;min-width:0}
-  .pc-row .pc-fix{color:var(--muted);font-size:12px;margin-top:2px}
+  .pc-row .pc-fix{color:var(--muted);font-size:13px;margin-top:2px}
   .pc-row .btn{width:auto;flex:0 0 auto;padding:5px 12px;font-size:12px;min-height:0;white-space:nowrap}
   .pc-head-btns .btn{width:auto}
   .pc-row.bad{background:rgba(220,60,60,.06)} .pc-row.warn{background:rgba(230,170,40,.05)}
   #precheck-results details summary{cursor:pointer;color:var(--muted);padding:8px 0;font-size:12px}
   .flash-card{animation:flashCard 1.6s ease-out 1}
   @keyframes flashCard{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
-  .card h2{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);margin-bottom:12px;font-weight:600}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);margin-bottom:12px;font-weight:600}
   .field{margin-bottom:10px}
-  label{display:block;font-size:12px;color:var(--text-2);margin-bottom:3px;font-weight:500}
+  label{display:block;font-size:13.5px;color:var(--text-2);margin-bottom:3px;font-weight:500}
   input[type=text],input[type=number],textarea,select{
     width:100%;background:var(--bg);border:1px solid var(--line-strong);border-radius:5px;
     color:var(--text);font-size:13px;padding:7px 9px;outline:none;transition:border-color .2s;font-family:inherit}
   input:focus,textarea:focus,select:focus{border-color:var(--accent)}
   textarea{resize:vertical;min-height:52px}
-  .hint{font-size:11px;color:var(--muted);margin-top:2px}
+  .hint{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}
   /* Colour picker */
   .colour-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .colour-swatch{width:32px;height:32px;border-radius:4px;border:2px solid rgba(255,255,255,0.2);flex-shrink:0;cursor:pointer}
@@ -162,18 +172,18 @@
   .preset-btn{width:22px;height:22px;border-radius:3px;border:2px solid transparent;cursor:pointer;transition:border-color .15s,transform .1s}
   .preset-btn:hover{border-color:#fff;transform:scale(1.15)}
   .preset-btn.active{border-color:#fff}
-  .preview-bar{height:32px;border-radius:4px;display:flex;align-items:center;overflow:hidden;margin-top:8px;font-size:11px;font-weight:700}
+  .preview-bar{height:32px;border-radius:4px;display:flex;align-items:center;overflow:hidden;margin-top:8px;font-size:12px;font-weight:700}
   .preview-home{padding:0 10px;color:#fff;text-transform:uppercase;letter-spacing:1px;flex-shrink:0}
-  .preview-centre{flex:1;background:#d0d4db;display:flex;align-items:center;padding:0 8px;color:#0d1520;font-size:10px}
-  .preview-away{padding:0 8px;color:#fff;text-transform:uppercase;flex-shrink:0;font-size:10px}
-  .preview-bowler{padding:0 8px;color:#fff;font-size:10px;flex-shrink:0}
+  .preview-centre{flex:1;background:#d0d4db;display:flex;align-items:center;padding:0 8px;color:#0d1520;font-size:12px}
+  .preview-away{padding:0 8px;color:#fff;text-transform:uppercase;flex-shrink:0;font-size:12px}
+  .preview-bowler{padding:0 8px;color:#fff;font-size:12px;flex-shrink:0}
   /* Toggle */
   .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1a2a40}
   .toggle-row:last-child{border-bottom:none}
   .beta-sticker{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:4px;background:var(--warn);color:#1a1200;
-    font-size:11px;font-weight:800;letter-spacing:.06em;vertical-align:middle;transform:rotate(-2deg)}
-  .toggle-label{font-size:13px;color:var(--text)}
-  .toggle-desc{font-size:10px;color:var(--muted);margin-top:1px}
+    font-size:12px;font-weight:800;letter-spacing:.06em;vertical-align:middle;transform:rotate(-2deg)}
+  .toggle-label{font-size:14px;color:var(--text);font-weight:600}
+  .toggle-desc{font-size:13px;color:var(--muted);margin-top:1px;line-height:1.45}
   .toggle{position:relative;width:40px;height:22px;flex-shrink:0}
   .toggle input{opacity:0;width:0;height:0;position:absolute}
   .track{position:absolute;inset:0;background:var(--line-strong);border-radius:11px;cursor:pointer;transition:background .2s}
@@ -198,13 +208,13 @@
   .cam-btn.live:hover{background:#2a7bf5}
   .cam-btn.failed{background:#6e1f1f;box-shadow:inset 0 0 0 2px var(--bad)}
   kbd{background:#21344a;border:1px solid var(--muted);border-bottom-width:2px;border-radius:4px;
-      padding:1px 5px;font-family:inherit;font-size:11px;color:#c9d6e4}
+      padding:1px 5px;font-family:inherit;font-size:12px;color:#c9d6e4}
   .status{margin-top:10px;padding:8px 11px;border-radius:4px;font-size:12px;text-align:center;display:none}
   .ok{background:#0d3a1a;color:var(--ok);border:1px solid #1e6b30;display:block}
   .err{background:#3a0d0d;color:var(--bad);border:1px solid #6b1e1e;display:block}
-  .links{margin-top:14px;font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .links{margin-top:14px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
   .links a{color:var(--accent)}
-  .section-note{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+  .section-note{font-size:13.5px;color:var(--muted);margin-bottom:10px;line-height:1.5}
 
   /* ── Refreshed components ── */
   body{font-family:var(--font);background:var(--bg);
@@ -240,7 +250,7 @@
   .crest img{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;padding:4px;
              box-shadow:0 0 0 2px var(--accent-strong),0 4px 12px rgba(0,0,0,.35)}
   .titles{min-width:0}
-  .eyebrow{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:1.6px;
+  .eyebrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:1.6px;
            text-transform:uppercase;color:var(--text-2)}
   .eyebrow img{width:16px;height:16px;border-radius:3px}
   .eyebrow span{color:var(--muted);font-weight:500;letter-spacing:1px}
@@ -248,15 +258,15 @@
             white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card{background:linear-gradient(180deg,var(--surface),var(--surface-2));
         border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-  .card h2{font-size:11px;letter-spacing:1.6px;color:var(--text-2);margin-bottom:14px;
+  .card h2{font-size:12px;letter-spacing:1.6px;color:var(--text-2);margin-bottom:14px;
            display:flex;align-items:center;gap:8px}
   .card h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent);flex-shrink:0}
   .card.highlight{background:linear-gradient(180deg,#1b1530,#140f24);border-color:#4a2a6a}
   .card.highlight h2::before{background:#c060c0}
   .grid{gap:16px;margin-bottom:16px;align-items:start}
-  label{color:var(--text-2);font-size:12.5px}
+  label{color:var(--text-2);font-size:13.5px}
   .hint,.section-note,.toggle-desc{color:var(--muted)}
-  .section-note{font-size:12px}
+  .section-note{font-size:13.5px}
   input[type=text],input[type=number],input[type=password],textarea,select{
     background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
     padding:8px 10px;font-size:13.5px;transition:border-color .15s, box-shadow .15s}
@@ -283,7 +293,21 @@
           padding:10px 0;margin:-10px 0 4px;
           background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(10px)}
   #topbar #live-status{flex:1;min-width:0}
-  #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap}
+  #onair-pill,#practice-pill{display:none;align-items:center;flex:0 0 auto;padding:0 14px;border-radius:8px;
+          font-size:14px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+  #onair-pill{background:#c62828;color:#fff}
+  #practice-pill{background:#c87800;color:#1a1000}
+  body.on-air #onair-pill,body.practice #practice-pill{display:flex}
+  /* Messages from a button: in sight wherever the page is scrolled to. */
+  #status{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:210;margin:0;
+          max-width:min(620px,92vw);font-size:14px;font-weight:600;padding:10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  #normal-btn{width:auto;flex:0 0 auto;padding:0 16px;white-space:nowrap;margin:0}
+  #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap;background:var(--surface-2);color:var(--ok);border:1px solid var(--line)}
+  #save-btn[data-state="saving"]{color:var(--text-2)}
+  #save-btn[data-state="failed"]{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .saved-tick{position:fixed;z-index:200;background:var(--ok);color:#06210f;font-size:12px;font-weight:700;
+    padding:2px 8px;border-radius:5px;pointer-events:none;animation:savedfade 1.6s ease forwards}
+  @keyframes savedfade{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
   /* Camera cuts live in the pinned bar: the most frequent action during play, so never
      behind a tab or below the fold. Shown only when a bowler-end camera is set up. */
   #topbar-cams{display:flex;gap:6px;flex:0 0 auto}
@@ -337,9 +361,9 @@
 ol.steps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.55}
 ol.steps li{margin-bottom:6px}
 .ps-row{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 130px auto;gap:6px;margin-bottom:6px;align-items:center}
-.ps-look{font-size:11px;color:var(--muted);line-height:1.2}
+.ps-look{font-size:12px;color:var(--muted);line-height:1.2}
 .ps-look img{display:block;height:34px;max-width:126px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:4px;box-sizing:border-box}
-.ps-row .ps-remove{width:auto;padding:0 10px}
+.ps-row .ps-remove{width:auto;padding:0 12px;min-height:34px}
 @media (max-width:640px){.ps-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -370,7 +394,7 @@ ol.steps li{margin-bottom:6px}
     </button>
     <p id="auth-error" style="font-size:12px;color:var(--bad);margin-bottom:10px;display:none;"></p>
     <button onclick="doSkip()"
-            style="background:none;border:none;font-size:11px;color:var(--muted);cursor:pointer;
+            style="background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;
                    text-decoration:underline;">
       No token configured? Click to continue
     </button>
@@ -393,7 +417,7 @@ ol.steps li{margin-bottom:6px}
   <div id="security-pill" onclick="showSecurityOverlay()" title="Recent sign-in activity and session controls"
        style="margin-left:8px;display:flex;align-items:center;gap:6px;background:var(--surface-2);
               border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;
-              font-size:11px;color:var(--text-2);white-space:nowrap;">
+              font-size:12px;color:var(--text-2);white-space:nowrap;">
     &#128274; Security
   </div>
   <!-- Only in CricketStream's own window: back to its activity log, and stopping match day
@@ -401,10 +425,10 @@ ol.steps li{margin-bottom:6px}
   <div id="app-pills" style="display:none;margin-left:8px;gap:8px">
     <button type="button" onclick="csApp.go('log')" title="What CricketStream did to get ready, and everything since"
       style="background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:6px 12px;
-             cursor:pointer;font-size:11px;color:var(--text-2);white-space:nowrap;font-family:inherit">Activity</button>
+             cursor:pointer;font-size:12px;color:var(--text-2);white-space:nowrap;font-family:inherit">Activity</button>
     <button type="button" onclick="csApp.go('stop')" title="Stop match day (CricketStream stays open)"
       style="background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:6px 12px;
-             cursor:pointer;font-size:11px;color:var(--text-2);white-space:nowrap;font-family:inherit">Stop</button>
+             cursor:pointer;font-size:12px;color:var(--text-2);white-space:nowrap;font-family:inherit">Stop</button>
   </div>
   <script>if (window.csApp && window.csApp.go) document.getElementById('app-pills').style.display = 'flex';</script>
 </header>
@@ -421,7 +445,7 @@ ol.steps li{margin-bottom:6px}
       <p style="font-size:12px;color:var(--text-2);">Checking…</p>
     </div>
     <button onclick="hideRemoteOverlay()" id="remote-modal-close"
-            style="margin-top:16px;background:none;border:none;font-size:11px;color:var(--muted);
+            style="margin-top:16px;background:none;border:none;font-size:12px;color:var(--muted);
                    cursor:pointer;text-decoration:underline;">
       Close
     </button>
@@ -444,12 +468,12 @@ ol.steps li{margin-bottom:6px}
                    font-size:13px;font-weight:700;cursor:pointer;background:#7a2020;color:#fff;">
       Log out everyone
     </button>
-    <p style="font-size:11px;color:var(--muted);margin-top:8px;">
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;">
       Sessions also expire on their own after 12 hours, and restarting the server has the
       same effect as this button — both invalidate every signed-in device at once.
     </p>
     <button onclick="hideSecurityOverlay()"
-            style="margin-top:10px;background:none;border:none;font-size:11px;color:var(--muted);
+            style="margin-top:10px;background:none;border:none;font-size:12px;color:var(--muted);
                    cursor:pointer;text-decoration:underline;">
       Close
     </button>
@@ -458,6 +482,10 @@ ol.steps li{margin-bottom:6px}
 
 <!-- ── Top bar: live status + Save, pinned on every tab ── -->
 <div id="topbar">
+  <!-- What viewers are getting, always in sight: the score feed's "live" below is a
+       different thing (the scorer's file arriving), and read as on air. -->
+  <div id="onair-pill" title="OBS is streaming: this is going out on YouTube">&#9679; ON AIR</div>
+  <div id="practice-pill" title="A made-up match is playing through the graphics. Nothing is kept.">PRACTICE MATCH</div>
   <div id="live-status" style="
     display:flex; align-items:center; gap:12px;
     background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
@@ -470,10 +498,10 @@ ol.steps li{margin-bottom:6px}
     "></div>
     <div style="flex:1">
       <div id="status-line1" style="font-size:13px;font-weight:600;color:var(--text);">Checking connection...</div>
-      <div id="status-line2" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
+      <div id="status-line2" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
     </div>
     <div id="status-source" style="
-      font-size:10px; font-weight:700; text-transform:uppercase;
+      font-size:12px; font-weight:700; text-transform:uppercase;
       letter-spacing:1.2px; padding:3px 8px; border-radius:3px;
       background:var(--line); color:var(--accent); flex-shrink:0;
     "></div>
@@ -492,14 +520,16 @@ ol.steps li{margin-bottom:6px}
     <button class="btn btn-test cam-btn" data-cam="bowler" onclick="cutToCameraScene('bowler')"
             title="Cut to camera 2 (or press C)">&#127909;<span class="long"> Camera 2</span></button>
   </div>
-  <button class="btn" id="save-btn" onclick="saveState()">Save<span class="long"> &amp; Update Overlay</span></button>
+  <button class="btn btn-test" id="normal-btn" onclick="backToNormal()"
+          title="Cut to camera 1, take the weather card down and end any break">&#10226;<span class="long"> Back to normal</span></button>
+  <button class="btn" id="save-btn" data-state="saved" onclick="saveState()" title="Every change saves itself as you make it.">✓ Saved</button>
 </div>
 <div class="status" id="status"></div>
 
 <!-- ── New in this version: shown once after an update (WHATS_NEW below) ── -->
 <div id="whats-new" hidden style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-    <span id="whats-new-title" style="font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">New in this version</span>
+    <span id="whats-new-title" style="font-size:12px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">New in this version</span>
     <button type="button" class="btn btn-test" style="margin-top:0;width:auto;flex:none;" onclick="dismissWhatsNew()">Got it</button>
   </div>
   <ul id="whats-new-items" style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;"></ul>
@@ -508,8 +538,10 @@ ol.steps li{margin-bottom:6px}
 <!-- ── Match-day checklist ── -->
 <div id="checklist-bar" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-    <span id="checklist-title" style="font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:600;">Match-day checklist</span>
-    <span style="font-size:10px;color:var(--muted);">Ticks itself — use the buttons to do each step</span>
+    <span id="checklist-title" style="font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);font-weight:700;">Match-day checklist</span>
+    <span style="font-size:12px;color:var(--muted);">Ticks itself — use the buttons to do each step
+      <button type="button" id="checklist-more" class="btn btn-test" onclick="showChecklistSteps()"
+              style="display:none;margin:0 0 0 8px;padding:2px 10px;font-size:12px;width:auto">Show the steps</button></span>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;" id="checklist-items">
     <div style="font-size:12px;color:var(--muted);padding:5px 8px;">Checking…</div>
@@ -530,7 +562,17 @@ ol.steps li{margin-bottom:6px}
 
 <section class="tab-panel active" id="tab-match" role="tabpanel">
 <div class="grid">
-  <div class="card full" id="precheck-card">
+  <div class="card full on-air-note" id="on-air-note">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><strong style="color:var(--bad)">&#9679; On air.</strong> What you need during play is first; the
+        before-the-match cards are folded away.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-test" style="margin:0;width:auto" onclick="toggleBeforeMatch()" id="before-match-btn">Show the before-the-match cards</button>
+        <button type="button" class="btn btn-test" style="margin:0;width:auto;border-color:#c62828" onclick="runChecklistAction('stop_stream', this)">&#9632; End the stream</button>
+      </div>
+    </div>
+  </div>
+  <div class="card full before-match" id="precheck-card">
     <h2>Ready for the match?</h2>
     <div class="pc-head">
       <div class="pc-verdict" id="precheck-verdict">Not checked yet</div>
@@ -538,15 +580,10 @@ ol.steps li{margin-bottom:6px}
         <button class="btn btn-test" id="precheck-btn" onclick="runPrecheck()">&#9989; Check everything now</button>
       </div>
     </div>
-    <p class="hint" id="precheck-intro" style="margin:4px 0 0;">
-      Tries every login and connection for real &mdash; YouTube, PlayCricket, the AI key, OBS, the cameras,
-      the scorer's feed, the internet's upload speed, disk space &mdash; and says what to do about anything wrong.
-      Nothing is changed. It also runs by itself every six hours while CricketStream is on; run it again at the
-      ground on the day (the internet and the cameras are only there).
-    </p>
+    <p class="hint" id="precheck-intro" style="margin:4px 0 0;">Tries every login and connection for real and says what to do about anything wrong. It changes nothing. Run it again at the ground: the internet and cameras are only there.</p>
     <div id="precheck-results" style="margin-top:10px;font-size:13px;"></div>
   </div>
-  <div class="card">
+  <div class="card before-match">
     <h2>Today's match</h2>
     <button class="btn" onclick="fetchTodaysMatch()"
             style="background:var(--accent-strong);white-space:nowrap;height:38px;">
@@ -582,7 +619,7 @@ ol.steps li{margin-bottom:6px}
     <div class="toggle-row" style="margin-top:8px;padding:10px 14px;border:1px solid var(--border);border-radius:6px;">
       <div>
         <div class="toggle-label">Junior match</div>
-        <div class="toggle-desc">For a match with children in it. Every player is shown by first name and the first letter of their surname (Patrick E) on the stream, the scorecard, the match page and the report. No player cards, headshots, club records or season leaders; no AI or spoken commentary and no AI camera check; the highlights video waits for you to upload it. Replays stay on. Switched on by itself when today's fixture is an age-group side; check it before you go live. First names come from the squad roster and the teams on PlayCricket: a player in neither shows as initials.</div>
+        <div class="toggle-desc">For a match with children in it. Players show as first name and initial (Patrick E) everywhere, with no player cards, photos, records or AI. Switched on by itself for an age-group fixture: check it before you go live.</div>
       </div>
       <label class="toggle">
         <input type="checkbox" id="junior_mode">
@@ -632,7 +669,7 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">Set to 0 to disable. Weather card shows automatically at the end of this over.</p>
     </div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Cameras</h2>
     <div class="half-grid" style="margin-top:8px;">
       <button class="btn btn-test cam-btn" id="cam-btn-main" data-cam="main" onclick="cutToCameraScene('main')">&#127909; Camera 1</button>
@@ -651,12 +688,12 @@ ol.steps li{margin-bottom:6px}
         <div id="spotter-status" style="font-size:12px;"></div>
     <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Show on screen now</h2>
     <p class="section-note">Put a graphic up yourself. The weather card shows the conditions at your ground in the top corner (handy in a rain delay).</p>
     <div class="btn-row" style="margin-top:4px;">
       <button class="btn btn-test" onclick="showWeather()" style="flex:1;">&#9728; Show weather</button>
-      <button class="btn btn-test" onclick="hideWeather()" style="flex:1;background:#3a1a1a;">&#10005; Hide weather</button>
+      <button class="btn btn-test" onclick="hideWeather()" style="flex:1;">&#10005; Hide weather</button>
       <button class="btn btn-test" onclick="showScorecard()" style="flex:1;">&#9783; Show scorecard</button>
       <button class="btn btn-test" onclick="showPlayerCards()" style="flex:1;">&#9786; Show player cards</button>
       <button class="btn btn-test" onclick="showH2H()" style="flex:1;">&#8644; Show head-to-head</button>
@@ -664,25 +701,20 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div id="weather-preview" style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:12px;color:var(--accent);">Click "Show weather" to fetch current conditions</div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Breaks</h2>
-    <p class="section-note">Drinks (at the drinks over below) and the innings break start by themselves. For anything else — rain, bad light, an injury, drinks at another time — start one here (or on the clubhouse screen's Get ready tab). A break shows a break card, the scorecard, the season's stats and the weather (and the rain radar for rain), and replays the match's best moments so far; it ends by itself at the next ball.</p>
+    <p class="section-note">Drinks and the innings break start by themselves. Start any other break here (rain, bad light, an injury): it shows the scorecard, stats, weather and the best replays so far, and ends by itself at the next ball.</p>
     <div class="btn-row" style="margin-top:4px;">
       <button class="btn btn-test" onclick="startBreak('rain')" style="flex:1;">&#9730; Rain delay</button>
       <button class="btn btn-test" onclick="startBreak('drinks')" style="flex:1;">&#9749; Drinks</button>
       <button class="btn btn-test" onclick="startBreak('break')" style="flex:1;">&#9208; Break in play</button>
-      <button class="btn btn-test" onclick="endBreak()" style="flex:1;background:#3a1a1a;">&#9654; End the break</button>
+      <button class="btn btn-test" onclick="endBreak()" style="flex:1;">&#9654; End the break</button>
     </div>
     <div id="break-status" style="margin-top:8px;font-size:12px;min-height:16px;color:var(--muted);">No break on.</div>
   </div>
-  <div class="card">
+  <div class="card during-match">
     <h2>Stream quality</h2>
-  <p class="section-note">
-    What's reaching YouTube, live. OBS's dynamic bitrate rides out a wobbly line by itself;
-    for a line that stays bad, the quality can be stepped down (each step restarts the stream
-    for about 2 seconds). The usual bitrate, auto quality and the backup recording are in
-    <a href="#" onclick="showTab('setup');return false;">Setup &rarr; Stream quality</a>.
-  </p>
+  <p class="section-note">What's reaching YouTube now. For a line that stays bad, step the quality down (the stream restarts for about 2 seconds).</p>
   <div id="stream-monitor-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
        background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:32px;">
     Waiting for the stream to start&hellip;
@@ -699,9 +731,9 @@ ol.steps li{margin-bottom:6px}
   <div id="health-strip" style="
     display:flex; flex-wrap:wrap; gap:14px; align-items:center;
     background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
-    padding:8px 14px; margin:8px 0 0 0; font-size:11px; color:var(--text-2);
+    padding:8px 14px; margin:8px 0 0 0; font-size:12px; color:var(--text-2);
   ">
-    <span style="color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:9px;">Health</span>
+    <span style="color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:12px;">Health</span>
     <span class="hl-item"><span class="hl-dot" id="hl-feed"></span>Feed: <b id="hl-feed-t">—</b></span>
     <span class="hl-item"><span class="hl-dot" id="hl-stats"></span>Stats: <b id="hl-stats-t">—</b></span>
     <span class="hl-item"><span class="hl-dot" id="hl-photos"></span>Photos: <b id="hl-photos-t">—</b></span>
@@ -725,21 +757,15 @@ ol.steps li{margin-bottom:6px}
     background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
     padding:10px 16px; min-width:110px; gap:2px;
   ">
-    <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;">Uptime</div>
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;">Uptime</div>
     <div id="server-uptime" style="font-size:16px;font-weight:700;color:var(--ok);">—</div>
-    <div id="server-clips" style="font-size:10px;color:var(--muted);">— clips</div>
+    <div id="server-clips" style="font-size:12px;color:var(--muted);">— clips</div>
   </div>
     </div>
   </div>
-  <div class="card">
+  <div class="card before-match">
     <h2>Practice match</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">
-      No scorer needed: a made-up match plays through the real overlay &mdash; scorebar, wicket
-      cards, boundaries, replays, the end-of-over graphics &mdash; so you can rehearse in OBS.
-      It's paced like a real match, so each replay has time to play before the next ball.
-      The score source is put back afterwards and nothing is kept. Not while you're live.
-      (With AI commentary on, each over uses a little of your AI credit, as a real one would.)
-    </p>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">A made-up match plays through the real graphics and replays, paced like a real one, so you can rehearse in OBS. Nothing is kept. Not while you're live.</p>
     <div class="half-grid">
       <div class="field">
         <label for="practice-scenario">Match</label>
@@ -869,42 +895,44 @@ ol.steps li{margin-bottom:6px}
     <div class="field">
       <button class="btn btn-test" type="button" onclick="findCameras()">&#128269; Find cameras on this network</button>
       <div id="cam-found"></div>
-      <p class="hint">Finds the club's IP cameras (ONVIF — on in most cameras, sometimes under the camera's own
-        Network settings) and fills in the address below, so nobody types an RTSP address. The camera's password
+      <p class="hint">Finds the club's network cameras and fills in the address below, so nobody has to type
+        one. Not found? Look in the camera's own settings for "ONVIF" and switch it on. The camera's password
         stays on this laptop.</p>
     </div>
     <div class="field">
-      <label>Camera RTSP URL <span style="color:var(--muted);font-weight:400;">(adds the match camera to OBS for you)</span></label>
+      <label>Camera 1's address <span style="color:var(--muted);font-weight:400;">(starts rtsp://; adds the camera to OBS for you)</span></label>
       <input type="text" id="camera_rtsp_url" placeholder="rtsp://user:pass@192.168.1.50:554/stream">
     </div>
+    <details class="advanced"><summary>Advanced: its name in OBS</summary>
     <div class="field">
-      <label>Camera source name</label>
+      <label>Camera 1's name in OBS</label>
       <input type="text" id="obs_camera_name" placeholder="Cricket Camera">
     </div>
+    </details>
     <button class="btn btn-test" onclick="addCameraToObs(1)" style="width:100%;">&#128247; Add camera to OBS</button>
     <div id="camera-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
     <hr>
     <p class="section-note">
-      Second camera (at the bowler's end, or side-on from the pavilion) &mdash; optional,
-      leave the URL blank to skip. <strong>New, not yet verified against real two-camera
-      hardware</strong> &mdash; test it on a real match before relying on it. Both cameras
-      end up placed in Main, the bowler-end scene, and Replay, so switching never leaves a
-      camera deactivated (see CLAUDE.md's camera-source gotcha).
+      A second camera, at the bowler's end or side-on from the pavilion, is optional: leave its
+      address blank if you don't have one. <span class="beta-sticker">Beta</span> Try it in a
+      practice match before you rely on it.
     </p>
     <div class="field">
-      <label>Camera 2 RTSP URL</label>
+      <label>Camera 2's address</label>
       <input type="text" id="camera2_rtsp_url" placeholder="rtsp://user:pass@192.168.1.51:554/stream">
     </div>
+    <details class="advanced"><summary>Advanced: its names in OBS</summary>
     <div class="half-grid">
       <div class="field">
-        <label>Camera 2 source name</label>
+        <label>Camera 2's name in OBS</label>
         <input type="text" id="obs_camera2_name" placeholder="Bowler End Camera">
       </div>
       <div class="field">
-        <label>Camera 2 scene name</label>
+        <label>Its scene in OBS</label>
         <input type="text" id="obs_bowler_scene" placeholder="Main-Bowler">
       </div>
     </div>
+    </details>
     <button class="btn btn-test" onclick="addCameraToObs(2)" style="width:100%;">&#128247; Add camera 2 to OBS</button>
     <div id="camera2-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
   </div>
@@ -914,7 +942,7 @@ ol.steps li{margin-bottom:6px}
       graphics in step with the picture. The buttons to cut by hand are on <b>Match day</b>.</p>
 <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Camera 2 at the over change</div>
-           <div class="toggle-desc">At the end of each over, cut to camera 2 and back to camera 1 after the time below — set it to about how long your over changes take. Never cuts back over a replay. Needs camera 2 (Connect the cameras, above); run <strong>Test the camera cut</strong> before your first match with it.</div></div>
+           <div class="toggle-desc">At each over change, camera 2 for the time below, then back to camera 1. Run <b>Test the camera cut</b> before your first match with it.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_camera_auto_cut"><span class="track"></span></label>
     </div>
     <div class="field" style="margin-top:6px">
@@ -923,7 +951,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Walking out and off on camera 2</div>
-           <div class="toggle-desc">After a wicket (once its replay's done), camera 2 while the new batter walks out; at the end of an innings, the teams walking off. Best when camera 2 looks at the pavilion. Back to camera 1 after the time below, or as soon as the next ball's bowled.</div></div>
+           <div class="toggle-desc">After a wicket, camera 2 while the new batter walks out (best when it looks at the pavilion), and at the end of an innings.</div></div>
       <label class="toggle"><input type="checkbox" id="camera_walkout"><span class="track"></span></label>
     </div>
     <div class="field" style="margin-top:6px">
@@ -932,7 +960,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Hold the graphics back to match the camera</div>
-           <div class="toggle-desc">A camera's picture arrives a second or more late, so with a quick scorer the score can change before viewers see the ball. With this on, the scorebar and every graphic wait the time below; replays are cut that much later too. Buttons you press here are never held. Leave it off unless you've seen the score beat the picture.</div></div>
+           <div class="toggle-desc">Holds the scorebar and graphics back to match a camera that runs late. Leave it off unless you've seen the score change before the ball.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_delay"><span class="track"></span></label>
     </div>
     <div class="field" style="margin-top:6px">
@@ -940,10 +968,10 @@ ol.steps li{margin-bottom:6px}
       <input type="number" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
       <button class="btn btn-test" style="margin-left:8px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
     </div>
-    <p class="hint" style="margin-top:4px;">To measure: press the button (a clock shows on the stream for a minute), and have someone hold a phone showing a clock with seconds up to the camera. In OBS, the phone's clock is behind the big one by the camera's delay: that's the number to enter.</p>
+    <p class="hint" style="margin-top:4px;">Press it, and hold a phone showing a clock with seconds up to the camera: in OBS, the phone's clock is behind the one on screen by the camera's delay.</p>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Side-on wicket replays</div>
-           <div class="toggle-desc">Each wicket replays twice: camera 1 as now, then camera 2's view of the same moment. CricketStream records camera 2 itself while this is on (it copies the stream — next to no work for the laptop). Needs FFmpeg and camera 2.</div></div>
+           <div class="toggle-desc">Each wicket replays twice: camera 1, then camera 2's view. Needs camera 2 and FFmpeg.</div></div>
       <label class="toggle"><input type="checkbox" id="replay_side_on"><span class="track"></span></label>
     </div>
     <div id="side-on-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
@@ -952,14 +980,8 @@ ol.steps li{margin-bottom:6px}
     <h2>Replays</h2>
     <div class="toggle-row">
       <div><div class="toggle-label">Enable instant replay</div>
-           <div class="toggle-desc">Auto-triggers on wickets &amp; boundaries</div></div>
+           <div class="toggle-desc">Wickets, fours, sixes and hundreds each get a replay by themselves.</div></div>
       <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
-    </div>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Replay on centuries</div>
-           <div class="toggle-desc">Always triggers a replay when a batter reaches 100+</div></div>
-      <!-- display-only (always on); no id — it must not shadow the real #replay_enabled above -->
-      <label class="toggle"><input type="checkbox" disabled checked style="opacity:0.4"></label>
     </div>
     <div class="toggle-row" style="margin-bottom:10px">
       <div><div class="toggle-label">Replay on fifties</div>
@@ -992,7 +1014,7 @@ ol.steps li{margin-bottom:6px}
   </div>
   <div class="card" id="autocam-card">
     <h2>AI camera operator <span class="beta-sticker">&#9888; WARNING &mdash; BETA</span></h2>
-    <p class="hint" style="margin-top:0">Camera 1 follows each delivery by itself: close on the bowler as they run in, a cut to the batter as the ball's bowled, then back to the whole picture. <strong>Untested at a real match</strong> &mdash; it was worked out on last season's recordings only. Expect it to miss some balls and to follow the odd fielder; switch it off if it gets in the way. It needs camera 1 to be a fixed wide camera (not one that moves) with its address in Connect the cameras (on this tab), and FFmpeg.</p>
+    <p class="hint" style="margin-top:0">Camera 1 follows each ball by itself: close on the bowler, cut to the batter, back to the whole picture. <strong>Untested at a real match</strong>: expect it to miss some balls. Needs a fixed wide camera 1 and FFmpeg.</p>
     <div class="toggle-row">
       <div><div class="toggle-label">AI camera operator</div>
            <div class="toggle-desc">Moves camera 1's crop in OBS's Main scene. Switched off, or when CricketStream stops, the whole picture comes straight back.</div></div>
@@ -1000,7 +1022,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="toggle-row">
       <div><div class="toggle-label">Time the replays by the delivery <span class="beta-sticker">&#9888; BETA</span></div>
-           <div class="toggle-desc">Each replay starts 4 seconds before the ball it saw bowled and runs 9 seconds after it: the run-up, the shot and the reaction, however quickly or slowly the scorer entered the four, six or wicket. If the scorer is very quick it waits a few seconds so the reaction is in the clip. Works with the camera operator above switched off too (it only watches). If it didn't see the ball, the replay plays as it always has. Needs the stumps marked.</div></div>
+           <div class="toggle-desc">Each replay starts 4 seconds before the ball and runs 9 seconds after it, however quickly the scorer entered it. If it didn't see the ball, the replay plays as usual. Needs the stumps marked.</div></div>
       <label class="toggle"><input type="checkbox" id="autocam_replay_timing" onchange="refreshAutocam()"><span class="track"></span></label>
     </div>
     <input type="hidden" id="autocam_stumps">
@@ -1051,10 +1073,7 @@ ol.steps li{margin-bottom:6px}
         <option value="scoreboard">Scoreboard — the old ground scoreboard: green boards, number tiles</option>
         <option value="tv">TV — two-row broadcast bar: big orange score, batters stacked</option>
       </select>
-      <p class="hint">Changes the look of the bottom scorebar. Takes effect on the overlay's
-        next poll (a few seconds), no restart needed. Every style uses your team colours.
-        Impact and Franchise read best on phones; Minimal and Block sit better under a bright
-        daytime picture; Neon is made for evening matches; Scoreboard is the pavilion's own; TV looks like the cricket on television.</p>
+      <p class="hint">The scorebar's look, in your club's colours. Impact and Franchise read best on phones, Minimal and Block in bright sun, Neon in the evening.</p>
       <label for="scorebar_size" style="margin-top:12px;">Scorebar size</label>
       <select id="scorebar_size">
         <option value="small">Small — leaves more of the picture showing</option>
@@ -1072,7 +1091,7 @@ ol.steps li{margin-bottom:6px}
            side effects). Scaled 1920->full width so it shows the actual CSS rather than a
            mock-up that could drift out of step with it. -->
       <div style="margin-top:10px;">
-        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
                     font-weight:600;margin-bottom:6px;">Preview</div>
         <div id="scorebar-preview-wrap"
              style="position:relative;width:100%;height:0;padding-bottom:3.75%;overflow:hidden;
@@ -1129,8 +1148,8 @@ ol.steps li{margin-bottom:6px}
       <label class="toggle"><input type="checkbox" id="graphics_innings_summary"><span class="track"></span></label>
     </div>
     <hr>
-    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
-                font-weight:600;margin:6px 0 4px;">PCS Pro live features</div>
+    <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
+                font-weight:600;margin:6px 0 4px;">From the scorer's software, ball by ball</div>
 
     <div class="toggle-row">
       <div><div class="toggle-label">Over summary card</div>
@@ -1159,12 +1178,12 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="toggle-row">
       <div><div class="toggle-label">Rain radar</div>
-           <div class="toggle-desc">In a rain delay (and before play or at a break when rain's forecast), the last hour of rain around the ground as a loop, with when it should stop. While play's on, a strap half an hour before rain is due. Free services, no key; needs the ground's location (set by "Fetch today's match").</div></div>
+           <div class="toggle-desc">In a rain delay, the last hour's rain around the ground and when it should stop; while play's on, a strap half an hour before rain is due.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_rain_radar"><span class="track"></span></label>
     </div>
     <div class="toggle-row">
       <div><div class="toggle-label">Club milestones</div>
-           <div class="toggle-desc">A strap when a home player passes 500, 1,000, 1,500… runs or 50, 100… wickets for the club, or makes a first fifty, a hundred or a five-for for the club — from every past PlayCricket scorecard of the club's sides (the first build takes a few minutes, in the background). Players whose names could be two people are left out.</div></div>
+           <div class="toggle-desc">A strap when a home player passes a club landmark (1,000 runs, 100 wickets, a first fifty or five-for), from every past PlayCricket scorecard.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_club_milestones"><span class="track"></span></label>
     </div>
     <div class="toggle-row">
@@ -1204,7 +1223,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <!-- Club Badge Status -->
     <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.07);padding-top:16px;">
-      <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:12px;">Club Badges</label>
+      <label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:12px;">Club Badges</label>
       <div class="half-grid" style="gap:12px;">
 
         <!-- Home badge -->
@@ -1215,8 +1234,8 @@ ol.steps li{margin-bottom:6px}
           </div>
           <div style="min-width:0;">
             <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-home-label">Home badge</div>
-            <div style="font-size:11px;margin-top:2px;" id="badge-home-status">Checking...</div>
-            <div style="font-size:10px;color:var(--muted);margin-top:1px;" id="badge-home-id"></div>
+            <div style="font-size:12px;margin-top:2px;" id="badge-home-status">Checking...</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-home-id"></div>
           </div>
         </div>
 
@@ -1228,8 +1247,8 @@ ol.steps li{margin-bottom:6px}
           </div>
           <div style="min-width:0;">
             <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-away-label">Away badge</div>
-            <div style="font-size:11px;margin-top:2px;" id="badge-away-status">Checking...</div>
-            <div style="font-size:10px;color:var(--muted);margin-top:1px;" id="badge-away-id"></div>
+            <div style="font-size:12px;margin-top:2px;" id="badge-away-status">Checking...</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-away-id"></div>
           </div>
         </div>
 
@@ -1238,13 +1257,13 @@ ol.steps li{margin-bottom:6px}
       <!-- Manual badge picker -->
       <div class="half-grid" style="margin-top:12px;gap:12px;">
         <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Home badge file</label>
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Home badge file</label>
           <select id="home-logo-pick" onchange="applyBadgePick('home')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
             <option value="">— pick a logo —</option>
           </select>
         </div>
         <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Away badge file</label>
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Away badge file</label>
           <select id="away-logo-pick" onchange="applyBadgePick('away')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
             <option value="">— pick a logo —</option>
           </select>
@@ -1254,9 +1273,8 @@ ol.steps li{margin-bottom:6px}
     </div>
   </div>
   <div class="card highlight">
-  <h2>&#129302; AI Commentary <span style="text-transform:none;letter-spacing:0;font-size:10px;
-      color:#5b3a7a;font-weight:400;">(NEW — test feature)</span></h2>
-  <p class="section-note" style="color:#8060a0;">
+  <h2>&#129302; AI Commentary <span class="beta-sticker">Beta</span></h2>
+  <p class="section-note">
     End-of-over AI commentary. Uses Claude Haiku — fast and
     very cheap (fractions of a penny per line). Requires an Anthropic API key below.
   </p>
@@ -1296,12 +1314,11 @@ ol.steps li{margin-bottom:6px}
   <div class="card">
     <h2>Squad roster</h2>
     <label>Squad Roster — tells brothers apart</label>
-    <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (e.g. <code>21 = Peter Smith</code>). The shirt number is unique per player, so this resolves same-surname brothers to the right stats and photo even when the scorebar shows only the surname. Add photos in the <b>Pictures</b> tab, which lists who in the squad still needs one. Enter it once per season.</p>
+    <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (<code>21 = Peter Smith</code>). The shirt number tells brothers apart when the scorebar shows only the surname.</p>
     <p class="hint" style="margin-bottom:8px;"><b>Fill from PlayCricket</b> lists everyone who's played for the club in the last year. PlayCricket has no shirt numbers, so they go in as <code>? = Name</code>: the names are enough for photos, sponsors and junior matches. Put the shirt number in place of the <b>?</b> for players who share a surname (they're marked).</p>
-    <textarea id="roster-text" rows="8" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
+    <textarea id="roster-text" rows="8" onchange="saveRoster()" placeholder="21 = Peter Smith&#10;7 = James Smith&#10;14 = Michael Smith&#10;9 = Karl Jones&#10;23 = Jamie Jones" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;font-family:monospace;box-sizing:border-box;resize:vertical;"></textarea>
     <div class="btn-row" style="margin-top:8px;">
       <button type="button" class="btn btn-test" id="roster-pc-btn" onclick="rosterFromPlayCricket()" style="flex:1;margin-top:0;">Fill from PlayCricket…</button>
-      <button class="btn btn-test" onclick="saveRoster()" style="flex:1;margin-top:0;background:var(--accent-strong);">Save roster</button>
     </div>
     <div id="roster-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
     <div id="roster-pc" style="display:none;margin-top:6px;">
@@ -1335,12 +1352,12 @@ ol.steps li{margin-bottom:6px}
                  style="display:none;" onchange="uploadSponsorLogo(this)">
         </label>
       </div>
-      <div id="sponsor-upload-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
+      <div id="sponsor-upload-msg" style="font-size:12px;color:var(--text-2);margin-top:5px;"></div>
       <button type="button" class="btn" style="background:#2b3d57;margin-top:8px;font-size:12px;padding:8px;"
               onclick="openBgChooser(false)">Make background transparent…</button>
       <div id="sponsor-bg-chooser" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);
            border-radius:6px;background:var(--surface-2);">
-        <div style="font-size:11px;color:var(--text-2);margin-bottom:8px;">
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
           Shown as it will look on the stream's dark strap. Pick the one that looks right:</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button type="button" class="bg-choice" onclick="pickBg('outside')">
@@ -1353,32 +1370,25 @@ ol.steps li{margin-bottom:6px}
           </button>
         </div>
         <button type="button" onclick="closeBgChooser()" style="margin-top:8px;background:none;border:none;
-                color:var(--accent);font-size:11px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
+                color:var(--accent);font-size:12px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
       </div>
-      <div id="sponsor-bg-msg" style="font-size:11px;color:var(--text-2);margin-top:5px;"></div>
-      <p class="hint">Upload a logo from this device (PNG, JPEG, WebP or GIF, up to 8 MB) and it's saved on the streaming laptop and used straight away. Or type the ID of an image already in the sponsors/ folder (sponsors/3.png, ...). Optional — the name still shows on its own without one.</p>
+      <div id="sponsor-bg-msg" style="font-size:12px;color:var(--text-2);margin-top:5px;"></div>
+      <p class="hint">A PNG, JPEG, WebP or GIF up to 8 MB. Optional: without one, the name shows on its own.</p>
     </div>
     <div class="field" style="margin-top:8px;">
       <label>Sponsor airtime today</label>
       <div id="sponsor-airtime" style="font-size:12px;color:var(--text-2);">—</div>
-      <p class="hint">How long the sponsor's strap has been on screen while the stream was live, to pass on to the sponsor. Time on screen before going live isn't counted. If YouTube is connected (YouTube &amp; after tab), it also estimates viewer-minutes from YouTube's live viewer count. Past days: <code>/sponsor/airtime?date=YYYY-MM-DD</code></p>
+      <p class="hint">How long the sponsor's strap has been on screen while live, to send them.</p>
     </div>
   </div>
   <div class="card full" id="player-sponsors-card">
     <h2>Player sponsors</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season. When the
-      player comes in to bat, their card says <b>Sponsored by</b> with the sponsor's <b>logo</b> (just the name if
-      there's no logo). Only your own club's players, and never in a junior match. The sponsor's time on screen goes
-      in the airtime report (the <b>Weekend sponsor</b> card above), ready to send them.</p>
-    <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b> (or put
-      them in the <code>sponsors</code> folder beside CricketStream), each <b>named after the sponsor</b>:
-      <code>Acme Builders.png</code> for Acme Builders (Ltd). They're then found by themselves. Otherwise pick one in
-      the list. A logo on a white background is fine: the card puts every logo on a white plate.</p>
-    <div id="ps-rows"></div>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season: the player's card shows <b>Sponsored by</b> and the logo when they bat. Our players only, never in a junior match.</p>
+    <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b>, each named after the sponsor (<code>Acme Builders.png</code>), and they're found by themselves.</p>
+    <div id="ps-rows" onchange="savePlayerSponsors(true)"></div>
     <datalist id="ps-players"></datalist>
     <div class="btn-row" style="margin-top:8px;">
       <button type="button" class="btn btn-test" onclick="addPlayerSponsorRow()" style="flex:1;">+ Add a player sponsor</button>
-      <button type="button" class="btn" onclick="savePlayerSponsors()" style="flex:1;background:var(--accent-strong);">Save player sponsors</button>
     </div>
     <div id="ps-status" class="hint" style="margin-top:6px;min-height:14px;"></div>
     <p class="hint">Type the player's full name as it is in the squad roster (it suggests them). Two brothers? The
@@ -1446,7 +1456,7 @@ ol.steps li{margin-bottom:6px}
       <button class="btn btn-test" onclick="youtubeChapters(false)">Add them to the video now</button>
     </div>
     <div id="youtube-chapters-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <pre id="youtube-chapters" style="display:none;margin-top:6px;padding:8px;background:var(--surface-2);border-radius:5px;font-size:11px;white-space:pre-wrap;"></pre>
+    <pre id="youtube-chapters" style="display:none;margin-top:6px;padding:8px;background:var(--surface-2);border-radius:5px;font-size:12px;white-space:pre-wrap;"></pre>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Thumbnail on the match video</div>
            <div class="toggle-desc">After the stream, the video's thumbnail becomes both clubs' badges, the teams and the result, in the club's colours. YouTube only allows this on a verified channel (youtube.com/verify — once).</div></div>
@@ -1460,14 +1470,14 @@ ol.steps li{margin-bottom:6px}
     <img id="youtube-thumb" alt="" style="display:none;margin-top:6px;width:100%;max-width:480px;border-radius:5px;">
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Highlights video</div>
-           <div class="toggle-desc">Once the match has a result and the stream has ended, the match's replays go up as a separate video, captioned, with a chapter for each and a link to the full match — same privacy as the match video. Needs FFmpeg and at least three replays; uploading takes a while on a slow line.</div></div>
+           <div class="toggle-desc">After the match, the replays go up as their own video, with a chapter for each. Needs FFmpeg and three replays.</div></div>
       <label class="toggle"><input type="checkbox" id="youtube_highlights"><span class="track"></span></label>
     </div>
     <div style="margin-top:8px">
       <button class="btn btn-test" onclick="youtubeHighlights()">Upload the highlights now</button>
     </div>
     <div id="youtube-highlights-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <div style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:11px;color:var(--muted);line-height:1.6;">
+    <div style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:12px;color:var(--muted);line-height:1.6;">
       <strong style="color:var(--accent);">One-time setup:</strong><br>
       1. Go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent);">console.cloud.google.com</a><br>
       2. Create a project → Enable YouTube Data API v3<br>
@@ -1511,7 +1521,7 @@ ol.steps li{margin-bottom:6px}
         </select>
       </div>
       <button class="btn btn-test" onclick="generateIgGraphic()" style="width:100%;margin-top:10px;">&#127919; Generate Instagram graphic</button>
-      <div id="ig-youth-note" style="display:none;margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:6px;font-size:11px;color:#d2c08a;line-height:1.5;">
+      <div id="ig-youth-note" style="display:none;margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:6px;font-size:12px;color:#d2c08a;line-height:1.5;">
         &#9888;&#65039; Youth match selected. Backdrop photos are drawn from <b>socials/youth</b> (use club/ground stock images, not photos of children), and player names use the discreet first-name + initial form. Check your club's safeguarding/consent policy before posting.
       </div>
       <span id="ig-status" style="font-size:12px;color:var(--muted);display:block;margin-top:8px;"></span>
@@ -1527,13 +1537,7 @@ ol.steps li{margin-bottom:6px}
   </div>
   <div class="card">
       <h2>Match page</h2>
-      <p class="section-note">
-        One web page for the whole match &mdash; result, result card, match report, scorecard,
-        runs-by-over chart, a link to the stream and your sponsors &mdash; as a single file you
-        can put on the club website or send straight to the club WhatsApp. With YouTube signed
-        in, every wicket and milestone links to that moment in the video. Built automatically
-        a minute after the stream ends; build it here any time.
-      </p>
+      <p class="section-note">One page for the whole match (result, report, scorecard, chart, sponsors) to put on the club website or send to WhatsApp. Made by itself a minute after the stream ends, or here any time.</p>
       <button class="btn btn-test" onclick="buildMatchPage()" style="width:100%;">&#128196; Build match page</button>
       <div id="match-page-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
       <a id="match-page-open" class="btn btn-test" href="/match/page/latest" target="_blank" rel="noopener"
@@ -1541,12 +1545,7 @@ ol.steps li{margin-bottom:6px}
   </div>
   <div class="card">
       <h2>Social clips</h2>
-      <p class="section-note">
-        Every wicket, six, four and milestone replay as a vertical video for Shorts, Reels
-        and TikTok &mdash; headline, a line about the moment and the club badge, with a
-        caption ready to paste. Made after the match (it uses a lot of the laptop's power).
-        Needs FFmpeg, like the highlights reel.
-      </p>
+      <p class="section-note">Every big moment as an upright video for Shorts, Reels and TikTok, with a caption to paste. Made after the match. Needs FFmpeg.</p>
       <div class="field">
         <label>Channel / social handle shown on the clips</label>
         <input type="text" id="social_handle" placeholder="@YourClubCC">
@@ -1559,18 +1558,20 @@ ol.steps li{margin-bottom:6px}
       <h2>Post-match Highlights</h2>
       <p class="section-note">
         Stitches all saved replay clips into a single highlights reel.
-        Requires FFmpeg — <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download here</a> and add to PATH.
+        Needs FFmpeg, a free video tool. To install it on Windows, open the Start menu, type
+        <b>cmd</b>, press Enter, type <code>winget install Gyan.FFmpeg</code> and press Enter again, then
+        restart CricketStream. (Or <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download it</a>.)
       </p>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;
                   background:var(--surface-2);border-radius:5px;font-size:12px;">
         <span style="color:var(--accent);">&#127916;</span>
         <span id="clip-count-display" style="color:var(--text);">— clips saved</span>
-        <span style="color:var(--muted);margin-left:auto;font-size:10px;overflow:hidden;
+        <span style="color:var(--muted);margin-left:auto;font-size:12px;overflow:hidden;
                      text-overflow:ellipsis;max-width:180px;" id="clip-folder-display"></span>
       </div>
       <div class="toggle-row">
         <div><div class="toggle-label">Keep every replay</div>
-             <div class="toggle-desc">Every replay (four, six, wicket, fifty&hellip;) is also kept for good in the replay folder's <code>match-replays</code> folder, one folder a day, named by the time, what it was and who (one folder a day, named by the time and what it was.ldquo;14-03-22 SIX - Smith 45 - 120-4 (23.2 ov)one folder a day, named by the time and what it was.rdquo;). With a camera 2 set up, camera 2's view of the same moment is kept beside it. About 30 MB a replay with two cameras; stops keeping them if the drive has under 10 GB free.</div></div>
+             <div class="toggle-desc">Keeps every replay for good, in the replay folder's <code>match-replays</code> folder, named by the time and what happened (&ldquo;14-03-22 SIX - Smith 45&rdquo;), with camera 2's view beside it. About 30 MB each; stops below 10 GB free.</div></div>
         <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
       </div>
       <div class="field">
@@ -1601,9 +1602,7 @@ ol.steps li{margin-bottom:6px}
 <div class="grid">
   <div class="card">
     <h2>Club badges</h2>
-    <p class="hint">Beside each team's name on the scorebar and on the graphics. CricketStream cuts
-      each one out of its background; the blue strip under each badge is how it'll look on the stream.
-      When today's match is fetched, a club with no badge here gets the one from its PlayCricket site.</p>
+    <p class="hint">Beside each team's name on the stream. The strip under each badge shows how it'll look. Fetching today's match gets a missing one from PlayCricket.</p>
     <div class="pic-quick" id="pics-badges-quick"></div>
     <div class="pic-grid" id="pics-badges-grid"></div>
     <div class="pic-row">
@@ -2053,24 +2052,21 @@ async function useSponsor(id) {
       <div class="toggle-label">Auto quality scaling</div>
       <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"><span class="track"></span></label>
   </div>
   <div class="toggle-row" style="margin-top:8px;">
     <div>
       <div class="toggle-label">Backup recording on this laptop</div>
       <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="backup_recording"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="backup_recording"><span class="track"></span></label>
   </div>
   <div class="toggle-row" style="margin-top:8px;">
     <div>
       <div class="toggle-label">Warn about silence and a frozen picture</div>
       <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
     </div>
-    <label class="toggle"><input type="checkbox" id="stream_av_watch"
-           onchange="saveState()"><span class="track"></span></label>
+    <label class="toggle"><input type="checkbox" id="stream_av_watch"><span class="track"></span></label>
   </div>
   </div>
   <div class="card">
@@ -2389,7 +2385,7 @@ async function pollStreamMonitor() {
         + 'congestion handled seamlessly, no disconnects</div>'
       : d.dynamic_bitrate === false
       ? '<div style="color:var(--warn);margin-top:4px;">&#9888; OBS dynamic bitrate: OFF '
-        + '<button onclick="enableDynamicBitrate()" style="font-size:11px;padding:3px 10px;'
+        + '<button onclick="enableDynamicBitrate()" style="font-size:12px;padding:3px 10px;'
         + 'margin-left:6px;border:none;border-radius:4px;background:var(--accent-strong);color:#fff;'
         + 'cursor:pointer;">Enable now</button></div>'
       : '';
@@ -2439,7 +2435,7 @@ async function pollStreamMonitor() {
     if (d.step > 0 && !d.auto) {
       html += '<div style="color:var(--warn);margin-top:6px;">&#9888; Auto quality is off, and the stream is still on '
         + 'the lower ' + esc(d.current_kbps || '?') + ' kbps. It stays there until you bring it back: '
-        + '<button onclick="streamQuality(\'restore\')" style="font-size:11px;padding:3px 10px;'
+        + '<button onclick="streamQuality(\'restore\')" style="font-size:12px;padding:3px 10px;'
         + 'margin-left:4px;border:none;border-radius:4px;background:var(--accent-strong);color:#fff;'
         + 'cursor:pointer;">Back to full quality (' + esc(d.baseline_kbps || '?') + ' kbps)</button></div>';
     }
@@ -2685,7 +2681,7 @@ async function loadSocialClips() {
       strong.textContent = c.name;
       const cap = document.createElement('div');
       cap.textContent = c.caption;
-      cap.style.cssText = 'color:var(--muted);font-size:11px;';
+      cap.style.cssText = 'color:var(--muted);font-size:12px;';
       name.appendChild(strong); name.appendChild(cap);
       const dl = document.createElement('a');
       dl.className = 'btn btn-test';
@@ -2728,6 +2724,7 @@ var _practiceTimer = null;
 function showPractice(d) {
   const btn = document.getElementById('practice-btn');
   const msg = document.getElementById('practice-msg');
+  document.body.classList.toggle('practice', !!(d && d.running));
   if (d && d.running) {
     btn.innerHTML = '&#9632; Stop the practice match';
     msg.style.color = 'var(--accent)';
@@ -2800,7 +2797,7 @@ async function loadPrecheckLast() {
     const res = await apiFetch('/precheck/last');
     if (!res.ok) return;
     const d = await res.json();
-    if (d.checks && d.checks.length) renderPrecheck(d);
+    if (d.checks && d.checks.length && !(_lastPrecheck && _lastPrecheck.ran_at === d.ran_at)) renderPrecheck(d);
   } catch (e) {}
 }
 
@@ -2838,11 +2835,13 @@ function goToCard(tab, heading) {
   });
   const card = h && h.closest('.card');
   if (!card) return;
+  if (card.classList.contains('before-match') && !document.body.classList.contains('show-before')) toggleBeforeMatch();
   card.scrollIntoView({behavior: 'smooth', block: 'start'});
   card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
 }
 function precheckRow(c) {
-  const mark = PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
+  const mark = c.group === 'extra' ? ['\u25CB', 'var(--muted)'] : c.group === 'ground' ? ['\u25F7', 'var(--text-2)']
+    : PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
   const row = document.createElement('div');
   row.className = 'pc-row ' + c.status;
   const icon = document.createElement('span');
@@ -2878,24 +2877,58 @@ function precheckRow(c) {
 }
 // Problems first, then things to look at, then the rest folded away: the card's for what
 // needs doing.
+var _lastPrecheck = null;
+// precheckStep is the checklist's first step, from the last pre-match check.
+function precheckStep() {
+  const d = _lastPrecheck;
+  const run = function () { openPrecheck(); runPrecheck(); };
+  if (!d || !d.checks) return {id: 'precheck', label: 'Pre-match check', state: 'todo', detail: 'Not run yet.',
+    action: 'precheck', action_label: 'Check everything now', run: run};
+  const bad = d.checks.filter(function (c) { return c.status === 'bad'; }).length;
+  const now = d.checks.filter(function (c) { return c.status === 'warn' && !c.group; }).length;
+  if (!bad && !now) return {id: 'precheck', label: 'Pre-match check', state: 'done', detail: 'Nothing to fix.'};
+  return {id: 'precheck', label: 'Pre-match check', state: 'todo',
+    detail: (bad ? bad + ' to fix' : '') + (bad && now ? ', ' : '') + (now ? now + ' to look at' : '') + ' \u2014 see Ready for the match?',
+    action: 'precheck', action_label: 'Show me', run: openPrecheck};
+}
 function renderPrecheck(d) {
   const box = document.getElementById('precheck-results');
   if (!box) return;
+  const was = JSON.stringify(_lastPrecheck && _lastPrecheck.checks);
+  _lastPrecheck = d;
+  if (was !== JSON.stringify(d.checks) && typeof refreshChecklist === 'function') setTimeout(refreshChecklist, 0);
   box.textContent = '';
   box.style.color = '';
   updatePrecheckAlert(d);
   const checks = d.checks || [];
   const of = function (st) { return checks.filter(function (c) { return c.status === st; }); };
-  const bad = of('bad'), warn = of('warn'), fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
+  const grp = function (g) { return of('warn').filter(function (c) { return (c.group || '') === g; }); };
+  // Warnings in three kinds (precheck.go's Group): to sort out now, only settled at the
+  // ground on the day, and optional extras that aren't set up. Only the first counts.
+  const bad = of('bad'), warn = grp(''), ground = grp('ground'), extras = grp('extra'),
+        fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
   const v = document.getElementById('precheck-verdict');
   if (v) {
     v.className = 'pc-verdict ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
     v.textContent = bad.length ? '\u2717 ' + bad.length + ' thing' + (bad.length === 1 ? '' : 's') + ' to fix before the match'
       + (warn.length ? ', ' + warn.length + ' to look at' : '')
       : warn.length ? '\u26A0 Nothing broken \u2014 ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
-      : '\u2713 All set: ' + of('ok').length + ' checks passed';
+      : '\u2713 Nothing to fix' + (ground.length ? ' \u2014 ' + ground.length + ' to check at the ground' : ': ' + of('ok').length + ' checks passed');
   }
   bad.concat(warn).forEach(function (c) { box.appendChild(precheckRow(c)); });
+  const section = function (title, list, open) {
+    if (!list.length) return;
+    const det = document.createElement('details');
+    det.className = 'pc-group';
+    det.open = open;
+    const sum = document.createElement('summary');
+    sum.textContent = title + ' (' + list.length + ')';
+    det.appendChild(sum);
+    list.forEach(function (c) { det.appendChild(precheckRow(c)); });
+    box.appendChild(det);
+  };
+  section('To check at the ground on the day', ground, !bad.length && !warn.length);
+  section('Optional extras you haven\u2019t set up', extras, false);
   if (fine.length) {
     const det = document.createElement('details');
     if (!bad.length && !warn.length) det.open = true;
@@ -2907,14 +2940,16 @@ function renderPrecheck(d) {
   }
   if (d.ran_at) {
     const when = document.createElement('div');
-    when.style.cssText = 'margin-top:6px;font-size:11px;color:var(--muted);';
+    when.style.cssText = 'margin-top:6px;font-size:12px;color:var(--muted);';
     when.textContent = 'Checked ' + d.ran_at.replace('T', ' at ');
     box.appendChild(when);
   }
 }
 loadPrecheckLast();
 pollPractice();
-setInterval(loadPrecheckLast, 600000);
+// Every minute: the server's first run comes 30s after it starts, so a panel opened by
+// match day said "Not checked yet" for the next ten minutes.
+setInterval(loadPrecheckLast, 60000);
 
 // ── Sponsor airtime (read-only; the overlay reports, the server times it) ──
 async function pollSponsorAirtime() {
@@ -2984,7 +3019,7 @@ function playerSponsorRow(player, sponsor, logo) {
   s.addEventListener('input', refresh); l.addEventListener('change', refresh);
   var x = document.createElement('button');
   x.type = 'button'; x.className = 'btn btn-test ps-remove'; x.textContent = '✕'; x.title = 'Remove this player sponsor';
-  x.onclick = function () { row.remove(); };
+  x.onclick = function () { row.remove(); savePlayerSponsors(true); };
   [p, s, l, look, x].forEach(function (el) { row.appendChild(el); });
   refresh();
   return row;
@@ -3026,7 +3061,8 @@ async function loadPlayerSponsors() {
     if (!rows.children.length) rows.appendChild(playerSponsorRow('', '', ''));
   } catch (e) {}
 }
-async function savePlayerSponsors() {
+// Saved as each row changes (quiet: the rows aren't rebuilt under the typing).
+async function savePlayerSponsors(quiet) {
   var out = {}, msg = document.getElementById('ps-status'), dupes = [];
   document.querySelectorAll('#ps-rows .ps-row').forEach(function (r) {
     var p = r.querySelector('.ps-player').value.trim().replace(/\s+/g, ' ');
@@ -3039,9 +3075,9 @@ async function savePlayerSponsors() {
   try {
     var r = await apiFetch('/state', {method: 'POST', body: JSON.stringify({player_sponsors: out})});
     var n = Object.keys(out).length;
-    msg.textContent = r.ok ? 'Saved: ' + n + ' player sponsor' + (n === 1 ? '' : 's') + '.' : 'Could not save.';
+    msg.textContent = r.ok ? '✓ Saved: ' + n + ' player sponsor' + (n === 1 ? '' : 's') + '.' : 'Not saved: CricketStream refused it.';
     msg.style.color = r.ok ? 'var(--ok)' : '#e06060';
-    if (r.ok) loadPlayerSponsors();
+    if (r.ok && !quiet) loadPlayerSponsors();
   } catch (e) { msg.textContent = 'Could not reach the server.'; msg.style.color = '#e06060'; }
 }
 
@@ -3113,7 +3149,7 @@ function renderRemoteTarget(via) {
     _remoteTargets.map(x => {
       const active = x.via === t.via;
       if (!REMOTE_TAB_LABEL[x.via]) return '';   // only the known kinds reach the onclick
-      return '<button onclick="renderRemoteTarget(\'' + x.via + '\')" style="font-size:11px;' +
+      return '<button onclick="renderRemoteTarget(\'' + x.via + '\')" style="font-size:12px;' +
         'padding:5px 10px;border-radius:14px;cursor:pointer;margin:0 3px;border:1px solid ' +
         (active ? 'var(--accent)' : 'var(--line)') + ';background:' + (active ? '#1a3a5c' : 'transparent') +
         ';color:var(--text);">' + REMOTE_TAB_LABEL[x.via] + '</button>';
@@ -3130,7 +3166,7 @@ function renderRemoteTarget(via) {
     'onerror="this.replaceWith(Object.assign(document.createElement(\'p\'),' +
     '{textContent:\'Install the qrcode package on the server for a scannable code.\',' +
     'style:\'font-size:12px;color:var(--text-2)\'}))">' +
-    '<p style="font-size:11px;color:var(--muted);margin-top:12px;word-break:break-all;">' + esc(t.url) + '</p>';
+    '<p style="font-size:12px;color:var(--muted);margin-top:12px;word-break:break-all;">' + esc(t.url) + '</p>';
 }
 
 async function showRemoteOverlay(page) {
@@ -3229,7 +3265,7 @@ async function showSecurityOverlay() {
       body.innerHTML = '<p style="font-size:12px;color:var(--text-2);">No auth activity recorded yet this session.</p>';
       return;
     }
-    body.innerHTML = '<p style="font-size:11px;color:var(--accent);text-transform:uppercase;' +
+    body.innerHTML = '<p style="font-size:12px;color:var(--accent);text-transform:uppercase;' +
       'letter-spacing:1px;margin-bottom:8px;">Recent activity</p>' +
       '<div style="max-height:220px;overflow-y:auto;">' +
       groupAuthEntries(d.entries).map(function(e) {
@@ -3238,13 +3274,13 @@ async function showSecurityOverlay() {
         const color = (e.event === 'login_ok') ? 'var(--ok)' :
                       (e.event === 'logout_all') ? 'var(--accent)' : 'var(--bad)';
         return '<div style="display:flex;justify-content:space-between;gap:10px;' +
-          'font-size:11px;padding:5px 0;border-bottom:1px solid var(--line);">' +
+          'font-size:12px;padding:5px 0;border-bottom:1px solid var(--line);">' +
           '<span style="color:' + color + '">' + esc(label) + '</span>' +
           '<span style="color:var(--muted);">' + esc(e.ip) + ' &middot; ' + fmtAgo(e.time) + '</span>' +
           '</div>';
       }).join('') + '</div>' +
       (d.entries.some(function (e) { return e.event === '401'; })
-        ? '<p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;">Rejections from ' +
+        ? '<p style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;">Rejections from ' +
           '127.0.0.1 are this laptop: usually a control panel left open in another tab or browser ' +
           'from before CricketStream last started (an old login stops working when it restarts). ' +
           'Close that tab, or sign in there again.</p>'
@@ -3468,7 +3504,7 @@ async function rosterFromPlayCricket() {
       var txt = document.createElement('span');
       txt.textContent = p.name + ' — ' + p.games + (p.games === 1 ? ' game' : ' games') + ((p.teams||[]).length ? ' · ' + p.teams.join(', ') : '');
       lab.appendChild(cb); lab.appendChild(txt); row.appendChild(lab);
-      var note = document.createElement('span'); note.style.cssText = 'font-size:11px;white-space:nowrap;margin-left:8px;';
+      var note = document.createElement('span'); note.style.cssText = 'font-size:12px;white-space:nowrap;margin-left:8px;';
       if (have) { note.textContent = /^\d+$/.test(have) ? 'in the roster, #' + have : 'in the roster'; note.style.color = 'var(--text-2)'; }
       else if (p.shares_surname) { note.textContent = 'shares a surname: needs a number'; note.style.color = 'var(--warn)'; }
       row.appendChild(note);
@@ -3494,7 +3530,8 @@ function rosterPcAdd() {
   if (!add.length) { st.textContent = 'Nobody ticked.'; st.style.color = ''; return; }
   ta.value = (ta.value.replace(/\s+$/, '') + (ta.value.trim() ? '\n' : '') + add.join('\n'));
   document.getElementById('roster-pc').style.display = 'none';
-  st.textContent = 'Added ' + add.length + ' players. Put shirt numbers in place of the ? where you know them, then press Save roster.';
+  saveRoster();
+  st.textContent = 'Added and saved ' + add.length + ' players. Put shirt numbers in place of the ? where you know them.';
   st.style.color = 'var(--ok)';
 }
 async function loadRoster() {
@@ -3628,11 +3665,13 @@ function showScorebarColours(s) {
 
 async function loadState() {
   const s = await (await apiFetch('/state')).json();
+  clearTimeout(_saveTimer);
   FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   showScorebarColours(s);
   NUM_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   BOOL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.checked=!!s[id]; });
   DECIMAL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
+  noteSaved(); wireAutosave();
   updateSwatch(document.getElementById('home-swatch'), s.home_colour||'#1a3a5c');
   updateSwatch(document.getElementById('away-swatch'), s.away_colour||'#7b2d2d');
   updatePreview();
@@ -3773,7 +3812,12 @@ async function dismissWhatsNew() {
   } catch (e) { /* shown again next time: better than lost */ }
 }
 
-async function saveState() {
+// Every setting saves itself as it changes (wireAutosave), and a save sends only what's
+// changed since the page last read or saved it. Sending every field let a page left open on a
+// phone put back the old value of something changed on the laptop since, and a switch that
+// waited for a Save button at the top read as on while it wasn't (Junior match among them).
+var _savedState = null, _saveTimer = null, _saving = false, _saveAgain = false;
+function collectState() {
   const state = {};
   FIELDS.forEach(id     => { const el=document.getElementById(id); if(el) state[id]=el.value.trim(); });
   NUM_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) state[id]=parseInt(el.value)||0; });
@@ -3791,11 +3835,67 @@ async function saveState() {
   if (!state.replay_duration)  state.replay_duration  = 18;
   if (!state.camera_over_hold) state.camera_over_hold = 8;
   if (!state.camera_walkout_hold) state.camera_walkout_hold = 35;
+  return state;
+}
+function noteSaved() { _savedState = collectState(); setSaveState('saved'); }
+// setSaveState: the top bar says whether everything's saved.
+function setSaveState(how) {
+  const b = document.getElementById('save-btn');
+  if (!b) return;
+  b.dataset.state = how;
+  b.innerHTML = how === 'saving' ? 'Saving…' : how === 'failed' ? '⚠ Not saved — try again' : '✓ Saved';
+  b.title = how === 'failed' ? 'A change didn’t reach CricketStream. Click to try again.'
+                             : 'Every change saves itself as you make it.';
+}
+async function saveState() {
+  clearTimeout(_saveTimer);
+  if (_saving) { _saveAgain = true; return; }
+  const state = collectState();
+  const changed = {};
+  Object.keys(state).forEach(function (k) {
+    if (!_savedState || JSON.stringify(state[k]) !== JSON.stringify(_savedState[k])) changed[k] = state[k];
+  });
+  if (!Object.keys(changed).length) { setSaveState('saved'); return; }
+  _saving = true; setSaveState('saving');
   try {
-    const res = await apiFetch('/state', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});
-    showStatus(res.ok ? 'Saved — overlay updates on its next poll' : 'Error saving', res.ok?'ok':'err');
-    if (res.ok) updatePreview();
-  } catch(e) { showStatus('Could not reach server: '+e.message,'err'); }
+    const res = await apiFetch('/state', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(changed)});
+    if (res.ok) {
+      _savedState = Object.assign({}, _savedState || {}, changed);
+      setSaveState('saved');
+      Object.keys(changed).forEach(function (k) { flashSaved(document.getElementById(k)); });
+      updatePreview();
+    } else { setSaveState('failed'); showStatus('Not saved: CricketStream refused the change', 'err'); }
+  } catch(e) { setSaveState('failed'); showStatus('Not saved: could not reach CricketStream ('+e.message+')','err'); }
+  _saving = false;
+  if (_saveAgain) { _saveAgain = false; saveState(); }
+}
+// flashSaved puts a small "Saved" beside what was just saved.
+function flashSaved(el) {
+  if (!el || !el.getBoundingClientRect) return;
+  const box = el.type === 'checkbox' ? (el.closest('.toggle') || el) : el;
+  const r = box.getBoundingClientRect();
+  if (!r.width) return;
+  const t = document.createElement('div');
+  t.className = 'saved-tick'; t.textContent = '✓ Saved';
+  t.style.left = Math.max(4, Math.min(innerWidth - 80, r.right - 70)) + 'px';
+  t.style.top = Math.max(4, r.top - 22) + 'px';
+  document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 1600);
+}
+// wireAutosave: a switch or list saves at once; typing saves a moment after it stops.
+function wireAutosave() {
+  FIELDS.concat(NUM_FIELDS, DECIMAL_FIELDS, BOOL_FIELDS).forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.autosave) return;
+    el.dataset.autosave = '1';
+    el.addEventListener('change', saveState);
+    if (el.type !== 'checkbox' && el.tagName !== 'SELECT') {
+      el.addEventListener('input', function () {
+        setSaveState('saving'); clearTimeout(_saveTimer); _saveTimer = setTimeout(saveState, 800);
+      });
+    }
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && _saveTimer) saveState(); });
 }
 
 // ── Score source: local folder/bridge vs scorer laptop over the network ────
@@ -4102,6 +4202,17 @@ function showStatus(msg, cls) {
   setTimeout(()=>el.className='status',6000);
 }
 
+// Demo mode stays in sight on air (beside the team names), one tap from putting made-up
+// scores on the live stream: ask first. Registered before wireAutosave's listener, so a
+// "no" stops the save too.
+document.getElementById('demo_mode').addEventListener('change', function (e) {
+  if (this.checked && document.body.classList.contains('on-air')
+      && !confirm('Switch demo mode on? Viewers would see made-up scores on the live stream.')) {
+    this.checked = false;
+    e.stopImmediatePropagation();
+  }
+});
+
 async function updateYouTubeBroadcast() {
   const msg = document.getElementById('youtube-msg');
   const payload = {
@@ -4329,6 +4440,7 @@ async function cutToCameraScene(which) {
   markCameraLive(which);                       // optimistic: feels instant
   if (_camInFlight) { _camPending = which; return; }   // coalesce, don't queue
   _camInFlight = true;
+  let ok = false;
   try {
     const d = await (await apiFetch('/camera/scene', {method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({scene: sceneNameFor(which)})})).json();
@@ -4339,6 +4451,7 @@ async function cutToCameraScene(which) {
     } else if (msg) {
       msg.textContent = '';                    // success is shown by the highlight itself
     }
+    ok = !!d.ok;
   } catch (e) {
     camButtons(which).forEach(function (b) { b.classList.add('failed'); });
     if (msg) { msg.textContent = 'Could not reach server'; msg.style.color = 'var(--bad)'; }
@@ -4347,6 +4460,7 @@ async function cutToCameraScene(which) {
     if (_camPending && _camPending !== which) { const next = _camPending; _camPending = null; cutToCameraScene(next); }
     else { _camPending = null; }
   }
+  return ok;
 }
 
 // C toggles between the two angles. Ignored while typing, so it can't fire when someone
@@ -4416,6 +4530,24 @@ async function exportLatestCsv() {
     if (msg) { msg.textContent = 'Export failed: ' + e.message; msg.style.color = 'var(--bad)'; }
   }
 }
+// backToNormal: one press when something's on screen that shouldn't be: camera 1, no
+// weather card, no break. A replay already on air is cut away from by the camera cut.
+async function backToNormal() {
+  try {
+    const b = await (await apiFetch('/break')).json().catch(function () { return {}; });
+    if (b && b.active) await endBreak();
+    await hideWeather();
+    const cut = await cutToCameraScene('main');
+    if (cut) showStatus('Back to normal: camera 1, the weather card down' + (b && b.active ? ', the break ended' : ''), 'ok');
+    else showStatus('Couldn\u2019t cut to camera 1: OBS didn\u2019t answer. The weather card is down' + (b && b.active ? ' and the break ended' : '') + '.', 'err');
+  } catch (e) { showStatus('Could not reach CricketStream', 'err'); }
+}
+function toggleBeforeMatch() {
+  const on = document.body.classList.toggle('show-before');
+  document.getElementById('before-match-btn').textContent = on ? 'Fold the before-the-match cards away' : 'Show the before-the-match cards';
+}
+function showChecklistSteps() { document.body.classList.toggle('show-checklist'); }
+
 async function hideWeather() {
   await apiFetch('/weather/hide', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   const prev = document.getElementById('weather-preview');
@@ -4496,7 +4628,7 @@ async function loadSocialPhotos() {
       box.innerHTML = '<p class="hint" style="margin-bottom:6px;">Photos in your socials folder ('
         + esc(d.photos.length) + ') — attach one when posting:</p>'
         + '<div style="display:flex;flex-wrap:wrap;gap:6px;">'
-        + d.photos.map(function(p){ return '<span style="font-size:11px;background:var(--surface-2);'
+        + d.photos.map(function(p){ return '<span style="font-size:12px;background:var(--surface-2);'
           + 'border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px;color:var(--accent);">'
           + esc(p) + '</span>'; }).join('')
         + '</div>';
@@ -4681,13 +4813,13 @@ async function updatePCSMonitor() {
     const data = await res.json();
 
     if (data.source !== 'pcs' || !data.state) {
-      const source = data.source === 'widget' ? 'Widget (score only — no PCS)' :
-                     data.source === 'pcs'    ? 'PCS Pro' : 'None';
+      const source = data.source === 'widget' ? 'PlayCricket\u2019s live score (no ball-by-ball)' :
+                     data.source === 'pcs'    ? 'The scorer\u2019s software' : 'None yet';
       body.innerHTML = `<div class="pcs-status-bar">
         <div class="pcs-dot"></div>
         <span style="font-size:12px;color:var(--muted);">
           Source: <strong style="color:var(--text);">${source}</strong>
-          — Set the PCS output folder and start scoring to see live data here.
+          — Set where the scorer's file comes from (above) and score a ball to see it here.
         </span></div>`;
       return;
     }
@@ -4703,9 +4835,9 @@ async function updatePCSMonitor() {
                       : s.last_ball.toLowerCase().includes('4') && !s.last_ball.includes('14') ? 'four'
                       : s.last_ball.toLowerCase().includes('w') ? 'wicket' : '';
       ballsHtml = `<div class="pcs-ball-row">
-        <div style="font-size:10px;color:var(--muted);align-self:center;margin-right:4px;">Last ball:</div>
+        <div style="font-size:12px;color:var(--muted);align-self:center;margin-right:4px;">Last ball:</div>
         <div class="pcs-ball ${ballClass}">${s.last_ball.replace(/[^0-9WwNnBb]/g,'').slice(0,2)||'·'}</div>
-        <div style="font-size:11px;color:var(--text-2);align-self:center;margin-left:4px;">${esc(s.last_ball)}</div>
+        <div style="font-size:12px;color:var(--text-2);align-self:center;margin-left:4px;">${esc(s.last_ball)}</div>
       </div>`;
     }
 
@@ -4713,7 +4845,7 @@ async function updatePCSMonitor() {
       <div class="pcs-status-bar">
         <div class="pcs-dot live"></div>
         <span style="font-size:12px;color:var(--ok);font-weight:600;">PCS Pro connected — live data</span>
-        <span style="font-size:10px;color:var(--muted);margin-left:auto;">Updated: ${new Date().toLocaleTimeString()}</span>
+        <span style="font-size:12px;color:var(--muted);margin-left:auto;">Updated: ${new Date().toLocaleTimeString()}</span>
       </div>
 
       <div class="pcs-grid">
@@ -4887,7 +5019,7 @@ function checklistTick(state) {
   const box = document.createElement('div');
   const c = CHECK_COLOURS[state] || 'var(--muted)';
   box.style.cssText = 'width:18px;height:18px;border-radius:4px;flex-shrink:0;display:flex;'
-    + 'align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;'
+    + 'align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;'
     + 'border:2px solid ' + c + ';background:' + (state === 'done' ? c : 'transparent') + ';';
   box.textContent = state === 'done' ? '✓' : state === 'busy' ? '…' : state === 'na' ? '–' : '';
   return box;
@@ -4897,15 +5029,24 @@ async function runChecklistAction(action, btn) {
   // Two actions are already panel functions; reuse them rather than duplicate.
   if (action === 'fetch_match') { await fetchTodaysMatch(); return refreshChecklist(); }
   if (action === 'find_agent')  { await discoverAgent();    return refreshChecklist(); }
+  if (action === 'go_live' && document.body.classList.contains('practice')) {
+    alertBanner('A practice match is playing: viewers would see the made-up match. Stop it first (Match day \u2192 Practice match).');
+    return;
+  }
   if (action === 'go_live' && !confirm('Go live on YouTube now? The stream will be public '
       + 'to anyone with the link (or as your broadcast settings say).')) return;
+  if (action === 'stop_stream' && !confirm('End the stream now? Viewers see it finish, and YouTube keeps the video. '
+      + 'Match day carries on (replays, the scorecard) until you stop it.')) return;
+  const was = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Working…'; }
   try {
     const res = await apiFetch('/checklist/action', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) });
     const d = await res.json().catch(function () { return {}; });
     if (!d.ok && (d.error || d.message)) alertBanner(d.error || d.message);
+    else if (action === 'stop_stream') showStatus('The stream has ended.', 'ok');
   } catch (e) { alertBanner('Could not reach the server.'); }
+  if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = was; }
   refreshChecklist();
 }
 
@@ -4915,11 +5056,12 @@ function alertBanner(msg) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'checklist-msg';
-    el.style.cssText = 'font-size:11px;color:#f0a24b;margin-top:8px;';
+    el.style.cssText = 'font-size:12px;color:#f0a24b;margin-top:8px;';
     document.getElementById('checklist-bar').appendChild(el);
   }
   el.textContent = msg;
   setTimeout(function () { if (el.textContent === msg) el.textContent = ''; }, 15000);
+  showStatus(msg, 'err');   // the checklist folds away on air: say it where it's seen too
 }
 
 // The next poll is ALWAYS scheduled, success or not. It used to be set only at the end of
@@ -4942,6 +5084,11 @@ async function _renderChecklist() {
   if (!d || !d.items) return false;
   const grid = document.getElementById('checklist-items');
   grid.textContent = '';
+  // The pre-match check is the first step, so there's one list to follow: its details are
+  // the Ready for the match? card.
+  d.items = [precheckStep()].concat(d.items);
+  const live = d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
+  document.body.classList.toggle('on-air', live);
   d.items.forEach(function (item) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:5px;'
@@ -4954,16 +5101,18 @@ async function _renderChecklist() {
       + (item.state === 'done' ? 'var(--ok)' : item.state === 'na' ? 'var(--muted)' : 'var(--text)') + ';';
     label.textContent = item.label;
     const detail = document.createElement('div');
-    detail.style.cssText = 'font-size:10px;color:var(--muted);margin-top:1px;';
+    detail.style.cssText = 'font-size:12px;color:var(--muted);margin-top:1px;';
     detail.textContent = item.detail || '';
     text.appendChild(label); text.appendChild(detail);
-    if (item.action && item.state !== 'done' && item.state !== 'busy') {
+    if (item.action && (item.state !== 'done' || item.action === 'stop_stream') && item.state !== 'busy') {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.style.cssText = 'margin-top:5px;padding:3px 9px;font-size:11px;'
-        + (item.action === 'go_live' ? 'background:#c62828;' : 'background:var(--accent-strong);');
+      btn.style.cssText = 'margin-top:6px;padding:7px 12px;font-size:13px;'
+        + (item.action === 'go_live' ? 'background:#c62828;'
+          : item.action === 'stop_stream' ? 'background:var(--surface-2);border:1px solid #c62828;color:var(--text);'
+          : 'background:var(--accent-strong);');
       btn.textContent = item.action_label || 'Do it';
-      btn.onclick = function () { runChecklistAction(item.action, btn); };
+      btn.onclick = item.run || function () { runChecklistAction(item.action, btn); };
       text.appendChild(btn);
     }
     row.appendChild(text);
@@ -4971,8 +5120,11 @@ async function _renderChecklist() {
   });
   const counted = d.items.filter(function (i) { return i.state !== 'na'; });
   const done = counted.filter(function (i) { return i.state === 'done'; }).length;
-  document.getElementById('checklist-title').textContent =
-    'Match-day checklist (' + done + '/' + counted.length + ')';
+  document.getElementById('checklist-title').textContent = live
+    ? 'On air \u2014 match-day checklist (' + done + '/' + counted.length + ')'
+    : 'Match-day checklist (' + done + '/' + counted.length + ')';
+  const more = document.getElementById('checklist-more');
+  if (more) more.style.display = live ? '' : 'none';
   document.getElementById('checklist-bar').style.borderColor =
     done === counted.length ? 'var(--ok)' : 'var(--line)';
   return !!(d.job && d.job.running);
@@ -5000,37 +5152,40 @@ async function checkLiveStatus() {
     console.log('checkLiveStatus: /live source =', data.source, 'state =', !!data.state);
 
     if (data.source === 'pcs') {
-      if (!data.state) { line1.textContent='PCS connected — no data yet'; return; }
+      if (!data.state) { line1.textContent='Scorer\u2019s software found — no score yet'; return; }
       // A live manual-scoring session outranks the scorer's file — make that IMPOSSIBLE
       // to miss, or a leftover test session could silently replace the real feed
       const manualFeed = (data.feed === 'manual');
       if (manualFeed) showScoringQRButton();
       dot.style.background = manualFeed ? '#c87800' : 'var(--ok)';
-      line1.textContent=`${manualFeed ? 'MANUAL SCORING' : 'PCS'} LIVE — ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
+      const practice = document.body.classList.contains('practice');
+      if (practice) dot.style.background = '#c87800';
+      line1.textContent=`${manualFeed ? 'Scored by hand' : practice ? 'Practice' : 'Score'}: ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
       line2.textContent = manualFeed
-        ? `Scored at /scoring — outranks the PCS file · ${new Date().toLocaleTimeString()}`
-        : `Ball-by-ball · ${new Date().toLocaleTimeString()}`;
-      src.textContent = manualFeed ? 'MANUAL' : 'PCS';
-      src.style.background = manualFeed ? '#2a1a00' : '#0d3a1a';
-      src.style.color = manualFeed ? '#c87800' : 'var(--ok)';
+        ? `Scored by hand on a phone — this replaces the scorer\u2019s software · ${new Date().toLocaleTimeString()}`
+        : practice ? `A made-up match, so you can check everything works. Nothing is kept · ${new Date().toLocaleTimeString()}`
+        : `From the scorer\u2019s software, ball by ball · ${new Date().toLocaleTimeString()}`;
+      src.textContent = manualFeed ? 'By hand' : practice ? 'Practice' : 'Scorer';
+      src.style.background = manualFeed || practice ? '#2a1a00' : '#0d3a1a';
+      src.style.color = manualFeed || practice ? '#c87800' : 'var(--ok)';
     } else if (data.source === 'widget') {
       if (data.state) {
         // Live match found via widget
         const st = data.state;
         dot.style.background = 'var(--ok)';
         dot.style.animation  = 'livePulse 1.5s infinite';
-        line1.textContent    = `LIVE — ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
-        line2.textContent    = `Last updated: ${new Date().toLocaleTimeString()}`;
-        src.textContent      = 'Widget';
+        line1.textContent    = `Score: ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
+        line2.textContent    = `From PlayCricket\u2019s live score · ${new Date().toLocaleTimeString()}`;
+        src.textContent      = 'PlayCricket';
         src.style.background = '#0d3a1a';
         src.style.color      = 'var(--ok)';
       } else {
         // Widget reachable but no live match today
         dot.style.background = '#c87800';
         dot.style.animation  = 'none';
-        line1.textContent    = s.demo_mode ? 'Demo mode active' : 'Connected — no live match today';
-        line2.textContent    = `Widget reachable · Club ID ${data.club_id || 'not set'}`;
-        src.textContent      = 'Widget';
+        line1.textContent    = s.demo_mode ? 'Demo mode: made-up scores' : 'No live match on PlayCricket yet';
+        line2.textContent    = s.demo_mode ? 'Match day switches it off by itself' : 'Waiting for the scorer\u2019s software';
+        src.textContent      = s.demo_mode ? 'Demo' : 'Waiting';
         src.style.background = '#2a1a00';
         src.style.color      = '#c87800';
       }
@@ -5040,7 +5195,7 @@ async function checkLiveStatus() {
       dot.style.animation  = 'none';
       line1.textContent    = 'Connected — waiting for match to start';
       line2.textContent    = 'Score a ball in NV Play to begin';
-      src.textContent      = 'PCS';
+      src.textContent      = 'Scorer';
       src.style.background = '#2a2000';
       src.style.color      = '#f5c842';
     }

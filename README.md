@@ -632,7 +632,7 @@ sponsor's logo at the foot of that player's card.
    (`Acme Builders.png`) and it's found by itself.
 2. In **Players & sponsors → Player sponsors**, add a row per player: their full name
    (the squad roster's names are offered), the sponsor's name, and the logo if it wasn't
-   found by name. **Save player sponsors**.
+   found by name. Each row saves itself.
 
 The sponsor's name shows instead when there's no logo, or the logo won't load. Only our
 own side's cards carry one, never in a junior match, and not when the scorebar's name could

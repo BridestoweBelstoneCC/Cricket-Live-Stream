@@ -47,7 +47,7 @@ func str(m M, k string) string {
 // FetchTodaysMatch finds today's fixture for the club: (match, "") or (nil, why not).
 func FetchTodaysMatch(apiKey, clubID string) (*Match, string) {
 	if apiKey == "" || apiKey == "YOUR_KEY_HERE" {
-		return nil, "No API key configured in config.ini"
+		return nil, "not fetched — there's no PlayCricket API key in the settings"
 	}
 	today := time.Now().Format("02/01/2006")
 	req, _ := http.NewRequest("GET", matchesURL(apiKey, clubID, time.Now().Year()), nil)

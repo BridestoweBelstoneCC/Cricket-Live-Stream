@@ -25,6 +25,9 @@ section{background:var(--surface);border:1px solid var(--border);border-radius:v
 section .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
 label{display:block;font-weight:600;margin:12px 0 4px}
 label .opt{font-weight:400;color:var(--muted);font-size:13px}
+label .req{font-weight:600;color:#f0b429;font-size:12px;margin-left:4px}
+input.missing{border-color:#f85149;box-shadow:0 0 0 2px rgba(248,81,73,.35)}
+.field-err{color:#ff7b72;font-size:13px;margin:4px 0 0}
 input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 11px;
   border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -128,8 +131,8 @@ button:disabled{opacity:.6;cursor:default}
     <h1 id="title">Set up CricketStream</h1>
     <a id="back" class="hidden" href="/control">← Back to the control panel</a>
   </div>
-  <p class="lead" id="lead">This happens once. Everything here can be changed later — from the
-  control panel's Settings, or in <code id="cfg-path">config.ini</code>.</p>
+  <p class="lead" id="lead">This happens once. Only the two marked <span class="req">required</span> are
+  needed now; everything else can wait, and all of it can be changed later in Settings.</p>
 
   <section id="login" class="hidden">
     <h2>Log in</h2>
@@ -167,7 +170,7 @@ button:disabled{opacity:.6;cursor:default}
   <section>
     <h2>Club details</h2>
     <p class="hint">These appear on the scorebar and graphics.</p>
-    <label for="name">Club name</label>
+    <label for="name">Club name <span class="req">required</span></label>
     <input type="text" id="name" required placeholder="e.g. Home and District CC">
     <div class="row">
       <div><label for="abbrev">Abbreviation <span class="opt">(max 6 letters)</span></label>
@@ -252,7 +255,7 @@ button:disabled{opacity:.6;cursor:default}
     <p class="hint">Your club ID is the number in your club's play-cricket.com address.
     The API key lets CricketStream fetch today's fixture, season stats and result cards.</p>
     <div class="row">
-      <div><label for="pc_id">PlayCricket club ID</label><input type="text" id="pc_id" inputmode="numeric"></div>
+      <div><label for="pc_id">PlayCricket club ID <span class="req">required</span></label><input type="text" id="pc_id" inputmode="numeric"></div>
       <div><label for="pc_key">PlayCricket API key <span class="opt">(optional)</span></label>
         <div class="field-row"><input type="password" id="pc_key" data-secret>
           <button type="button" class="small" data-check="playcricket">Check</button></div>
@@ -298,9 +301,9 @@ button:disabled{opacity:.6;cursor:default}
     <label for="yt_key">YouTube stream key <span class="opt">(recommended)</span></label>
     <input type="password" id="yt_key" data-secret>
     <p class="saved hidden" data-saved="yt_key"></p>
-    <p class="hint">YouTube Studio → Go Live → Stream settings. Key-based streaming survives
-    restarts and quality changes; OBS's "connect account" mode ends the whole broadcast if
-    the stream stops. Treat it like a password.</p>
+    <p class="hint">Find it in YouTube Studio → Go Live → Stream settings. With the key, a stream
+    that drops comes back as the same video; signing in to YouTube inside OBS instead ends the
+    video at every drop. Keep it secret, like a password.</p>
   </section>
 
   <section>
@@ -334,10 +337,11 @@ button:disabled{opacity:.6;cursor:default}
     <label for="club_password">Club password</label>
     <input type="password" id="club_password" data-secret>
     <p class="saved hidden" data-saved="club_password"></p>
-    <label class="check"><input type="checkbox" id="allow_remote" checked>
+    <label class="check" id="allow_remote_row"><input type="checkbox" id="allow_remote">
       Allow phones and tablets on the wifi to open the control panel</label>
-    <p class="hint" style="margin-top:6px">Needs a club password — without one, the panel stays on
+    <p class="hint" style="margin-top:6px" id="allow_remote_hint">Needs a club password — without one, the panel stays on
     this laptop only.</p>
+    <p class="hint">Everything on this page is saved in <code id="cfg-path">config.ini</code>.</p>
   </section>
   </div>
 
@@ -661,7 +665,17 @@ document.querySelectorAll('[data-folder]').forEach(function (b) {
 });
 
 // ── Saved secrets: say so beside the blank field, and let them be removed ──
+// Phones and tablets need the club password: a tick without one did nothing, so the box
+// only works once there's a password (typed, or one already saved).
+function syncRemote() {
+  var has = !!$('club_password').value || (!!(info.secrets_set || {}).club_password && !clearing.club_password);
+  $('allow_remote').disabled = !has;
+  if (!has) $('allow_remote').checked = false;
+  $('allow_remote_row').style.opacity = has ? '' : '.55';
+  $('allow_remote_hint').classList.toggle('hidden', has);
+}
 function showSaved() {
+  syncRemote();
   var set = info.secrets_set || {};
   document.querySelectorAll('[data-saved]').forEach(function (p) {
     var field = p.getAttribute('data-saved');
@@ -688,6 +702,7 @@ function load() {
     info = d;
     $('form').classList.remove('hidden');
     $('cfg-path').textContent = d.config_file;
+    syncRemote();
     if (APP && MODE === 'setup') {
       $('back').href = '/';
       $('back').textContent = '← Back';
@@ -840,6 +855,22 @@ $('move_import').addEventListener('change', function () {
     .catch(function (e) { moveResult('bad', String(e)); });
 });
 
+// missing takes you to a field that has to be filled in, says why beside it, and clears the
+// mark as soon as something's typed. The message at the bottom alone sat a page away from it.
+function missing(id, text) {
+  var el = $(id);
+  el.classList.add('missing');
+  var e = $(id + '-err');
+  if (!e) {
+    e = document.createElement('p'); e.id = id + '-err'; e.className = 'field-err';
+    el.insertAdjacentElement('afterend', e);
+    el.addEventListener('input', function () { el.classList.remove('missing'); e.remove(); }, {once: true});
+  }
+  e.textContent = text;
+  el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  el.focus({preventScroll: true});
+  msg(text, true);
+}
 function msg(text, kind) { var m = $('msg'); m.textContent = text; m.className = kind === true ? 'bad' : (kind || ''); }
 
 document.querySelectorAll('input[name=role]').forEach(function (el) { el.addEventListener('change', showForRole); });
@@ -856,6 +887,7 @@ window.addEventListener('resize', scalePreview);
 ['pc_key','anthropic_key','yt_key','club_password','discord_webhook'].forEach(function (k) {
   $(k).addEventListener('input', function () { if ($(k).value && clearing[k]) { clearing[k] = false; showSaved(); } });
 });
+$('club_password').addEventListener('input', syncRemote);
 
 $('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
@@ -864,8 +896,10 @@ $('form').addEventListener('submit', function (ev) {
            clear: Object.keys(clearing).filter(function (k) { return clearing[k]; }),
            desktop_shortcut: MODE === 'setup' && info.os === 'windows' && !info.have_config && $('desktop_shortcut').checked};
   FIELDS.forEach(function (k) { v[k] = $(k).value; });
-  if (v.role === 'streaming' && !v.name.trim()) { msg('The club name is required.', true); $('name').focus(); return; }
-  if (v.role === 'streaming' && !v.pc_id.trim()) { msg('The PlayCricket club ID is required.', true); $('pc_id').focus(); return; }
+  if (v.role === 'streaming' && !v.name.trim()) { missing('name', 'Type your club’s name.'); return; }
+  if (v.role === 'streaming' && !v.pc_id.trim()) {
+    missing('pc_id', 'Type your PlayCricket club ID: the number in your club’s play-cricket.com address.'); return;
+  }
   $('save').disabled = true;
   msg('Saving…');
   api('/save', v)

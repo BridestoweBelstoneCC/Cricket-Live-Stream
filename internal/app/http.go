@@ -279,11 +279,26 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 		ok(nil)
 	case "POST /api/stop":
 		var body struct {
-			Close    bool `json:"close"`
-			CloseOBS bool `json:"close_obs"`
+			Close     bool `json:"close"`
+			CloseOBS  bool `json:"close_obs"`
+			EndStream bool `json:"end_stream"`
 		}
 		readBody(r, &body)
-		go a.stopThenClose(body.Close, body.CloseOBS)
+		go func() {
+			if body.EndStream {
+				if err := a.endStream(); err != nil {
+					fmt.Println("  ⚠  " + err.Error())
+				}
+			}
+			a.stopThenClose(body.Close, body.CloseOBS)
+		}()
+		ok(nil)
+	case "POST /api/end_stream":
+		// The after-match screen's "End the stream now": match day has gone, OBS hasn't.
+		if err := a.endStream(); err != nil {
+			fail(502, err.Error())
+			return
+		}
 		ok(nil)
 	case "POST /api/close":
 		// The page's Close: only once nothing is running (the page asks first).
