@@ -5,11 +5,13 @@ package server
 // (tests/test_stream_quality.py).
 
 import (
+	"os"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"cricketstream/internal/ini"
 	"cricketstream/internal/obs"
 	"cricketstream/internal/obsws"
 )
@@ -410,12 +412,12 @@ func TestPlayBreaks(t *testing.T) {
 		ballAgo, frameAgo float64
 		want              bool
 	}{
-		{27, 10, 2, false},  // mid-over (4.3)
-		{30, 20, 2, true},   // the over just ended
-		{30, 45, 2, false},  // late in the gap: the next ball could come mid-restart
-		{33, 200, 2, true},  // nothing for 3 minutes: drinks, a stoppage
-		{33, 600, 2, false}, // ...but not late in it: play could restart any second
-		{27, 10, 90, true},  // no score on screen at all
+		{27, 10, 2, false}, // mid-over (4.3)
+		{30, 20, 2, true},  // the over just ended
+		{30, 45, 2, false}, // late in the gap: the next ball could come mid-restart
+		{33, 200, 2, true}, // nothing for 3 minutes: drinks, a stoppage
+		{33, 600, 2, true}, // ...for as long as it lasts (a step is ~2s off air)
+		{27, 10, 90, true}, // no score on screen at all
 	}
 	for _, c := range cases {
 		setPlay(t, c.balls, c.ballAgo, c.frameAgo)
@@ -621,39 +623,23 @@ func TestReplaySkippedNotRestartedDuringAShift(t *testing.T) {
 	}
 }
 
-// ── 480p at the bottom rung ──
+// ── The bottom rung keeps the resolution ──
 
-func TestBottomRungDropsTo480pAndRestoreBringsItBack(t *testing.T) {
+// It used to drop to 480p; replays of a new size crashed OBS (replayclip.go).
+func TestBottomRungKeepsTheResolution(t *testing.T) {
 	ok, msg, calls := runShift(t, [][]map[string]any{
 		{{"outputActive": false}, {"parameterValue": "Simple"}, {"outputActive": false}, {"outputActive": false}},
 		{{}}, // SetProfileParameter
 		{{"outputWidth": 1280, "outputHeight": 720}},
-		{{}}, // SetVideoSettings
 	}, 3, "test", "manual")
-	if !ok || !strings.Contains(msg, "480p") {
+	if !ok || strings.Contains(msg, "480p") {
 		t.Fatal(ok, msg)
 	}
-	eqv(t, calls[3][0].data, M{"outputWidth": 854, "outputHeight": 480})
-
-	saved := obsCall
-	t.Cleanup(func() { obsCall = saved })
-	var sent []obsws.Req
-	obsCall = func(_ M, reqs []obsws.Req, _ time.Duration) []map[string]any {
-		sent = append(sent, reqs...)
-		out := make([]map[string]any, len(reqs))
-		for i, r := range reqs {
-			out[i] = map[string]any{"outputActive": false, "parameterValue": "Simple"}
-			if r.Type == "GetVideoSettings" {
-				out[i] = map[string]any{"outputWidth": 854, "outputHeight": 480}
-			}
+	for _, c := range types(calls) {
+		if c[0] == "SetVideoSettings" {
+			t.Fatal("changed the resolution at the bottom rung")
 		}
-		return out
 	}
-	if ok, msg := ApplyStreamQualityStep(0, "test", "manual"); !ok || !strings.Contains(msg, "720p") {
-		t.Fatal(ok, msg)
-	}
-	last := sent[len(sent)-1]
-	eqv(t, last.Data, M{"outputWidth": 1280, "outputHeight": 720})
 }
 
 func TestBottomRungLeavesALowResolutionAlone(t *testing.T) {
@@ -821,4 +807,135 @@ func TestNoStepUpWhileAReplayIsOnAir(t *testing.T) {
 	if ok, why := playBreak(now()); ok {
 		t.Fatal("a step up was allowed during a replay:", why)
 	}
+}
+
+// ── The club test, 2026-12-16 ──
+
+// A dead line reads as 100% congestion until OBS notices, then as reconnecting. Neither
+// may step: a step's restart into a dead line never comes back by itself.
+func TestNoStepWhileOBSIsReconnecting(t *testing.T) {
+	sandbox(t, "")
+	setState(t, M{"stream_auto_downshift": true})
+	resetStreamMon(t, M{"streaming": true, "baseline_kbps": 6000, "step": 1, "current_kbps": 4200})
+	saved := obsCall
+	t.Cleanup(func() { obsCall = saved })
+	obsCall = func(_ M, reqs []obsws.Req, _ time.Duration) []map[string]any {
+		return []map[string]any{{"outputActive": true, "outputReconnecting": true, "outputCongestion": 1.0},
+			{"parameterValue": "4200"}, {"parameterValue": "true"}, {"parameterValue": "Simple"}}
+	}
+	for i := 0; i < 8; i++ {
+		if step, _ := streamMonitorTick(); step >= 0 {
+			t.Fatal("stepped while reconnecting")
+		}
+	}
+	if !strings.Contains(gs(streamMonitorStatus(), "verdict", ""), "reconnecting") {
+		t.Fatal(streamMonitorStatus())
+	}
+}
+
+func TestStalledLineIsNotCongestion(t *testing.T) {
+	sandbox(t, "")
+	setState(t, M{"stream_auto_downshift": true})
+	resetStreamMon(t, M{"streaming": true, "baseline_kbps": 6000, "step": 1, "current_kbps": 4200})
+	streamMonMu.Lock()
+	// Congested, and for the last 30s next to nothing has gone out.
+	streamSamples = []StreamSample{
+		{T: now() - 45, Congestion: 1, Total: 100, Bytes: 0},
+		{T: now() - 30, Congestion: 1, Total: 200, Bytes: 4200 * 1000 / 8 * 15},
+		{T: now() - 15, Congestion: 1, Total: 300, Bytes: 4200*1000/8*15 + 1000},
+	}
+	streamMonMu.Unlock()
+	saved := obsCall
+	t.Cleanup(func() { obsCall = saved })
+	obsCall = func(_ M, reqs []obsws.Req, _ time.Duration) []map[string]any {
+		return []map[string]any{{"outputActive": true, "outputCongestion": 1.0, "outputTotalFrames": 400,
+			"outputBytes": 4200*1000/8*15 + 2000}, {"parameterValue": "4200"}, {"parameterValue": "true"}, {"parameterValue": "Simple"}}
+	}
+	if step, _ := streamMonitorTick(); step >= 0 {
+		t.Fatal("took a dead line for a slow one")
+	}
+	if !strings.Contains(gs(streamMonitorStatus(), "verdict", ""), "looks down") {
+		t.Fatal(streamMonitorStatus())
+	}
+}
+
+func TestLineStalled(t *testing.T) {
+	s := func(kbpsSent int) []StreamSample {
+		return []StreamSample{{T: 0}, {T: 15, Bytes: kbpsSent * 1000 / 8 * 15}, {T: 30, Bytes: kbpsSent * 1000 / 8 * 30}}
+	}
+	mustEq(t, lineStalled(s(0), 3000), true)
+	mustEq(t, lineStalled(s(200), 3000), true)
+	mustEq(t, lineStalled(s(1600), 3000), false) // the club's congested line: slow, not gone
+	mustEq(t, lineStalled(s(0)[:2], 3000), false)
+	mustEq(t, lineStalled(s(0), 0), false)
+}
+
+func TestDownshiftGoesStraightToWhatTheLineCarries(t *testing.T) {
+	cong := "sustained congestion (avg 100% over 60s)"
+	mustEq(t, ladderStepFor(6000, 0, 2000, cong), 3) // 6000 -> 2100 in one, as the club needed
+	mustEq(t, ladderStepFor(6000, 0, 3500, cong), 2) // 3000 fits under 3150
+	mustEq(t, ladderStepFor(6000, 0, 5000, cong), 1) // never less than one rung
+	mustEq(t, ladderStepFor(6000, 0, 0, cong), 1)    // no reading: one rung
+	mustEq(t, ladderStepFor(6000, 0, 2000, "dropping frames (5.0% over 60s)"), 1)
+	mustEq(t, ladderStepFor(6000, 3, 500, cong), 3) // the bottom is the bottom
+}
+
+// The last check before a step down: YouTube's server must answer.
+func TestNoAutoStepDownIntoADeadLine(t *testing.T) {
+	sandbox(t, "")
+	resetStreamMon(t, M{"streaming": true, "baseline_kbps": 6000, "step": 1, "current_kbps": 4200})
+	savedCall, savedDial := obsCall, dialStreamServer
+	t.Cleanup(func() { obsCall, dialStreamServer = savedCall, savedDial })
+	var sent []string
+	obsCall = func(_ M, reqs []obsws.Req, _ time.Duration) []map[string]any {
+		out := make([]map[string]any, len(reqs))
+		for i, r := range reqs {
+			sent = append(sent, r.Type)
+			out[i] = map[string]any{"streamServiceSettings": map[string]any{"server": "rtmps://a.rtmps.youtube.com:443/live2"}}
+		}
+		return out
+	}
+	dialStreamServer = func(string) bool { return false }
+	autoStep(LoadState(), 2, "sustained congestion")
+	if has(sent, "StopStream") {
+		t.Fatal("stepped down with YouTube's server not answering:", sent)
+	}
+	if !strings.Contains(gs(streamMonitorStatus(), "verdict", ""), "isn't answering") {
+		t.Fatal(streamMonitorStatus())
+	}
+}
+
+func TestManualStepRefusedWhileReconnecting(t *testing.T) {
+	ok, msg, calls := runShift(t, [][]map[string]any{
+		{{"outputActive": true, "outputReconnecting": true}, {"parameterValue": "Simple"}, {"outputActive": true}, {"outputActive": false}},
+	}, 2, "test", "manual")
+	if ok || !strings.Contains(msg, "reconnecting") {
+		t.Fatal(ok, msg)
+	}
+	mustEq(t, len(calls), 1)
+}
+
+func TestUsualStreamSettingsSavedToConfig(t *testing.T) {
+	sandbox(t, "")
+	os.WriteFile(ConfigFile, []byte("[Club]\nname = Home CC\n[Stream]\nbitrate_kbps = \n"), 0o600)
+	out, code := saveStreamUsual([]byte(`{"bitrate_kbps": "2000", "output_resolution": "720p"}`))
+	if code != 200 || out["ok"] != true {
+		t.Fatal(code, out)
+	}
+	f, _ := ini.Load(ConfigFile)
+	mustEq(t, f.Get("Stream", "bitrate_kbps", ""), "2000")
+	mustEq(t, f.Get("Stream", "output_resolution", ""), "720p")
+	mustEq(t, f.Get("Club", "name", ""), "Home CC") // the rest kept
+	k, why := targetBitrate(M{"network_test_mbps": 62.0})
+	mustEq(t, k, 2000) // beats a test from somewhere else
+	mustEq(t, why, "config")
+
+	for _, bad := range []string{`{"bitrate_kbps": "lots"}`, `{"bitrate_kbps": "90"}`, `{"output_resolution": "4k"}`} {
+		if _, code := saveStreamUsual([]byte(bad)); code != 400 {
+			t.Error(bad, code)
+		}
+	}
+	saveStreamUsual([]byte(`{"bitrate_kbps": "", "output_resolution": ""}`))
+	_, why = targetBitrate(M{"network_test_mbps": 10.0})
+	mustEq(t, why, "test")
 }

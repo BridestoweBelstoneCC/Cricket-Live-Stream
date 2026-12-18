@@ -101,7 +101,7 @@ func ChecklistStatus() M {
 			item("camera", "Camera", "done", fmt.Sprintf("%s (added in OBS): %dx%d coming in.", hand.Name, hand.Width, hand.Height), "", "")
 		}
 	case camURL == "":
-		item("camera", "Camera", "na", "No camera address set (Setup → Cameras). Fine if you've added your camera in OBS yourself.", "", "")
+		item("camera", "Camera", "na", "No camera address set (Cameras & replays → Connect the cameras). Fine if you've added your camera in OBS yourself.", "", "")
 	case !obsOK:
 		item("camera", "Camera", "todo", "Waiting for OBS.", "", "")
 	default:
@@ -154,13 +154,16 @@ func ChecklistStatus() M {
 	case fresh:
 		item("scorer", "Scorer feed", "done", detail, "", "")
 	case gs(st, "pcs_source", "") == "agent":
-		item("scorer", "Scorer feed", "todo", detail, "find_agent", "Find scorer laptop")
+		item("scorer", "Scorer feed", "todo", detail, "find_agent", "Find the scorer's laptop")
 	default:
 		item("scorer", "Scorer feed", "todo", detail, "", "")
 	}
 	switch {
 	case obsOK && gb(res[1], "outputActive", false):
-		item("live", "Live on YouTube", "done", "Streaming.", "", "")
+		item("live", "Live on YouTube", "done", "Streaming.", "stop_stream", "End the stream")
+	case obsOK && rehearsalMatchID() != "":
+		// Go live would be refused: offering it in red was an invitation.
+		item("live", "Live on YouTube", "todo", "Not during a practice match.", "", "")
 	case obsOK:
 		item("live", "Live on YouTube", "todo", "Not live yet.", "go_live", "Go live")
 	default:
@@ -257,6 +260,10 @@ func ChecklistAction(action string) (int, M) {
 		ok, msg := AddCameraFromState("1", "", "", "")
 		return 200, M{"ok": ok, "message": msg}
 	case "go_live":
+		// The other way round from StartRehearsal's rule: a practice match would go out.
+		if rehearsalMatchID() != "" {
+			return 200, M{"ok": false, "error": "A practice match is playing: viewers would see the made-up match. Stop it first (Match day → Practice match)."}
+		}
 		r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 		if r == nil {
 			return 200, M{"ok": false, "error": "Couldn't reach OBS."}
@@ -269,8 +276,11 @@ func ChecklistAction(action string) (int, M) {
 		}
 		return 200, M{"ok": true, "message": "Going live…"}
 	case "stop_stream":
-		// The clubhouse screen's "End the stream". Only the stream: the replay buffer and
+		// "End the stream": the panel's, the clubhouse screen's and the window's when match
+		// day is stopped while live. Only the stream: the replay buffer and
 		// recording stay as they are (closing OBS at the end of match day deals with them).
+		// A restart the dropout watch is waiting to make would undo this: off it goes.
+		cancelStreamBack()
 		r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 		if r == nil {
 			return 200, M{"ok": false, "error": "Couldn't reach OBS."}
@@ -284,7 +294,7 @@ func ChecklistAction(action string) (int, M) {
 		if r = obsCall(st, []obsws.Req{{Type: "StopStream"}}, 8*time.Second); r == nil || r[0] == nil {
 			return 200, M{"ok": false, "error": "OBS wouldn't stop the stream — stop it in OBS on the laptop."}
 		}
-		say("  ■  Stream stopped (clubhouse screen)")
+		say("  ■  Stream stopped")
 		return 200, M{"ok": true, "message": "Stream stopped."}
 	}
 	return 400, M{"ok": false, "error": "Unknown action: " + action}

@@ -6,6 +6,9 @@
 package scorerfile
 
 import (
+	"encoding/json"
+	"encoding/xml"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -67,6 +70,61 @@ func invalidPrefixLen(b []byte) int {
 		n++
 	}
 	return n
+}
+
+// Template says whose template wrote a scoreboard file: "ours" when it's the JSON from
+// CricketStream's scoreboard.template, "other" for NV Play's own (or anything else), ""
+// for nothing yet. NV Play names its output nvplay-scoreboard1.xml whichever template it
+// uses and remembers the choice, so only the contents tell. The server reads our fields
+// by name: another template's file makes a scorebar of dashes, or no score at all.
+func Template(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	// The server reads an XML file of the same fields too (one element each, under the
+	// root), so that counts as ours: a working feed mustn't be reported as the wrong one.
+	keys := map[string]bool{}
+	var data map[string]any
+	if json.Unmarshal([]byte(raw), &data) == nil {
+		for k := range data {
+			keys[k] = true
+		}
+	} else {
+		keys = xmlFieldNames(raw)
+	}
+	for _, k := range []string{"batter1_name", "runs", "overs", "bowling_team"} {
+		if !keys[k] {
+			return "other"
+		}
+	}
+	return "ours"
+}
+
+// xmlFieldNames is the (lower-cased) names of the elements directly under the root, as
+// the server's parseXMLFields reads them; none if it isn't XML.
+func xmlFieldNames(raw string) map[string]bool {
+	out := map[string]bool{}
+	d := xml.NewDecoder(strings.NewReader(raw))
+	depth := 0
+	for {
+		tok, err := d.Token()
+		if err != nil {
+			if err != io.EOF {
+				return map[string]bool{}
+			}
+			return out
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			depth++
+			if depth == 2 {
+				out[strings.ToLower(t.Name.Local)] = true
+			}
+		case xml.EndElement:
+			depth--
+		}
+	}
 }
 
 // ReadText reads a file as DecodeText does.

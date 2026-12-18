@@ -13,6 +13,105 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   training on your own ground's pictures. The streams are copied, not re-encoded, so it's
   next to no work for the laptop, but two 4K cameras fill about 7 GB an hour; it stops
   itself under 20 GB free.
+- **Fill the squad roster from PlayCricket.** Players & sponsors → Squad roster → **Fill from
+  PlayCricket** lists everyone who's played for the club in the last year, most games first,
+  with their teams; tick who to add. PlayCricket has no shirt numbers, so they go in as
+  `? = Name`, and players who share a surname are marked: they still need a number.
+- **Fixed: a fifty or hundred card could show after that batter was out**, when a wicket
+  fell within seconds of the milestone. A wicket now drops a milestone card still waiting.
+- The Players & sponsors tab's cards fit together, with no gap beside the squad roster.
+
+Easier to use, from a human factors review of the panel, the setup page and the window:
+
+- **Every setting saves itself** as you change it, with a small "Saved" beside it, and the
+  top bar says Saved, Saving or Not saved. There's no Save button to forget: a switch that
+  waited for one (Junior match among them) read as on while it wasn't. Only what changed is
+  sent, so a page left open on a phone can't put back old values.
+- **Once you're live, what you need during play comes first** on Match day (cameras, show
+  on screen, breaks, stream quality); the before-the-match cards fold away.
+- **Back to normal**, in the top bar: camera 1, the weather card down, any break ended.
+- **The pre-match check sorts its warnings**: things to fix now, things only settled at the
+  ground on the day, and optional extras you haven't set up (folded away). It's also the
+  match-day checklist's first step, so there's one list to follow.
+- **The window puts Start match day first**, with the check's summary under it.
+- **Bigger text**: nothing under 12px (hints were 10-11px), and the longest hints rewritten
+  shorter.
+- **Plain words**: the camera card asks for the camera's address, not an "RTSP URL", with
+  the names in OBS under Advanced; the status bar says the scorer's software and
+  PlayCricket where it said PCS and Widget.
+- **Setup marks what's required** and takes you to a field that's missing.
+- Red is kept for trouble, and "Replay on centuries" is no longer a switch that wasn't one.
+
+From running the real app as a new volunteer would:
+
+- **Stopping match day while live ends the stream first** (ticked by default), with the
+  backup recording. It used to say "Match day is over, thanks for streaming" while OBS
+  carried on streaming the camera with no score. If OBS is still streaming or recording
+  afterwards, the window says so and ends it with one button.
+- **End the stream** in the control panel (the Live step, and the on-air card). There
+  wasn't one.
+- **ON AIR** in the pinned bar while streaming; the score line says "Score:", not "Live".
+- **A practice match says so** (PRACTICE MATCH in the pinned bar), can't go live, keeps
+  no replays or recording, plays under the club's own name, and asks no report question.
+  No AI key, no report question either.
+- Messages from buttons show at the bottom of the screen, wherever the page is scrolled.
+- Demo mode asks first while live.
+- The pre-match check: an empty scorer folder is a warning (it's fine when scoring by
+  hand or with the scorer's laptop); the window leaves the scorer's feed out for a practice
+  or a match scored by hand; the panel shows the server's check without a reload.
+- Setup: phones and tablets can only be ticked with a club password; plainer words in the
+  window's match-day log and setup.
+
+---
+
+## v3.0.0-beta.22 — fixes from the game day, player sponsors and a clearer panel (2026-12-18)
+
+From the game-day test at Millaton (2026-12-16): the mini PC, both cameras, the scorer's
+laptop and the club's 4G line.
+
+- **Fixed: OBS crashing during replays.** OBS 33 can crash when one media source plays
+  clips of different picture sizes one after another (the stream dropping to 480p made the
+  replay buffer save smaller clips). Each replay now goes into a fresh source when its size
+  changes, with the old one's position, filters and volume, and the bottom rung of auto
+  quality keeps 720p (it lowers the bitrate only). Camera 2's side-on clip plays in a
+  source of its own (`SideClip`) for the same reason. On a portable OBS 33: 120 mixed-size
+  replays re-made, no crash; the old way crashed within 10.
+- **The REPLAY tag is back, and the replay has a new wipe.** The Overlay is now in the
+  Replay scene too (OBS setup adds it), so the corner tag ("REPLAY · SIX · Smith 45*", or
+  SIDE-ON for camera 2) shows for the whole replay, with the scorebar. The wipe in and
+  out is in the club's colours and comes exactly as OBS cuts, covering the cut, instead of
+  seconds early on the live picture.
+- **The stream comes back after an internet outage.** A restart of ours that failed on a
+  line still down is tried again until the line's back, and stopping the stream on purpose
+  stops that. A line that's down no longer counts against the quality ladder.
+- **An OBS crash is seen at once**: a new crash report means OBS is restarted, even with
+  its window still on screen.
+- **The scorer's laptop is found again** when its address changes mid-match.
+- **Is NV Play using our template?** The scorer's laptop's window, and the Scoring tab,
+  say so, and say how to choose it when it isn't.
+- **Player sponsors.** "Sponsored by" and the sponsor's logo on each player's card, set
+  in the new **Players & sponsors** tab; time on screen goes in the airtime report.
+- **The player card at a wicket, a fifty or a hundred**: who's out, how and to whom, after
+  the replay, until the new batter's card replaces it; and the batter at 50 and 100.
+- **A clearer control panel.** Eight tabs: Match day, Scoring, Cameras & replays,
+  Graphics, Players & sponsors, Pictures, YouTube & after, Setup. **Scoring** starts with
+  one question, *where does the score come from?*, with numbered steps for the scorer's
+  laptop. Setup's new **Stream quality** card sets the usual bitrate and picture size
+  for every match.
+- **Ready for the match?** The pre-match check now heads the Match day tab, and the
+  match-day screen runs it by itself when it opens. Problems come first, each with what to
+  do and a **Go there** button to the setting; the rest fold away.
+- **Help for a slow line at the ground** — the thing most clubs will meet. The upload
+  check says what a speed gets you and what to try, a new **Wifi or cable** check spots a
+  laptop on wifi when the line has little to spare, and the new
+  [SLOW_INTERNET.md](SLOW_INTERNET.md) goes through it all: what CricketStream does by
+  itself, and what a club can do, cheapest first (a cable, keeping the wifi for the
+  stream, the router's signal and aerial, trying 5G on a phone before buying anything).
+- **The scorer's laptop shows how to choose the template in NV Play**, step by step with
+  pictures, the exact file and a button to open its folder, until NV Play is seen using it.
+- **Pre-match check:** a bitrate above what the line can carry is a warning, not an error,
+  and an upload test on a different network to the match day's says so.
+
 - **AI camera operator (beta): steadier on a real ground.** Frames are timed by when the
   camera took them, not when they arrived, so a camera on wifi that stalls and catches
   up no longer cuts to the batter early or misses the ball. A cloud, the camera changing

@@ -216,11 +216,19 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 	if caption != "" {
 		say("  🏷  Tagged: %s", caption)
 	}
-	send("SetInputSettings", M{"inputName": "ReplayClip", "inputSettings": M{"local_file": clip}})
+	// Off air (Main is live), unless the last replay is still on: then only the file
+	// changes (replayclip.go). Side-on clips have their own source, hidden till they play.
+	showSideClip(c, replay, false)
+	if !loadClip(c, replay, "ReplayClip", clip, programSceneOn(c) == replay) {
+		// Cutting now would put the last replay, or an empty scene, on air.
+		say("  ✗  OBS wouldn't load the clip into ReplayClip — replay skipped")
+		return
+	}
 	if wait := time.Duration((trig + hold.Seconds() - now()) * float64(time.Second)); wait > 0 {
 		replaySleep(wait) // the four/six animation is still on air
 	}
 	gen := replayLatest.Add(1)
+	replaySting("in", caption)
 	send("SetCurrentProgramScene", M{"sceneName": replay})
 	say("  ▶  Switched to %s scene", replay)
 	show := float64(duration)
@@ -237,17 +245,30 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 		if p != "" && keep {
 			go archiveReplay(state, p, label, "camera 2", at)
 		}
-		if p != "" {
-			// The same Replay scene, the side-on clip: restart the source on the new file.
-			send("SetInputSettings", M{"inputName": "ReplayClip", "inputSettings": M{"local_file": p}})
-			send("TriggerMediaInputAction", M{"inputName": "ReplayClip", "mediaAction": "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"})
+		// The same Replay scene, the side-on clip: in its own source (a different size from
+		// camera 1's in the same source crashes OBS: replayclip.go), loaded while hidden,
+		// then shown over ReplayClip.
+		if p != "" && sideClipItem(c, replay) != nil && loadClip(c, replay, sideClipSource, p, false) {
+			replaySting("side", strings.TrimSpace("Side-on · "+caption))
+			showSideClip(c, replay, true)
+			send("TriggerMediaInputAction", M{"inputName": sideClipSource, "mediaAction": "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"})
 			setCommand("replay_caption", strings.TrimSpace("Side-on · "+caption))
 			say("  ▶  Side-on replay from camera 2")
 			show := float64(duration)
 			if timed {
-				show = replaySeek(c, rel, sideEnd, show)
+				show = replaySeekIn(c, sideClipSource, rel, sideEnd, show)
 			}
 			replaySleep(time.Duration(show * float64(time.Second)))
+			// Hidden again once the cut back has faded (or straight away, if a newer
+			// replay has the scene: it plays in ReplayClip, under this one).
+			defer func() {
+				if replayLatest.Load() == gen {
+					replaySleep(time.Second)
+				}
+				showSideClip(c, replay, false)
+			}()
+		} else if p != "" {
+			say("  ✗  Couldn't play camera 2's side-on clip (no ReplayClip in %s?)", replay)
 		}
 	}
 	// A newer replay has the scene now, and its own end cuts back: going back from this one
@@ -255,6 +276,7 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 	if replayLatest.Load() != gen {
 		return
 	}
+	replaySting("out", "")
 	if send("SetCurrentProgramScene", M{"sceneName": main}) {
 		say("  ◀  Returned to %s scene", main)
 		return
@@ -277,7 +299,7 @@ var replaySleep = time.Sleep // swappable for tests
 var replayLatest atomic.Int64
 
 // graphicsSources must always sit above any camera.
-var graphicsSources = []string{"Overlay", "ReplayClip"}
+var graphicsSources = []string{"Overlay", "ReplayClip", sideClipSource}
 
 func reqData(r *obsws.Response, err error) M {
 	if err != nil || r == nil || r.Data == nil {
@@ -479,7 +501,7 @@ func ObsAddCamera(rtspURL, inputName, sceneName string, state M, extraScenes []s
 }
 
 // AddCameraFromState adds/updates camera 1 or 2 from the saved settings (or posted
-// overrides). Shared by Setup → Cameras and the checklist's "Add to OBS".
+// overrides). Shared by Connect the cameras and the checklist's "Add to OBS".
 func AddCameraFromState(which, postedURL, name, scene string) (bool, string) {
 	cfg := LoadState()
 	urlKey, nameKey, sceneKey, defScene, defName := "camera_rtsp_url", "obs_camera_name", "obs_main_scene", "Main", "Cricket Camera"

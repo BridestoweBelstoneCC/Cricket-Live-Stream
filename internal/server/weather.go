@@ -149,5 +149,18 @@ func FetchWeatherData() M {
 	for k, v := range outlookFrom(gl(m15, "time"), gl(m15, "precipitation")) {
 		out[k] = v
 	}
+	out["outlook"] = outlookWithChance(gs(out, "outlook", ""), int(rain))
 	return out
+}
+
+// outlookWithChance: the quarter-hour amounts and the hourly chance are two forecasts, and
+// they can disagree. At the club test (2026-12-16, grey and damp) the card said "No rain
+// forecast for the next three hours" beside a 99% chance of rain, which also put the DLS
+// par up. Neither is wrong (a chance of any rain at all, amounts too small to count), so
+// the card says both.
+func outlookWithChance(outlook string, chance int) string {
+	if outlook == dryOutlook && chance >= 50 {
+		return fmt.Sprintf("Showers possible (%d%% chance) but no real rain forecast for the next three hours", chance)
+	}
+	return outlook
 }

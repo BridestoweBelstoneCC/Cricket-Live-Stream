@@ -68,6 +68,22 @@ func sandbox(t *testing.T, password string) string {
 	dir := t.TempDir()
 	SetAppDir(dir)
 	t.Cleanup(func() { waitBackground(t) })
+	// A clip's size is unknown (no ffprobe run on a test's fake clip), and no source is
+	// remembered from the last test.
+	savedSize := clipSize
+	clipSize = func(string) string { return "" }
+	clipLoadMu.Lock()
+	clipLoaded = map[string]string{}
+	clipLoadMu.Unlock()
+	t.Cleanup(func() { clipSize = savedSize })
+	// Wifi or cable: this machine's own card would make the pre-match check's answer
+	// depend on where the tests run.
+	savedKind := connectionKind
+	connectionKind = func() string { return "" }
+	t.Cleanup(func() { connectionKind = savedKind })
+	savedSting := stingSleep
+	stingSleep = func(time.Duration) {}
+	t.Cleanup(func() { stingSleep = savedSting })
 	// Nothing a test does may reach this machine's own OBS settings or home folder: the
 	// OBS guard writes OBS's global.ini on a normal close, and defaults (the replay
 	// folder) come from the home folder.

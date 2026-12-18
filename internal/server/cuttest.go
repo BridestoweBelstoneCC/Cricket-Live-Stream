@@ -40,7 +40,7 @@ func CutTestStatus() M {
 func StartCutTest() (int, M) {
 	st := LoadState()
 	if trim(gs(st, "camera2_rtsp_url", "")) == "" {
-		return 200, M{"ok": false, "error": "There's no bowler's-end camera to cut to — add one first (Setup → Cameras)."}
+		return 200, M{"ok": false, "error": "There's no bowler's-end camera to cut to — add one first (Cameras & replays → Connect the cameras)."}
 	}
 	r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 	if r == nil {

@@ -40,7 +40,7 @@ func scoreFeedStatus(s M, t float64) (bool, string) {
 	}
 	folder := EffectivePCSFolder(s)
 	if folder == "" {
-		return false, "No scoreboard folder set (Setup → Scoring source)."
+		return false, "No scoreboard folder set (the Scoring tab)."
 	}
 	path := FindPCSOutputFile(folder)
 	if path == "" {

@@ -23,6 +23,7 @@ type dropOBS struct {
 	server                  string
 	calls                   []string
 	refuseStart             bool
+	bytes                   float64
 }
 
 func (o *dropOBS) called(typ string) int {
@@ -86,7 +87,7 @@ func newDropRig(t *testing.T) *dropRig {
 			key := func() string { return gs(d, "parameterCategory", "") + "/" + gs(d, "parameterName", "") }
 			switch r.Type {
 			case "GetStreamStatus":
-				out = append(out, map[string]any{"outputActive": o.live, "outputReconnecting": o.reconn})
+				out = append(out, map[string]any{"outputActive": o.live, "outputReconnecting": o.reconn, "outputBytes": o.bytes})
 			case "GetRecordStatus":
 				if o.recPending {
 					o.recPending, o.recording = false, true
@@ -476,5 +477,135 @@ func TestRecordingFolderLeftSwitchedIsPutBack(t *testing.T) {
 	r.at(10)
 	if got := r.obs.params["SimpleOutput/FilePath"]; got != elsewhere {
 		t.Fatalf("a folder of the club's own was changed to %q", got)
+	}
+}
+
+// The club test, 2026-12-16: a quality step restarted the stream with the router off.
+// OBS accepted the start and gave up 18s later (ETIMEDOUT), which it never retries. The
+// watch sees a restart of ours fall over and starts it again once the line's back.
+func TestFailedRestartOfOursIsBroughtBack(t *testing.T) {
+	r := newDropRig(t)
+	r.set(true, false)
+	r.at(0)
+	noteOwnRestart() // a quality step's start, accepted
+	*r.reach = false
+	r.at(18)
+	r.set(false, false) // OBS gave up connecting
+	r.at(20)
+	if !strings.Contains(r.said(), "didn't stay up") {
+		t.Fatal(r.said())
+	}
+	starts := r.obs.called("StartStream")
+	for s := 25.0; s < 120; s += 5 {
+		r.at(s) // line still down: no start into it
+	}
+	mustEq(t, r.obs.called("StartStream"), starts)
+	if !strings.Contains(gs(dropStatus(), "bring_back_note", ""), "still down") {
+		t.Fatal(dropStatus())
+	}
+	*r.reach = true
+	r.at(125) // one knock answered: not yet
+	mustEq(t, r.obs.called("StartStream"), starts)
+	r.at(130)
+	mustEq(t, r.obs.called("StartStream"), starts+1)
+	r.at(135)
+	if gb(dropStatus(), "bringing_back", true) {
+		t.Fatal("still trying with the stream back")
+	}
+}
+
+// A stream someone stopped is never put back on air.
+func TestStoppedStreamIsLeftStopped(t *testing.T) {
+	r := newDropRig(t)
+	r.set(true, false)
+	r.at(0)
+	r.set(false, false) // stopped by a person: no restart of ours lately
+	for s := 5.0; s < 200; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0)
+
+	// ...nor after a restart of ours, once the checklist has stopped it.
+	r.set(true, false)
+	r.at(300)
+	noteOwnRestart()
+	cancelStreamBack()
+	r.set(false, false)
+	for s := 305.0; s < 400; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0)
+
+	// ...nor one stopped in OBS itself a minute after a restart of ours that went out fine
+	// (a quality step, then rain): it sent video and wasn't reconnecting first.
+	r.set(true, false)
+	r.at(500)
+	noteOwnRestart()
+	r.obs.mu.Lock()
+	r.obs.bytes = 4e6
+	r.obs.mu.Unlock()
+	r.at(505)
+	r.at(510)
+	r.set(false, false)
+	for s := 515.0; s < 700; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0)
+	if gb(dropStatus(), "bringing_back", true) {
+		t.Fatal("bringing back a stream someone stopped")
+	}
+}
+
+// A restart of ours that went out, then lost the line and OBS gave up reconnecting: brought
+// back (the stop came after reconnecting, so no person stopped it).
+func TestRestartThatLostTheLineIsBroughtBack(t *testing.T) {
+	r := newDropRig(t)
+	r.set(true, false)
+	r.at(0)
+	noteOwnRestart()
+	r.obs.mu.Lock()
+	r.obs.bytes = 4e6
+	r.obs.mu.Unlock()
+	r.at(5)
+	r.set(true, true)
+	r.at(10)
+	r.set(false, false)
+	r.at(15)
+	if !gb(dropStatus(), "bringing_back", false) {
+		t.Fatal(r.said())
+	}
+}
+
+// Only a start within two minutes of ours counts: a stream that's run for an hour and is
+// then stopped was stopped by someone.
+func TestOldRestartDoesntCount(t *testing.T) {
+	r := newDropRig(t)
+	r.set(true, false)
+	r.at(0)
+	noteOwnRestart()
+	r.at(200)
+	r.set(false, false)
+	for s := 205.0; s < 300; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0)
+}
+
+// Half an hour without it coming back: left to a person, said once.
+func TestBringingBackGivesUpAfterHalfAnHour(t *testing.T) {
+	r := newDropRig(t)
+	r.set(true, false)
+	r.at(0)
+	noteOwnRestart()
+	r.set(false, false)
+	*r.reach = false
+	for s := 5.0; s < 1900; s += 5 {
+		r.at(s)
+	}
+	if gb(dropStatus(), "bringing_back", true) {
+		t.Fatal("still trying after half an hour")
+	}
+	if strings.Count(r.said(), "half an hour") != 1 {
+		t.Fatal(r.said())
 	}
 }

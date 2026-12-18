@@ -92,30 +92,7 @@ func SponsorAirtimeEvent(event string, t float64) {
 		// Closes on "hide", and also on a second "show" with no hide in between.
 		secs := math.Min(math.Max(t-op.start, 0), SponsorShowMaxSec)
 		data = loadAirtime()
-		day := gm(data, op.day)
-		data[op.day] = day
-		rec, ok := day[op.sponsor].(map[string]any)
-		if !ok {
-			rec = M{"on_air_sec": 0.0, "on_air_shows": 0, "off_air_sec": 0.0, "off_air_shows": 0}
-			day[op.sponsor] = rec
-		}
-		// Live at either end counts: the stream monitor polls every 15s, so a strap shown
-		// just as the stream went live shouldn't fall through.
-		key := "off_air"
-		if op.onAir || live {
-			key = "on_air"
-		}
-		rec[key+"_sec"] = pyfmt.Round(gf(rec, key+"_sec", 0)+secs, 1)
-		rec[key+"_shows"] = gi(rec, key+"_shows", 0) + 1
-		if key == "on_air" {
-			if v, ok := liveViewers(t); ok {
-				// Seconds on screen x people watching. Kept with the seconds it covers, so
-				// the report never stretches a partial sample.
-				rec["viewer_min"] = pyfmt.Round(gf(rec, "viewer_min", 0)+secs*float64(v)/60, 1)
-				rec["viewer_covered_sec"] = pyfmt.Round(gf(rec, "viewer_covered_sec", 0)+secs, 1)
-			}
-		}
-		rec["last"] = t
+		addAirtime(data, op, secs, live, t)
 		sponsorAirOpen = nil
 		changed = true
 	}
@@ -128,6 +105,34 @@ func SponsorAirtimeEvent(event string, t float64) {
 			say("  ✗  Sponsor airtime not recorded: %v", err)
 		}
 	}
+}
+
+// addAirtime adds one closed appearance to the day's record for op.sponsor.
+func addAirtime(data M, op *airOpen, secs float64, live bool, t float64) {
+	day := gm(data, op.day)
+	data[op.day] = day
+	rec, ok := day[op.sponsor].(map[string]any)
+	if !ok {
+		rec = M{"on_air_sec": 0.0, "on_air_shows": 0, "off_air_sec": 0.0, "off_air_shows": 0}
+		day[op.sponsor] = rec
+	}
+	// Live at either end counts: the stream monitor polls every 15s, so a strap shown
+	// just as the stream went live shouldn't fall through.
+	key := "off_air"
+	if op.onAir || live {
+		key = "on_air"
+	}
+	rec[key+"_sec"] = pyfmt.Round(gf(rec, key+"_sec", 0)+secs, 1)
+	rec[key+"_shows"] = gi(rec, key+"_shows", 0) + 1
+	if key == "on_air" {
+		if v, ok := liveViewers(t); ok {
+			// Seconds on screen x people watching. Kept with the seconds it covers, so
+			// the report never stretches a partial sample.
+			rec["viewer_min"] = pyfmt.Round(gf(rec, "viewer_min", 0)+secs*float64(v)/60, 1)
+			rec["viewer_covered_sec"] = pyfmt.Round(gf(rec, "viewer_covered_sec", 0)+secs, 1)
+		}
+	}
+	rec["last"] = t
 }
 
 func fmtDuration(secs float64) string {

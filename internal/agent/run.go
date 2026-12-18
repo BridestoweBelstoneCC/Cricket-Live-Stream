@@ -262,7 +262,7 @@ func banner(folder, how string, httpPort, discoveryPort int) {
 	p(fmt.Sprintf("  Discovery       : UDP %d", discoveryPort))
 	p("")
 	p("  On the streaming laptop, open the control panel, set the score source to")
-	p("  'Scorer laptop (network)' and press Find scorer laptop.")
+	p("  'The scorer's laptop, over the club wifi' and press Find the scorer's laptop.")
 	p("  It should appear on its own. If it doesn't, type the address above.")
 	p("")
 	p("  Leave this window open for the whole match. Ctrl-C to stop.")

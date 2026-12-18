@@ -220,7 +220,18 @@ The scorer needs to do this once before the first match.
    unless you have a reason to change it
 5. Click the **Template File** browse button, open NV Play's `Templates` folder and
    select **`scoreboard.template`**
+
+   ![Scoreboard tab — Output File 1 enabled, with output and template file set](docs/images/pcs-pro-scoreboard/04-scoreboard-output-file1.png)
+
 6. Click OK
+
+**Why the template matters:** it decides how NV Play writes the score into its file.
+CricketStream's puts in everything the stream shows (shirt numbers, the bowler's figures,
+the last wicket, the full scorecard); with NV Play's own the stream gets dashes. It isn't
+where the PlayCricket stats come from: those are fetched on the streaming laptop.
+**To check it:** with a separate scoring laptop, its CricketStream window says **NV Play is
+using CricketStream's template ✓** after a ball (and shows these steps with pictures until
+it does); the control panel's **Scoring** tab says the same.
 
 You don't copy the template or the folder path anywhere by hand:
 
@@ -319,7 +330,7 @@ season stats. To add photos: control panel → **Pictures** → Player photos �
 and give each the player's name ("John Walker"). Square images around 400×400 pixels look
 best; JPG, PNG and WebP all work, and it works from a phone too.
 
-If you've entered the squad roster (Setup tab), the Pictures tab lists who still needs a
+If you've entered the squad roster (Players & sponsors tab), the Pictures tab lists who still needs a
 photo, with an **Add photo…** button beside each name.
 
 Because NV Play only gives surnames, names are matched loosely — "John Walker", "J Walker"
@@ -355,7 +366,7 @@ still works; the AI features simply stay off.
 
 ### A few days before
 
-Start CricketStream, open the control panel → **Setup** → **Run pre-match check**. It tries
+Start CricketStream, open the control panel → **Match day** → **Ready for the match?** → **Check everything now** (or press **Run the pre-match check** on the match-day screen before starting). It tries
 every login and connection for real — YouTube, PlayCricket, the AI key, OBS, the scorer
 feed, disk space — and says what to fix. ⚠ on OBS and the scorer feed is normal days
 before; anything marked ✗ needs fixing before the match. A YouTube login that has expired
@@ -391,7 +402,7 @@ be on with CricketStream open.
 
 5. Scorer opens NV Play and starts the match
 6. Scorer selects opening batsmen and opening bowler
-7. First ball is bowled — the **PCS Pro Live Data Feed** in the control panel goes green
+7. First ball is bowled — the **Live data feed** card (Scoring tab) goes green
 8. Batter names, bowler figures, and score appear on the scorebar
 
 ### Going live
@@ -402,7 +413,7 @@ be on with CricketStream open.
 ### After the match
 
 11. Click **Stop Streaming** in OBS
-12. In the control panel's **After the match** tab → **Match Report & Social Posts**:
+12. In the control panel's **YouTube & after** tab → **Match Report & Social Posts**:
     - Click **Generate match report** for a full written report (edit it, then copy)
     - Click **Generate social post** for a ready-to-paste social media summary
     - The match figures are saved as the match goes, so this still works if the server

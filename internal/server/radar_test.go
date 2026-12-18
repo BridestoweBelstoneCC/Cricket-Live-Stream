@@ -156,3 +156,9 @@ func TestRainRadarWithoutRadar(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestOutlookSaysTheChanceWhenTheyDisagree(t *testing.T) {
+	mustEq(t, outlookWithChance(dryOutlook, 99), "Showers possible (99% chance) but no real rain forecast for the next three hours")
+	mustEq(t, outlookWithChance(dryOutlook, 20), dryOutlook)
+	mustEq(t, outlookWithChance("Rain expected around 14:30", 99), "Rain expected around 14:30")
+}

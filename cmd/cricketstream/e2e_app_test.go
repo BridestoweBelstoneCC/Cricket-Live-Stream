@@ -123,7 +123,7 @@ func TestE2EFirstRunInTheAppThenMatchDayThenStop(t *testing.T) {
 	if st["panel_url"] != fmt.Sprintf("http://127.0.0.1:%d/control", a.port) {
 		t.Errorf("panel %v", st["panel_url"])
 	}
-	mustContain(t, p.output(), "Local mode", "Club: Test Town CC", "match_state.json written")
+	mustContain(t, p.output(), "Local mode", "Club: Test Town CC", "Today's match settings ready")
 	if strings.Contains(p.output(), "Opening OBS") {
 		t.Error("tried to open an OBS — the test's portable folder has none")
 	}
@@ -340,7 +340,7 @@ func TestE2EStartAtAConsoleStopsOnCtrlC(t *testing.T) {
 // the server stopped, nothing left running.
 func TestE2ECtrlCStopsTheAppCleanly(t *testing.T) {
 	a := newApp(t)
-	a.streamingConfig("")
+	a.streamingConfig("\n[API]\nanthropic_key = sk-ant-test\n") // the report question needs one
 	a.write("config.ini", strings.Replace(a.read("config.ini"), "manage_obs = yes", "manage_obs = no", 1))
 	p, pg := a.openApp()
 	pg.phase("home", 5*time.Second)
@@ -384,7 +384,7 @@ func TestE2EWithoutAWebViewThePagesOpenInTheBrowser(t *testing.T) {
 // only, and the panel really isn't reachable beyond it.
 func TestE2ERemoteWithoutAPasswordStaysOnThisLaptop(t *testing.T) {
 	a := newApp(t)
-	a.streamingConfig("")
+	a.streamingConfig("\n[API]\nanthropic_key = sk-ant-test\n") // the report question needs one
 	cfg := strings.Replace(a.read("config.ini"), "manage_obs = yes", "manage_obs = no", 1)
 	a.write("config.ini", cfg+"\n[Network]\nbind_host = 0.0.0.0\n") // an older setup wrote this
 	for i, kv := range a.env {

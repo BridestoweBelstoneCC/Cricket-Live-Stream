@@ -218,6 +218,12 @@ func TestRawFootageFeedWritesEachChangeOnce(t *testing.T) {
 	if _, err := time.Parse("2006-01-02T15:04:05.000Z07:00", gs(lines[0], "t", "")); err != nil {
 		t.Fatalf("time %q: %v", gs(lines[0], "t", ""), err)
 	}
+	// A practice match's made-up balls never go beside real footage.
+	pretendPractice(t)
+	RawFootageNoteFrame(frame("0.3", 9, "1 4 4"), st)
+	if n := len(readFeed(t, dir)); n != 2 {
+		t.Fatalf("a practice's frame was written: %d lines", n)
+	}
 }
 
 // The real thing, with FFmpeg: a test pattern with sound standing in for a camera,

@@ -236,6 +236,31 @@ problem + what to do + pause) or print and `console.Pause()`.
   played or not. So camera 2's recorder runs when either `replay_side_on` or this is on
   (`sideRecordWanted`). A subfolder, so `listClips` never plays one; nothing kept under
   10 GB free.
+- **One media source must never play clips of different sizes** (`replayclip.go`). OBS 33
+  crashed (portable 33.0.3, cut or fade, emptying the source first didn't help) when
+  ReplayClip went from a 720p clip to a 480p one — the 2026-12-16 game day, after the
+  quality ladder dropped to 480p. `loadClip` ffprobes each clip (`clipSize`) and re-creates
+  the source (settings, transform, index, filters, volume kept) when the size changes and
+  it isn't on air (proof below). So the ladder's bottom rung keeps 720p
+  (`StreamLadderHeight` all 0), and camera 2's side-on clip has its own source,
+  `SideClip` (hidden above ReplayClip; `CoveringPictures` ignores it for ReplayClip). A
+  new thing that plays a clip must go through `loadClip`. **`RemoveInput` can't be trusted
+  to remove anything:** OBS 32.1.1 and 33.0.3 both answer it OK for ReplayClip and keep it,
+  scene item and all, so the re-make was refused and the 2026-12-18 fault test skipped every
+  replay after the first. `removeClipSource` removes the source's scene items (which frees
+  it) and checks the name is gone. The first proof of re-making used RemoveInput unchecked
+  and so proved nothing; rerun properly on 33.0.3, the mix crashed at round 2 the old way
+  and not in 120 plays re-made.
+- **The Overlay is in the Replay scene** (OBS setup adds it), for the REPLAY tag and the
+  scorebar during replays: the game-day scene had none, which is why the tag "vanished".
+  Every cut to or from Replay calls `replaySting` first (`replaysting.go`): the overlay
+  hears it on `/replay/sting` and plays its wipe, and the cut comes `stingLead` later,
+  under it. The overlay asks every 250ms with `wait=0`, never a long poll: an open request
+  stops headless Chrome's virtual clock and the browser tests never finished.
+- **The player card at a wicket / 50 / 100** (`showPlayerEventCard` in overlay.html) waits
+  for the replay to be off air (`_replayOnAir`, from the sting) and for the FOW card; the
+  new batter's card replaces the out card after `OUT_CARD_MIN_MS`. `eventCardsOn()` is
+  false in junior mode. Tests that run `detectEvents` alone stub it (`catchupStubs`).
 - **Replays timed by the delivery** (`replaytime.go`, `autocam_replay_timing`, BETA, off by
   default): the AI camera operator's director (`autocam.go`, which then runs watch-only if
   the camera operator itself is off: no crop moves, no restore file) records each release;
@@ -440,6 +465,25 @@ problem + what to do + pause) or print and `console.Pause()`.
   outright (so do `/break/start` and `/break/end`, the break show). Any *new* endpoint the
   overlay calls needs the same carve-out, or it silently
   401/403s the moment `club_password` is set, with nothing but a console warning to show for it.
+- **The panel saves each setting as it changes, and sends only what changed** (`saveState` in
+  control.html diffs against `_savedState`, the values the page last read or saved). There's
+  no Save button any more: the top bar says Saved / Saving / Not saved. A new field in
+  `FIELDS`/`NUM_FIELDS`/`BOOL_FIELDS`/`DECIMAL_FIELDS` saves itself (`wireAutosave`); don't
+  go back to posting every field: a page left open on a phone put back old values, and a
+  switch that waited for Save read as on while it wasn't (Junior match among them).
+- **A pre-match warning says what kind it is** (`CheckResult.Group`): "" to sort out now,
+  `atGround(...)` for one only settled at the ground on the day, `extra(...)` for an
+  optional feature not set up. Only the first kind counts in the verdict and the checklist's
+  first step; the other two are folded away. A fresh install was seven warnings deep, and a
+  list that's always yellow stops being read.
+- **Once live, the Match day tab puts the during-play cards first** (`body.on-air`, set from
+  the checklist's Live step; cards marked `during-match` / `before-match`). A new card for
+  before the match needs `before-match`, one for during play `during-match`.
+- **Not every squad roster key is a shirt number.** "Fill from PlayCricket"
+  (`rostersuggest.go`, `GET /roster/playcricket`) adds names with no number as `"?" + name`
+  (`? = Name` in the panel), since PlayCricket has none. They can never answer a number from
+  the feed (always digits), and anything that relies on a number telling brothers apart (the
+  pre-match surname check) must test `rosterNumbered(key)`.
 - **Two players sharing a surname silently suppress season-stat matching, by design.** PCS Pro
   only reports a bare surname, so if it's ambiguous (e.g. brothers), the surname-only stats
   lookup is deliberately withheld rather than risk crediting the wrong player. The fix is data,
@@ -726,7 +770,7 @@ problem + what to do + pause) or print and `console.Pause()`.
 
 ## Useful diagnostics
 
-- **Control panel → Setup → Run pre-match check** (`POST /precheck`, token-gated, 20s
+- **Control panel → Match day → Ready for the match? → Check everything now** (the match-day screen has it too, before match day starts) (`POST /precheck`, token-gated, 20s
   cooldown) — tries every credential and connection for real, in parallel with a time limit
   each: YouTube login + which channel, PlayCricket key, Anthropic key (free `models.list`),
   OBS WebSocket, scorer feed, replay disk space, OBS bitrate (from basic.ini when OBS is
@@ -739,7 +783,11 @@ problem + what to do + pause) or print and `console.Pause()`.
   scorer's laptop/bridge, the Discord alerts webhook (asked about with a GET, never a post —
   this runs every six hours), and (with the clubhouse screen on) whether the screen can switch
   the laptop on (`clubhouse.CheckWake`/`WakeAdvice`: cable, wake-armed port, Fast Startup,
-  auto sign-in, start at login, and the last wake the screen reported — ⚠ at worst). Read-only. Add new external dependencies to `Prechecks`; a check
+  auto sign-in, start at login, and the last wake the screen reported — ⚠ at worst). Read-only. It heads the Match day tab as **Ready for the match?** (problems first,
+  each with a **Go there** button: `PRECHECK_GO` in control.html maps a check's id to a tab
+  and card heading — a new check that has a setting needs a line there), and the window's
+  match-day screen runs it once when it opens. `connectionKind` (wifi or cable, by the
+  network card's name) is stubbed in `sandbox`. Add new external dependencies to `Prechecks`; a check
   returns (ok|warn|bad|skip, detail, fix) and may raise — that's reported as `bad`, never a
   crash. Keep ✗ for things that are wrong NOW: the server re-runs it every 6 hours and a ✗
   puts a red badge in the panel's pinned bar, so "expected days before" states (cameras

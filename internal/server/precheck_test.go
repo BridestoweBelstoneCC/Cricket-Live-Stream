@@ -264,8 +264,9 @@ func bitrate(t *testing.T, iniKbps int, target string, st M, live int) CheckResu
 }
 
 func TestPrecheckLeftoverDownshiftCaughtWithOBSClosed(t *testing.T) {
+	// ⚠, not ✗: it may be on purpose (a slow line), and ✗ is a red badge all day.
 	r := bitrate(t, 875, "2500", M{}, 0)
-	if r.Status != "bad" || !strings.Contains(r.Detail, "875") {
+	if r.Status != "warn" || !strings.Contains(r.Detail, "875") {
 		t.Fatal(r)
 	}
 }
@@ -343,6 +344,8 @@ func TestPrecheckSurnameClashWarnsUntilRosterResolves(t *testing.T) {
 		t.Fatal(r)
 	}
 	mustEq(t, surnames(t, lookup, M{"7": "James Smith", "21": "Peter Smith"}).Status, "ok")
+	// Added from PlayCricket with no shirt number yet: that doesn't tell them apart.
+	mustEq(t, surnames(t, lookup, M{"?James Smith": "James Smith", "21": "Peter Smith"}).Status, "warn")
 	mustEq(t, surnames(t, M{}, nil).Status, "skip")
 }
 
@@ -370,7 +373,7 @@ func TestPrecheckUpload(t *testing.T) {
 	// machine's real config.ini.
 	sandbox(t, "")
 	os.WriteFile(ConfigFile, []byte("[Stream]\nbitrate_kbps = 2500\n"), 0o644)
-	mustEq(t, pcUpload(M{}).Status, "skip")
+	mustEq(t, pcUpload(M{}).Status, "warn") // no test: the one thing that decides the quality
 	ok := M{"network_test_mbps": 10, "network_test_at": now()}
 	mustEq(t, pcUpload(ok).Status, "ok")
 	old := shallow(ok)
@@ -379,6 +382,19 @@ func TestPrecheckUpload(t *testing.T) {
 	slow := shallow(ok)
 	slow["network_test_mbps"] = 2
 	mustEq(t, pcUpload(slow).Status, "bad")
+
+	// Taken at home, checked at the ground (the club test, 2026-12-16).
+	saved := uploadTestLAN
+	t.Cleanup(func() { uploadTestLAN = saved })
+	uploadTestLAN = func() string { return "192.168.68" }
+	home := shallow(ok)
+	home["network_test_lan"] = "192.168.1"
+	r := pcUpload(home)
+	if r.Status != "warn" || !strings.Contains(r.Detail, "different network") {
+		t.Fatal(r)
+	}
+	home["network_test_lan"] = "192.168.68"
+	mustEq(t, pcUpload(home).Status, "ok")
 }
 
 func TestPrecheckUpdateCheck(t *testing.T) {
@@ -643,4 +659,59 @@ func TestBackupRecordingCheck(t *testing.T) {
 			t.Errorf("%s: %s (%s)", c.name, r.Status, r.Detail)
 		}
 	}
+}
+
+// A slow line at the ground: too slow to stream at all is ✗ with what to try; a tight one
+// streams, ⚠, and says to switch on auto quality unless it's on; a bitrate over the line's
+// says the bitrate that fits.
+func TestPrecheckSlowLineAdvice(t *testing.T) {
+	sandbox(t, "")
+	os.WriteFile(ConfigFile, []byte("[Stream]\nbitrate_kbps = 1200\n"), 0o644)
+	at := now()
+	r := pcUpload(M{"network_test_mbps": 0.6, "network_test_at": at})
+	if r.Status != "bad" || !strings.Contains(r.Detail, "too slow to stream reliably") || !strings.Contains(r.Fix, "SLOW_INTERNET.md") {
+		t.Fatal(r)
+	}
+	r = pcUpload(M{"network_test_mbps": 2.0, "network_test_at": at})
+	if r.Status != "warn" || !strings.Contains(r.Fix, "Switch on Auto quality") {
+		t.Fatal(r)
+	}
+	r = pcUpload(M{"network_test_mbps": 2.0, "network_test_at": at, "stream_auto_downshift": true})
+	if r.Status != "warn" || !strings.Contains(r.Fix, "Auto quality is on") {
+		t.Fatal(r)
+	}
+	mustEq(t, pcUpload(M{"network_test_mbps": 4.0, "network_test_at": at}).Status, "ok")
+	os.WriteFile(ConfigFile, []byte("[Stream]\nbitrate_kbps = 6000\n"), 0o644)
+	r = pcUpload(M{"network_test_mbps": 4.0, "network_test_at": at})
+	if r.Status != "bad" || !strings.Contains(r.Fix, "3000 kbps") {
+		t.Fatal(r)
+	}
+}
+
+// Wifi to the router is ⚠ only on a line without room to spare.
+func TestPrecheckWifiOrCable(t *testing.T) {
+	sandbox(t, "")
+	for name, want := range map[string]string{"Wi-Fi": "wifi", "Wi-Fi 2": "wifi", "WLAN": "wifi", "wlan0": "wifi",
+		"wlp2s0": "wifi", "Ethernet": "cable", "Ethernet 3": "cable", "eth0": "cable", "enp3s0": "cable",
+		"en0": "", "Tailscale": "", "vEthernet (WSL)": "cable"} {
+		mustEq(t, connectionKindOf(name), want, name)
+	}
+	connectionKind = func() string { return "wifi" }
+	mustEq(t, pcConnection(M{"network_test_mbps": 2.0}).Status, "warn")
+	mustEq(t, pcConnection(M{}).Status, "warn")
+	mustEq(t, pcConnection(M{"network_test_mbps": 20.0}).Status, "ok")
+	connectionKind = func() string { return "cable" }
+	mustEq(t, pcConnection(M{"network_test_mbps": 2.0}).Status, "ok")
+	connectionKind = func() string { return "" }
+	mustEq(t, pcConnection(M{}).Status, "skip")
+}
+
+// A warning says whether it's one to sort out now, one only settled at the ground, or an
+// optional extra that isn't set up: the panel and the window list them apart.
+func TestPrecheckWarningsSayWhatKindTheyAre(t *testing.T) {
+	sandbox(t, "")
+	mustEq(t, pcUpload(M{}).Group, "ground")
+	mustEq(t, pcUpload(M{"network_test_mbps": 10, "network_test_at": now() - 30*86400}).Group, "ground")
+	mustEq(t, pcUpload(M{"network_test_mbps": 2, "network_test_at": now()}).Group, "", "a tight line is one to act on")
+	mustEq(t, pcYouTube(M{}).Group, "extra")
 }

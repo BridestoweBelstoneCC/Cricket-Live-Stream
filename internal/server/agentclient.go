@@ -7,6 +7,7 @@ package server
 // network entirely, e.g. over Tailscale).
 
 import (
+	"cricketstream/internal/scorerfile"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -41,12 +42,21 @@ var (
 	agentLastError    string // human-readable, surfaced in the control panel
 	agentLastOK       float64
 	agentNextDiscover float64
+	agentFailSince    float64 // the address in use stopped answering at (0: it's fine)
+	agentSearchNote   string  // why a search for a moved laptop found nothing (panel)
 )
+
+// A paired (typed or pairing-code) address that's stopped answering this long is looked
+// for again. The pairing code IS the laptop's address, so when the club's router was
+// restarted and gave the scorer's laptop a new one, the streaming laptop asked the old
+// address for the rest of the day (the club test, 2026-12-16).
+const agentLookAgainAfter = 30.0
 
 // ResetAgentClient forgets everything about the agent (tests).
 func ResetAgentClient() {
 	agentMu.Lock()
 	agentLastMtime, agentLastState, agentResolved, agentLastError, agentLastOK, agentNextDiscover = 0, nil, "", "", 0, 0
+	agentFailSince, agentSearchNote, agentTemplate = 0, "", ""
 	leftoverFeedSaid, leftoverMtime, leftoverSince, leftoverWritten = false, 0, 0, false
 	agentMu.Unlock()
 }
@@ -184,6 +194,17 @@ func AgentPing(address string, timeout time.Duration) (M, string) {
 func resolveAgentAddress(s M, force bool) string {
 	if manual := agentNormalise(gs(s, "agent_host", "")); manual != "" {
 		agentMu.Lock()
+		failing := agentFailSince != 0 && now()-agentFailSince >= agentLookAgainAfter && now() >= agentNextDiscover
+		if failing {
+			agentNextDiscover = now() + 15
+		}
+		agentMu.Unlock()
+		if failing {
+			if moved := findMovedAgent(s, manual); moved != "" {
+				manual = moved
+			}
+		}
+		agentMu.Lock()
 		agentResolved = manual
 		agentMu.Unlock()
 		return manual
@@ -237,6 +258,99 @@ func resolveAgentAddress(s M, force bool) string {
 	return address
 }
 
+// findMovedAgent looks for the paired scorer's laptop at a new address: the broadcast
+// first, then every address on this network (broadcasts don't cross some mesh routers).
+// Only the laptop it was paired with (its computer name), or the only one there if the
+// name was never kept. On finding it, the new address is saved in place of the old.
+func findMovedAgent(s M, old string) string {
+	want := gs(s, "agent_paired_name", "")
+	pick := func(found []M) M {
+		var other []M
+		for _, a := range found {
+			if gs(a, "address", "") == old {
+				continue
+			}
+			if want != "" && strings.EqualFold(gs(a, "hostname", ""), want) {
+				return a
+			}
+			other = append(other, a)
+		}
+		if want == "" && len(other) == 1 {
+			return other[0]
+		}
+		return nil
+	}
+	a := pick(DiscoverAgents(1500 * time.Millisecond))
+	if a == nil {
+		a = pick(ScanForAgents(3 * time.Second))
+	}
+	if a == nil {
+		agentMu.Lock()
+		agentSearchNote = fmt.Sprintf("The scorer's laptop isn't answering at %s, and it couldn't be found anywhere else "+
+			"on this network. Is CricketStream open on it, and is it on the same wifi?", old)
+		agentMu.Unlock()
+		return ""
+	}
+	addr := gs(a, "address", "")
+	UpdateState(func(st M) {
+		st["agent_host"], st["agent_last_seen"] = addr, addr
+		if gs(a, "hostname", "") != "" {
+			st["agent_paired_name"] = gs(a, "hostname", "")
+		}
+	})
+	agentMu.Lock()
+	agentFailSince, agentSearchNote = 0, ""
+	agentMu.Unlock()
+	say("  ✓  The scorer's laptop (%s) has a new address: %s (it was %s). Collecting from there now.",
+		gsOr(a, "hostname", "unknown name"), addr, old)
+	return addr
+}
+
+// ScanForAgents knocks on the scorer agent's port at every address on this computer's
+// network (its /24), then asks each one that answers who it is. For networks whose
+// routers drop the discovery broadcast. Swappable.
+var ScanForAgents = func(timeout time.Duration) []M {
+	ip := net.ParseIP(lanIP()).To4()
+	if ip == nil {
+		return nil
+	}
+	var (
+		mu    sync.Mutex
+		found []M
+		wg    sync.WaitGroup
+	)
+	sem := make(chan struct{}, 64)
+	deadline := time.Now().Add(timeout)
+	for i := 1; i < 255; i++ {
+		host := fmt.Sprintf("%d.%d.%d.%d", ip[0], ip[1], ip[2], i)
+		if host == ip.String() {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			if time.Now().After(deadline) {
+				return
+			}
+			addr := net.JoinHostPort(host, strconv.Itoa(agentDefaultPort))
+			c, err := net.DialTimeout("tcp", addr, 400*time.Millisecond)
+			if err != nil {
+				return
+			}
+			c.Close()
+			if info, _ := AgentPing(addr, 2*time.Second); info != nil {
+				mu.Lock()
+				found = append(found, info)
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	return found
+}
+
 // agentLastGood is the last score collected — only while recent enough to show.
 // Caller holds agentMu.
 func agentLastGood() M {
@@ -264,8 +378,14 @@ func ReadAgentFile(s M) M {
 	agentMu.Lock()
 	defer agentMu.Unlock()
 	if err != nil {
+		if agentFailSince == 0 {
+			agentFailSince = now()
+		}
 		agentLastError = fmt.Sprintf("Lost contact with the scorer laptop at %s: %v", address, err)
 		say("  ✗  %s", agentLastError)
+		if agentSearchNote != "" {
+			agentLastError = agentSearchNote
+		}
 		// Drop the cached address so the next poll can re-discover it — the scoring
 		// laptop may have picked up a new IP from the club router.
 		if agentNormalise(gs(s, "agent_host", "")) == "" {
@@ -273,7 +393,7 @@ func ReadAgentFile(s M) M {
 		}
 		return agentLastGood()
 	}
-	agentLastOK = now()
+	agentLastOK, agentFailSince, agentSearchNote = now(), 0, ""
 	if !gb(payload, "ok", false) {
 		agentLastError = gsOr(payload, "detail", gsOr(payload, "error", "Agent reported a problem"))
 		return agentLastGood()
@@ -282,6 +402,7 @@ func ReadAgentFile(s M) M {
 	if gb(payload, "unchanged", false) {
 		return agentLastState
 	}
+	agentTemplate = scoreboardTemplate(gs(payload, "content", ""))
 	if state := parseScoreboardRaw(gs(payload, "content", ""), gs(payload, "name", "")); state != nil {
 		agentLastMtime = gf(payload, "mtime", 0)
 		agentLastState = state
@@ -289,7 +410,8 @@ func ReadAgentFile(s M) M {
 		return state
 	}
 	agentLastError = fmt.Sprintf("Received %s from the scorer laptop but could not read it — "+
-		"is the right template loaded in PCS Pro?", gsOr(payload, "name", "a file"))
+		"is NV Play set to CricketStream's template? (on that laptop, NV Play: Tools → "+
+		"Configuration → Scoreboard → Template File → scoreboard.template)", gsOr(payload, "name", "a file"))
 	return agentLastGood()
 }
 
@@ -313,8 +435,16 @@ func AgentStatus(s M) M {
 		"manual":              agentNormalise(gs(s, "agent_host", "")) != "",
 		"connected":           agentLastOK != 0 && now()-agentLastOK < 60,
 		"last_ok_seconds_ago": ago, "error": agentLastError, "have_score": agentLastState != nil,
+		"template": agentTemplate,
 	}
 }
+
+// agentTemplate is scorerfile.Template of the scorer's laptop's last file: "ours",
+// "other" or "". A laptop set up once never asks again (NV Play remembers the template),
+// so this is the only way to see a laptop that was never set.
+var agentTemplate string
+
+func scoreboardTemplate(raw string) string { return scorerfile.Template(raw) }
 
 // ReadScoreSource reads the ball-by-ball score from whichever source this club has
 // configured. Every /live-adjacent call site must come through this door rather than

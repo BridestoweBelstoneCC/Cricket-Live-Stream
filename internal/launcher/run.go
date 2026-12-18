@@ -283,7 +283,7 @@ func Run(o Options) int {
 	}()
 
 	// ── Load config ──
-	log("Loading config.ini...")
+	log("Reading the settings...")
 	cfg, err := ini.Load(cfgPath)
 	if err != nil {
 		console.Die("config.ini couldn't be read", err.Error())
@@ -306,8 +306,8 @@ func Run(o Options) int {
 			log("Ground: "+match.Ground, "ok")
 		}
 	} else {
-		log("API: "+why, "warn")
-		log("Continuing without match data — enter opposition manually in control panel", "warn")
+		log("Today's match from PlayCricket: "+why, "warn")
+		log("Type the opposition's name in the control panel instead (Match day → Match)", "warn")
 	}
 
 	// ── match_state.json ──
@@ -315,7 +315,7 @@ func Run(o Options) int {
 	if err := server.ReplaceState(func(exist M) M { state = BuildState(cfg, match, exist); return state }); err != nil {
 		console.Die("Couldn't write match_state.json", err.Error())
 	}
-	log("match_state.json written", "ok")
+	log("Today's match settings ready", "ok")
 
 	// ── Configure OBS ──
 	log("Configuring OBS...")
@@ -352,7 +352,7 @@ func Run(o Options) int {
 
 	fmt.Println()
 	fmt.Println("  ─────────────────────────────────────────────")
-	opp := "???"
+	opp := "(opposition not set yet)"
 	if match != nil {
 		opp = match.AwayTeam
 	}
@@ -490,7 +490,7 @@ func checkScoreSource(state M, manual bool) {
 		folder := str(state, "pcs_output_folder")
 		switch {
 		case folder == "":
-			log("No PCS folder set — enter it in the control panel", "warn")
+			log("No scorer's folder set — set it in the control panel (Scoring tab)", "warn")
 		case isDir(folder):
 			log("PCS folder found: "+folder, "ok")
 		default:
@@ -862,7 +862,7 @@ func SessionToken(cfgPath string) string {
 // the first player card.
 func PullSeasonStats(apiKey, token string) {
 	if apiKey == "" || apiKey == "YOUR_KEY_HERE" {
-		log("Season stats skipped — no PlayCricket API key in config.ini", "warn")
+		log("Season stats skipped — no PlayCricket API key in the settings", "warn")
 		return
 	}
 	log("Pulling season batting stats from PlayCricket (both teams, one-off, cached locally)...")
@@ -929,7 +929,7 @@ func SelfTest(scoring string) {
 	case scoring == "manual":
 		ok("Scorer feed: not needed — scored by hand at /scoring today")
 	case pcs["folder_set"] != true:
-		warn("PCS output folder not set (control panel → PCS Pro section)")
+		warn("Scorer's folder not set (control panel → Scoring tab)")
 	case pcs["file_found"] != true:
 		warn("PCS scoreboard file not found — is PCS Pro running and outputting?")
 	case pcs["fresh"] != true:
@@ -1036,7 +1036,22 @@ func ReportSponsorAirtime() string {
 // OfferMatchReport offers an AI match report from the still-running server.
 func OfferMatchReport(token string) {
 	fmt.Println()
+	// No question that can't help: a practice match keeps nothing (its airtime and report
+	// would be of a made-up match), and the report needs the AI key.
+	aiKey := true
+	if h, err := getJSON("/health", token, 5*time.Second); err == nil {
+		if pcs, _ := h["pcs"].(M); pcs != nil && pcs["practice"] == true {
+			fmt.Println("  A practice match: no airtime or match report.")
+			return
+		}
+		if keys, _ := h["keys"].(M); keys != nil && keys["anthropic"] == false {
+			aiKey = false
+		}
+	}
 	airtime := ReportSponsorAirtime()
+	if !aiKey {
+		return
+	}
 	yes, ok := console.Confirm("Generate an AI match report for this game?", false)
 	if !ok {
 		return

@@ -298,7 +298,9 @@ func rawFeedLine(pcs M, matchID string, at time.Time) (key string, line M) {
 // interrupt the stream.
 func RawFootageNoteFrame(pcs M, st M) {
 	defer func() { recover() }()
-	if !rawFootageOn(st) {
+	// A practice match is made up: beside real footage it would teach a model wrong
+	// balls, and a practice keeps nothing.
+	if !rawFootageOn(st) || rehearsalMatchID() != "" {
 		return
 	}
 	now := time.Now()

@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -119,6 +120,15 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			a.clubFile(w, r)
 		}
 		return
+	// NV Play's settings, pictured, for the scorer's laptop's how-to (the same pictures as
+	// the setup guides).
+	case r.Method == "GET" && guidePic.MatchString(p):
+		if b, err := assets.Read("docs/images/pcs-pro-scoreboard/" + strings.TrimPrefix(p, "/guide/nvplay/")); err == nil {
+			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Cache-Control", "max-age=3600")
+			w.Write(b)
+			return
+		}
 	case r.Method == "GET" && strings.HasPrefix(p, "/brand/") && strings.HasSuffix(p, ".png") && !strings.Contains(p, ".."):
 		if b, err := assets.Read(strings.TrimPrefix(p, "/")); err == nil {
 			w.Header().Set("Content-Type", "image/png")
@@ -132,6 +142,8 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 var setupHandler, _ = setup.Handler()
+
+var guidePic = regexp.MustCompile(`^/guide/nvplay/[0-9a-z-]+\.png$`)
 
 // The page's Content-Security-Policy: its own script only, nothing external.
 const pageCSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
@@ -267,11 +279,26 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 		ok(nil)
 	case "POST /api/stop":
 		var body struct {
-			Close    bool `json:"close"`
-			CloseOBS bool `json:"close_obs"`
+			Close     bool `json:"close"`
+			CloseOBS  bool `json:"close_obs"`
+			EndStream bool `json:"end_stream"`
 		}
 		readBody(r, &body)
-		go a.stopThenClose(body.Close, body.CloseOBS)
+		go func() {
+			if body.EndStream {
+				if err := a.endStream(); err != nil {
+					fmt.Println("  ⚠  " + err.Error())
+				}
+			}
+			a.stopThenClose(body.Close, body.CloseOBS)
+		}()
+		ok(nil)
+	case "POST /api/end_stream":
+		// The after-match screen's "End the stream now": match day has gone, OBS hasn't.
+		if err := a.endStream(); err != nil {
+			fail(502, err.Error())
+			return
+		}
 		ok(nil)
 	case "POST /api/close":
 		// The page's Close: only once nothing is running (the page asks first).
@@ -310,6 +337,17 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 		var body struct{ What string }
 		readBody(r, &body)
 		dir := map[string]string{"app": assets.Dir(), "logs": filepath.Dir(LogFile())}[body.What]
+		if body.What == "templates" { // NV Play's Templates folder, where the scorer's template went
+			a.mu.Lock()
+			if a.agentRun != nil {
+				dir = a.agentRun.TemplatesDir
+			}
+			a.mu.Unlock()
+			if dir == "" || !isDir(dir) {
+				fail(404, "CricketStream didn't find NV Play's Templates folder on this laptop.")
+				return
+			}
+		}
 		if dir == "" {
 			fail(400, "Unknown folder")
 			return
