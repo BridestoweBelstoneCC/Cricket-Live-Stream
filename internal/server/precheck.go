@@ -171,7 +171,7 @@ func pcScorer(st M) CheckResult {
 		return chk("ok", detail, "")
 	}
 	if strings.Contains(detail, "No scoreboard folder set") {
-		return chk("bad", detail, "Set where the scorer's file comes from (Setup → Scoring source).")
+		return chk("bad", detail, "Set where the scorer's file comes from (the Scoring tab).")
 	}
 	return chk("warn", detail, "Expected before the match — the scorer's software writes it once they start.")
 }
@@ -259,9 +259,12 @@ func pcOBSBitrate(st M) CheckResult {
 		return chk("skip", "No bitrate to compare against yet.", "")
 	}
 	if float64(configured) < float64(want)*0.8 {
-		return chk("bad", fmt.Sprintf("OBS is set to %d kbps, not the usual %d.", configured, want),
-			"Looks like a quality downshift left over from a match. Quickstart resets it "+
-				"when it starts OBS; or set it in OBS → Settings → Output.")
+		// ⚠, not ✗: a lower bitrate is often on purpose (a slow line at the ground), and
+		// this re-runs every six hours, so ✗ was a red badge in the panel all match day at
+		// the club test (2026-12-16) for a bitrate chosen deliberately.
+		return chk("warn", fmt.Sprintf("OBS is set to %d kbps, not the usual %d.", configured, want),
+			"If that's left over from a quality step down, match day puts it back when it starts OBS. "+
+				"If it's on purpose (a slow line), make it the usual: Setup → Stream quality → Usual bitrate.")
 	}
 	if mbps := gf(st, "network_test_mbps", 0); mbps != 0 && float64(configured) > mbps*1000*0.8 {
 		return chk("warn", fmt.Sprintf("OBS is set to %d kbps — more than your last upload test (%s Mbps) can carry.", configured, pyfmt.Fixed(mbps, 1)),
@@ -386,7 +389,7 @@ func pcSurnames(st M) CheckResult {
 	}
 	return chk("warn", "Players sharing a surname: "+strings.Join(shown, "; ")+more+".",
 		"Their season stats won't show on player cards until each is in the Squad "+
-			"Roster (Setup) with a shirt number. Only matters for your own players.")
+			"Roster (Players & sponsors tab) with a shirt number. Only matters for your own players.")
 }
 
 func pcFixture(st M) CheckResult {
@@ -420,25 +423,120 @@ func pcBadge(st M) CheckResult {
 		"The scorebar and result card will show initials instead. See CLUB_LOGOS.md.")
 }
 
+// slowLineGuide is where a club with a slow line at the ground is sent: what CricketStream
+// does about it and what they can, cheapest first.
+const slowLineGuide = "https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/blob/main/SLOW_INTERNET.md"
+
+// Below slowestLineMbps nothing streams reliably; below tightLineMbps it streams, softly,
+// and a dip buffers. A club ground's line is often a 4G router or a long copper line,
+// so this is the check most clubs will see something in.
+const (
+	slowestLineMbps = 1.0
+	tightLineMbps   = 2.5
+)
+
 func pcUpload(st M) CheckResult {
 	mbps, at := gf(st, "network_test_mbps", 0), gf(st, "network_test_at", 0)
 	if mbps == 0 {
-		return chk("skip", "No upload-speed test yet.", "Run one at the ground: Setup → Stream health → Check now.")
+		return chk("warn", "No upload-speed test yet — it's what decides the stream's quality.",
+			"Run one at the ground, at about the time of a match: Setup → Stream quality → Test the upload now.")
 	}
 	days := (now() - at) / 86400
 	want, _ := targetBitrate(st)
 	if want == 0 {
 		want = obs.RecommendStreamSettings(mbps).BitrateKbps
 	}
+	fits := obs.RecommendStreamSettings(mbps).BitrateKbps
+	if mbps < slowestLineMbps {
+		return chk("bad", fmt.Sprintf("Last upload test: %s Mbps — too slow to stream reliably, even at the lowest quality.", pyfmt.Fixed(mbps, 1)),
+			"Try, in order: a network cable from the laptop to the router; nobody else on the wifi during the match; "+
+				"test again (a mobile line changes through the day); a phone's 4G/5G hotspot as a stand-in. More: "+slowLineGuide)
+	}
 	if float64(want) > mbps*1000*0.8 {
-		return chk("bad", fmt.Sprintf("Last upload test: %s Mbps — too slow for %d kbps.", pyfmt.Fixed(mbps, 1), want),
-			"Lower the bitrate, or re-test at the ground.")
+		return chk("bad", fmt.Sprintf("Last upload test: %s Mbps — too slow for the stream's %d kbps.", pyfmt.Fixed(mbps, 1), want),
+			fmt.Sprintf("Make the usual bitrate %d kbps, what this line can carry (Setup → Stream quality → Usual bitrate), "+
+				"or test again at the ground if this test was taken somewhere slower.", fits))
 	}
 	note := fmt.Sprintf("%s Mbps upload, %d %s ago — enough for %d kbps.", pyfmt.Fixed(mbps, 1), int(days), plural(int(days), "day"), want)
+	// A test taken somewhere else says nothing about the ground's line: the club test's
+	// stream started at 6000 kbps from a 62 Mbps test at home three days before, on a line
+	// that carried about 2.
+	if where, here := gs(st, "network_test_lan", ""), uploadTestLAN(); where != "" && here != "" && where != here {
+		return chk("warn", fmt.Sprintf("Last upload test: %s Mbps, taken on a different network from this one.", pyfmt.Fixed(mbps, 1)),
+			"Run one here: Setup → Stream quality → Test the upload now.")
+	}
 	if days > 7 {
 		return chk("warn", note, "That test is old — run a fresh one at the ground on the day.")
 	}
+	if mbps < tightLineMbps {
+		fix := "Switch on Auto quality (Setup → Stream quality), keep the wifi to the streaming laptop if you can, " +
+			"and test again at the time of a match. More: " + slowLineGuide
+		if gb(st, "stream_auto_downshift", false) {
+			fix = "Auto quality is on, which helps. Keep the wifi to the streaming laptop if you can, and test again " +
+				"at the time of a match. More: " + slowLineGuide
+		}
+		return chk("warn", fmt.Sprintf("%s Mbps upload: it streams, at %d kbps, but with little to spare — a dip in the line "+
+			"will make viewers' video pause.", pyfmt.Fixed(mbps, 1), want), fix)
+	}
 	return chk("ok", note, "")
+}
+
+// pcConnection: does this laptop reach the router by wifi or a cable? Wifi between the
+// laptop and the router drops and resends under a stream's steady load, which looks just
+// like a slow line. ⚠ only when the line is tight too (or untested): plenty of clubs
+// stream on wifi happily with room to spare.
+func pcConnection(st M) CheckResult {
+	switch connectionKind() {
+	case "cable":
+		return chk("ok", "A network cable to the router.", "")
+	case "wifi":
+		if mbps := gf(st, "network_test_mbps", 0); mbps > 0 && mbps >= 5 {
+			return chk("ok", "Wifi to the router, with plenty of upload to spare.", "")
+		}
+		return chk("warn", "This laptop reaches the router over wifi, on a line without much to spare.",
+			"A network cable from the laptop to the router is steadier (a long cable, or a pair of powerline adapters, "+
+				"if the router's in another room). More: "+slowLineGuide)
+	}
+	return chk("skip", "Couldn't tell whether it's wifi or a cable.", "")
+}
+
+// connectionKind is "wifi" or "cable" for the network card this computer reaches the
+// internet through, by its name ("Wi-Fi", "Ethernet"; wlan0, eth0); "" when the name
+// doesn't say (a Mac's en0 is either). Nothing is sent: a UDP "connection" only picks the
+// route. A test seam.
+var connectionKind = func() string {
+	c, err := net.Dial("udp", "192.0.2.1:9")
+	if err != nil {
+		return ""
+	}
+	defer c.Close()
+	local, _ := c.LocalAddr().(*net.UDPAddr)
+	if local == nil {
+		return ""
+	}
+	ifs, _ := net.Interfaces()
+	for _, ifc := range ifs {
+		addrs, _ := ifc.Addrs()
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok && n.IP.Equal(local.IP) {
+				return connectionKindOf(ifc.Name)
+			}
+		}
+	}
+	return ""
+}
+
+func connectionKindOf(name string) string {
+	n := strings.ToLower(name)
+	switch {
+	case strings.Contains(n, "wi-fi"), strings.Contains(n, "wifi"), strings.Contains(n, "wlan"),
+		strings.Contains(n, "wireless"), strings.HasPrefix(n, "wl"):
+		return "wifi"
+	case strings.Contains(n, "ethernet"), strings.Contains(n, "local area connection"),
+		strings.HasPrefix(n, "eth"), strings.HasPrefix(n, "enp"), strings.HasPrefix(n, "eno"):
+		return "cable"
+	}
+	return ""
 }
 
 // obsSignedInToYouTube: OBS is streaming through "Connect account" rather than a stream
@@ -531,7 +629,7 @@ func pcBackupRecording(st M) CheckResult {
 func pcAutoQuality(st M) CheckResult {
 	auto, signedIn := gb(st, "stream_auto_downshift", false), obsSignedInToYouTube()
 	keyFix := "Stream with a stream key instead (YouTube Studio → copy the stream key → OBS Settings → Stream), " +
-		"or switch Auto quality scaling off (Match day → Stream quality)."
+		"or switch Auto quality scaling off (Setup → Stream quality)."
 	if auto && signedIn {
 		return chk("warn", "Auto quality scaling is on, but OBS is signed in to YouTube (\"Connect account\"): "+
 			"a quality step stops the stream, and in that mode stopping it ends the broadcast.", keyFix)
@@ -546,7 +644,7 @@ func pcAutoQuality(st M) CheckResult {
 	}
 	if mbps > 0 && want > 0 && mbps*1000 < 2*float64(want) && !signedIn {
 		return chk("warn", fmt.Sprintf("Off, and the last upload test (%s Mbps) leaves little room over the stream's %d kbps.",
-			pyfmt.Fixed(mbps, 1), want), "Switch on Auto quality scaling (Match day → Stream quality).")
+			pyfmt.Fixed(mbps, 1), want), "Switch on Auto quality scaling (Setup → Stream quality). More: "+slowLineGuide)
 	}
 	return chk("skip", "Off.", "")
 }
@@ -658,7 +756,7 @@ func pcScorerLink(st M) CheckResult {
 			return chk("ok", fmt.Sprintf("Scorer's laptop answering at %s.", orStr(gs(a, "address", ""), "its address")), "")
 		}
 		return chk("bad", "Can't reach the scorer's laptop.", "Is the scorer agent running on it, on the same wifi? "+
-			"Setup → Find scorer laptop, or type its address.")
+			"Scoring → Find the scorer's laptop, or type its pairing code.")
 	}
 	if u := strings.TrimRight(trim(gs(st, "pcs_bridge_url", "")), "/"); u != "" {
 		resp, err := (&http.Client{Timeout: 5 * time.Second}).Get(u + "/pcs/ping")
@@ -754,6 +852,7 @@ var Prechecks = []struct {
 	{"disk", "Disk space", pcDisk},
 	{"obs_bitrate", "Stream bitrate", pcOBSBitrate},
 	{"upload", "Upload speed", pcUpload},
+	{"connection", "Wifi or cable", pcConnection},
 	{"auto_quality", "Auto quality", pcAutoQuality},
 	{"backup_recording", "Backup recording", pcBackupRecording},
 	{"cameras", "Cameras", pcCameras},

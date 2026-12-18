@@ -79,6 +79,13 @@ code,.mono{font-family:ui-monospace,Consolas,monospace}
   border-radius:6px;word-break:break-all;user-select:all;flex:1}
 .copyrow{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
 .steps{list-style:none;margin:0;padding:0}
+.guide{margin:14px 0;border:1px solid var(--line, rgba(42,61,99,.8));border-radius:10px;padding:10px 14px}
+.guide summary{cursor:pointer}
+.guide.bad{border-color:var(--bad)}
+.nvsteps{margin:10px 0 0 18px;padding:0}
+.nvsteps li{margin:0 0 14px;line-height:1.45}
+.nvsteps img{display:block;max-width:min(100%,560px);margin-top:8px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
+.nvsteps .copyrow{margin-top:6px}
 .steps li{padding:5px 0 5px 28px;position:relative;border-bottom:1px solid rgba(42,61,99,.5)}
 .steps li:last-child{border-bottom:0}
 .steps li::before{position:absolute;left:4px;top:5px;content:"•";color:var(--muted)}
@@ -173,6 +180,19 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       </div>
       <p class="hint" id="obs_result" style="margin-top:8px"></p>
     </section>
+    <section id="pc_card">
+      <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0" id="pc_verdict">Ready for the match?</h2></div>
+      <p class="hint">The pre-match check tries every login and connection for real — PlayCricket, YouTube, the AI
+        key, OBS, the cameras, the scorer's feed, the internet's upload speed — and says what to do about anything
+        wrong. It runs when this screen opens; run it again at the ground (the internet and cameras are only there).</p>
+      <ul class="steps" id="pc_list"></ul>
+      <details id="pc_fine" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_fine_sum" style="cursor:pointer"></summary>
+        <ul class="steps" id="pc_fine_list"></ul></details>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" type="button" id="pc_run">Run the pre-match check</button>
+        <span class="hint" id="pc_when" style="margin:0"></span>
+      </div>
+    </section>
     <section>
       <h2>Who uses the control panel today?</h2>
       <div class="choice">
@@ -213,16 +233,6 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
     <p class="hint" style="margin-top:14px">A practice can be stopped, or another started, from the control panel:
       <strong>Match day → Practice match</strong>. Don't go live during one: viewers would see the made-up match.</p>
 
-    <section style="margin-top:22px">
-      <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0">Pre-match check</h2></div>
-      <p class="hint">A few days before the match: tries every login and connection for real — PlayCricket,
-        YouTube, the AI key, OBS, the cameras, the scorer's feed, upload speed — and says what needs fixing.</p>
-      <ul class="steps" id="pc_list"></ul>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn" type="button" id="pc_run">Run the pre-match check</button>
-        <span class="hint" id="pc_when" style="margin:0"></span>
-      </div>
-    </section>
 
     <!-- The optional clubhouse screen (CLUBHOUSE_SCREEN.md): a touch screen that switches
          this laptop on, runs match day, and switches it off again. -->
@@ -310,7 +320,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       <div class="fact"><div class="k">NV Play's scoreboard</div><div class="v" id="a_file">—</div><div class="s" id="a_file_s"></div></div>
       <div class="fact"><div class="k">Streaming laptop</div><div class="v" id="a_client">Not connected yet</div><div class="s" id="a_client_s"></div></div>
       <div class="fact"><div class="k">Pairing code</div><div class="v mono" id="a_code" style="font-size:22px;letter-spacing:.06em">—</div>
-        <div class="s">If "Find scorer laptop" doesn't find this one, type this code on the streaming laptop. (Address: <span class="mono" id="a_addr">—</span>)</div></div>
+        <div class="s">If "Find the scorer's laptop" doesn't find this one, type this code on the streaming laptop. (Address: <span class="mono" id="a_addr">—</span>)</div></div>
     </div>
     <section id="agent_folder_box">
       <h2>Watching</h2>
@@ -318,11 +328,35 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
         <button class="btn" type="button" id="agent_change">Change…</button></div>
       <p class="hint" id="a_template"></p>
     </section>
+    <details id="agent_nvguide" class="guide">
+      <summary><h2 style="display:inline;margin:0" id="nvg_title">Set up NV Play — once on this laptop</h2></summary>
+      <p class="hint" style="margin-top:8px">NV Play writes the score into a file on every ball, laid out by a
+        <strong>template</strong>. CricketStream's template (<code>scoreboard.template</code>) puts in everything the
+        stream shows — the batters with their shirt numbers, the bowler's figures, the last wicket, the full scorecard.
+        With NV Play's own template the stream gets dashes, or no score at all. The template only lays out the score:
+        the season figures and photos on the player cards come from PlayCricket, on the streaming laptop.</p>
+      <ol class="nvsteps">
+        <li>In NV Play, open <strong>Tools → Configuration</strong>.
+          <img src="/guide/nvplay/02-tools-configuration.png" alt="NV Play's Tools menu, with Configuration"></li>
+        <li>Choose the <strong>Scoreboard</strong> tab.
+          <img src="/guide/nvplay/03-configuration-scoreboard-tab.png" alt="The Configuration window's Scoreboard tab"></li>
+        <li>Under <strong>Output File 1</strong>, tick <strong>Enabled</strong>. The <strong>Output file</strong> must
+          be in the folder this window watches:
+          <div class="copyrow"><code class="token" id="nvg_out"></code><button class="btn" type="button" data-copy="nvg_out">Copy</button></div></li>
+        <li>Next to <strong>Template file</strong>, press <strong>Browse…</strong> and choose this file (CricketStream
+          put it there for you):
+          <div class="copyrow"><code class="token" id="nvg_tpl">scoreboard.template</code><button class="btn" type="button" data-copy="nvg_tpl">Copy</button>
+            <button class="btn" type="button" data-open="templates" id="nvg_open">Open its folder</button></div>
+          <img src="/guide/nvplay/04-scoreboard-output-file1.png" alt="Output File 1 enabled, with the output and template files set"></li>
+        <li>Press <strong>OK</strong>. At the next ball this window says <strong>NV Play is using CricketStream's
+          template ✓</strong> (under "Watching" above). Nothing to do on match days after that.</li>
+      </ol>
+    </details>
     <p class="note hidden" id="agent_err"></p>
     <section>
       <h2>On the streaming laptop</h2>
-      <p class="hint" style="margin:0">Control panel → <strong>Setup</strong> → Scoring source: switch on
-        <strong>Run the stream from a second laptop</strong>, then press <strong>Find scorer laptop</strong> — or type the pairing code into <strong>Pairing code</strong> there. Keep this window open for the whole match — minimise it if it's in the way.</p>
+      <p class="hint" style="margin:0">Control panel → the <strong>Scoring</strong> tab: choose <strong>The scorer's laptop, over the club wifi</strong>,
+        then press <strong>Find the scorer's laptop</strong> — or type the pairing code above into <strong>Pairing code</strong> there. Keep this window open for the whole match — minimise it if it's in the way.</p>
     </section>
     <div class="actions">
       <a class="btn" href="/setup?app=1">Change setup</a>
@@ -336,7 +370,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
     <p class="lead" id="bridge_lead"></p>
     <section>
       <h2>On the streaming laptop</h2>
-      <p class="hint">Control panel → <strong>Setup</strong> → Scoring source → <strong>NV Play on separate hardware</strong>. Enter:</p>
+      <p class="hint">Control panel → the <strong>Scoring</strong> tab → <strong>The scorer's computer somewhere else</strong>. Enter:</p>
       <div class="k hint" style="margin:0">Bridge address</div>
       <div class="copyrow"><code class="token" id="b_url"></code><button class="btn" type="button" data-copy="b_url">Copy</button></div>
       <div class="k hint" style="margin:0">Bridge token</div>
@@ -630,31 +664,50 @@ function renderOBS() {
   txt('obs_result', o.result && o.result !== 'installed' ? o.result : '');
 }
 
-// The pre-match check: each check's light, what it found, and what to do about it.
-var pcShown = '';
+// The pre-match check: problems first, each with what to do about it, and the fine ones
+// folded away. It runs by itself once when this screen first shows with no result.
+var pcShown = '', pcAuto = false;
+function pcItem(c) {
+  var li = document.createElement('li');
+  li.className = {ok: 'ok', warn: 'warn', bad: 'bad'}[c.status] || 'plain';
+  var b = document.createElement('strong'); b.textContent = c.name + ': ';
+  li.appendChild(b);
+  li.appendChild(document.createTextNode(c.detail || ''));
+  if (c.fix && c.status !== 'ok') {
+    var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0'; f.textContent = c.fix;
+    li.appendChild(f);
+  }
+  return li;
+}
 function renderPrecheck() {
   var p = S.precheck || {}, r = p.result;
+  if (!r && !p.running && !pcAuto) {
+    pcAuto = true;
+    api('precheck', {}).then(function () { poll(); });
+  }
   $('pc_run').disabled = !!p.running;
   $('pc_run').textContent = p.running ? 'Checking… (up to 20 seconds)' : (r ? 'Run it again' : 'Run the pre-match check');
-  $('pc_light').className = 'light ' + (p.running ? 'busy' : !r ? '' : r.ok ? 'ok' : 'bad');
+  var checks = (r && r.checks) || [];
+  var bad = checks.filter(function (c) { return c.status === 'bad'; }),
+      warn = checks.filter(function (c) { return c.status === 'warn'; }),
+      fine = checks.filter(function (c) { return c.status === 'ok' || c.status === 'skip'; });
+  $('pc_light').className = 'light ' + (p.running ? 'busy' : !r ? '' : bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
+  txt('pc_verdict', p.running && !r ? 'Checking everything…' : !r ? 'Ready for the match?'
+    : bad.length ? bad.length + ' thing' + (bad.length === 1 ? '' : 's') + ' to fix before the match'
+    : warn.length ? 'Nothing broken — ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
+    : 'All set for the match');
+  $('pc_card').style.borderColor = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
   txt('pc_when', r && r.ran_at ? 'Last run ' + String(r.ran_at).replace('T', ' ').slice(0, 16) : '');
   var key = JSON.stringify(r || null);
   if (key === pcShown) return;
   pcShown = key;
-  var ul = $('pc_list');
-  ul.textContent = '';
-  ((r && r.checks) || []).forEach(function (c) {
-    var li = document.createElement('li');
-    li.className = {ok: 'ok', warn: 'warn', bad: 'bad'}[c.status] || 'plain';
-    var b = document.createElement('strong'); b.textContent = c.name + ': ';
-    li.appendChild(b);
-    li.appendChild(document.createTextNode(c.detail || ''));
-    if (c.fix && c.status !== 'ok') {
-      var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0'; f.textContent = c.fix;
-      li.appendChild(f);
-    }
-    ul.appendChild(li);
-  });
+  var ul = $('pc_list'), fl = $('pc_fine_list');
+  ul.textContent = ''; fl.textContent = '';
+  bad.concat(warn).forEach(function (c) { ul.appendChild(pcItem(c)); });
+  fine.forEach(function (c) { fl.appendChild(pcItem(c)); });
+  $('pc_fine').classList.toggle('hidden', !fine.length);
+  $('pc_fine').open = !!r && !bad.length && !warn.length;
+  txt('pc_fine_sum', fine.length + ' fine or not in use — show');
 }
 
 // The launcher's lines since "Start match day", as a checklist.
@@ -705,6 +758,9 @@ function renderAgent() {
     lead = 'CricketStream couldn\'t find where NV Play saves its scoreboard on this laptop.';
   } else if (!a.running) {
     light = 'bad'; title = 'Not sharing the score'; lead = a.error || '';
+  } else if (a.nvplay_template === 'other') {
+    light = 'bad'; title = 'Choose CricketStream\'s template in NV Play';
+    lead = 'NV Play is writing its scoreboard, but not with CricketStream\'s template, so the stream can\'t read the score. "Set up NV Play" below shows how, step by step (once on this laptop).';
   } else if (a.health === 'live') {
     light = 'ok'; title = 'Sharing the score';
     lead = a.collected ? 'NV Play is scoring and the streaming laptop is collecting it.' : 'NV Play is scoring. Waiting for the streaming laptop to connect.';
@@ -727,13 +783,26 @@ function renderAgent() {
   $('a_file').className = 'v ' + (a.health === 'live' ? 'ok-t' : a.file ? 'warn-t' : '');
   txt('a_client', a.collected ? 'Connected' : 'Not connected yet');
   $('a_client').className = 'v ' + (a.collected && a.collected_ago < 30 ? 'ok-t' : '');
-  txt('a_client_s', a.collected ? 'Collected ' + ago(a.collected_ago) + (a.client ? ' by ' + a.client : '') : 'It connects when the streaming laptop presses "Find scorer laptop".');
+  txt('a_client_s', a.collected ? 'Collected ' + ago(a.collected_ago) + (a.client ? ' by ' + a.client : '') : 'It connects when the streaming laptop presses "Find the scorer\'s laptop" (control panel → Scoring).');
   txt('a_addr', a.ip ? a.ip + ':' + a.port : '—');
   txt('a_code', a.pairing || '—');
   var t = {installed: 'Put the CricketStream scoreboard template in NV Play\'s Templates folder. In NV Play: Tools → Configuration → Scoreboard → Template File → scoreboard.template (once).',
     updated: 'Updated the CricketStream scoreboard template in NV Play\'s Templates folder (the old one is kept as scoreboard.template.old).',
     current: 'NV Play\'s Templates folder has the CricketStream scoreboard template.'}[a.template] || '';
+  if (a.nvplay_template === 'other') t = 'NV Play isn\'t using CricketStream\'s template, so the stream can\'t read the score: "Set up NV Play" below shows how (once on this laptop).';
+  else if (a.nvplay_template === 'ours') t = 'NV Play is using CricketStream\'s template ✓ ' + t;
   txt('a_template', t);
+  // The how-to: open until NV Play is seen using our template, then folded away.
+  var g = $('agent_nvguide'), ours = a.nvplay_template === 'ours';
+  g.classList.toggle('hidden', !!a.need_folder);
+  g.classList.toggle('bad', a.nvplay_template === 'other');
+  if (g.dataset.was !== String(ours)) { g.open = !ours; g.dataset.was = String(ours); }
+  txt('nvg_title', ours ? 'How NV Play is set up (done ✓)' : 'Set up NV Play — once on this laptop');
+  txt('nvg_out', a.folder ? a.folder + (a.folder.indexOf('/') >= 0 ? '/' : '\\') + (a.file || 'nvplay-scoreboard1.xml') : '');
+  var sep = a.templates_dir && a.templates_dir.indexOf('/') >= 0 ? '/' : '\\';
+  txt('nvg_tpl', a.templates_dir ? a.templates_dir + sep + 'scoreboard.template' : 'scoreboard.template, in NV Play\'s Templates folder');
+  $('nvg_open').hidden = !a.templates_dir;
+  $('a_template').className = 'hint' + (a.nvplay_template === 'other' ? ' bad-t' : '');
   var err = $('agent_err');
   var e = a.error || a.discovery_error && ('The streaming laptop can\'t find this one automatically (' + a.discovery_error + '). Type ' + a.ip + ':' + a.port + ' into its control panel instead.');
   err.classList.toggle('hidden', !e); txt('agent_err', e || '');

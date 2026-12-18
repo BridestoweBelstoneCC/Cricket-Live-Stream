@@ -77,9 +77,14 @@ func replayWindow(rel, clipEnd, dur float64) (offset, show float64) {
 // the clip having ended at clipEnd, and returns how long to show it. If OBS won't say how
 // long the clip is, it's left playing from its start for fallback seconds, as before.
 func replaySeek(c *obsws.Conn, rel, clipEnd, fallback float64) float64 {
+	return replaySeekIn(c, "ReplayClip", rel, clipEnd, fallback)
+}
+
+// replaySeekIn is replaySeek for a given media source (SideClip for camera 2's clip).
+func replaySeekIn(c *obsws.Conn, source string, rel, clipEnd, fallback float64) float64 {
 	dur := 0.0
 	for i := 0; i < 10 && dur <= 0; i++ {
-		dur = gf(reqData(c.Request("GetMediaInputStatus", M{"inputName": "ReplayClip"})), "mediaDuration", 0) / 1000
+		dur = gf(reqData(c.Request("GetMediaInputStatus", M{"inputName": source})), "mediaDuration", 0) / 1000
 		if dur <= 0 {
 			replaySleep(100 * time.Millisecond)
 		}
@@ -89,7 +94,7 @@ func replaySeek(c *obsws.Conn, rel, clipEnd, fallback float64) float64 {
 	}
 	offset, show := replayWindow(rel, clipEnd, dur)
 	if offset > 0.2 {
-		c.Request("SetMediaInputCursor", M{"inputName": "ReplayClip", "mediaCursor": int(offset * 1000)})
+		c.Request("SetMediaInputCursor", M{"inputName": source, "mediaCursor": int(offset * 1000)})
 	}
 	return show
 }

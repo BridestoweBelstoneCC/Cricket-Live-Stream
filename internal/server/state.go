@@ -60,6 +60,7 @@ func DefaultState() M {
 		"graphics_season_leaders":      true, // the club's top run-scorers and wicket-takers, pre-match and at breaks
 		"break_reel":                   true, // replays in breaks (breakshow.go)
 		"graphics_player_card":         false,
+		"graphics_player_card_events":  true,
 		// Junior match mode (junior.go): first name + initial everywhere, no player cards,
 		// headshots, club records or AI. Today's fixture switches it on for an age-group side.
 		"junior_mode": false,
@@ -211,6 +212,8 @@ var postedStateExtras = M{
 	// The last version whose "New in this version" card was put away (the panel's
 	// WHATS_NEW): "" until the first, which then shows only the running version's.
 	"whats_new_seen": "",
+	// Each player's sponsor (playersponsor.go): {"Peter Smith": {"sponsor": ..., "logo": ...}}.
+	"player_sponsors": M{},
 }
 
 // postedStateKind is the JSON type POST /state accepts for key ("string", "bool", "number"

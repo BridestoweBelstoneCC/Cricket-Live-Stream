@@ -1106,6 +1106,36 @@ body.style-tv #event-flash.six  { --fx-accent: #ff8a1f; --fx-tile: #fff; --fx-ti
 #player-card .pc-stat-key, #player-card-right .pc-stat-key { font-size: 11px; color: var(--pc-key); white-space: nowrap; }
 #player-card .pc-divider, #player-card-right .pc-divider { height: 40px; background: var(--pc-div); }
 #pc-club .pc-stat-val, #pc-club-right .pc-stat-val { color: var(--pc-apps); }
+/* The card at a wicket, a fifty or a hundred (showPlayerEventCard): a ribbon under the name
+   with what happened. The tag is red for out, gold for a milestone, in every style. */
+.pc-event { display: flex; align-items: stretch; margin: 8px 0 4px; max-width: 700px; }
+.pc-event-tag {
+  display: flex; align-items: center; padding: 3px 14px; font-size: 22px; font-weight: 900;
+  letter-spacing: 2px; text-transform: uppercase; color: #fff; background: #c0392b;
+  font-family: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+}
+.pc-event.milestone .pc-event-tag { background: #f5c842; color: #0b0f17; }
+.pc-event-text {
+  display: flex; align-items: center; padding: 3px 14px; font-size: 20px; font-weight: 700; color: var(--pc-name);
+  background: rgba(127,127,127,0.18); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+/* "Sponsored by" (playersponsor.go): the season's player sponsor, under the figures, in the
+   card's own colours so it sits right in every style. */
+.pc-sponsor {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 8px;
+  border-top: 1px solid var(--pc-div); max-width: 700px;
+}
+.pc-sponsor-key { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--pc-key); white-space: nowrap; }
+/* The logo, not the name, when there is one: on a small white plate, because sponsors' logos
+   come as JPGs on white or dark-on-clear PNGs, and either looks wrong straight on a dark card. */
+.pc-sponsor-logo {
+  height: 46px; max-width: 200px; object-fit: contain; background: #fff;
+  padding: 4px 8px; border-radius: 4px; box-sizing: border-box;
+}
+.pc-sponsor-name {
+  font-size: 20px; font-weight: 800; color: var(--pc-label); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
 
 /* Modern: the dark slab, with the team-colour rule along the top like the bar's. */
 body.style-modern #player-card, body.style-modern #player-card-right {
@@ -1632,51 +1662,87 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 
 
 /* Event log in overlay (hidden, data only for control panel) */
-/* Replay transition flash */
+/* The replay wipe (replaysting.go): the server says a cut is coming, this plays, and the cut
+   lands under its middle (the screen is covered from about 0.3s to 0.85s). Two skewed panels
+   in the flash graphics' language: the batting side's colour, then the dark band with the
+   word. "in" says REPLAY, "side" SIDE-ON, "out" LIVE. Transform and opacity only. */
 #replay-transition {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  pointer-events: none; opacity: 0; z-index: 100;
+  --rt-skew: -14deg; --rt-accent: var(--bat-lift, #4da3ff);
+  --rt-font: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 100;
+  display: none; font-family: var(--rt-font); color: #fff;
 }
-#replay-transition.active {
-  animation: replayFlash 1.4s ease-in-out forwards;
+#replay-transition.active { display: block; }
+#replay-transition .rt-panel {
+  position: absolute; top: -10%; bottom: -10%; left: -30%; width: 160%; display: block;
+  transform: translateX(-110%) skewX(var(--rt-skew));
 }
-@keyframes replayFlash {
-  0%   { opacity: 0; background: rgba(0,0,0,0); }
-  25%  { opacity: 1; background: rgba(0,0,0,0.88); }
-  65%  { opacity: 1; background: rgba(0,0,0,0.88); }
-  100% { opacity: 0; background: rgba(0,0,0,0); }
+/* The colour panel runs ahead of the dark one coming in and behind it going out, so a band
+   of the club's colour leads and trails the wipe. The lighter accent: a club's own colour can
+   be as dark as the panel. */
+#replay-transition .rt-a { background: var(--rt-accent); animation: rtSweepA 1.25s cubic-bezier(.7,0,.3,1) both; }
+#replay-transition .rt-b {
+  background: #0b0f17; border-left: 8px solid #fff; border-right: 8px solid #fff; box-sizing: border-box;
+  animation: rtSweep 1.25s cubic-bezier(.7,0,.3,1) both;
 }
-#replay-transition-text {
-  font-size: 72px; font-weight: 900; letter-spacing: 8px;
-  color: #fff; text-transform: uppercase;
-  text-shadow: 0 0 50px rgba(245,200,66,0.7);
+#replay-transition .rt-copy {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  animation: rtCopy 1.25s both;
 }
 #replay-transition-label {
-  font-size: 14px; font-weight: 700; letter-spacing: 5px;
-  color: rgba(255,255,255,0.5); text-transform: uppercase;
-  margin-bottom: 8px;
+  font-size: 26px; font-weight: 700; letter-spacing: 9px; text-transform: uppercase; color: var(--rt-accent);
+}
+#replay-transition-text {
+  font-size: 170px; font-weight: 900; line-height: .9; letter-spacing: 6px; text-transform: uppercase;
+  transform: skewX(-8deg);
 }
 #replay-transition-line {
-  width: 300px; height: 3px; margin-top: 14px;
-  background: linear-gradient(90deg, transparent, #f5c842, transparent);
+  margin-top: 14px; font-size: 30px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.78); max-width: 1500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+#replay-transition-line:empty, #replay-transition-motto:empty { display: none; }
 #replay-transition-motto {
-  font-size: 22px; font-weight: 800; letter-spacing: 6px;
-  color: #f5c842; text-transform: uppercase; margin-top: 16px;
-  text-shadow: 0 0 20px rgba(245,200,66,0.5);
+  margin-top: 10px; font-size: 24px; font-weight: 800; letter-spacing: 6px; color: #f5c842; text-transform: uppercase;
+}
+@keyframes rtSweep {
+  0%   { transform: translateX(-110%) skewX(var(--rt-skew)); }
+  28%  { transform: translateX(0) skewX(var(--rt-skew)); }
+  68%  { transform: translateX(0) skewX(var(--rt-skew)); }
+  100% { transform: translateX(110%) skewX(var(--rt-skew)); }
+}
+@keyframes rtSweepA {
+  0%   { transform: translateX(calc(-110% + 180px)) skewX(var(--rt-skew)); }
+  28%  { transform: translateX(180px) skewX(var(--rt-skew)); }
+  68%  { transform: translateX(-180px) skewX(var(--rt-skew)); }
+  100% { transform: translateX(calc(110% - 180px)) skewX(var(--rt-skew)); }
+}
+@keyframes rtCopy {
+  0%, 22% { opacity: 0; transform: scale(1.25); }
+  32%     { opacity: 1; transform: scale(1); }
+  64%     { opacity: 1; transform: translateX(0); }
+  80%, 100% { opacity: 0; transform: translateX(260px); }
 }
 
-/* Replay banner */
+/* The REPLAY tag, top right, for as long as a replay is on (shown by the wipe in, taken down
+   by the wipe out; OBS setup puts the Overlay in the Replay scene so it can be seen). The
+   flash graphics' band: a white tile with the word, the caption beside it, the batting
+   side's colour along the top. The styles' own backgrounds still apply to the band. */
 #replay-banner {
-  position: absolute; top: 32px; right: 32px;
-  background: rgba(12,12,18,0.88);
-  border-left: 4px solid #c0392b;
-  padding: 10px 20px;
-  display: flex; align-items: center; gap: 12px;
-  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  position: absolute; top: 34px; right: 40px;
+  display: flex; align-items: stretch; height: 58px; max-width: 900px;
+  background: rgba(11,15,23,0.94); border-top: 4px solid var(--bat-lift, #4da3ff);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45); pointer-events: none;
+  font-family: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+  transform: translateX(40px) skewX(-10deg); opacity: 0;
+  transition: opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1);
 }
-#replay-banner.show { opacity: 1; }
+#replay-banner.show { opacity: 1; transform: translateX(0) skewX(-10deg); }
+#replay-banner .rb-tile {
+  display: flex; align-items: center; gap: 10px; padding: 0 20px 0 18px; background: #fff; color: #0b0f17;
+  box-shadow: 8px 0 0 var(--bat, #2a6496);
+}
+#replay-banner .rb-tile > *, #replay-banner .rb-copy > * { transform: skewX(10deg); }
+#replay-banner .rb-copy { display: flex; align-items: center; padding: 0 22px 0 26px; min-width: 0; }
 /* A club milestone ("passes 1,000 runs for the club"): top centre, clear of the replay
    banner (top right) and the full-screen panels, so it can sit over a replay. */
 #club-strap {
@@ -1689,10 +1755,14 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 .club-strap-label { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #c8a84b; }
 .club-strap-text  { font-size: 26px; font-weight: 900; color: #fff; margin-top: 2px; }
 .club-strap-sub   { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
-.replay-dot { width: 10px; height: 10px; border-radius: 50%; background: #c0392b; animation: pulse 1s infinite; }
+.replay-dot { width: 12px; height: 12px; border-radius: 50%; background: #d7262e; animation: pulse 1s infinite; flex: none; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-.replay-label { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
-.replay-sub { font-size: 12px; color: rgba(255,255,255,0.5); }
+.replay-label { font-size: 34px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; line-height: 1; }
+.replay-sub {
+  font-size: 24px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.replay-sub:empty { display: none; }
 
 
 /* Misc */
@@ -2150,6 +2220,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
   <div class="pc-body">
     <div class="pc-label" id="pc-label">New Batter</div>
     <div class="pc-name" id="pc-name">—</div>
+    <div class="pc-event" id="pc-event" style="display:none"><span class="pc-event-tag" id="pc-event-tag">Out</span><span class="pc-event-text" id="pc-event-text"></span></div>
     <div class="pc-stats">
       <div class="pc-stat">
         <span class="pc-stat-val" id="pc-avg">—</span>
@@ -2170,6 +2241,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
         <div class="pc-stat"><span class="pc-stat-val" id="pc-apps">—</span><span class="pc-stat-key" id="pc-apps-key">Club appearances</span></div>
       </div>
     </div>
+    <div class="pc-sponsor" id="pc-sponsor" style="display:none"><span class="pc-sponsor-key">Sponsored by</span><img class="pc-sponsor-logo" id="pc-sponsor-logo" alt="" style="display:none"><span class="pc-sponsor-name" id="pc-sponsor-name"></span></div>
   </div>
 </div>
 
@@ -2192,6 +2264,7 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
         <div class="pc-stat"><span class="pc-stat-val" id="pc-apps-right">—</span><span class="pc-stat-key" id="pc-apps-key-right">Club appearances</span></div>
       </div>
     </div>
+    <div class="pc-sponsor" id="pc-sponsor-right" style="display:none"><span class="pc-sponsor-key">Sponsored by</span><img class="pc-sponsor-logo" id="pc-sponsor-logo-right" alt="" style="display:none"><span class="pc-sponsor-name" id="pc-sponsor-name-right"></span></div>
   </div>
 </div>
 
@@ -2290,8 +2363,9 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 </div>
 
 <!-- Replay transition flash -->
-<div id="replay-transition">
-  <div style="display:flex;flex-direction:column;align-items:center;">
+<div id="replay-transition" aria-hidden="true">
+  <i class="rt-panel rt-a"></i><i class="rt-panel rt-b"></i>
+  <div class="rt-copy">
     <div id="replay-transition-label">Instant</div>
     <div id="replay-transition-text">REPLAY</div>
     <div id="replay-transition-line"></div>
@@ -2390,11 +2464,8 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
   <div class="club-strap-sub" id="club-strap-sub"></div>
 </div>
 <div id="replay-banner">
-  <div class="replay-dot"></div>
-  <div>
-    <div class="replay-label">Instant Replay</div>
-    <div class="replay-sub" id="replay-sub">Boundary</div>
-  </div>
+  <div class="rb-tile"><span class="replay-dot"></span><span class="replay-label" id="replay-label">Replay</span></div>
+  <div class="rb-copy"><span class="replay-sub" id="replay-sub">Boundary</span></div>
 </div>
 
 <div id="innings-pill">2nd Innings</div>
@@ -2818,26 +2889,78 @@ function nextClubStrap() {
   }, 12000);
 }
 
-function showReplayBanner(label) {
+// The REPLAY tag. stay: up until the wipe back takes it down (a replay the server is
+// running); otherwise 18s, as a caption from /commands or the practice match shows it.
+// 90s at most either way, in case the wipe back never comes (the server stopped).
+function showReplayBanner(label, stay, word) {
   if (replayBannerTimer) clearTimeout(replayBannerTimer);
-  el('replay-sub').textContent = label;
+  word = word || 'Replay';
+  // Camera 2's caption starts "Side-on · ", which the tag already says.
+  if (label) el('replay-sub').textContent = word === 'Side-on' ? String(label).replace(/^Side-on · /i, '') : label;
+  el('replay-label').textContent = word;
   el('replay-banner').classList.add('show');
-  replayBannerTimer = setTimeout(() => el('replay-banner').classList.remove('show'), 18000);
+  replayBannerTimer = setTimeout(hideReplayBanner, stay ? 90000 : 18000);
+}
+function hideReplayBanner() {
+  if (replayBannerTimer) { clearTimeout(replayBannerTimer); replayBannerTimer = null; }
+  el('replay-banner').classList.remove('show');
 }
 
-function triggerReplayTransition(callback) {
-  const t = document.getElementById("replay-transition");
-  if (!t) { callback(); return; }
-  // Set motto from config — hide element if blank
-  const mottoEl = document.getElementById("replay-transition-motto");
-  if (mottoEl) {
-    const motto = cfg.replay_motto || "";
-    mottoEl.textContent     = motto;
-    mottoEl.style.display   = motto ? "block" : "none";
+// The wipe (replaysting.go): kind "in" to a replay, "side" to camera 2's clip, "out" back to
+// the match. The server cuts 700ms after the sting (`at`, its clock in seconds) and OBS's fade
+// takes 300ms more; the wipe covers the screen from 350ms to 850ms after it starts. Started
+// whenever the poll heard it (0-250ms late), the end of the fade could show; started
+// STING_START_MS after the sting itself, the whole fade is covered with 100ms to spare each
+// side, and the tag goes up or down at the cut, unseen. A clock that doesn't agree with the
+// server's (OBS on another computer) starts it at once, as before.
+const STING = {
+  in:   { label: 'Instant', word: 'Replay' },
+  side: { label: 'Camera 2', word: 'Side-on' },
+  out:  { label: 'Back to', word: 'Live' },
+};
+const STING_START_MS = 280;
+function playSting(kind, caption, at) {
+  const t = el('replay-transition'), g = STING[kind];
+  if (!t || !g) return;
+  const late = typeof at === 'number' ? Date.now() - at * 1000 : -1;
+  if (late >= 0 && late < STING_START_MS) {
+    if (kind !== 'out') _replayOnAirUntil = Date.now() + REPLAY_ON_AIR_MAX_MS;
+    setTimeout(function () { playSting(kind, caption); }, STING_START_MS - late);
+    return;
   }
-  t.classList.add("active");
-  setTimeout(callback, 700);
-  setTimeout(() => t.classList.remove("active"), 1500);
+  el('replay-transition-label').textContent = g.label;
+  el('replay-transition-text').textContent = g.word;
+  // The caption's first part ("SIX", "Wicket"), the rest is on the tag.
+  el('replay-transition-line').textContent = kind === 'out' ? '' : String(caption || '').split(' · ')[0];
+  const motto = kind === 'in' ? (cfg.replay_motto || '') : '';
+  el('replay-transition-motto').textContent = motto;
+  t.classList.remove('active');
+  void t.offsetWidth;               // restart the animations from frame 0
+  t.classList.add('active');
+  _replayOnAirUntil = kind === 'out' ? 0 : Date.now() + REPLAY_ON_AIR_MAX_MS;
+  setTimeout(function () {
+    if (kind === 'out') hideReplayBanner();
+    else showReplayBanner(caption, true, kind === 'side' ? 'Side-on' : 'Replay');
+  }, 450);
+  setTimeout(function () { t.classList.remove('active'); }, 1300);
+}
+
+// Asks the server for the next cut every 250ms. A fresh page starts from the server's count,
+// so an old replay is never played; a restarted server's lower count is taken as it is.
+var _stingSeq = -1;
+async function stingLoop() {
+  for (;;) {
+    try {
+      // A quick question every 250ms, never a held one (replaysting.go says why).
+      const r = await fetch(SERVER + '/replay/sting?wait=0&after=' + _stingSeq, { cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.kind && _stingSeq >= 0 && d.seq > _stingSeq) playSting(d.kind, d.caption || '', d.at);
+      if (d && typeof d.seq === 'number') _stingSeq = d.seq;
+      await new Promise(function (res) { setTimeout(res, d && typeof d.seq === 'number' ? 250 : 3000); });
+    } catch (e) {
+      await new Promise(function (res) { setTimeout(res, 3000); });
+    }
+  }
 }
 
 var _lastReplayTime = 0;
@@ -2870,16 +2993,10 @@ async function triggerReplay(reason, flashKind) {
       return true;
     } catch(e) { console.warn('[replay] fetch failed (' + reason + '):', e); return false; }
   }
-  if (!hold) {
-    triggerReplayTransition(async () => { if (await ask()) showReplayBanner(reason); });
-    return;
-  }
-  // Asked for 700ms in, as ever; the server cuts hold ms after that, which is the middle of the
-  // transition started when the animation ends.
-  var asked = new Promise(function (resolve) { setTimeout(function () { ask().then(resolve); }, 700); });
-  setTimeout(function () {
-    triggerReplayTransition(function () { asked.then(function (ok) { if (ok) showReplayBanner(reason); }); });
-  }, hold);
+  // Asked for 700ms in, as ever, so a clip covers the same seconds. A four or six's
+  // animation is still on: the server holds the cut that long. No wipe here any more: it
+  // played on the live picture seconds before the cut. The server's sting times it now.
+  setTimeout(function () { ask(); }, 700);
 }
 
 // ── Fall of wicket ────────────────────────────────────────
@@ -3158,8 +3275,9 @@ async function pollCommands() {
     if (Array.isArray(cmds.club_milestone) && !(cfg && cfg.junior_mode)) cmds.club_milestone.forEach(showClubMilestone);
     if (cmds.break) startBreak(cmds.break, false);
     if (cmds.break_end && _break) endBreak(false);
-    if (cmds.break_clip) showReplayBanner(cmds.break_clip);
-    if (cmds.replay_caption) showReplayBanner(cmds.replay_caption);
+    // Up till the wipe back takes it down, keeping the word the wipe put there.
+    if (cmds.break_clip) showReplayBanner(cmds.break_clip, true);
+    if (cmds.replay_caption) showReplayBanner(cmds.replay_caption, true, el('replay-label').textContent);
     if (cmds.sync_test) showSyncClock();
     if (cmds.show_h2h) { _h2hRequested = false; loadH2H(function () { if (fillH2HPanel()) queueGraphic('h2h-panel', 12000); }); }
     // The panel's "Test replay now": exactly what a boundary's replay does, intro and all.
@@ -3206,6 +3324,7 @@ function showSyncClock() {
 // replay/scorecard commands the real OBS overlay was meant to receive.
 if (new URLSearchParams(location.search).get('preview') !== '1') {
   setInterval(pollCommands, 3000);
+  stingLoop();
 }
 
 // ── Who's commentating from a phone ───────────────────────
@@ -4181,14 +4300,7 @@ function processPCSData(state) {
     if (pcEl && !pcEl.classList.contains('show')) pcEl.classList.add('show');
   }
   // Auto-hide player card when batter faces their first ball
-  if (_playerCardVisible && _newBallSinceCard) {
-    _playerCardVisible = false;
-    _cardShownAtBall   = -1;
-    var pc = document.getElementById("player-card");
-    if (pc) { pc.classList.remove("show"); pc.classList.remove("split"); }
-    var pcR = document.getElementById("player-card-right");
-    if (pcR) pcR.classList.remove("show");
-  }
+  if (_playerCardVisible && _newBallSinceCard) hidePlayerCards();
   updatePartnership(pRuns, pBalls);
   rrRecordOver(state);
   updateRunRateTrend(state.over_history, state.run_rate);
@@ -4242,6 +4354,7 @@ function detectEvents(state, allInnings) {
         if (!prev.milestonesFired.has(key)) {
           prev.milestonesFired.add(key);
           triggerMilestone(b.name, b.runs, b.balls, milestone);
+          queueMilestoneCard(b, milestone);
         }
       }
     });
@@ -4275,6 +4388,14 @@ function detectEvents(state, allInnings) {
       _wicketReplayAt = 0;
     } else {
       triggerFOW(dismissed || '', runs, balls, howOut, score, wickets);
+      // Not the innings' last wicket: nobody's coming in, and the innings summary is next.
+      if (dismissed && eventCardsOn() && wickets < 10) {
+        var outB = [prev.batter1, prev.batter2].find(function (b) { return b && b.name === dismissed; });
+        _outCard = { b: outB ? { name: outB.name, number: outB.number || '' } : { name: dismissed }, runs: runs, balls: balls,
+                     howOut: howOut, shownAt: 0, made: Date.now(),
+                     // After the fall-of-wicket graphic (8s), when there's no replay to wait for.
+                     notBefore: Date.now() + (cfg.graphics_fow ? 8500 : 0) };
+      }
       if (!howOut && dismissed) {
         _pendingFOW = {batter: dismissed, runs: runs, balls: balls,
                        score: score, wkts: wickets, checks: 0};
@@ -4306,6 +4427,7 @@ function detectEvents(state, allInnings) {
     var pendHowOut = (state.lastWicketHowOut || '').trim();
     if (pendHowOut) {
       el('fow-detail').textContent = pendHowOut;
+      if (_outCard && !_outCard.howOut && _outCard.b.name === _pendingFOW.batter) _outCard.howOut = pendHowOut;
       console.log('[FOW] howOut found:', pendHowOut);
       _pendingFOW = null;
     }
@@ -4328,8 +4450,16 @@ function detectEvents(state, allInnings) {
       }
     });
 
+    // The dismissed batter's card first, once the replay's done; the new batter's replaces
+    // it, OUT_CARD_MIN_MS later at the soonest.
+    if (_outCard && !_outCard.shownAt && replayDone && !replayOnAir() && Date.now() >= (_outCard.notBefore || 0)) showOutCard(state);
+    // One that couldn't be shown in 90s is dropped: it mustn't hold the next batter's card.
+    if (_outCard && !_outCard.shownAt && Date.now() - _outCard.made > 90000) _outCard = null;
+    var outHolding = _outCard && (!_outCard.shownAt || Date.now() - _outCard.shownAt < OUT_CARD_MIN_MS);
+
     // Show pending cards once replay is done
-    if (_pendingCards.length > 0 && replayDone) {
+    if (_pendingCards.length > 0 && replayDone && !outHolding) {
+      _outCard = null;
       var toShow = _pendingCards.slice();
       _pendingCards = [];
       if (toShow.length >= 2) {
@@ -4542,6 +4672,7 @@ function showPlayerCardSplit(b1, b2, manual) {
   var n2 = (b2 && b2.name) || (typeof b2 === 'string' ? b2 : '');
   _playerCardShown[bId(b1)] = true;
   _playerCardShown[bId(b2)] = true;
+  plainPlayerCard();
   _showCard("", n1, (b1 && b1.number) || '');
   _showCard("-right", n2, (b2 && b2.number) || '');
   _playerCardVisible = true;
@@ -4549,6 +4680,7 @@ function showPlayerCardSplit(b1, b2, manual) {
   var pcR = document.getElementById("player-card-right");
   if (pcL) { pcL.classList.add("split"); pcL.classList.add("show"); }
   if (pcR) pcR.classList.add("show");
+  playerCardTimeLimit(manual);
 }
 
 function updateTargetTracker(state) {
@@ -4571,6 +4703,28 @@ function updateTargetTracker(state) {
 
 var _playerCardShown    = {};
 var _playerCardVisible  = false;
+// The longest a card stays up waiting for the batter's first ball: 2 minutes for a new
+// batter's own card (a wicket, then drinks), 15s for the panel's button. Without a limit a
+// card stayed up for as long as no ball was bowled: 90s+ under five other graphics at the
+// club test (2026-12-16), whose test match never moved.
+var PLAYER_CARD_MAX_MS  = 120000;
+var PLAYER_CARD_BUTTON_MS = 15000;
+var _playerCardTimer    = 0;
+function hidePlayerCards() {
+  clearTimeout(_playerCardTimer);
+  _sponsorBeacon("", "hide");
+  _sponsorBeacon("-right", "hide");
+  _playerCardVisible = false;
+  _cardShownAtBall   = -1;
+  var pc = document.getElementById("player-card");
+  if (pc) { pc.classList.remove("show"); pc.classList.remove("split"); }
+  var pcR = document.getElementById("player-card-right");
+  if (pcR) pcR.classList.remove("show");
+}
+function playerCardTimeLimit(manual) {
+  clearTimeout(_playerCardTimer);
+  _playerCardTimer = setTimeout(hidePlayerCards, manual ? PLAYER_CARD_BUTTON_MS : PLAYER_CARD_MAX_MS);
+}
 var _wicketReplayAt     = 0;  // timestamp when wicket replay triggered
 var _pendingCards       = []; // batters waiting for replay to finish
 var _pendingFOW         = null; // {batter, runs, balls, score, wkts} waiting for howOut
@@ -4658,6 +4812,49 @@ function _showCard(suffix, name, number) {
       }).catch(function(){});
   }
   if (_lastBattingTeam) _loadApps();
+  _loadSponsor(sfx, name, numq, el_name);
+}
+
+// "Sponsored by ...": the player's season sponsor, if the club has one for them. Only our
+// side and never in junior mode: the server decides (playersponsor.go). Its time on screen
+// goes in the sponsor airtime report, through the show/hide beacon.
+var _sponsoredOnCard = {};   // card suffix -> player whose sponsor it's showing
+function _loadSponsor(sfx, name, numq, el_name) {
+  var box = document.getElementById("pc-sponsor" + sfx);
+  if (!box) return;
+  box.style.display = "none";
+  _sponsorBeacon(sfx, "hide");
+  if (!_lastBattingTeam || (cfg && cfg.junior_mode)) return;
+  fetch("/player/sponsor?name=" + encodeURIComponent(name) + (numq ? ("&" + numq) : "") +
+        "&team=" + encodeURIComponent(_lastBattingTeam))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d || !d.sponsor || !el_name || el_name.textContent !== name) return;
+      // The logo instead of the name; the name only with no logo, or one that won't load.
+      var nameEl = document.getElementById("pc-sponsor-name" + sfx);
+      nameEl.textContent = d.sponsor;
+      nameEl.style.display = d.logo ? "none" : "";
+      var logo = document.getElementById("pc-sponsor-logo" + sfx);
+      logo.style.display = "none";
+      logo.alt = d.sponsor;
+      if (d.logo) {
+        logo.onload = function() { logo.style.display = ""; };
+        logo.onerror = function() { logo.style.display = "none"; nameEl.style.display = ""; };
+        logo.src = d.logo;
+      }
+      box.style.display = "";
+      _sponsoredOnCard[sfx] = d.player;
+      _sponsorBeacon(sfx, "show");
+    }).catch(function(){});
+}
+function _sponsorBeacon(sfx, event) {
+  var player = _sponsoredOnCard[sfx];
+  if (!player) return;
+  if (event === "hide") delete _sponsoredOnCard[sfx];
+  try {
+    fetch(SERVER + "/player/sponsor/airtime", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({player: player, event: event})}).catch(function(){});
+  } catch (e) {}
 }
 
 function bId(b) {
@@ -4680,11 +4877,92 @@ function showPlayerCard(b, manual) {
   var id = bId(b);
   if (_playerCardShown[id]) return;
   _playerCardShown[id] = true;
+  plainPlayerCard();
   document.getElementById("pc-name").textContent = name;
   _showCard("", name, number);
   _playerCardVisible = true;
   var pc = document.getElementById("player-card");
   if (pc) pc.classList.add("show");
+  playerCardTimeLimit(manual);
+}
+
+// ── The card at a wicket, a fifty or a hundred ───────────
+// The same card as a new batter's (picture, season figures, sponsor), saying what happened.
+// A dismissed batter's comes up once their wicket's replay is over, and the next batter's
+// card replaces it (OUT_CARD_MIN_MS at least: it's read, not flashed). A fifty or hundred's
+// comes after the milestone graphic and its replay. Never over a replay (replayOnAir(), from
+// the wipe), and only with player cards on (so never in a junior match).
+const OUT_CARD_MIN_MS = 8000, MILESTONE_CARD_MS = 15000;
+var _outCard = null;       // {b, runs, balls, howOut, shownAt}
+// The Replay scene's on air (playSting) until this time. A time, not a flag: if the way back
+// never says so (the server died mid-replay and the replay watch cut back), it runs out
+// rather than hold every card back for the rest of the match.
+var _replayOnAirUntil = 0;
+const REPLAY_ON_AIR_MAX_MS = 120000;
+function replayOnAir() { return Date.now() < _replayOnAirUntil; }
+function eventCardsOn() {
+  return !!cfg.graphics_player_card && cfg.graphics_player_card_events !== false && !cfg.junior_mode;
+}
+// dismissalWords is how they were out, in words: "c JONES b PATEL" -> "Caught by Jones ·
+// bowled by Patel". Anything it doesn't know comes out as expandHowOut has it.
+function dismissalWords(s) {
+  var t = String(s || '').trim();
+  if (!t) return '';
+  function nm(x) { return expandHowOut(x).replace(/^\(|\)$/g, '').trim(); }
+  var m;
+  if ((m = t.match(/^c\s*(?:&|and)\s*b\s+(.+)$/i))) return 'Caught & bowled by ' + nm(m[1]);
+  if ((m = t.match(/^(?:c|ct)\s+(.+?)\s+b\s+(.+)$/i))) return 'Caught by ' + nm(m[1]) + ' · bowled by ' + nm(m[2]);
+  if ((m = t.match(/^st\s+(.+?)\s+b\s+(.+)$/i))) return 'Stumped by ' + nm(m[1]) + ' · bowled by ' + nm(m[2]);
+  if ((m = t.match(/^lbw\s+(?:b\s+)?(.+)$/i))) return 'LBW · bowled by ' + nm(m[1]);
+  if ((m = t.match(/^hit\s*wicket\s+(?:b\s+)?(.+)$/i))) return 'Hit wicket · bowled by ' + nm(m[1]);
+  if ((m = t.match(/^b\s+(.+)$/i))) return 'Bowled by ' + nm(m[1]);
+  if ((m = t.match(/^run\s*out\s*(.*)$/i))) return 'Run out' + (m[1] ? ' by ' + nm(m[1]) : '');
+  return expandHowOut(t);
+}
+function showPlayerEventCard(kind, b, tag, text) {
+  if (!eventCardsOn()) return false;
+  var name = (b && b.name) || '';
+  if (!name) return false;
+  hidePlayerCards();
+  el('pc-label').textContent = kind === 'out' ? 'Wicket' : 'Milestone';
+  el('pc-event-tag').textContent = tag;
+  el('pc-event-text').textContent = text;
+  el('pc-event').className = 'pc-event' + (kind === 'out' ? '' : ' milestone');
+  el('pc-event').style.display = '';
+  _showCard('', name, (b && b.number) || '');
+  _playerCardVisible = true;
+  el('player-card').classList.add('show');
+  clearTimeout(_playerCardTimer);
+  _playerCardTimer = setTimeout(hidePlayerCards, kind === 'out' ? PLAYER_CARD_MAX_MS : MILESTONE_CARD_MS);
+  return true;
+}
+// A new batter's card, or the openers': not an event card.
+function plainPlayerCard() {
+  el('pc-label').textContent = 'New Batter';
+  el('pc-event').style.display = 'none';
+}
+function showOutCard(state) {
+  var o = _outCard;
+  var how = o.howOut || (state && state.lastWicketHowOut) || '';
+  var fig = o.runs !== '' && o.runs !== undefined ? o.runs + (o.balls !== '' && o.balls !== undefined ? ' (' + o.balls + ')' : '') : '';
+  var text = [fig, dismissalWords(how)].filter(Boolean).join(' · ');
+  showPlayerEventCard('out', o.b, 'Out', text);
+  o.shownAt = Date.now();
+}
+// A fifty or hundred: after the milestone graphic, and its replay if there is one. Not over
+// a card already up (a new batter's, a wicket's): that one's more use.
+function queueMilestoneCard(b, milestone) {
+  if (!eventCardsOn() || !b || !b.name) return;
+  var replay = cfg.replay_enabled && (milestone >= 100 || cfg.replay_on_fifty);
+  var notBefore = Date.now() + (replay ? 14000 : (milestone >= 100 ? 10500 : 7500));
+  var giveUp = Date.now() + 90000;
+  var snap = { name: b.name, number: b.number || '' }, runs = b.runs, balls = b.balls;
+  (function check() {
+    if (Date.now() > giveUp) return;
+    if (Date.now() < notBefore || replayOnAir() || _playerCardVisible) { setTimeout(check, 1000); return; }
+    var word = milestone >= 100 ? (milestone === 100 ? 'Hundred' : milestone) : 'Fifty';
+    showPlayerEventCard('milestone', snap, String(word), runs + ' off ' + balls + ' ball' + (balls == 1 ? '' : 's'));
+  })();
 }
 
 // ── Pre-game season form ─────────────────────────────────
@@ -5482,6 +5760,19 @@ function previewPlayerCard(sfx, name) {
   el('pc-apps' + sfx).textContent = '213';
   el('pc-apps-key' + sfx).textContent = 'Club appearances since 2014';
   el('pc-club' + sfx).style.display = 'contents';
+  // A made-up sponsor, so the club can see how "Sponsored by" sits in each style.
+  // Left: a made-up logo (what a card shows); right: a sponsor with no logo yet (the name).
+  el('pc-sponsor-name' + sfx).textContent = sfx ? 'The Plough Inn' : 'Acme Builders Ltd';
+  el('pc-sponsor-name' + sfx).style.display = sfx ? '' : 'none';
+  var demoLogo = el('pc-sponsor-logo' + sfx);
+  if (sfx) demoLogo.style.display = 'none';
+  else {
+    demoLogo.src = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="40"><path d="M6 32 L20 8 L34 32 Z" fill="#d9480f"/>' +
+      '<text x="42" y="27" font-family="Arial" font-weight="700" font-size="17" fill="#1b2a41">ACME BUILDERS</text></svg>');
+    demoLogo.style.display = '';
+  }
+  el('pc-sponsor' + sfx).style.display = '';
   el('player-card' + sfx).classList.add('show');
 }
 

@@ -11,6 +11,13 @@ package server
 //     shows an error box and stops trying, which is worse than waiting. Never with OBS
 //     signed in to YouTube ("Connect account"): there, stopping the stream ends the broadcast.
 //
+//  1b. After a restart of its own (a quality step, the restart above), the stream is watched
+//     for two minutes: if it falls over in that time, the start failed (OBS accepted it,
+//     then couldn't reach YouTube: ETIMEDOUT 18s later at the club test, 2026-12-16), and
+//     OBS never retries a start that failed. So it's started again the moment the
+//     stream's server answers, for up to half an hour. Only a restart of CricketStream's
+//     own: a stream someone stopped is left stopped.
+//
 //  2. A recording of the whole match on this laptop (`backup_recording`, on by default), so
 //     what the internet lost still exists. It starts when the stream does and stops when the
 //     stream's been stopped (by someone, not by the line) for two minutes, or at the end of
@@ -62,6 +69,37 @@ type dropState struct {
 	nextRecTry    float64 // after a start that failed, not again before this
 	reachStreak   int     // stream server answered on this many knocks running
 	folderChecked bool    // repairRecordFolder has run in this server
+	ownRestartAt  float64 // when CricketStream last started the stream itself (0: not lately)
+	wantBack      float64 // that start didn't hold: bring the stream back (since when; 0: no)
+	backTried     float64 // the last try at bringing it back
+	backStreak    int     // stream server answered on this many knocks running (for wantBack)
+	backNote      string  // what's happening about it, for the panel
+	ownFlowed     bool    // that start of ours has sent real video (ownFlowBytes, not reconnecting)
+	lastReconn    bool    // OBS was reconnecting at the last check
+}
+
+const (
+	ownRestartWatch = 120.0  // a stream of ours that falls over this soon didn't really start
+	bringBackFor    = 1800.0 // keep trying this long, then leave it to a person
+	bringBackEvery  = 20.0   // seconds between tries
+	// A start that fails (no line, a refused key) sends nothing. Once a start of ours has
+	// sent this much, healthily, a stop that wasn't preceded by reconnecting was a person
+	// pressing Stop in OBS, and is left alone.
+	ownFlowBytes = 256 * 1024
+)
+
+// noteOwnRestart: CricketStream has just started the stream itself.
+func noteOwnRestart() {
+	dropMu.Lock()
+	drop.ownRestartAt, drop.ownFlowed = dropNow(), false
+	dropMu.Unlock()
+}
+
+// cancelStreamBack: someone stopped the stream on purpose (the panel's checklist).
+func cancelStreamBack() {
+	dropMu.Lock()
+	drop.ownRestartAt, drop.wantBack, drop.backNote = 0, 0, ""
+	dropMu.Unlock()
 }
 
 var (
@@ -126,6 +164,30 @@ func dropWatchTick() {
 		drop.offSince = t
 	}
 	drop.wasLive = live
+	// ── 1b. a start of ours that didn't hold ──
+	switch {
+	case live:
+		if drop.wantBack != 0 && !reconn {
+			say("  ✓  The stream is back on air")
+			drop.wantBack, drop.backNote = 0, ""
+		}
+		if drop.ownRestartAt != 0 && t-drop.ownRestartAt > ownRestartWatch {
+			drop.ownRestartAt = 0
+		}
+	case drop.wantBack == 0 && drop.ownRestartAt != 0 && drop.ownFlowed && !drop.lastReconn:
+		// It was on air and healthy, then stopped: someone stopped it (OBS's own Stop
+		// button, the rain). Not ours to start again.
+		drop.ownRestartAt = 0
+	case drop.wantBack == 0 && drop.ownRestartAt != 0 && t-drop.ownRestartAt <= ownRestartWatch:
+		drop.wantBack, drop.backTried, drop.backStreak, drop.ownRestartAt = t, 0, 0, 0
+		drop.backNote = "The stream didn't stay up after restarting: it starts again as soon as YouTube's server answers"
+		say("  📶  %s", drop.backNote)
+	}
+	if live && !reconn && drop.ownRestartAt != 0 && gf(r[0], "outputBytes", 0) >= ownFlowBytes {
+		drop.ownFlowed = true
+	}
+	drop.lastReconn = live && reconn
+	bringBack := !live && drop.wantBack != 0
 	offFor := 0.0
 	if drop.offSince != 0 {
 		offFor = t - drop.offSince
@@ -151,6 +213,9 @@ func dropWatchTick() {
 	}
 	if kick {
 		kickReconnect(st, t)
+	}
+	if bringBack {
+		bringStreamBack(st, t)
 	}
 	if !recKnown || !backupRecordingOn(st) {
 		setRecordingNote("")
@@ -274,6 +339,64 @@ func kickReconnect(st M, t float64) {
 		return
 	}
 	setKickNote("")
+}
+
+// bringStreamBack starts a stream whose restart (ours) didn't hold, once the line answers.
+func bringStreamBack(st M, t float64) {
+	dropMu.Lock()
+	since, tried := drop.wantBack, drop.backTried
+	dropMu.Unlock()
+	note := func(n string) {
+		dropMu.Lock()
+		drop.backNote = n
+		dropMu.Unlock()
+	}
+	if t-since > bringBackFor {
+		dropMu.Lock()
+		drop.wantBack, drop.backNote = 0, ""
+		dropMu.Unlock()
+		watchdogLogFix("The stream has been off for half an hour and still won't start: press Start Streaming in OBS, or the checklist's Go live")
+		return
+	}
+	if t-tried < bringBackEvery {
+		return
+	}
+	if obsSignedIn() {
+		// Signed in to YouTube, a stopped stream is an ended broadcast: a start would go
+		// into nothing, or make a new broadcast nobody's watching.
+		note("OBS is signed in to YouTube, so the stream can't be restarted from here: press Start Streaming in OBS")
+		return
+	}
+	// Knocked on twice running, as for the reconnect: a start into a dead line fails
+	// again, and OBS shows an error box for each one.
+	if addr := streamServerAddr(st); addr != "" {
+		up := dialStreamServer(addr)
+		dropMu.Lock()
+		if up {
+			drop.backStreak++
+		} else {
+			drop.backStreak = 0
+		}
+		streak := drop.backStreak
+		dropMu.Unlock()
+		if streak < 2 {
+			note("The stream is off and the internet's still down: it starts again as soon as YouTube's server answers")
+			return
+		}
+	}
+	if !qualityShift.TryLock() {
+		return
+	}
+	defer qualityShift.Unlock()
+	dropMu.Lock()
+	drop.backTried, drop.backStreak = t, 0
+	dropMu.Unlock()
+	say("  📶  YouTube's server is answering again: starting the stream")
+	if started, stayed := backOnAir(st); started && stayed {
+		note("Started again: checking it stays up")
+		return
+	}
+	note("The stream wouldn't start yet: trying again in a few seconds")
 }
 
 // profileParam reads one OBS profile setting ("" when OBS doesn't answer).
@@ -464,7 +587,8 @@ func dropStatus() M {
 	dropMu.Lock()
 	defer dropMu.Unlock()
 	out := M{"reconnecting": drop.reconnSince != 0, "reconnecting_secs": 0, "reconnect_note": drop.kickNote,
-		"restarts": drop.kicks, "recording": drop.recording, "recording_note": drop.recordingNote}
+		"restarts": drop.kicks, "recording": drop.recording, "recording_note": drop.recordingNote,
+		"bringing_back": drop.wantBack != 0, "bring_back_note": drop.backNote}
 	if drop.reconnSince != 0 {
 		out["reconnecting_secs"] = int(dropNow() - drop.reconnSince)
 	}

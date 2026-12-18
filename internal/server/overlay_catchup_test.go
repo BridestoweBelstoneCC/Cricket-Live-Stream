@@ -26,6 +26,7 @@ function triggerFOW(name, r, b, how, score, wkts) { shown.push('fow ' + score + 
 function walkOutCut() { shown.push('walk-out'); }
 function wicketReplayMs() { return 29000; }
 function triggerMilestone() {} function triggerPartnership() {} function showLineup() {}
+function eventCardsOn() { return false; } function queueMilestoneCard() {}
 function triggerInningsSummary() {} function showScorecard() {} function updateBreak() {}
 function walkOutBall() {} function updateSpell() {} function updateTicker() {}
 function checkBowlerFiveFor() {} function updatePartnership() {} function rrRecordOver() {}
@@ -129,4 +130,54 @@ process.stdout.write(JSON.stringify([noteLiveFrame(500000), noteLiveFrame(560000
 	if !strings.Contains(page(t, "overlay.html"), "catchingUp:noteLiveFrame(now)") {
 		t.Fatal("poll() no longer notes each /live frame")
 	}
+}
+
+// A wicket with a replay: the dismissed batter's card waits for the replay, and the new
+// batter's waits OUT_CARD_MIN_MS after it, never jumping ahead of it. With no replay, the
+// out card follows the fall-of-wicket graphic.
+func TestOverlayOutCardThenTheNewBatters(t *testing.T) {
+	body := `
+Date.now = function () { return t; };
+cfg.graphics_player_card = true; cfg.graphics_fow = true;
+var OUT_CARD_MIN_MS = 8000, _outCard = null;
+function eventCardsOn() { return true; }
+function isRealBatter(b) { return !!(b && b.name); }
+function replayOnAir() { return false; }
+function showOutCard() { shown.push('out card ' + _outCard.b.name); _outCard.shownAt = t; }
+function showPlayerCard(b) { shown.push('card ' + b.name); }
+function showPlayerCardSplit(a, b) { shown.push('cards ' + a.name + ' ' + b.name); }
+var log = [];
+function f(after, overs, ticker, score, wickets, one, two) {
+  t += after * 1000;
+  shown = [];
+  noteLiveFrame(t);
+  var st = { overs: overs, last_ball: ticker, score: score, wickets: wickets, innings: 1,
+             batter1: { name: one, runs: 10, balls: 12, onStrike: true },
+             batter2: { name: two, runs: 5, balls: 8 }, bowler: { name: 'Patel' } };
+  detectEvents(st, null);
+  processPCSData(st);
+  shown.filter(function (s) { return /card/.test(s); }).forEach(function (s) { log.push(Math.round((t - t0) / 1000) + 's ' + s); });
+}
+var t0;
+f(0, 4.2, '1 .', 30, 1, 'Smith', 'Jones');
+f(3, 4.3, '1 . 1', 31, 1, 'Smith', 'Jones');
+t0 = t;
+f(3, 4.4, '1 . 1 W', 31, 2, 'Jones', '');   // Smith out
+for (var i = 0; i < 20; i++) f(3, 4.4, '1 . 1 W', 31, 2, 'Jones', i < 4 ? '' : 'Brown'); // Brown in after 12s
+out.withReplay = log;
+
+// No replay: the out card after the fall-of-wicket graphic (8.5s).
+cfg.replay_enabled = false; log = [];
+f(30, 5.0, '1 . 1 W 1 1', 33, 2, 'Brown', 'Jones');
+t0 = t;
+f(3, 5.1, '4', 37, 3, 'Jones', '');          // Brown out
+for (var i = 0; i < 10; i++) f(3, 5.1, '4', 37, 3, 'Jones', i < 1 ? '' : 'Green');
+out.noReplay = log;
+`
+	got := catchup(t, body)
+	// The wicket at 3s; the replay runs 29s (wicketReplayMs): the out card at the first frame
+	// after it, Brown's at the first frame 8s after that, though he came in at 15s.
+	eqv(t, got["withReplay"], []string{"33s out card Smith", "42s card Brown"})
+	// The wicket at 3s, the FOW graphic to 11.5s; Green came in at 6s.
+	eqv(t, got["noReplay"], []string{"12s out card Brown", "21s card Green"})
 }

@@ -357,9 +357,9 @@ func runSim(t *testing.T, sc simScenario, seed int64) simResult {
 			if cur != 0 && cur != o.configured {
 				t.Fatalf("seed %d at %.0fs: the ladder thinks %d kbps, OBS is set to %d", seed, o.el(), cur, o.configured)
 			}
-			// The bottom rung at 480p, every other at the club's 720p — while live (a
-			// refused resolution change is reported, and the next step puts it right).
-			if o.active && cur != 0 && (step == len(StreamLadder)-1) != (o.outH == 480) {
+			// Every rung at the club's 720p: a replay of another size crashes OBS
+			// (replayclip.go), so the ladder never changes it.
+			if o.active && cur != 0 && o.outH != 720 {
 				res.wrongRes++
 			}
 			// What viewers get is the encoder's bitrate, not the setting.

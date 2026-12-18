@@ -3,6 +3,7 @@ package server
 // The second camera: held cuts (the over change, the walk-out), side-on wicket replays.
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"cricketstream/internal/obsws"
+	"cricketstream/internal/obsws/obswstest"
 )
 
 // fakeProgram is OBS's program scene, for cutToScene and programScene.
@@ -231,8 +233,39 @@ func TestSideOnClipWithoutARecording(t *testing.T) {
 // A wicket replays the main clip, then the side-on one in the same Replay scene,
 // captioned; a boundary doesn't.
 func TestWicketReplayPlaysSideOnToo(t *testing.T) {
-	srv, folder := replayRig(t, true, true)
-	UpdateState(func(s M) { s["replay_side_on"], s["camera2_rtsp_url"] = true, "rtsp://cam2" })
+	_, folder := replayRig(t, true, true)
+	// A Replay scene as OBS setup leaves it, SideClip already made (replayclip.go).
+	var mu sync.Mutex
+	files := map[string]any{}
+	var seq []string
+	sideOn := false
+	srv := obswstest.New("", func(typ string, d map[string]any) (bool, map[string]any) {
+		mu.Lock()
+		defer mu.Unlock()
+		switch typ {
+		case "SaveReplayBuffer":
+			os.WriteFile(filepath.Join(folder, "Replay new.mp4"), []byte("y"), 0o644)
+		case "GetSceneItemList":
+			return true, map[string]any{"sceneItems": []any{
+				map[string]any{"sourceName": "ReplayClip", "sceneItemId": 1, "sceneItemIndex": 0, "sceneItemEnabled": true},
+				map[string]any{"sourceName": "SideClip", "sceneItemId": 2, "sceneItemIndex": 1, "sceneItemEnabled": sideOn}}}
+		case "SetInputSettings":
+			files[d["inputName"].(string)] = d["inputSettings"].(map[string]any)["local_file"]
+			seq = append(seq, "load "+d["inputName"].(string))
+		case "SetSceneItemEnabled":
+			sideOn = d["sceneItemEnabled"].(bool)
+			seq = append(seq, fmt.Sprintf("SideClip shown %v", sideOn))
+		case "SetCurrentProgramScene":
+			seq = append(seq, "cut to "+d["sceneName"].(string))
+		}
+		return true, nil
+	})
+	t.Cleanup(srv.Close)
+	tg := srv.Target()
+	UpdateState(func(s M) {
+		s["obs_host"], s["obs_port"] = tg.Host, tg.Port
+		s["replay_side_on"], s["camera2_rtsp_url"] = true, "rtsp://cam2"
+	})
 	side := filepath.Join(folder, "side-on", "side_x.mp4")
 	saved := sideOnClipFor
 	sideOnClipFor = func(M, float64) (string, string) { return side, "" }
@@ -240,14 +273,14 @@ func TestWicketReplayPlaysSideOnToo(t *testing.T) {
 	popCommands()
 
 	ObsTriggerReplay(LoadState(), "Wicket")
-	types := strings.Join(srv.Types(), ",")
-	if !strings.Contains(types, "SetInputSettings,SetCurrentProgramScene,SetInputSettings,TriggerMediaInputAction,SetCurrentProgramScene") {
-		t.Fatalf("sequence: %s", types)
+	mu.Lock()
+	got := strings.Join(seq, ", ")
+	mu.Unlock()
+	mustEq(t, got, "load ReplayClip, cut to Replay, load SideClip, SideClip shown true, cut to Main, SideClip shown false")
+	mustEq(t, files["SideClip"], any(side))
+	if files["ReplayClip"] == any(side) {
+		t.Fatal("camera 2's clip went into ReplayClip: a different size there crashes OBS")
 	}
-	replayShownMu.Lock()
-	shown := replayShown
-	replayShownMu.Unlock()
-	mustEq(t, shown, any(side))
 	if c := gs(popCommands(), "replay_caption", ""); !strings.HasPrefix(c, "Side-on") {
 		t.Fatalf("caption %q", c)
 	}

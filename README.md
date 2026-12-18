@@ -360,7 +360,8 @@ Wake-on-LAN: **[`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md)**.
 **Hardware:**
 - Any laptop or PC running Windows or macOS, ideally with a hardware video encoder (most recent AMD, Intel and NVIDIA graphics have one). A mini PC of about £400 is plenty: [Tested computers](TESTED_COMPUTERS.md) has the measurements
 - A camera (HDMI camera via capture card, USB webcam, an IP camera, or a phone — see below)
-- A stable internet connection for streaming
+- An internet connection at the ground with at least 1 Mbps upload (2-4 Mbps for a clean
+  720p): a 4G router is fine. A slow line? See [`SLOW_INTERNET.md`](SLOW_INTERNET.md)
 
 **No camera? Use a phone.** A spare phone makes a good first camera, and at least one club
 streams this way. An app such as [DroidCam](https://droidcam.app) (Android and iPhone)
@@ -481,9 +482,25 @@ It lets you:
 - Cut between camera angles from the pinned bar (or press `C`)
 - Upload a sponsor logo from your phone and make its background transparent
 
-The panel has five tabs — **Match day**, **Graphics & sponsor**, **After the match**,
-**Pictures** (badges, player photos, sponsor logos and match photos) and **Setup** — under a
-pinned bar with the live status, Save, the camera buttons and the match-day checklist.
+The panel has eight tabs, under a pinned bar with the live status, Save, the camera
+buttons and the match-day checklist:
+
+| Tab | What's there |
+|---|---|
+| **Match day** | Today's match, the live match controls, the camera buttons, "Show on screen now" (incl. **Test a replay**), breaks, stream quality, system health, the practice match |
+| **Scoring** | **Where the score comes from** — one choice: the scorer's laptop on the same wifi (the agent: numbered steps, **Find the scorer's laptop**, the pairing code), this laptop's own scoreboard folder, or the scorer's machine elsewhere (the bridge) — then the live data feed |
+| **Cameras & replays** | Connect the cameras, camera cuts, replays (and replays in breaks), the AI camera spotter and operator |
+| **Graphics** | Which graphics show, team colours & badges, AI commentary |
+| **Players & sponsors** | The squad roster, **player sponsors** (a sponsor and its logo per player), the weekend sponsor |
+| **Pictures** | Badges, player photos, sponsor logos and match photos |
+| **YouTube & after** | The YouTube broadcast, then the match report, social posts, highlights and the match page |
+| **Setup** | Settings, the pre-match check, OBS, **stream quality** (the usual bitrate and picture size, the upload test, auto quality), accounts & keys, where pictures are kept |
+
+**Ready for the match?** heads the Match day tab: the pre-match check, which tries every
+login and connection for real and lists anything wrong first, each with what to do and a
+**Go there** button to the setting. It runs by itself every six hours and on the
+match-day screen; run it again at the ground on the day.
+
 Drag a tile by the grip in its title to put each tab in your own order.
 
 ---
@@ -497,6 +514,8 @@ Drag a tile by the grip in its title to put each tab in your own order.
 | Ball-by-ball ticker | NV Play output file |
 | Fall-of-wicket card with dismissal detail | NV Play output file |
 | Player card with photo + season stats | NV Play output file + player photos (Pictures tab) + PlayCricket API key |
+| "Sponsored by" on a player's card (the sponsor's logo) | Players & sponsors → Player sponsors, logos in Pictures → Sponsors |
+| Player card at a wicket ("Caught by Y · bowled by X") and at 50/100 | The player card on (Graphics) |
 | Opposition player stats | PlayCricket API key |
 | Squad roster (resolves brothers / duplicate accounts) | Set in control panel |
 | Over summary / partnership / worm panels | NV Play output file |
@@ -599,6 +618,40 @@ http://localhost:5000/player/stats?name=SURNAME&debug=1
 It lists every player sharing that surname in the season data, how many innings each has,
 and which record the overlay will use — making it obvious when a name is ambiguous (add
 those players to the roster) or when someone has a duplicate PlayCricket account.
+
+---
+
+## Player sponsors
+
+Each player can have their own sponsor for the season, shown as **Sponsored by** and the
+sponsor's logo at the foot of that player's card.
+
+1. Put the sponsors' logos in **Pictures → Sponsor logos** (or straight into the
+   `sponsors/` folder beside the app). A PNG with a transparent or white background looks
+   best: it sits on a small white plate. Name each file after the sponsor
+   (`Acme Builders.png`) and it's found by itself.
+2. In **Players & sponsors → Player sponsors**, add a row per player: their full name
+   (the squad roster's names are offered), the sponsor's name, and the logo if it wasn't
+   found by name. **Save player sponsors**.
+
+The sponsor's name shows instead when there's no logo, or the logo won't load. Only our
+own side's cards carry one, never in a junior match, and not when the scorebar's name could
+be two players (two Smiths, one sponsored): add shirt numbers to the squad roster and
+it's settled. Every second on screen goes into the sponsor airtime report as
+"Acme Builders (Peter Smith's player card)".
+
+## The player card at a wicket, a fifty or a hundred
+
+With the player card on (Graphics), it also comes up:
+
+- **At a wicket**, for the batter who's out, once the wicket's replay is over (after the
+  fall-of-wicket card when there's no replay): **OUT · 34 (41) · Caught by Jones · bowled
+  by Patel**. The new batter's card replaces it when they're in, after 8 seconds at least.
+  Not for the innings' last wicket (the innings summary is next).
+- **At 50 and 100**, after the milestone graphic and its replay: **FIFTY · 50 off 33 balls**.
+
+**Player card at a wicket, a fifty or a hundred** (Graphics) switches these off on their
+own. Never in a junior match.
 
 ---
 

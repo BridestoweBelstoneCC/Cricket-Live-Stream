@@ -520,3 +520,46 @@ func TestGuardHealthReportsIt(t *testing.T) {
 		}
 	}
 }
+
+// OBS's crash box keeps a crashed OBS's process alive, so it read as a freeze and took 92s
+// to be closed at the club test (2026-12-16). Its crash report is written first: a new
+// one while OBS is "running" closes it at once, and the next check reopens it.
+func TestGuardCrashReportClosesOBSAtOnce(t *testing.T) {
+	f := newGuardFake(t)
+	crashes := filepath.Join(f.cfg, "crashes")
+	os.MkdirAll(crashes, 0o755)
+	old := filepath.Join(crashes, "Crash 2026-12-01 10-00-00.txt")
+	os.WriteFile(old, []byte("last week"), 0o644)
+	os.Chtimes(old, time.Now().Add(-7*24*time.Hour), time.Now().Add(-7*24*time.Hour))
+	f.mon(true, true)
+	mustEq(t, obsGuardTick(0), "armed")
+	mustEq(t, obsGuardTick(0), "") // last week's crash isn't news
+	mustEq(t, f.kills, 0)
+
+	os.WriteFile(filepath.Join(crashes, "Crash 2026-12-16 12-52-34.txt"), []byte("c0000005"), 0o644)
+	mustEq(t, obsGuardTick(0), "crash_killed")
+	mustEq(t, f.kills, 1)
+	mustEq(t, obsGuardTick(0), "restarted") // the marker the kill left: reopened, back on air
+	if !has(f.lastSent(), "StartStream") {
+		t.Fatal(f.lastSent())
+	}
+	f.running = true
+	mustEq(t, obsGuardTick(0), "") // the same report doesn't close it again
+	mustEq(t, f.kills, 1)
+}
+
+// OBS crashes and is gone before a check sees its crash box: it's reopened the usual way,
+// and the crash report it left doesn't get the reopened OBS killed at its first check.
+func TestGuardCrashReportFromAGoneOBSDoesntKillItsReplacement(t *testing.T) {
+	f := newGuardFake(t)
+	crashes := filepath.Join(f.cfg, "crashes")
+	os.MkdirAll(crashes, 0o755)
+	f.mon(true, true)
+	mustEq(t, obsGuardTick(0), "armed")
+	f.crash()
+	os.WriteFile(filepath.Join(crashes, "Crash 2026-12-17 14-30-00.txt"), []byte("c0000005"), 0o644)
+	mustEq(t, obsGuardTick(0), "restarted")
+	f.running = true
+	mustEq(t, obsGuardTick(0), "")
+	mustEq(t, f.kills, 0)
+}

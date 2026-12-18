@@ -48,6 +48,11 @@ type obsGuardT struct {
 	enabled                  any
 	hungSince, freezeChecked float64 // 0 = not set
 	pids                     []int
+	// The newest crash report in OBS's crashes folder when it was last looked at. A newer
+	// one while OBS is still running means OBS has crashed and its "OBS has crashed" box is
+	// keeping the process alive: it read as a freeze, and at the club test (2026-12-16)
+	// took 92s to be closed, the stream off all the while. Now it's closed at once.
+	crashSeen time.Time
 }
 
 var (
@@ -57,15 +62,45 @@ var (
 
 // Swappable for tests: everything that touches the real OBS process.
 var (
-	guardPortOpen   = func(port int) bool { return obs.PortOpen(port, "", time.Second) }
-	guardWindowHung = func(pids []int) (bool, bool) { return obs.WindowHung(5*time.Second, pids) }
-	guardKill       = obs.Kill
-	guardPIDs       = obs.PIDs
-	guardSleep      = time.Sleep
-	guardLaunch     = func(exe string, args []string) error { return obs.Launch(exe, args) }
-	guardWaitWS     = func(port int, t time.Duration) bool { return obs.WaitForWebsocket(port, t) }
-	guardStreaming  = obsIsStreaming
+	guardPortOpen    = func(port int) bool { return obs.PortOpen(port, "", time.Second) }
+	guardWindowHung  = func(pids []int) (bool, bool) { return obs.WindowHung(5*time.Second, pids) }
+	guardKill        = obs.Kill
+	guardPIDs        = obs.PIDs
+	guardSleep       = time.Sleep
+	guardLaunch      = func(exe string, args []string) error { return obs.Launch(exe, args) }
+	guardWaitWS      = func(port int, t time.Duration) bool { return obs.WaitForWebsocket(port, t) }
+	guardStreaming   = obsIsStreaming
+	guardNewestCrash = newestCrashReport
 )
+
+// newestCrashReport is the time of the newest file in OBS's crashes folder (zero: none).
+func newestCrashReport() time.Time {
+	var newest time.Time
+	entries, _ := os.ReadDir(filepath.Join(obs.ConfigDir(), "crashes"))
+	for _, e := range entries {
+		if info, err := e.Info(); err == nil && !e.IsDir() && info.ModTime().After(newest) {
+			newest = info.ModTime()
+		}
+	}
+	return newest
+}
+
+// obsCrashReported: OBS has written a crash report since the last look. The first look
+// only takes note of what's already there (last week's crashes aren't news).
+func obsCrashReported(first bool) bool {
+	n := guardNewestCrash()
+	obsGuardMu.Lock()
+	defer obsGuardMu.Unlock()
+	if first || obsGuard.crashSeen.IsZero() && n.IsZero() {
+		obsGuard.crashSeen = n
+		return false
+	}
+	if !n.After(obsGuard.crashSeen) {
+		return false
+	}
+	obsGuard.crashSeen = n
+	return true
+}
 
 func obsGuardEnabled() bool {
 	if !obs.ManageOBSEnabled(ConfigFile) {
@@ -222,8 +257,20 @@ func obsGuardTick(t float64) string {
 			obsGuardMu.Unlock()
 		}
 		if first {
+			obsCrashReported(true)
 			say("  ✓  OBS crash recovery: watching OBS")
 			return "armed"
+		}
+		if obsCrashReported(false) {
+			// Its crash box is up: nothing more will come from this OBS. Closed now, its crash
+			// marker stays, so the next check reopens it the usual way.
+			say("  ⚠  OBS has crashed (it wrote a crash report) — closing it so it can be reopened")
+			guardKill()
+			obsGuardMu.Lock()
+			obsGuard.hungSince, obsGuard.freezeChecked = 0, 0
+			obsGuardMu.Unlock()
+			obsGuardEvent("OBS crashed — its crash box closed so it can be reopened")
+			return "crash_killed"
 		}
 		obsGuardMu.Lock()
 		pending, pendingStream := obsGuard.pending, obsGuard.pendingStream
@@ -245,6 +292,9 @@ func obsGuardTick(t float64) string {
 		wasStreaming = obsGuard.pendingStream
 	}
 	obsGuardMu.Unlock()
+	// OBS has gone, so whatever crash report it left is this crash's, handled here: noted as
+	// seen, or the OBS reopened below would be killed for it at its first check.
+	obsCrashReported(true)
 
 	cfgDir := obs.ConfigDir()
 	crashed := pending // our own reopen that hasn't come up: its marker is already gone

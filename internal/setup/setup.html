@@ -892,10 +892,10 @@ $('form').addEventListener('submit', function (ev) {
           'The control panel opens at http://localhost:' + (info.port || 5000) + '/control.');
       } else if (d.role === 'scorer') {
         p('This laptop now shares the scorer\'s file on the club wifi. On the streaming laptop: ' +
-          'control panel → Setup → Scoring source → Find scorer laptop.');
+          'control panel → Scoring → Find the scorer\'s laptop.');
       } else {
         p('The bridge is starting. On the streaming laptop, set the bridge address to http://<this machine\'s Tailscale IP>:' +
-          d.bridge_port + ' and this token (Setup → Scoring source):');
+          d.bridge_port + ' and this token (control panel → Scoring → The scorer\'s computer somewhere else):');
         var t = document.createElement('div'); t.className = 'token'; t.textContent = d.bridge_token; next.appendChild(t);
       }
       p('You can close this tab.');

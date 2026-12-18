@@ -12,5 +12,6 @@ import "embed"
 //go:embed talk.html talk_out.html talk_capture.js
 //go:embed config.example.ini match_state.example.json
 //go:embed fonts brand graphics
+//go:embed docs/images/pcs-pro-scoreboard
 //go:embed LICENSE THIRD_PARTY_NOTICES.txt
 var Files embed.FS
