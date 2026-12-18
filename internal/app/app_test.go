@@ -1237,7 +1237,9 @@ func TestStopWhileLiveEndsTheStreamOrSaysSo(t *testing.T) {
 	}
 	ta.api("POST", "stop", M{"end_stream": true})
 	ta.waitFor("stopped", phaseIs(phStopped))
-	if viaServer.Load() != 1 || direct.Load() != 0 {
+	// Through the server, then OBS asked once more for the recording (the server's look
+	// came while the stream was still winding down).
+	if viaServer.Load() != 1 || direct.Load() != 1 {
 		t.Fatalf("ended through the server %d times, straight to OBS %d", viaServer.Load(), direct.Load())
 	}
 
@@ -1249,7 +1251,7 @@ func TestStopWhileLiveEndsTheStreamOrSaysSo(t *testing.T) {
 	if st := ta.status(); st["obs_live"] != true {
 		t.Fatalf("the after-match screen isn't told it's still live: %v", st["obs_live"])
 	}
-	if d := ta.api("POST", "end_stream", M{}).json(t); d["ok"] != true || direct.Load() != 1 {
+	if d := ta.api("POST", "end_stream", M{}).json(t); d["ok"] != true || direct.Load() != 2 {
 		t.Fatalf("end_stream: %v, straight to OBS %d", d, direct.Load())
 	}
 }

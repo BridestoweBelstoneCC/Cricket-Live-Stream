@@ -161,6 +161,9 @@ func ChecklistStatus() M {
 	switch {
 	case obsOK && gb(res[1], "outputActive", false):
 		item("live", "Live on YouTube", "done", "Streaming.", "stop_stream", "End the stream")
+	case obsOK && rehearsalMatchID() != "":
+		// Go live would be refused: offering it in red was an invitation.
+		item("live", "Live on YouTube", "todo", "Not during a practice match.", "", "")
 	case obsOK:
 		item("live", "Live on YouTube", "todo", "Not live yet.", "go_live", "Go live")
 	default:

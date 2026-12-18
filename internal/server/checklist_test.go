@@ -374,3 +374,12 @@ func TestChecklistGoLiveRefusedDuringAPractice(t *testing.T) {
 		t.Fatal(out, f.sent)
 	}
 }
+
+func TestChecklistNoGoLiveDuringAPractice(t *testing.T) {
+	f := newChecklistFake(t)
+	f.up(true, false, playing)
+	pretendPractice(t)
+	if it := checklistItems()["live"]; it["action"] != nil || !strings.Contains(gs(it, "detail", ""), "practice") {
+		t.Fatal(it)
+	}
+}

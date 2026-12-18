@@ -301,6 +301,7 @@ var (
 	finishOBS        = func() (bool, string) { return obs.Finish(setup.ConfigFile()) }
 	obsOutputs       = func() (bool, bool, bool) { return obs.Outputs(setup.ConfigFile()) }
 	endOBSOutputs    = func() error { return obs.EndOutputs(setup.ConfigFile()) }
+	endStreamPoll    = 500 * time.Millisecond
 	// serverEndStream asks the running server to end the stream (the checklist's action).
 	serverEndStream = func(base, token string) bool {
 		req, _ := http.NewRequest("POST", base+"/checklist/action", strings.NewReader(`{"action":"stop_stream"}`))
@@ -396,7 +397,15 @@ func (a *App) endStream() error {
 	}()
 	if base, token := (chHost{a}).Server(); base != "" && serverEndStream(base, token) {
 		fmt.Println("  ■  Stream ended")
-		return nil
+		// The backup recording stops with it, as the stop screen says. The server's own
+		// end-of-match-day stop looks once, while OBS is still winding the stream down
+		// (seen in the real app: the recording ran on): wait for the stream to finish.
+		for i := 0; i < 60; i++ {
+			if s, _, known := obsOutputs(); !known || !s {
+				break
+			}
+			time.Sleep(endStreamPoll)
+		}
 	}
 	if err := endOBSOutputs(); err != nil {
 		return err
