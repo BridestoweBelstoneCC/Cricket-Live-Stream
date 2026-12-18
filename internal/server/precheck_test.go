@@ -344,6 +344,8 @@ func TestPrecheckSurnameClashWarnsUntilRosterResolves(t *testing.T) {
 		t.Fatal(r)
 	}
 	mustEq(t, surnames(t, lookup, M{"7": "James Smith", "21": "Peter Smith"}).Status, "ok")
+	// Added from PlayCricket with no shirt number yet: that doesn't tell them apart.
+	mustEq(t, surnames(t, lookup, M{"?James Smith": "James Smith", "21": "Peter Smith"}).Status, "warn")
 	mustEq(t, surnames(t, M{}, nil).Status, "skip")
 }
 

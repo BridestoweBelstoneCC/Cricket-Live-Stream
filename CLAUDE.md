@@ -465,6 +465,11 @@ problem + what to do + pause) or print and `console.Pause()`.
   outright (so do `/break/start` and `/break/end`, the break show). Any *new* endpoint the
   overlay calls needs the same carve-out, or it silently
   401/403s the moment `club_password` is set, with nothing but a console warning to show for it.
+- **Not every squad roster key is a shirt number.** "Fill from PlayCricket"
+  (`rostersuggest.go`, `GET /roster/playcricket`) adds names with no number as `"?" + name`
+  (`? = Name` in the panel), since PlayCricket has none. They can never answer a number from
+  the feed (always digits), and anything that relies on a number telling brothers apart (the
+  pre-match surname check) must test `rosterNumbered(key)`.
 - **Two players sharing a surname silently suppress season-stat matching, by design.** PCS Pro
   only reports a bare surname, so if it's ambiguous (e.g. brothers), the surname-only stats
   lookup is deliberately withheld rather than risk crediting the wrong player. The fix is data,

@@ -872,6 +872,18 @@ func (c *ctx) doGET() {
 	case strings.HasPrefix(path, "/headshot/"):
 		c.headshot()
 
+	case path == "/roster/playcricket":
+		// The squad roster's "Fill from PlayCricket": the club's players of the last year.
+		if !c.checkToken() {
+			return
+		}
+		out, err := RosterFromPlayCricket(LoadState())
+		if err != nil {
+			c.json(M{"ok": false, "error": err.Error()})
+			return
+		}
+		c.json(out)
+
 	case path == "/badges/fetch":
 		// How the season's badges fetch is getting on (Pictures tab).
 		c.json(seasonBadgesStatus())

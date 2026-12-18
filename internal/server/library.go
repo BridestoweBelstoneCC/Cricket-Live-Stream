@@ -154,6 +154,9 @@ func LibraryList(kind string) (M, error) {
 			if name == "" {
 				continue
 			}
+			if !rosterNumbered(num) {
+				num = "" // added from PlayCricket, no shirt number yet
+			}
 			squad = append(squad, M{"num": num, "name": name, "has": matchHeadshot(files, name, num, true) != ""})
 		}
 		sort.Slice(squad, func(i, j int) bool { return gs(squad[i], "name", "") < gs(squad[j], "name", "") })
