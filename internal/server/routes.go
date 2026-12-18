@@ -96,6 +96,7 @@ var routes = []route{
 	{"GET", "/camera/live", false, accSession},
 	{"GET", "/camera/cut_test", false, accSession},
 	{"GET", "/camera/side-on", false, accSession},
+	{"GET", "/camera/raw", false, accSession},
 	{"GET", "/autocam/status", false, accSession},
 	{"GET", "/autocam/snapshot", false, accSession},
 	{"GET", "/camera/spotter", false, accSession},

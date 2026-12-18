@@ -1065,6 +1065,13 @@ func (c *ctx) doGET() {
 		}
 		c.bytes(jpeg, "image/jpeg")
 
+	case path == "/camera/raw":
+		// Whether each camera's raw footage is being kept (rawcam.go), for the panel.
+		if !c.checkToken() {
+			return
+		}
+		c.json(RawFootageStatus())
+
 	case path == "/camera/side-on":
 		// Whether camera 2 is being recorded for side-on replays (sidecam.go), for the panel.
 		if !c.checkToken() {
@@ -2095,11 +2102,12 @@ func (c *ctx) live(mutate bool) {
 			func() {
 				dbLogMu.RLock() // a practice's clean-up waits for this poll's writes
 				defer dbLogMu.RUnlock()
-				FollowMatchID(pcsState)     // an id change mid-match keeps its data
-				LogBallData(pcsState)       // our own ball-by-ball database
-				LogLiveFigures(pcsState)    // the scorer's totals, for the report/card
-				LogMoments(pcsState)        // wickets and milestones, for the video's chapters
-				LogClubMilestones(pcsState) // "passes 1,000 runs for the club" (career.go)
+				FollowMatchID(pcsState)          // an id change mid-match keeps its data
+				LogBallData(pcsState)            // our own ball-by-ball database
+				LogLiveFigures(pcsState)         // the scorer's totals, for the report/card
+				LogMoments(pcsState)             // wickets and milestones, for the video's chapters
+				LogClubMilestones(pcsState)      // "passes 1,000 runs for the club" (career.go)
+				RawFootageNoteFrame(pcsState, s) // the scorer's feed, timed, beside the raw footage
 			}()
 			// Hand buffered events to the overlay and clear — under the lock, so an
 			// event landing mid-pop can't be silently dropped

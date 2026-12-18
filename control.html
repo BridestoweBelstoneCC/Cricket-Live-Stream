@@ -975,6 +975,12 @@ ol.steps li{margin-bottom:6px}
       <label class="toggle"><input type="checkbox" id="replay_side_on"><span class="track"></span></label>
     </div>
     <div id="side-on-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Keep the raw camera footage</div>
+           <div class="toggle-desc">Records every camera's full-quality footage all match day, with the scorer's feed timed beside it, into raw-footage in the replay folder, for training on your own ground's pictures. Two 4K cameras fill about 7 GB an hour; it stops under 20 GB free. Needs FFmpeg.</div></div>
+      <label class="toggle"><input type="checkbox" id="raw_footage"><span class="track"></span></label>
+    </div>
+    <div id="raw-footage-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
   </div>
   <div class="card">
     <h2>Replays</h2>
@@ -3422,7 +3428,7 @@ const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_po
 const DECIMAL_FIELDS = ['graphics_delay_seconds','autocam_delay'];   // numbers that may have a decimal point
 const BOOL_FIELDS = ['demo_mode','junior_mode','graphics_fow','graphics_partnership',
   'graphics_lineup','graphics_boundary_flash','graphics_milestones',
-  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_player_card_events','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','replay_archive','autocam_enabled','autocam_replay_timing'];
+  'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_player_card_events','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','raw_footage','replay_archive','autocam_enabled','autocam_replay_timing'];
 
 function badgeError(side) {
   document.getElementById('badge-'+side+'-img').style.display = 'none';
@@ -4165,6 +4171,26 @@ async function refreshSideOn() {
   } catch (e) {}
 }
 setInterval(refreshSideOn, 15000);
+
+// Raw footage (rawcam.go): is each camera being kept? Shown under the switch while it's on.
+async function refreshRawFootage() {
+  const box = document.getElementById('raw-footage-status');
+  const on = document.getElementById('raw_footage');
+  if (!box || !on) return;
+  if (!on.checked) { box.textContent = ''; return; }
+  try {
+    const d = await (await apiFetch('/camera/raw')).json();
+    const cams = (d.cameras || []).filter(function (c) { return c.running || !/isn't set up/.test(c.status); });
+    if (!cams.length) { box.textContent = 'Not recording: no camera is set up'; box.style.color = 'var(--warn, #c87800)'; return; }
+    const all = cams.every(function (c) { return c.running; });
+    box.textContent = cams.map(function (c) {
+      return c.running ? '● Camera ' + c.camera + ' recording'
+        : 'Camera ' + c.camera + ': ' + (c.status === 'off' ? 'starts within a few seconds of saving' : c.status);
+    }).join(' · ') + (all && d.folder ? ' — in ' + d.folder : '');
+    box.style.color = all ? 'var(--ok)' : 'var(--warn, #c87800)';
+  } catch (e) {}
+}
+setInterval(refreshRawFootage, 15000);
 
 async function runCutTest() {
   const btn = document.getElementById('cut-test-btn'), ul = document.getElementById('cut-test-steps');
@@ -5001,7 +5027,7 @@ document.getElementById('home_team').addEventListener('input',updatePreview);
 document.getElementById('away_team').addEventListener('input',updatePreview);
 document.getElementById('home_abbrev')?.addEventListener('input',updatePreview);
 document.getElementById('away_abbrev')?.addEventListener('input',updatePreview);
-loadState().then(refreshSideOn);
+loadState().then(function () { refreshSideOn(); refreshRawFootage(); });
 loadLogoOptions();
 loadRoster();
 loadPlayerSponsors();

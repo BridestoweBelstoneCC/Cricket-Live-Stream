@@ -6,6 +6,13 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **Keep the raw camera footage** (Cameras, off by default). Records every camera's
+  full-quality picture and sound for the whole of match day into `raw-footage\<date>` in
+  the replay folder, in ten-minute files named by the time they started, with the
+  scorer's ball-by-ball feed timed beside them (`scorer-feed.jsonl`): material for
+  training on your own ground's pictures. The streams are copied, not re-encoded, so it's
+  next to no work for the laptop, but two 4K cameras fill about 7 GB an hour; it stops
+  itself under 20 GB free.
 - **Fill the squad roster from PlayCricket.** Players & sponsors → Squad roster → **Fill from
   PlayCricket** lists everyone who's played for the club in the last year, most games first,
   with their teams; tick who to add. PlayCricket has no shirt numbers, so they go in as
