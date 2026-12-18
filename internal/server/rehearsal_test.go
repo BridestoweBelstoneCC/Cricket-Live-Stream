@@ -1,10 +1,15 @@
 package server
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"cricketstream/internal/simulate"
 )
 
 func quickRehearsal(t *testing.T, ballSec float64) {
@@ -205,5 +210,56 @@ func TestInterruptedPracticeIsUndoneAtStart(t *testing.T) {
 	mustEq(t, st["pcs_source"], "agent")
 	if _, left := st["rehearsal_restore"]; left {
 		t.Error("restore note left")
+	}
+}
+
+// pretendPractice marks a practice as playing, without one running, for the rules that
+// depend on it.
+func pretendPractice(t *testing.T) {
+	t.Helper()
+	rehearsalMu.Lock()
+	was, wasID := rehearsal.running, rehearsal.matchID
+	rehearsal.running, rehearsal.matchID = true, "practice_test"
+	rehearsalMu.Unlock()
+	t.Cleanup(func() {
+		rehearsalMu.Lock()
+		rehearsal.running, rehearsal.matchID = was, wasID
+		rehearsalMu.Unlock()
+	})
+}
+
+// Seen in the real app: a practice put the club's name on the bowling side against a
+// made-up "HOME". The club bats first, under its own name, against today's opposition.
+func TestPracticeMatchPlaysUnderTheClubsName(t *testing.T) {
+	newTestServer(t, "")
+	quickRehearsal(t, 0.05)
+	setState(t, M{"home_team": "Test Valley CC", "away_team": "Moorside CC"})
+	if err := StartRehearsal("full", 1); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { StopRehearsal() })
+	path := filepath.Join(appDir, "sim_pcs_output", simulate.OutputFilename)
+	var got M
+	for i := 0; i < 100 && got == nil; i++ {
+		if b, err := os.ReadFile(path); err == nil {
+			json.Unmarshal(b, &got)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if got["batting_team"] != "Test Valley CC" || got["bowling_team"] != "Moorside CC" {
+		t.Fatalf("batting %v, bowling %v", got["batting_team"], got["bowling_team"])
+	}
+}
+
+// "Nothing is kept", the practice says: so no replay goes in the match's archive.
+func TestPracticeReplaysAreNotKept(t *testing.T) {
+	newTestServer(t, "")
+	pretendPractice(t)
+	src := filepath.Join(t.TempDir(), "Replay 1.mp4")
+	os.WriteFile(src, []byte("x"), 0o644)
+	st := LoadState()
+	st["replay_folder"] = t.TempDir()
+	if kept := archiveReplay(st, src, "FOUR - Smith 9", "camera 1", time.Now()); kept != "" {
+		t.Fatalf("a practice replay was kept: %s", kept)
 	}
 }

@@ -497,7 +497,7 @@ func Prepare(configFile string, waitEnter func(string), say func(string)) bool {
 		// never will. Only an answering port means OBS is actually reachable.
 		if WSUsable(conf) && WaitForWebsocket(port, 10*time.Second) {
 			if changed, _ := SyncConfigPassword(configFile, WSPassword(conf)); changed {
-				say("  [OK] Copied OBS's WebSocket password into config.ini.")
+				say("  [OK] Copied OBS's password into the settings.")
 			}
 			say("  [OK] OBS is already open.")
 			return true
@@ -539,7 +539,7 @@ func Prepare(configFile string, waitEnter func(string), say func(string)) bool {
 			say("  [OK] Switched on OBS's WebSocket server.")
 		}
 		if c, _ := SyncConfigPassword(configFile, password); c {
-			say("  [OK] Saved the OBS password in config.ini.")
+			say("  [OK] Saved OBS's password in the settings.")
 		}
 	}
 

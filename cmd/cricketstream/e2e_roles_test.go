@@ -26,7 +26,8 @@ func saveSetup(t *testing.T, base string, values map[string]any) reply {
 func streamingAnswers(a *app) map[string]any {
 	return map[string]any{"role": "streaming", "name": "Test Town CC", "abbrev": "TTC", "colour": "#123456",
 		"pc_id": "4242", "pcs_folder": "", "scorebar_style": "impact", "replay_folder": filepath.Join(a.home, "Replays"),
-		"yt_title": "LIVE: {home} vs {away}", "max_overs": "40", "allow_remote": false}
+		"yt_title": "LIVE: {home} vs {away}", "max_overs": "40", "allow_remote": false,
+		"anthropic_key": "sk-ant-test"} // the report question at the stop needs one
 }
 
 // Re-running setup on a configured machine: answers filled in, secrets never sent to the
@@ -47,6 +48,7 @@ func TestE2ESetupRerunKeepsSecrets(t *testing.T) {
 	}
 	ans := streamingAnswers(a)
 	ans["name"] = "Renamed CC"
+	delete(ans, "anthropic_key") // blank: keep what's there
 	if r := saveSetup(t, base, ans); r.status != 200 {
 		t.Fatalf("save: %d %s", r.status, r.body)
 	}

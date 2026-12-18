@@ -39,7 +39,7 @@ func selfTestOutput(t *testing.T, scoring string) string {
 // A practice match or scoring by hand has no scorer's feed to find: the pre-flight check
 // says so rather than warn a new club about a PCS folder they don't need.
 func TestSelfTestExpectsNoFeedForPracticeOrManual(t *testing.T) {
-	if out := selfTestOutput(t, ""); !strings.Contains(out, "PCS output folder not set") {
+	if out := selfTestOutput(t, ""); !strings.Contains(out, "Scorer's folder not set") {
 		t.Errorf("NV Play match day lost its warning:\n%s", out)
 	}
 	for _, scoring := range []string{"practice", "manual"} {

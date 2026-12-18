@@ -99,6 +99,7 @@ code,.mono{font-family:ui-monospace,Consolas,monospace}
 .steps li.head::before{content:""}
 .note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--surface-2);border-radius:6px;font-size:14px;margin:10px 0}
 .note.good{border-color:var(--ok)}
+.note.bad{border-color:var(--bad)}
 .field-row{display:flex;gap:8px}
 .field-row input{flex:1;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);
   color:var(--text);font:inherit}
@@ -288,9 +289,17 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
 
   <!-- Match day over. -->
   <div id="v-stopped" class="view hidden">
-    <div class="status"><span class="light ok"></span><h1>Match day is over</h1></div>
-    <p class="lead">Thanks for streaming. Anything saved (the match report, sponsor airtime) is listed below and
-      in the CricketStream folder.</p>
+    <div id="still_live" class="hidden">
+      <div class="status"><span class="light bad"></span><h1 id="still_title">Still live on YouTube</h1></div>
+      <p class="lead" id="still_lead"></p>
+      <div class="actions"><button class="btn danger big" type="button" id="end_stream">End the stream now</button></div>
+      <p class="muted" id="end_stream_msg"></p>
+    </div>
+    <div id="over_head">
+      <div class="status"><span class="light ok"></span><h1>Match day is over</h1></div>
+      <p class="lead">Thanks for streaming. Anything saved (the match report, sponsor airtime) is listed below and
+        in the CricketStream folder.</p>
+    </div>
     <section><ul class="steps" id="saved_list"></ul></section>
     <div class="actions">
       <button class="btn primary" type="button" data-close>Close CricketStream</button>
@@ -397,6 +406,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
   <div id="v-close" class="view hidden">
     <h1 id="close_title">Stop CricketStream?</h1>
     <p class="lead" id="close_lead"></p>
+    <div class="note bad hidden" id="close_live"><strong>You're still live on YouTube.</strong> Stopping match day takes
+      the graphics off, but the stream carries on, camera only, until it's ended.</div>
+    <label class="tick hidden" id="close_end_row"><input type="checkbox" id="close_end" checked>
+      End the stream first <span class="muted">— the backup recording stops with it</span></label>
     <label class="tick hidden" id="close_obs_row"><input type="checkbox" id="close_obs">
       Close OBS too <span class="muted">— only if it isn't streaming or recording</span></label>
     <div class="actions">
@@ -630,6 +643,7 @@ function setAutoStart(body) {
   }, function () { asBusy = false; });
 }
 $('as_on').addEventListener('change', function () { setAutoStart({on: this.checked}); });
+document.querySelectorAll('input[name=manual]').forEach(function (r) { r.addEventListener('change', renderPrecheck); });
 $('as_minutes').addEventListener('change', function () { setAutoStart({minutes: parseInt(this.value, 10)}); });
 function setClubhouse(body) {
   chBusy = true;
@@ -674,8 +688,11 @@ function renderOBS() {
 var pcShown = '', pcAuto = false;
 // windowWords: the check's advice names the control panel's tabs, which this screen doesn't
 // have before match day starts. Settings here holds the same things as Setup there.
+function windowPlaces(t) {
+  return String(t || '').replace(/\(Setup\)/g, '(Settings)').replace(/\(the Scoring tab\)/g, '(Settings → Scoring software)');
+}
 function windowWords(t) {
-  t = String(t || '').replace(/\(Setup\)/g, '(Settings)').replace(/\(the Scoring tab\)/g, '(Settings → Scoring software)');
+  t = windowPlaces(t);
   if (/\b(Match day|Scoring|Cameras|Graphics|Players|Pictures|Setup|YouTube)( &)?[^.]*(→| tab\b)/.test(t))
     t += ' (In the control panel, once match day has started.)';
   return t;
@@ -685,9 +702,16 @@ function pcItem(c) {
   li.className = c.group ? 'plain' : ({ok: 'ok', warn: 'warn', bad: 'bad'}[c.status] || 'plain');
   var b = document.createElement('strong'); b.textContent = c.name + ': ';
   li.appendChild(b);
-  li.appendChild(document.createTextNode(c.detail || ''));
+  li.appendChild(document.createTextNode(windowPlaces(c.detail)));
   if (c.fix && c.status !== 'ok') {
-    var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0'; f.textContent = windowWords(c.fix);
+    var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0';
+    // A web address reads as a link ("More about this"), not as forty characters of URL.
+    windowWords(c.fix).split(/(https?:\/\/\S+?)(?=[.,)]?(?:\s|$))/).forEach(function (part, i) {
+      if (i % 2) {
+        var a = document.createElement('a'); a.href = part; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'More about this'; f.appendChild(a);
+      } else f.appendChild(document.createTextNode(part.replace(/More: ?$/, '')));
+    });
     li.appendChild(f);
   }
   return li;
@@ -700,7 +724,11 @@ function renderPrecheck() {
   }
   $('pc_run').disabled = !!p.running;
   $('pc_run').textContent = p.running ? 'Checking… (up to 20 seconds)' : (r ? 'Run it again' : 'Run the pre-match check');
-  var checks = (r && r.checks) || [];
+  // The scorer's feed is no question for a practice match or one scored by hand.
+  var how = (document.querySelector('input[name=manual]:checked') || {}).value || '0';
+  var checks = ((r && r.checks) || []).filter(function (c) {
+    return how === '0' || (c.id !== 'scorer' && c.id !== 'scorer_link');
+  });
   // Warnings in three kinds (the server's precheck.go): to sort out now, only settled at the
   // ground, and optional extras that aren't set up. Only the first counts against the match.
   var grp = function (g) { return checks.filter(function (c) { return c.status === 'warn' && (c.group || '') === g; }); };
@@ -719,7 +747,7 @@ function renderPrecheck() {
   mini.onclick = function () { $('pc_card').scrollIntoView({behavior: 'smooth', block: 'start'}); };
   $('pc_card').style.borderColor = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
   txt('pc_when', r && r.ran_at ? 'Last run ' + String(r.ran_at).replace('T', ' ').slice(0, 16) : '');
-  var key = JSON.stringify(r || null);
+  var key = JSON.stringify(r || null) + how;
   if (key === pcShown) return;
   pcShown = key;
   var ul = $('pc_list'), fl = $('pc_fine_list');
@@ -764,11 +792,19 @@ function renderStarting() {
     var li = document.createElement('li');
     var k = kind(t);
     li.className = k || (/^\s{0,2}\S/.test(t) && /[:—]$|^─/.test(t.trim()) ? 'head' : 'plain');
-    li.textContent = t.trim().replace(/^(✓|⚠|✗)\s*/, '');
+    li.textContent = t.trim().replace(/^(✓|⚠|✗|\[OK\]|\[!!\])\s*/i, '');
     ul.appendChild(li);
   });
 }
 function renderStopped() {
+  // Match day has stopped, OBS may not have: a stream left on goes out camera only.
+  var live = !!S.obs_live, rec = !live && !!S.obs_recording;
+  $('still_live').classList.toggle('hidden', !live && !rec);
+  $('over_head').classList.toggle('hidden', live || rec);
+  txt('still_title', live ? 'Still live on YouTube' : 'OBS is still recording');
+  txt('still_lead', live ? 'Match day has stopped, but OBS is still sending the stream: viewers see the camera with no score. '
+    + 'End it here (or with Stop Streaming in OBS).' : 'Match day has stopped, but OBS is still recording. Stop it here, or in OBS.');
+  txt('end_stream', live ? 'End the stream now' : 'Stop the recording');
   var ul = $('saved_list');
   ul.textContent = '';
   var saved = stepLines(S.start_line || 0).filter(function (t) { return /Saved to:|Saved .* —|airtime/i.test(t); });
@@ -869,9 +905,11 @@ function renderClose() {
     var closing = closeMode();
     txt('close_title', closing ? 'Stop match day and close?' : 'Stop match day?');
     txt('close_lead', 'The graphics stop on the stream and the control panel closes' +
-      (closing ? ', and so does CricketStream' : '') + '. You\'ll be asked about the match report first. ' +
-      'If you\'re finished, stop the stream in OBS (or the control panel) before you do this.');
+      (closing ? ', and so does CricketStream' : '') + '.');
   }
+  var live = p === 'running' && !!S.obs_live;
+  $('close_live').classList.toggle('hidden', !live);
+  $('close_end_row').classList.toggle('hidden', !live);
   txt('close_yes', closeMode() ? 'Stop and close' : 'Stop match day');
   // OBS is CricketStream's to close too, if you want — but it never closes while on air.
   $('close_obs_row').classList.toggle('hidden', !(p === 'running' && S.obs_open));
@@ -990,6 +1028,15 @@ $('pc_run').addEventListener('click', function () {
 $('to_panel').addEventListener('click', function () { api('panel', {}); });
 $('open_existing').addEventListener('click', function () { api('panel', {}); });
 $('stop_match').addEventListener('click', function () { location.hash = 'stop'; render(); });
+$('end_stream').addEventListener('click', function () {
+  $('end_stream').disabled = true;
+  txt('end_stream_msg', 'Ending…');
+  api('end_stream', {}).then(function (d) {
+    $('end_stream').disabled = false;
+    txt('end_stream_msg', d && d.ok ? '' : ((d && d.error) || 'That didn\'t work — use Stop Streaming in OBS.'));
+    poll();
+  });
+});
 document.querySelectorAll('[data-askclose]').forEach(function (b) { b.addEventListener('click', function () { location.hash = 'close'; render(); }); });
 $('close_no').addEventListener('click', function () {
   location.hash = '';
@@ -998,10 +1045,11 @@ $('close_no').addEventListener('click', function () {
 $('close_yes').addEventListener('click', function () {
   // One request: stop, then (once match day has ended) OBS if ticked, then CricketStream.
   var closeOBS = !$('close_obs_row').classList.contains('hidden') && $('close_obs').checked;
+  var endStream = !$('close_end_row').classList.contains('hidden') && $('close_end').checked;
   var closing = closeMode();
   $('close_yes').disabled = true;
   location.hash = '';
-  api('stop', {close: closing, close_obs: closeOBS}).then(function () {
+  api('stop', {close: closing, close_obs: closeOBS, end_stream: endStream}).then(function () {
     $('close_yes').disabled = false;
     poll();
   });

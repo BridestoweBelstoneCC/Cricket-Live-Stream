@@ -131,8 +131,8 @@ button:disabled{opacity:.6;cursor:default}
     <h1 id="title">Set up CricketStream</h1>
     <a id="back" class="hidden" href="/control">← Back to the control panel</a>
   </div>
-  <p class="lead" id="lead">This happens once. Everything here can be changed later — from the
-  control panel's Settings, or in <code id="cfg-path">config.ini</code>.</p>
+  <p class="lead" id="lead">This happens once. Only the two marked <span class="req">required</span> are
+  needed now; everything else can wait, and all of it can be changed later in Settings.</p>
 
   <section id="login" class="hidden">
     <h2>Log in</h2>
@@ -301,9 +301,9 @@ button:disabled{opacity:.6;cursor:default}
     <label for="yt_key">YouTube stream key <span class="opt">(recommended)</span></label>
     <input type="password" id="yt_key" data-secret>
     <p class="saved hidden" data-saved="yt_key"></p>
-    <p class="hint">YouTube Studio → Go Live → Stream settings. Key-based streaming survives
-    restarts and quality changes; OBS's "connect account" mode ends the whole broadcast if
-    the stream stops. Treat it like a password.</p>
+    <p class="hint">Find it in YouTube Studio → Go Live → Stream settings. With the key, a stream
+    that drops comes back as the same video; signing in to YouTube inside OBS instead ends the
+    video at every drop. Keep it secret, like a password.</p>
   </section>
 
   <section>
@@ -337,10 +337,11 @@ button:disabled{opacity:.6;cursor:default}
     <label for="club_password">Club password</label>
     <input type="password" id="club_password" data-secret>
     <p class="saved hidden" data-saved="club_password"></p>
-    <label class="check"><input type="checkbox" id="allow_remote" checked>
+    <label class="check" id="allow_remote_row"><input type="checkbox" id="allow_remote">
       Allow phones and tablets on the wifi to open the control panel</label>
-    <p class="hint" style="margin-top:6px">Needs a club password — without one, the panel stays on
+    <p class="hint" style="margin-top:6px" id="allow_remote_hint">Needs a club password — without one, the panel stays on
     this laptop only.</p>
+    <p class="hint">Everything on this page is saved in <code id="cfg-path">config.ini</code>.</p>
   </section>
   </div>
 
@@ -664,7 +665,17 @@ document.querySelectorAll('[data-folder]').forEach(function (b) {
 });
 
 // ── Saved secrets: say so beside the blank field, and let them be removed ──
+// Phones and tablets need the club password: a tick without one did nothing, so the box
+// only works once there's a password (typed, or one already saved).
+function syncRemote() {
+  var has = !!$('club_password').value || (!!(info.secrets_set || {}).club_password && !clearing.club_password);
+  $('allow_remote').disabled = !has;
+  if (!has) $('allow_remote').checked = false;
+  $('allow_remote_row').style.opacity = has ? '' : '.55';
+  $('allow_remote_hint').classList.toggle('hidden', has);
+}
 function showSaved() {
+  syncRemote();
   var set = info.secrets_set || {};
   document.querySelectorAll('[data-saved]').forEach(function (p) {
     var field = p.getAttribute('data-saved');
@@ -691,6 +702,7 @@ function load() {
     info = d;
     $('form').classList.remove('hidden');
     $('cfg-path').textContent = d.config_file;
+    syncRemote();
     if (APP && MODE === 'setup') {
       $('back').href = '/';
       $('back').textContent = '← Back';
@@ -875,6 +887,7 @@ window.addEventListener('resize', scalePreview);
 ['pc_key','anthropic_key','yt_key','club_password','discord_webhook'].forEach(function (k) {
   $(k).addEventListener('input', function () { if ($(k).value && clearing[k]) { clearing[k] = false; showSaved(); } });
 });
+$('club_password').addEventListener('input', syncRemote);
 
 $('form').addEventListener('submit', function (ev) {
   ev.preventDefault();

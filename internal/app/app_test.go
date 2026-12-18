@@ -77,6 +77,13 @@ func newTestApp(t *testing.T) *testApp {
 		discordSends.Wait() // an alert still being sent reads config.ini from this folder
 		assets.SetDir(saved)
 	})
+	// Never this machine's OBS: a test that says OBS is open would otherwise ask the real
+	// one whether it's streaming.
+	sout, send, sserv := obsOutputs, endOBSOutputs, serverEndStream
+	obsOutputs = func() (bool, bool, bool) { return false, false, false }
+	endOBSOutputs = func() error { return nil }
+	serverEndStream = func(string, string) bool { return false }
+	t.Cleanup(func() { obsOutputs, endOBSOutputs, serverEndStream = sout, send, sserv })
 	home := filepath.Join(dir, "home")
 	os.MkdirAll(home, 0o755)
 	t.Setenv("USERPROFILE", home)
@@ -1199,5 +1206,50 @@ func TestStopAndCloseClosesOBSThenTheApp(t *testing.T) {
 				t.Errorf("OBS closed %v (want %v), app closed %v (want %v)", finished, c.wantOBS, quit, c.wantQuit)
 			}
 		})
+	}
+}
+
+// Found in the real app: "Stop match day" while live said "Match day is over, thanks for
+// streaming" with OBS still sending the stream, camera only. Now both screens are told,
+// the stop can end the stream first, and the after-match screen can end it too.
+func TestStopWhileLiveEndsTheStreamOrSaysSo(t *testing.T) {
+	ta := newTestApp(t)
+	undo, _ := ta.log.capture()
+	defer undo()
+	so, sout, send, sserv := obsOpen, obsOutputs, endOBSOutputs, serverEndStream
+	t.Cleanup(func() { obsOpen, obsOutputs, endOBSOutputs, serverEndStream = so, sout, send, sserv })
+	var live atomic.Bool
+	live.Store(true)
+	var viaServer, direct atomic.Int32
+	obsOpen = func() bool { return true }
+	obsOutputs = func() (bool, bool, bool) { return live.Load(), live.Load(), true }
+	serverEndStream = func(base, token string) bool { viaServer.Add(1); live.Store(false); return true }
+	endOBSOutputs = func() error { direct.Add(1); live.Store(false); return nil }
+	runLauncher = func(o launcher.Options) int {
+		o.OpenPanel("http://127.0.0.1:5000/control", "tok")
+		<-o.Interrupt
+		return 0
+	}
+	ta.saveSetup(M{"role": "streaming", "name": "Test Town CC", "pc_id": "4242"})
+	ta.api("POST", "start", M{"remote": false, "manual": false})
+	if st := ta.waitFor("running", phaseIs(phRunning)); st["obs_live"] != true {
+		t.Fatalf("the stop screen isn't told it's live: %v", st["obs_live"])
+	}
+	ta.api("POST", "stop", M{"end_stream": true})
+	ta.waitFor("stopped", phaseIs(phStopped))
+	if viaServer.Load() != 1 || direct.Load() != 0 {
+		t.Fatalf("ended through the server %d times, straight to OBS %d", viaServer.Load(), direct.Load())
+	}
+
+	// Stopped without ending it: the after-match screen says so, and ends it itself.
+	live.Store(true)
+	ta.mu.Lock()
+	ta.obsOutAt = time.Time{}
+	ta.mu.Unlock()
+	if st := ta.status(); st["obs_live"] != true {
+		t.Fatalf("the after-match screen isn't told it's still live: %v", st["obs_live"])
+	}
+	if d := ta.api("POST", "end_stream", M{}).json(t); d["ok"] != true || direct.Load() != 1 {
+		t.Fatalf("end_stream: %v, straight to OBS %d", d, direct.Load())
 	}
 }

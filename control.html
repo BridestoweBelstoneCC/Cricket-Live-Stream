@@ -293,6 +293,14 @@
           padding:10px 0;margin:-10px 0 4px;
           background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(10px)}
   #topbar #live-status{flex:1;min-width:0}
+  #onair-pill,#practice-pill{display:none;align-items:center;flex:0 0 auto;padding:0 14px;border-radius:8px;
+          font-size:14px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+  #onair-pill{background:#c62828;color:#fff}
+  #practice-pill{background:#c87800;color:#1a1000}
+  body.on-air #onair-pill,body.practice #practice-pill{display:flex}
+  /* Messages from a button: in sight wherever the page is scrolled to. */
+  #status{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:210;margin:0;
+          max-width:min(620px,92vw);font-size:14px;font-weight:600;padding:10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   #normal-btn{width:auto;flex:0 0 auto;padding:0 16px;white-space:nowrap;margin:0}
   #save-btn{width:auto;flex:0 0 auto;padding:0 22px;white-space:nowrap;background:var(--surface-2);color:var(--ok);border:1px solid var(--line)}
   #save-btn[data-state="saving"]{color:var(--text-2)}
@@ -474,6 +482,10 @@ ol.steps li{margin-bottom:6px}
 
 <!-- ── Top bar: live status + Save, pinned on every tab ── -->
 <div id="topbar">
+  <!-- What viewers are getting, always in sight: the score feed's "live" below is a
+       different thing (the scorer's file arriving), and read as on air. -->
+  <div id="onair-pill" title="OBS is streaming: this is going out on YouTube">&#9679; ON AIR</div>
+  <div id="practice-pill" title="A made-up match is playing through the graphics. Nothing is kept.">PRACTICE MATCH</div>
   <div id="live-status" style="
     display:flex; align-items:center; gap:12px;
     background:var(--surface-2); border:1px solid var(--line); border-radius:8px;
@@ -554,7 +566,10 @@ ol.steps li{margin-bottom:6px}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><strong style="color:var(--bad)">&#9679; On air.</strong> What you need during play is first; the
         before-the-match cards are folded away.</div>
-      <button type="button" class="btn btn-test" style="margin:0" onclick="toggleBeforeMatch()" id="before-match-btn">Show the before-the-match cards</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-test" style="margin:0;width:auto" onclick="toggleBeforeMatch()" id="before-match-btn">Show the before-the-match cards</button>
+        <button type="button" class="btn btn-test" style="margin:0;width:auto;border-color:#c62828" onclick="runChecklistAction('stop_stream', this)">&#9632; End the stream</button>
+      </div>
     </div>
   </div>
   <div class="card full before-match" id="precheck-card">
@@ -2709,6 +2724,7 @@ var _practiceTimer = null;
 function showPractice(d) {
   const btn = document.getElementById('practice-btn');
   const msg = document.getElementById('practice-msg');
+  document.body.classList.toggle('practice', !!(d && d.running));
   if (d && d.running) {
     btn.innerHTML = '&#9632; Stop the practice match';
     msg.style.color = 'var(--accent)';
@@ -2781,7 +2797,7 @@ async function loadPrecheckLast() {
     const res = await apiFetch('/precheck/last');
     if (!res.ok) return;
     const d = await res.json();
-    if (d.checks && d.checks.length) renderPrecheck(d);
+    if (d.checks && d.checks.length && !(_lastPrecheck && _lastPrecheck.ran_at === d.ran_at)) renderPrecheck(d);
   } catch (e) {}
 }
 
@@ -2931,7 +2947,9 @@ function renderPrecheck(d) {
 }
 loadPrecheckLast();
 pollPractice();
-setInterval(loadPrecheckLast, 600000);
+// Every minute: the server's first run comes 30s after it starts, so a panel opened by
+// match day said "Not checked yet" for the next ten minutes.
+setInterval(loadPrecheckLast, 60000);
 
 // ── Sponsor airtime (read-only; the overlay reports, the server times it) ──
 async function pollSponsorAirtime() {
@@ -4184,6 +4202,17 @@ function showStatus(msg, cls) {
   setTimeout(()=>el.className='status',6000);
 }
 
+// Demo mode stays in sight on air (beside the team names), one tap from putting made-up
+// scores on the live stream: ask first. Registered before wireAutosave's listener, so a
+// "no" stops the save too.
+document.getElementById('demo_mode').addEventListener('change', function (e) {
+  if (this.checked && document.body.classList.contains('on-air')
+      && !confirm('Switch demo mode on? Viewers would see made-up scores on the live stream.')) {
+    this.checked = false;
+    e.stopImmediatePropagation();
+  }
+});
+
 async function updateYouTubeBroadcast() {
   const msg = document.getElementById('youtube-msg');
   const payload = {
@@ -5000,15 +5029,24 @@ async function runChecklistAction(action, btn) {
   // Two actions are already panel functions; reuse them rather than duplicate.
   if (action === 'fetch_match') { await fetchTodaysMatch(); return refreshChecklist(); }
   if (action === 'find_agent')  { await discoverAgent();    return refreshChecklist(); }
+  if (action === 'go_live' && document.body.classList.contains('practice')) {
+    alertBanner('A practice match is playing: viewers would see the made-up match. Stop it first (Match day \u2192 Practice match).');
+    return;
+  }
   if (action === 'go_live' && !confirm('Go live on YouTube now? The stream will be public '
       + 'to anyone with the link (or as your broadcast settings say).')) return;
+  if (action === 'stop_stream' && !confirm('End the stream now? Viewers see it finish, and YouTube keeps the video. '
+      + 'Match day carries on (replays, the scorecard) until you stop it.')) return;
+  const was = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Working…'; }
   try {
     const res = await apiFetch('/checklist/action', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) });
     const d = await res.json().catch(function () { return {}; });
     if (!d.ok && (d.error || d.message)) alertBanner(d.error || d.message);
+    else if (action === 'stop_stream') showStatus('The stream has ended.', 'ok');
   } catch (e) { alertBanner('Could not reach the server.'); }
+  if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = was; }
   refreshChecklist();
 }
 
@@ -5023,6 +5061,7 @@ function alertBanner(msg) {
   }
   el.textContent = msg;
   setTimeout(function () { if (el.textContent === msg) el.textContent = ''; }, 15000);
+  showStatus(msg, 'err');   // the checklist folds away on air: say it where it's seen too
 }
 
 // The next poll is ALWAYS scheduled, success or not. It used to be set only at the end of
@@ -5065,11 +5104,13 @@ async function _renderChecklist() {
     detail.style.cssText = 'font-size:12px;color:var(--muted);margin-top:1px;';
     detail.textContent = item.detail || '';
     text.appendChild(label); text.appendChild(detail);
-    if (item.action && item.state !== 'done' && item.state !== 'busy') {
+    if (item.action && (item.state !== 'done' || item.action === 'stop_stream') && item.state !== 'busy') {
       const btn = document.createElement('button');
       btn.className = 'btn';
       btn.style.cssText = 'margin-top:6px;padding:7px 12px;font-size:13px;'
-        + (item.action === 'go_live' ? 'background:#c62828;' : 'background:var(--accent-strong);');
+        + (item.action === 'go_live' ? 'background:#c62828;'
+          : item.action === 'stop_stream' ? 'background:var(--surface-2);border:1px solid #c62828;color:var(--text);'
+          : 'background:var(--accent-strong);');
       btn.textContent = item.action_label || 'Do it';
       btn.onclick = item.run || function () { runChecklistAction(item.action, btn); };
       text.appendChild(btn);
@@ -5117,20 +5158,23 @@ async function checkLiveStatus() {
       const manualFeed = (data.feed === 'manual');
       if (manualFeed) showScoringQRButton();
       dot.style.background = manualFeed ? '#c87800' : 'var(--ok)';
-      line1.textContent=`${manualFeed ? 'Scored by hand' : 'Live'} — ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
+      const practice = document.body.classList.contains('practice');
+      if (practice) dot.style.background = '#c87800';
+      line1.textContent=`${manualFeed ? 'Scored by hand' : practice ? 'Practice' : 'Score'}: ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
       line2.textContent = manualFeed
         ? `Scored by hand on a phone — this replaces the scorer\u2019s software · ${new Date().toLocaleTimeString()}`
+        : practice ? `A made-up match, so you can check everything works. Nothing is kept · ${new Date().toLocaleTimeString()}`
         : `From the scorer\u2019s software, ball by ball · ${new Date().toLocaleTimeString()}`;
-      src.textContent = manualFeed ? 'By hand' : 'Scorer';
-      src.style.background = manualFeed ? '#2a1a00' : '#0d3a1a';
-      src.style.color = manualFeed ? '#c87800' : 'var(--ok)';
+      src.textContent = manualFeed ? 'By hand' : practice ? 'Practice' : 'Scorer';
+      src.style.background = manualFeed || practice ? '#2a1a00' : '#0d3a1a';
+      src.style.color = manualFeed || practice ? '#c87800' : 'var(--ok)';
     } else if (data.source === 'widget') {
       if (data.state) {
         // Live match found via widget
         const st = data.state;
         dot.style.background = 'var(--ok)';
         dot.style.animation  = 'livePulse 1.5s infinite';
-        line1.textContent    = `LIVE — ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
+        line1.textContent    = `Score: ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
         line2.textContent    = `From PlayCricket\u2019s live score · ${new Date().toLocaleTimeString()}`;
         src.textContent      = 'PlayCricket';
         src.style.background = '#0d3a1a';

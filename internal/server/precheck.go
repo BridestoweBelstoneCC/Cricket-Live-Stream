@@ -185,7 +185,9 @@ func pcScorer(st M) CheckResult {
 		return chk("ok", detail, "")
 	}
 	if strings.Contains(detail, "No scoreboard folder set") {
-		return chk("bad", detail, "Set where the scorer's file comes from (the Scoring tab).")
+		// Not a ✗: setup says to leave it blank when the scorer's on another laptop (set up
+		// later in the panel), and a match scored by hand or a practice needs none.
+		return chk("warn", detail, "Set where the scorer's file comes from (the Scoring tab) — or ignore this if today's match is scored by hand.")
 	}
 	return atGround(detail, "Expected before the match — the scorer's software writes it once they start.")
 }

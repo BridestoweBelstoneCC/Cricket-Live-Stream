@@ -84,6 +84,9 @@ func archiveReplay(st M, src, label, angle string, at time.Time) (kept string) {
 	if src == "" || !fileExists(src) {
 		return ""
 	}
+	if rehearsalMatchID() != "" {
+		return "" // a practice match keeps nothing: it says so
+	}
 	dir := replayArchiveDir(st, at)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		say("  ⚠  Couldn't keep the replay: %v", err)
