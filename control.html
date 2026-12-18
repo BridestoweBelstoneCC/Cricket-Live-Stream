@@ -40,6 +40,7 @@
   /* On air (the checklist's Live step done): the controls for during play come first and the
      cards for before the match fold away, so nothing needed mid-over is two screens down. */
   .on-air-note{display:none}
+  details.advanced{margin:6px 0 10px} details.advanced>summary{cursor:pointer;color:var(--text-2);font-size:13px;padding:4px 0}
   body.on-air .on-air-note{display:block;order:-2}
   body.on-air .during-match{order:-1}
   body.on-air:not(.show-before) .before-match{display:none}
@@ -895,42 +896,44 @@ ol.steps li{margin-bottom:6px}
     <div class="field">
       <button class="btn btn-test" type="button" onclick="findCameras()">&#128269; Find cameras on this network</button>
       <div id="cam-found"></div>
-      <p class="hint">Finds the club's IP cameras (ONVIF — on in most cameras, sometimes under the camera's own
-        Network settings) and fills in the address below, so nobody types an RTSP address. The camera's password
+      <p class="hint">Finds the club's network cameras and fills in the address below, so nobody has to type
+        one. Not found? Look in the camera's own settings for "ONVIF" and switch it on. The camera's password
         stays on this laptop.</p>
     </div>
     <div class="field">
-      <label>Camera RTSP URL <span style="color:var(--muted);font-weight:400;">(adds the match camera to OBS for you)</span></label>
+      <label>Camera 1's address <span style="color:var(--muted);font-weight:400;">(starts rtsp://; adds the camera to OBS for you)</span></label>
       <input type="text" id="camera_rtsp_url" placeholder="rtsp://user:pass@192.168.1.50:554/stream">
     </div>
+    <details class="advanced"><summary>Advanced: its name in OBS</summary>
     <div class="field">
-      <label>Camera source name</label>
+      <label>Camera 1's name in OBS</label>
       <input type="text" id="obs_camera_name" placeholder="Cricket Camera">
     </div>
+    </details>
     <button class="btn btn-test" onclick="addCameraToObs(1)" style="width:100%;">&#128247; Add camera to OBS</button>
     <div id="camera-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
     <hr>
     <p class="section-note">
-      Second camera (at the bowler's end, or side-on from the pavilion) &mdash; optional,
-      leave the URL blank to skip. <strong>New, not yet verified against real two-camera
-      hardware</strong> &mdash; test it on a real match before relying on it. Both cameras
-      end up placed in Main, the bowler-end scene, and Replay, so switching never leaves a
-      camera deactivated (see CLAUDE.md's camera-source gotcha).
+      A second camera, at the bowler's end or side-on from the pavilion, is optional: leave its
+      address blank if you don't have one. <span class="beta-sticker">Beta</span> Try it in a
+      practice match before you rely on it.
     </p>
     <div class="field">
-      <label>Camera 2 RTSP URL</label>
+      <label>Camera 2's address</label>
       <input type="text" id="camera2_rtsp_url" placeholder="rtsp://user:pass@192.168.1.51:554/stream">
     </div>
+    <details class="advanced"><summary>Advanced: its names in OBS</summary>
     <div class="half-grid">
       <div class="field">
-        <label>Camera 2 source name</label>
+        <label>Camera 2's name in OBS</label>
         <input type="text" id="obs_camera2_name" placeholder="Bowler End Camera">
       </div>
       <div class="field">
-        <label>Camera 2 scene name</label>
+        <label>Its scene in OBS</label>
         <input type="text" id="obs_bowler_scene" placeholder="Main-Bowler">
       </div>
     </div>
+    </details>
     <button class="btn btn-test" onclick="addCameraToObs(2)" style="width:100%;">&#128247; Add camera 2 to OBS</button>
     <div id="camera2-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
   </div>
@@ -969,7 +972,7 @@ ol.steps li{margin-bottom:6px}
     <p class="hint" style="margin-top:4px;">To measure: press the button (a clock shows on the stream for a minute), and have someone hold a phone showing a clock with seconds up to the camera. In OBS, the phone's clock is behind the big one by the camera's delay: that's the number to enter.</p>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Side-on wicket replays</div>
-           <div class="toggle-desc">Each wicket replays twice: camera 1 as now, then camera 2's view of the same moment. CricketStream records camera 2 itself while this is on (it copies the stream — next to no work for the laptop). Needs FFmpeg and camera 2.</div></div>
+           <div class="toggle-desc">Each wicket replays twice: camera 1 as now, then camera 2's view of the same moment. CricketStream records camera 2 itself while this is on (it copies the stream — next to no work for the laptop). Needs camera 2, and FFmpeg (a free video tool: see YouTube &amp; after → Post-match Highlights).</div></div>
       <label class="toggle"><input type="checkbox" id="replay_side_on"><span class="track"></span></label>
     </div>
     <div id="side-on-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
@@ -1150,7 +1153,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <hr>
     <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
-                font-weight:600;margin:6px 0 4px;">PCS Pro live features</div>
+                font-weight:600;margin:6px 0 4px;">From the scorer's software, ball by ball</div>
 
     <div class="toggle-row">
       <div><div class="toggle-label">Over summary card</div>
@@ -1577,7 +1580,9 @@ ol.steps li{margin-bottom:6px}
       <h2>Post-match Highlights</h2>
       <p class="section-note">
         Stitches all saved replay clips into a single highlights reel.
-        Requires FFmpeg — <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download here</a> and add to PATH.
+        Needs FFmpeg, a free video tool. To install it on Windows, open the Start menu, type
+        <b>cmd</b>, press Enter, type <code>winget install Gyan.FFmpeg</code> and press Enter again, then
+        restart CricketStream. (Or <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download it</a>.)
       </p>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;
                   background:var(--surface-2);border-radius:5px;font-size:12px;">
@@ -4814,13 +4819,13 @@ async function updatePCSMonitor() {
     const data = await res.json();
 
     if (data.source !== 'pcs' || !data.state) {
-      const source = data.source === 'widget' ? 'Widget (score only — no PCS)' :
-                     data.source === 'pcs'    ? 'PCS Pro' : 'None';
+      const source = data.source === 'widget' ? 'PlayCricket\u2019s live score (no ball-by-ball)' :
+                     data.source === 'pcs'    ? 'The scorer\u2019s software' : 'None yet';
       body.innerHTML = `<div class="pcs-status-bar">
         <div class="pcs-dot"></div>
         <span style="font-size:12px;color:var(--muted);">
           Source: <strong style="color:var(--text);">${source}</strong>
-          — Set the PCS output folder and start scoring to see live data here.
+          — Set where the scorer's file comes from (above) and score a ball to see it here.
         </span></div>`;
       return;
     }
@@ -5141,17 +5146,17 @@ async function checkLiveStatus() {
     console.log('checkLiveStatus: /live source =', data.source, 'state =', !!data.state);
 
     if (data.source === 'pcs') {
-      if (!data.state) { line1.textContent='PCS connected — no data yet'; return; }
+      if (!data.state) { line1.textContent='Scorer\u2019s software found — no score yet'; return; }
       // A live manual-scoring session outranks the scorer's file — make that IMPOSSIBLE
       // to miss, or a leftover test session could silently replace the real feed
       const manualFeed = (data.feed === 'manual');
       if (manualFeed) showScoringQRButton();
       dot.style.background = manualFeed ? '#c87800' : 'var(--ok)';
-      line1.textContent=`${manualFeed ? 'MANUAL SCORING' : 'PCS'} LIVE — ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
+      line1.textContent=`${manualFeed ? 'Scored by hand' : 'Live'} — ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
       line2.textContent = manualFeed
-        ? `Scored at /scoring — outranks the PCS file · ${new Date().toLocaleTimeString()}`
-        : `Ball-by-ball · ${new Date().toLocaleTimeString()}`;
-      src.textContent = manualFeed ? 'MANUAL' : 'PCS';
+        ? `Scored by hand on a phone — this replaces the scorer\u2019s software · ${new Date().toLocaleTimeString()}`
+        : `From the scorer\u2019s software, ball by ball · ${new Date().toLocaleTimeString()}`;
+      src.textContent = manualFeed ? 'By hand' : 'Scorer';
       src.style.background = manualFeed ? '#2a1a00' : '#0d3a1a';
       src.style.color = manualFeed ? '#c87800' : 'var(--ok)';
     } else if (data.source === 'widget') {
@@ -5161,17 +5166,17 @@ async function checkLiveStatus() {
         dot.style.background = 'var(--ok)';
         dot.style.animation  = 'livePulse 1.5s infinite';
         line1.textContent    = `LIVE — ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
-        line2.textContent    = `Last updated: ${new Date().toLocaleTimeString()}`;
-        src.textContent      = 'Widget';
+        line2.textContent    = `From PlayCricket\u2019s live score · ${new Date().toLocaleTimeString()}`;
+        src.textContent      = 'PlayCricket';
         src.style.background = '#0d3a1a';
         src.style.color      = 'var(--ok)';
       } else {
         // Widget reachable but no live match today
         dot.style.background = '#c87800';
         dot.style.animation  = 'none';
-        line1.textContent    = s.demo_mode ? 'Demo mode active' : 'Connected — no live match today';
-        line2.textContent    = `Widget reachable · Club ID ${data.club_id || 'not set'}`;
-        src.textContent      = 'Widget';
+        line1.textContent    = s.demo_mode ? 'Demo mode: made-up scores' : 'No live match on PlayCricket yet';
+        line2.textContent    = s.demo_mode ? 'Match day switches it off by itself' : 'Waiting for the scorer\u2019s software';
+        src.textContent      = s.demo_mode ? 'Demo' : 'Waiting';
         src.style.background = '#2a1a00';
         src.style.color      = '#c87800';
       }
@@ -5181,7 +5186,7 @@ async function checkLiveStatus() {
       dot.style.animation  = 'none';
       line1.textContent    = 'Connected — waiting for match to start';
       line2.textContent    = 'Score a ball in NV Play to begin';
-      src.textContent      = 'PCS';
+      src.textContent      = 'Scorer';
       src.style.background = '#2a2000';
       src.style.color      = '#f5c842';
     }
