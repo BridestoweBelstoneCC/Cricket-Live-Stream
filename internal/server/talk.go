@@ -138,9 +138,12 @@ var talk = struct {
 	obsReady  bool
 	obsNote   string
 	obsBusy   bool
-	localIP   string // the card the clubhouse screen reached this laptop on
-	chosenIP  string // the card the operator picked for the QR code, which beats any guess
-	savedAt   time.Time
+	// OBS is sending the stream, as last asked (with the source checks). Until it is, a
+	// phone on air is heard by nobody, and its page must not say otherwise.
+	streamLive bool
+	localIP    string // the card the clubhouse screen reached this laptop on
+	chosenIP   string // the card the operator picked for the QR code, which beats any guess
+	savedAt    time.Time
 }{phones: map[string]*talkPhone{}, outs: map[*talkOut]bool{}}
 
 // talkLANIP is the address in the QR code. Swappable for tests.
@@ -470,7 +473,7 @@ func TalkStatus() M {
 	}
 	return M{"ok": true, "on": talk.on, "url": u, "via": via, "cert_warning": via == "lan",
 		"address": address, "addresses": addresses, "error": talk.listenErr, "waiting": waiting, "on_air": onAir,
-		"obs": M{"ready": talk.obsReady && playing, "note": note}}
+		"obs": M{"ready": talk.obsReady && playing, "note": note}, "stream": talkStreamLocked()}
 }
 
 // TalkOnAir is all the overlay and a locked screen get: no key, and nothing to act on.
@@ -738,9 +741,17 @@ func talkJoin(w http.ResponseWriter, r *http.Request) {
 	defer talk.Unlock()
 	n := 0
 	for _, p := range talk.phones {
-		if p.state == talkWaiting {
-			n++
+		if p.state != talkWaiting {
+			continue
 		}
+		// The same name asking again is the same person, from a new tab or a scan of the code:
+		// the old request goes. Left waiting, the screen showed two of them, and "Put on air"
+		// picked the tab they'd closed.
+		if talk.on && strings.EqualFold(p.name, name) {
+			p.state, p.why, p.seen = talkEnded, "again", time.Now()
+			continue
+		}
+		n++
 	}
 	if !talk.on {
 		talkJSON(w, M{"ok": false, "off": true, "error": "Commentary isn't on at the moment."}, 403)
@@ -769,7 +780,24 @@ func talkFind(id, secret string) *talkPhone {
 // reply is what a phone's told after every request. Locked by the caller.
 func (p *talkPhone) reply() M {
 	return M{"ok": true, "state": p.state, "why": p.why, "gain_db": p.gainDB, "clubhouse_muted": p.muted,
-		"can_louder": p.gainDB < talkGainMax, "can_quieter": p.gainDB > talkGainMin}
+		"can_louder": p.gainDB < talkGainMax, "can_quieter": p.gainDB > talkGainMin, "stream": talkStreamLocked()}
+}
+
+// talkStreamLocked is whether a voice on air reaches viewers: "live", "not_live" (OBS has
+// the commentary but isn't streaming) or "no_obs" (OBS isn't playing it yet). A phone once
+// said "Viewers can hear you now" with OBS closed. Locked by the caller.
+func talkStreamLocked() string {
+	playing := false
+	for o := range talk.outs {
+		playing = playing || o.playing
+	}
+	switch {
+	case !talk.obsReady || !playing:
+		return "no_obs"
+	case !talk.streamLive:
+		return "not_live"
+	}
+	return "live"
 }
 
 // lost: on air, but nothing's been heard from the phone for a while.
@@ -1039,8 +1067,8 @@ func talkTick() {
 		talkSaveLocked()
 	}
 	every := talkOBSEvery
-	if talk.obsReady {
-		every *= 2 // nothing wrong: a connection to OBS less often
+	if talk.obsReady && talk.streamLive {
+		every *= 2 // nothing wrong: a connection to OBS less often (until live, the phone waits on it)
 	}
 	due := !talk.obsBusy && t.Sub(talk.obsAt) >= every
 	if due {
@@ -1069,11 +1097,18 @@ func talkTick() {
 			talk.Unlock()
 		}()
 		ready, note := talkEnsureOBS()
+		live := false
+		if ready {
+			live, _ = talkStreaming(LoadState())
+		}
 		talk.Lock()
-		talk.obsReady, talk.obsNote = ready, note
+		talk.obsReady, talk.obsNote, talk.streamLive = ready, note, live
 		talk.Unlock()
 	}()
 }
+
+// talkStreaming is obsIsStreaming, swappable for tests.
+var talkStreaming = obsIsStreaming
 
 // talkDuckSettings: the ground's sound dips under a voice, and only while there IS a voice
 // — a sidechain compressor keyed on the Commentary source, so a phone that goes quiet or

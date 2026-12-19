@@ -76,3 +76,58 @@ func jsString(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, "`", "\\`", "${", "\\${")
 	return "`" + r.Replace(s) + "`"
 }
+
+// The scorer's window is green only while the streaming laptop is really collecting the
+// score: it said "Sharing the score" before the other laptop had connected, and
+// "collecting it" for ever after it had gone.
+func TestAgentLightFollowsTheStreamingLaptop(t *testing.T) {
+	bin := node(t)
+	script := scriptRx.FindStringSubmatch(pageHTML)[1]
+	grab := func(name string) string {
+		i := strings.Index(script, "function "+name+"(")
+		if i < 0 {
+			t.Fatalf("no function %s", name)
+		}
+		depth := 0
+		for k := strings.Index(script[i:], "{") + i; k < len(script); k++ {
+			switch script[k] {
+			case '{':
+				depth++
+			case '}':
+				if depth--; depth == 0 {
+					return script[i : k+1]
+				}
+			}
+		}
+		t.Fatalf("unterminated %s", name)
+		return ""
+	}
+	test := grab("ago") + grab("renderAgent") + `
+var els = {}, S = {}, agentPicking = false;
+function $(id) { return els[id] || (els[id] = {id: id, className: '', dataset: {}, classList: {on: {}, toggle: function (c, v) { this.on[c] = v; }}}); }
+function txt(id, v) { $(id).text = v; }
+function look(a) { S.agent = a; renderAgent(); return $('agent_light').className + ' | ' + $('agent_title').text + ' | ' + $('a_client').text; }
+var base = {running: true, folder: 'C:\\NV', file: 'nvplay-scoreboard1.xml', health: 'live', age: 2, nvplay_template: 'ours', pairing: 'K8Q2-7WMX'};
+function an(extra) { var o = {}; for (var k in base) o[k] = base[k]; for (k in extra) o[k] = extra[k]; return o; }
+var cases = [
+  [an({collected: 0}), 'light warn | Waiting for the streaming laptop | Not connected yet'],
+  [an({collected: 40, collected_ago: 3}), 'light ok | Sharing the score | Connected'],
+  [an({collected: 40, collected_ago: 300}), 'light warn | The streaming laptop has stopped collecting | Stopped collecting'],
+  [an({collected: 40, collected_ago: 3, health: 'stale'}), 'light ok | Ready — waiting for the next ball | Connected'],
+];
+cases.forEach(function (c) { var got = look(c[0]); if (got !== c[1]) throw new Error('got ' + got + '\nwant ' + c[1]); });
+look(an({nvplay_template: 'other', collected: 40, collected_ago: 3}));
+if ($('a_file').className.indexOf('bad-t') < 0) throw new Error('the wrong template still shows its file in green');
+look({need_folder: true, running: true});
+if ($('agent_onstream').classList.on.hidden !== true) throw new Error('the pairing-code steps show with no pairing code');
+S.agent = an({discovery_error: 'blocked'}); renderAgent();
+if ($('agent_err').text.indexOf('K8Q2-7WMX') < 0) throw new Error('a failed search sends people to the address, not the code: ' + $('agent_err').text);
+console.log('ok');
+`
+	f := filepath.Join(t.TempDir(), "agent.js")
+	os.WriteFile(f, []byte(test), 0o644)
+	out, err := exec.Command(bin, f).CombinedOutput()
+	if err != nil || strings.TrimSpace(string(out)) != "ok" {
+		t.Fatalf("%v\n%s", err, out)
+	}
+}

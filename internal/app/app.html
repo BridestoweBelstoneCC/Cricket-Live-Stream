@@ -86,6 +86,9 @@ code,.mono{font-family:ui-monospace,Consolas,monospace}
 .nvsteps li{margin:0 0 14px;line-height:1.45}
 .nvsteps img{display:block;max-width:min(100%,560px);margin-top:8px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
 .nvsteps .copyrow{margin-top:6px}
+/* Only the row of tabs: the rest of that window is settings this guide never touches. */
+.nvsteps img.tabs-only{width:min(100%,560px);aspect-ratio:560/100;object-fit:cover;object-position:top}
+.nvsteps .pic-note{display:block;margin-top:4px}
 .steps li{padding:5px 0 5px 28px;position:relative;border-bottom:1px solid rgba(42,61,99,.5)}
 .steps li:last-child{border-bottom:0}
 .steps li::before{position:absolute;left:4px;top:5px;content:"•";color:var(--muted)}
@@ -336,6 +339,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       <div class="fact"><div class="k">Pairing code</div><div class="v mono" id="a_code" style="font-size:22px;letter-spacing:.06em">—</div>
         <div class="s">If "Find the scorer's laptop" doesn't find this one, type this code on the streaming laptop. (Address: <span class="mono" id="a_addr">—</span>)</div></div>
     </div>
+    <section id="agent_onstream">
+      <h2>On the streaming laptop</h2>
+      <p class="hint" style="margin:0">Control panel → the <strong>Scoring</strong> tab: choose <strong>The scorer's laptop, over the club wifi</strong>,
+        then press <strong>Find the scorer's laptop</strong> — or type the pairing code above into <strong>Pairing code</strong> there. Keep this window open for the whole match — minimise it if it's in the way.</p>
+    </section>
     <section id="agent_folder_box">
       <h2>Watching</h2>
       <div class="copyrow"><code class="token" id="a_folder"></code>
@@ -353,7 +361,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
         <li>In NV Play, open <strong>Tools → Configuration</strong>.
           <img src="/guide/nvplay/02-tools-configuration.png" alt="NV Play's Tools menu, with Configuration"></li>
         <li>Choose the <strong>Scoreboard</strong> tab.
-          <img src="/guide/nvplay/03-configuration-scoreboard-tab.png" alt="The Configuration window's Scoreboard tab"></li>
+          <img class="tabs-only" src="/guide/nvplay/03-configuration-scoreboard-tab.png" alt="The Configuration window's Scoreboard tab"></li>
         <li>Under <strong>Output File 1</strong>, tick <strong>Enabled</strong>. The <strong>Output file</strong> must
           be in the folder this window watches:
           <div class="copyrow"><code class="token" id="nvg_out"></code><button class="btn" type="button" data-copy="nvg_out">Copy</button></div></li>
@@ -361,17 +369,13 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
           put it there for you):
           <div class="copyrow"><code class="token" id="nvg_tpl">scoreboard.template</code><button class="btn" type="button" data-copy="nvg_tpl">Copy</button>
             <button class="btn" type="button" data-open="templates" id="nvg_open">Open its folder</button></div>
-          <img src="/guide/nvplay/04-scoreboard-output-file1.png" alt="Output File 1 enabled, with the output and template files set"></li>
+          <img src="/guide/nvplay/04-scoreboard-output-file1.png" alt="Output File 1 enabled, with the output and template files set">
+          <span class="hint pic-note">That picture is from another club's laptop, so its file names differ: use the two above.</span></li>
         <li>Press <strong>OK</strong>. At the next ball this window says <strong>NV Play is using CricketStream's
           template ✓</strong> (under "Watching" above). Nothing to do on match days after that.</li>
       </ol>
     </details>
     <p class="note hidden" id="agent_err"></p>
-    <section>
-      <h2>On the streaming laptop</h2>
-      <p class="hint" style="margin:0">Control panel → the <strong>Scoring</strong> tab: choose <strong>The scorer's laptop, over the club wifi</strong>,
-        then press <strong>Find the scorer's laptop</strong> — or type the pairing code above into <strong>Pairing code</strong> there. Keep this window open for the whole match — minimise it if it's in the way.</p>
-    </section>
     <div class="actions">
       <a class="btn" href="/setup?app=1">Change setup</a>
       <button class="btn danger" type="button" data-askclose id="agent_stop">Stop sharing</button>
@@ -815,6 +819,9 @@ function renderStopped() {
 
 function renderAgent() {
   var a = S.agent || {};
+  // The streaming laptop asks every few seconds while it runs, so half a minute without is a
+  // laptop that's gone (closed, asleep, off the wifi).
+  var collecting = !!a.collected && a.collected_ago < 30;
   var light = 'warn', title = 'Waiting for NV Play', lead = '';
   if (a.need_folder) {
     light = 'warn'; title = 'Choose NV Play\'s folder';
@@ -824,12 +831,20 @@ function renderAgent() {
   } else if (a.nvplay_template === 'other') {
     light = 'bad'; title = 'Choose CricketStream\'s template in NV Play';
     lead = 'NV Play is writing its scoreboard, but not with CricketStream\'s template, so the stream can\'t read the score. "Set up NV Play" below shows how, step by step (once on this laptop).';
+  } else if (a.file && !a.collected) {
+    // Green only once the score is really reaching the stream: the scorer can't see the
+    // other laptop, and this window is all they have to go on.
+    light = 'warn'; title = 'Waiting for the streaming laptop';
+    lead = 'NV Play\'s scoreboard is here, but the streaming laptop hasn\'t collected it yet. On the streaming laptop, press "Find the scorer\'s laptop" (steps below).';
+  } else if (a.file && !collecting) {
+    light = 'warn'; title = 'The streaming laptop has stopped collecting';
+    lead = 'It last collected the score ' + ago(a.collected_ago) + '. Is CricketStream still running on it, on the same wifi? It picks up again by itself.';
   } else if (a.health === 'live') {
     light = 'ok'; title = 'Sharing the score';
-    lead = a.collected ? 'NV Play is scoring and the streaming laptop is collecting it.' : 'NV Play is scoring. Waiting for the streaming laptop to connect.';
+    lead = 'NV Play is scoring and the streaming laptop is collecting it.';
   } else if (a.file) {
-    light = 'warn'; title = 'Ready — waiting for the next ball';
-    lead = 'NV Play\'s scoreboard file is here but hasn\'t changed lately. Normal before play and between innings.';
+    light = 'ok'; title = 'Ready — waiting for the next ball';
+    lead = 'The streaming laptop is connected. NV Play\'s scoreboard hasn\'t changed lately: normal before play and between innings.';
   } else {
     lead = 'No scoreboard file yet. In NV Play, make sure scoreboard output is switched on (Tools → Configuration → Scoreboard).';
   }
@@ -840,12 +855,15 @@ function renderAgent() {
   pick.classList.toggle('hidden', !a.need_folder && !agentPicking);
   $('agent_facts').classList.toggle('hidden', !!a.need_folder);
   $('agent_folder_box').classList.toggle('hidden', !!a.need_folder);
+  $('agent_onstream').classList.toggle('hidden', !!a.need_folder); // it points at the pairing code, shown once there's a folder
   txt('a_folder', a.folder || '');
   txt('a_file', a.file || 'No file yet');
-  txt('a_file_s', a.file ? (a.health === 'live' ? 'Updated ' + ago(a.age) + ' — live' : 'Updated ' + ago(a.age)) : 'Waiting for NV Play');
-  $('a_file').className = 'v ' + (a.health === 'live' ? 'ok-t' : a.file ? 'warn-t' : '');
-  txt('a_client', a.collected ? 'Connected' : 'Not connected yet');
-  $('a_client').className = 'v ' + (a.collected && a.collected_ago < 30 ? 'ok-t' : '');
+  var wrongTpl = a.nvplay_template === 'other';
+  txt('a_file_s', !a.file ? 'Waiting for NV Play' : wrongTpl ? 'Updated ' + ago(a.age) + ', but not in CricketStream\'s layout'
+    : a.health === 'live' ? 'Updated ' + ago(a.age) + ' — live' : 'Updated ' + ago(a.age));
+  $('a_file').className = 'v ' + (wrongTpl ? 'bad-t' : a.health === 'live' ? 'ok-t' : a.file ? 'warn-t' : '');
+  txt('a_client', collecting ? 'Connected' : a.collected ? 'Stopped collecting' : 'Not connected yet');
+  $('a_client').className = 'v ' + (collecting ? 'ok-t' : a.collected ? 'warn-t' : '');
   txt('a_client_s', a.collected ? 'Collected ' + ago(a.collected_ago) + (a.client ? ' by ' + a.client : '') : 'It connects when the streaming laptop presses "Find the scorer\'s laptop" (control panel → Scoring).');
   txt('a_addr', a.ip ? a.ip + ':' + a.port : '—');
   txt('a_code', a.pairing || '—');
@@ -867,7 +885,7 @@ function renderAgent() {
   $('nvg_open').hidden = !a.templates_dir;
   $('a_template').className = 'hint' + (a.nvplay_template === 'other' ? ' bad-t' : '');
   var err = $('agent_err');
-  var e = a.error || a.discovery_error && ('The streaming laptop can\'t find this one automatically (' + a.discovery_error + '). Type ' + a.ip + ':' + a.port + ' into its control panel instead.');
+  var e = a.error || a.discovery_error && ('The streaming laptop can\'t find this one automatically (' + a.discovery_error + '). Type the pairing code ' + (a.pairing || '') + ' into its control panel instead.');
   err.classList.toggle('hidden', !e); txt('agent_err', e || '');
 }
 var agentPicking = false;
