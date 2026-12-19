@@ -68,7 +68,7 @@ The CricketStream window opens and asks **which computer is this?** — click **
 streaming laptop** (for the scorer's own laptop, see
 [TWO_LAPTOP_SETUP.md](TWO_LAPTOP_SETUP.md)). Then your club name, kit colour (there's a
 colour picker), PlayCricket ID, and any API keys you have. **Your stream** shows exactly
-what viewers will see — your name and colours on each of the seven scorebar styles, over a
+what viewers will see — your name and colours on each of the nine scorebar styles, over a
 drawn ground or a photo of your own, with buttons to play the wicket card, boundaries, the
 end-of-over summary and more. The **Check** buttons try the PlayCricket key, the
 scoreboard folder and the AI key on the spot, and **Browse…** picks a folder. Anything you
@@ -284,7 +284,7 @@ it's open just brings its window to the front.)
 
 ## Step 6a — Choose your scorebar style (optional)
 
-The score strip along the bottom comes in seven looks. All of them use your club colours —
+The score strip along the bottom comes in nine looks. All of them use your club colours —
 the difference is the styling.
 
 | Style | Looks like | Good for |

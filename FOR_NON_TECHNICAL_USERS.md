@@ -143,7 +143,7 @@ Then:
 - **Scoreboard output folder** — where NV Play saves the live score. If NV Play is on this
   laptop it's usually found for you; otherwise press **Browse…** and choose it (your scorer
   can see it in NV Play under Tools → Configuration → Scoreboard)
-- **Your stream** — pick one of seven scorebar looks and see your stream as viewers will:
+- **Your stream** — pick one of nine scorebar looks and see your stream as viewers will:
   your name and colours over a drawing of a ground (or a photo of yours), with buttons to
   try the wicket card, a four, a six, the end-of-over summary and more
 - **Replay folder** — where replay clips are saved; the suggested one is fine

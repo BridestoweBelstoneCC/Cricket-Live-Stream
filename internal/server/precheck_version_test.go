@@ -17,7 +17,12 @@ func TestVersionNewer(t *testing.T) {
 		{"3.0.0-beta.3", "3.0.0", false},
 		{"3.0.0-beta.2", "3.0.0-beta.1", true},
 		{"3.0.0-beta.10", "3.0.0-beta.9", true},
-		{"3.0.0-rc.1", "3.0.0-beta.4", false}, // numbers only: label words aren't compared
+		{"3.0.0-rc.1", "3.0.0-beta.23", true}, // the release candidate comes after every beta
+		{"3.0.0-beta.23", "3.0.0-rc.1", false},
+		{"3.0.0-rc.2", "3.0.0-rc.1", true},
+		{"3.0.0", "3.0.0-rc.2", true},
+		{"3.0.0-beta.1", "3.0.0-alpha.9", true},
+		{"v3.0.0-rc.1", "3.0.0-beta.23", true}, // as GitHub's tags have it
 		{"3.0.1", "3.0.0", true},
 		{"2.12.0", "2.12", false}, // the same version written two ways
 		{"v3.1", "3.0.9", true},

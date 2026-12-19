@@ -411,7 +411,7 @@
       download one file, double-click it, and it sets itself up. Everything the graphics did before, plus a lot more.</p>
     <div class="v3-grid">
       <div class="v3-card reveal" style="--i:0"><h3>One file, its own window</h3><p>Asks which computer it's on, walks you through setup with a live preview of your stream, then runs match day and the control panel in one window.</p></div>
-      <div class="v3-card reveal" style="--i:1"><h3>Seven scorebar styles</h3><p>New Franchise, Neon and Block looks inspired by the big T20 leagues &mdash; with matching wicket cards, over summaries and scorecards.</p></div>
+      <div class="v3-card reveal" style="--i:1"><h3>Nine scorebar styles</h3><p>Franchise, Neon and Block looks inspired by the big T20 leagues, the old ground Scoreboard and a two-row TV bar &mdash; with matching wicket cards, over summaries and scorecards.</p></div>
       <div class="v3-card reveal" style="--i:2"><h3>Pictures, built in</h3><p>Badges, player photos, sponsor logos and match photos are added from the control panel &mdash; even from a phone. No folders, no renaming files.</p></div>
       <div class="v3-card reveal" style="--i:3"><h3>Finds your kit</h3><p>Finds the club's IP cameras on the network, installs OBS if it's missing, and pairs the scorer's laptop with a short code.</p></div>
       <div class="v3-card reveal" style="--i:4"><h3>Keeps an eye out</h3><p>A pre-match check of every login and connection, and alerts if the scorer's feed goes quiet, OBS crashes, or the stream stops or goes silent mid-match: a Windows notification, and a message in the club's Discord if you want one. If the internet drops, the stream's back within seconds of it, and a backup recording means nothing's lost.</p></div>
@@ -641,7 +641,7 @@
     <p><a id="dl-main" class="btn" style="background:var(--green);color:#fff" href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/releases">Download for Windows</a></p>
     <p id="dl-version" style="margin-top:10px;color:var(--muted);font-size:.9rem">Every version is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/releases">releases page</a>.</p>
     <p id="dl-others" style="margin-top:6px;font-size:.9rem"></p>
-    <p style="margin-top:14px;color:var(--muted);font-size:.85rem;max-width:620px;margin-left:auto;margin-right:auto">v3 is in beta. Until code signing is set up, Windows asks once before it runs (More info → Run anyway). The proven Python edition is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/tree/python">python branch</a>.</p>
+    <p style="margin-top:14px;color:var(--muted);font-size:.85rem;max-width:620px;margin-left:auto;margin-right:auto">v3 is in beta. The Windows download isn't code signed yet, so Windows asks once before it runs (More info → Run anyway). The proven Python edition is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/tree/python">python branch</a>.</p>
   </div>
 </section>
 
@@ -716,7 +716,7 @@
         a.href = main.browser_download_url;
         a.textContent = 'Download for ' + (mac ? 'Mac' : 'Windows') + ' — ' + rel.tag_name;
       }
-      document.getElementById('dl-version').innerHTML = rel.tag_name + (rel.prerelease ? ' (beta)' : '') +
+      document.getElementById('dl-version').innerHTML = rel.tag_name + (!rel.prerelease ? '' : /-rc/.test(rel.tag_name) ? ' (release candidate)' : ' (beta)') +
         ' · <a href="' + rel.html_url + '">release notes</a>';
       var links = [['CricketStream.exe', 'Windows'], ['CricketStream-arm64.exe', 'Windows on Arm'],
                    ['CricketStream-mac.zip', 'Mac'], ['CricketStream-linux', 'Linux'],
