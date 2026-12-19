@@ -137,6 +137,16 @@
   }
   .commentary-meta{font-size:12px;color:#5b3a7a;margin-top:5px;font-style:normal}
   .card.full{grid-column:1/-1}
+  /* Tiles packed into two columns with no holes (packTiles): each tile spans as many 4px
+     rows as it is tall, so a short tile no longer leaves a gap beside a tall one. */
+  @media(min-width:769px){
+    .tab-panel > .grid.packed{grid-auto-rows:4px;row-gap:0}
+    .tab-panel > .grid.packed > .card{margin-bottom:16px}
+    .tab-panel > .grid.packed > .card.alone{grid-column:1/-1}
+  }
+  .toggle-row{gap:16px}
+  .card .hint:empty{display:none}
+  .card .subhead{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin:6px 0 4px}
   /* Ready for the match? (the pre-match check) */
   .pc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .pc-verdict{flex:1;min-width:220px;font-size:17px;font-weight:700}
@@ -682,7 +692,7 @@ ol.steps li{margin-bottom:6px}
     <div id="camera-cut-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
     <div style="margin-top:8px">
       <button class="btn btn-test" id="cut-test-btn" onclick="runCutTest()">&#9654; Test the camera cut</button>
-      <span class="hint" style="margin-left:8px">Before going live: checks both cameras are in every scene, cuts to the bowler's end and back as a match does, and watches both pictures.</span>
+      <p class="hint" style="margin-top:4px">Before going live: checks both cameras are in every scene, cuts to the bowler's end and back as a match does, and watches both pictures.</p>
       <ul id="cut-test-steps" style="margin:8px 0 0;padding-left:0;list-style:none;font-size:13px"></ul>
     </div>
         <div id="spotter-status" style="font-size:12px;"></div>
@@ -699,7 +709,7 @@ ol.steps li{margin-bottom:6px}
       <button class="btn btn-test" onclick="showH2H()" style="flex:1;">&#8644; Show head-to-head</button>
       <button class="btn btn-test" style="flex:1;" onclick="testReplay()">&#9654; Test a replay</button>
     </div>
-    <div id="weather-preview" style="margin-top:10px;padding:10px;background:var(--surface-2);border-radius:5px;font-size:12px;color:var(--accent);">Click "Show weather" to fetch current conditions</div>
+    <div id="weather-preview" class="hint" style="margin-top:10px;font-size:12.5px;">Click "Show weather" to fetch current conditions</div>
   </div>
   <div class="card during-match">
     <h2>Breaks</h2>
@@ -877,7 +887,7 @@ ol.steps li{margin-bottom:6px}
     </div>
   </div>
   <div class="card" id="pcs-monitor">
-      <h2>&#128200; Live data feed</h2>
+      <h2>Live data feed</h2>
       <p class="section-note">What's arriving from the scorer's file, live, and going to the overlay. Check it here when the scorebar looks wrong.</p>
       <div id="pcs-monitor-body">
         <div style="color:var(--muted);font-size:12px;padding:10px 0;">
@@ -966,7 +976,7 @@ ol.steps li{margin-bottom:6px}
     <div class="field" style="margin-top:6px">
       <label>Seconds to hold the graphics back (0.5 to 10)</label>
       <input type="number" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
-      <button class="btn btn-test" style="margin-left:8px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
+      <button class="btn btn-test" style="margin-top:6px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
     </div>
     <p class="hint" style="margin-top:4px;">Press it, and hold a phone showing a clock with seconds up to the camera: in OBS, the phone's clock is behind the one on screen by the camera's delay.</p>
     <div class="toggle-row" style="margin-top:10px">
@@ -1034,7 +1044,7 @@ ol.steps li{margin-bottom:6px}
     <input type="hidden" id="autocam_stumps">
     <div style="margin-top:8px">
       <button class="btn btn-test" onclick="openStumpsPicker()">&#127951; Mark the stumps</button>
-      <span class="hint" id="autocam-stumps-hint" style="margin-left:8px">Each match: the strip moves.</span>
+      <span class="hint" id="autocam-stumps-hint" style="display:block;margin-top:4px">Each match: the strip moves.</span>
     </div>
     <div id="autocam-picker" style="display:none;margin-top:8px">
       <p class="hint" id="autocam-picker-step" style="margin:0 0 6px">Click the bottom of the left-hand stumps.</p>
@@ -1154,8 +1164,7 @@ ol.steps li{margin-bottom:6px}
       <label class="toggle"><input type="checkbox" id="graphics_innings_summary"><span class="track"></span></label>
     </div>
     <hr>
-    <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
-                font-weight:600;margin:6px 0 4px;">From the scorer's software, ball by ball</div>
+    <div class="subhead">From the scorer's software, ball by ball</div>
 
     <div class="toggle-row">
       <div><div class="toggle-label">Over summary card</div>
@@ -1279,7 +1288,7 @@ ol.steps li{margin-bottom:6px}
     </div>
   </div>
   <div class="card highlight">
-  <h2>&#129302; AI Commentary <span class="beta-sticker">Beta</span></h2>
+  <h2>AI commentary <span class="beta-sticker">Beta</span></h2>
   <p class="section-note">
     End-of-over AI commentary. Uses Claude Haiku — fast and
     very cheap (fractions of a penny per line). Requires an Anthropic API key below.
@@ -1494,7 +1503,7 @@ ol.steps li{margin-bottom:6px}
     </div>
   </div>
   <div class="card full">
-    <h2>&#128221; Match Report &amp; Social Posts</h2>
+    <h2>Match report &amp; social posts</h2>
     <p class="section-note">Generate an AI-written match report or a short social media post from the match so far. Needs an Anthropic API key (Setup → Accounts &amp; keys). Best run at the end of the match.</p>
     <div class="btn-row" style="margin-top:4px;">
       <button class="btn btn-test" onclick="generateReport('report')" style="flex:1;">&#128240; Generate match report</button>
@@ -1509,7 +1518,7 @@ ol.steps li{margin-bottom:6px}
 
     <!-- Instagram result graphic -->
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
-      <h2 style="font-size:15px;margin:0 0 4px;">&#128247; Instagram Result Graphic</h2>
+      <div class="subhead">Instagram result graphic</div>
       <p class="section-note">Builds a ready-to-post 1080&times;1350 image using a photo from your socials folder as the backdrop, with the result and key match facts laid over it. Needs an Anthropic API key.</p>
       <div class="field" style="margin-top:8px;">
         <label>Match <span style="color:var(--muted);font-weight:400;">(pick a past result, or use the streamed match)</span></label>
@@ -1591,7 +1600,7 @@ ol.steps li{margin-bottom:6px}
       <div id="highlights-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
     </div>
   <div class="card">
-      <h2>&#128202; Match data</h2>
+      <h2>Match data</h2>
       <p class="section-note">Every ball is logged to a local database (<code>match_data.db</code>) as you stream — your own season-long dataset. The current over is rewritten live so scorer edits are captured; "Reconcile" then pulls the final scorecard from PlayCricket as the authoritative record.</p>
       <div id="data-status" style="margin:8px 0;padding:10px;background:var(--surface-2);border-radius:6px;font-size:13px;color:var(--text-2);">Loading…</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -5122,7 +5131,10 @@ async function _renderChecklist() {
   // the Ready for the match? card.
   d.items = [precheckStep()].concat(d.items);
   const live = d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
-  document.body.classList.toggle('on-air', live);
+  if (document.body.classList.contains('on-air') !== live) {
+    document.body.classList.toggle('on-air', live);
+    if (window.repackTiles) window.repackTiles();
+  }
   d.items.forEach(function (item) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:5px;'
@@ -5371,7 +5383,12 @@ setInterval(pollHealth, 10000);
   function cardKey(card) {
     var h = card.querySelector('h2');
     // The title's own words, not the grip this script adds to it.
-    return h ? h.textContent.replace(/⠇/g, '').replace(/\s+/g, ' ').trim().toLowerCase() : '';
+    return h ? tileKey(h.textContent) : '';
+  }
+  // Letters and spaces only: a saved order from before the emoji came off the titles still
+  // finds its tiles.
+  function tileKey(t) {
+    return t.replace(/⠇/g, '').replace(/[^\p{L}\p{N}&' ]/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
   }
   function grids() {
     // Named by tab and by the grid's place within that tab.
@@ -5392,7 +5409,7 @@ setInterval(pollHealth, 10000);
       if (!order || !order.length) return;
       var byKey = {};
       cardsOf(g.el).forEach(function (c) { byKey[cardKey(c)] = c; });
-      order.forEach(function (k) { if (byKey[k]) { g.el.appendChild(byKey[k]); delete byKey[k]; } });
+      order.forEach(function (k) { k = tileKey(k); if (byKey[k]) { g.el.appendChild(byKey[k]); delete byKey[k]; } });
       Object.keys(byKey).forEach(function (k) { g.el.appendChild(byKey[k]); });
     });
   }
@@ -5456,7 +5473,50 @@ setInterval(pollHealth, 10000);
   restore();
   grids().forEach(wire);
   addReset();
+  packTiles();
 })();
+
+// Packs each tab's tiles into two columns with no holes: a tile spans as many 4px grid rows
+// as it is tall (the CSS above), so tiles of different heights sit snugly under each other
+// instead of leaving the space beside the taller one empty. Order is kept, so the on-air
+// order and a dragged order still work. A tile with no neighbour to sit beside gets the width.
+function packTiles() {
+  var ROW = 4, GAP = 16;
+  var wideMQ = window.matchMedia('(min-width:769px)');
+  function pack(g) {
+    var wide = wideMQ.matches;
+    g.classList.toggle('packed', wide);
+    var shown = Array.prototype.filter.call(g.children, function (c) { return c.getClientRects().length; });
+    // In the order they're shown: on air, the during-the-match tiles come first (CSS order).
+    var ord = function (c) { return parseInt(getComputedStyle(c).order, 10) || 0; };
+    shown = shown.map(function (c, i) { return [ord(c), i, c]; })
+      .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    var full = function (c) { return !c || c.classList.contains('full'); };
+    Array.prototype.forEach.call(g.children, function (c) {
+      // Between two full-width tiles (or the grid's ends), a half-width tile has nothing
+      // to sit beside: it takes the width rather than leave half the row empty.
+      var i = shown.indexOf(c);
+      c.classList.toggle('alone', i >= 0 && !full(c) && full(shown[i - 1]) && full(shown[i + 1]));
+      var h = wide ? c.getBoundingClientRect().height : 0;
+      c.style.gridRowEnd = h ? 'span ' + Math.ceil((h + GAP) / ROW) : '';
+    });
+  }
+  var grids = document.querySelectorAll('.tab-panel > .grid');
+  function all() { grids.forEach(pack); }
+  // A tile changes height as its content does (a status line, a fold opened, a tab shown).
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function (es) {
+      var gs = new Set();
+      es.forEach(function (e) { if (e.target.parentNode) gs.add(e.target.parentNode); });
+      gs.forEach(pack);
+    });
+    grids.forEach(function (g) { Array.prototype.forEach.call(g.children, function (c) { ro.observe(c); }); });
+  }
+  if (wideMQ.addEventListener) wideMQ.addEventListener('change', all);
+  window.repackTiles = all; // going on air reorders the tiles
+  window.addEventListener('resize', all);
+  all();
+}
 </script>
 </body>
 </html>

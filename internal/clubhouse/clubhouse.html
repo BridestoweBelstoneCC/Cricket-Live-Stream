@@ -1229,7 +1229,11 @@ function talkDo(action, id, extra) {
     });
   });
 }
-function talkVolume(db) { return !db ? 'Normal' : (db > 0 ? '+' : '−') + Math.abs(db) + ' dB'; }
+// In steps, as the phone shows it: 3 dB a press (talk.go).
+function talkVolume(db) {
+  var n = Math.round(Math.abs(db || 0) / 3);
+  return !n ? 'Normal' : n + (n === 1 ? ' step ' : ' steps ') + (db > 0 ? 'louder' : 'quieter');
+}
 function talkNextCard(d) {
   var list = (d && d.addresses) || [];
   for (var i = 0; i < list.length; i++) if (list[i].ip === d.address) return list.length > 1 ? list[(i + 1) % list.length] : null;
@@ -1256,7 +1260,10 @@ function renderTalk() {
     txt('talk_air_line', air.lost ? 'Lost touch with their phone. They come back by themselves if they\'re back within two minutes.'
       : air.muted ? 'Muted: viewers can\'t hear them. The meter still shows them talking.'
       : air.phone_muted ? 'They\'ve muted themselves on their phone: viewers can\'t hear them.'
-      : air.hearing ? mins(air.for_sec) + ' on air' : 'Nothing coming from the phone: the signal or the microphone has dropped.');
+      : !air.hearing ? 'Nothing coming from the phone: the signal or the microphone has dropped.'
+      : d.stream === 'not_live' ? 'Not on the stream yet: OBS isn\'t streaming. Their phone says so too.'
+      : d.stream === 'no_obs' ? 'Not on the stream yet: OBS isn\'t playing the commentary. Their phone says so too.'
+      : mins(air.for_sec) + ' on air');
     txt('talk_vol', talkVolume(air.gain_db));
     $('talk_quieter').disabled = !air.can_quieter; $('talk_louder').disabled = !air.can_louder;
     $('talk_mute').textContent = air.muted ? 'Unmute' : 'Mute';

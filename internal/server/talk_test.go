@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -1848,5 +1849,112 @@ func TestTalkPeak(t *testing.T) {
 	binary.LittleEndian.PutUint16(b[2:], uint16(v))
 	if p := talkPeak(b); p != 50 {
 		t.Errorf("peak %d", p)
+	}
+}
+
+// Someone who scans the code again, or asks from a new tab, is one request, not two: the
+// screen showed two of the same name, and "Put on air" took the tab they'd closed.
+func TestTalkSameNameAskingAgainReplacesTheOldRequest(t *testing.T) {
+	ts := talkSandbox(t, "pw")
+	auth := ts.bearer("pw")
+	ts.postJSON("/talk/control", M{"action": "on"}, auth)
+	base := talkPhoneBase(t)
+	_, old := phonePost(t, base, "/talk/join", M{"k": talkKey(), "name": "Sam"})
+	_, other := phonePost(t, base, "/talk/join", M{"k": talkKey(), "name": "Jo"})
+	_, again := phonePost(t, base, "/talk/join", M{"k": talkKey(), "name": "sam"})
+	st := TalkStatus()
+	var ids []string
+	for _, w := range st["waiting"].([]M) {
+		ids = append(ids, fmt.Sprint(w["id"]))
+	}
+	if len(ids) != 2 || !slices.Contains(ids, fmt.Sprint(other["id"])) || !slices.Contains(ids, fmt.Sprint(again["id"])) {
+		t.Errorf("waiting %v; want Jo %v and the new Sam %v", ids, other["id"], again["id"])
+	}
+	if _, p := phonePost(t, base, "/talk/poll", M{"id": old["id"], "secret": old["secret"]}); p["state"] != "ended" || p["why"] != "again" {
+		t.Errorf("the old request was told %v", p)
+	}
+}
+
+// Approved isn't heard: the phone is told whether OBS is playing it and streaming.
+func TestTalkPhoneIsToldWhetherTheStreamHearsIt(t *testing.T) {
+	ts := talkSandbox(t, "pw")
+	auth := ts.bearer("pw")
+	ts.postJSON("/talk/control", M{"action": "on"}, auth)
+	base := talkPhoneBase(t)
+	_, j := phonePost(t, base, "/talk/join", M{"k": talkKey(), "name": "Sam"})
+	ts.postJSON("/talk/control", M{"action": "approve", "id": j["id"]}, auth)
+	poll := func() any {
+		_, p := phonePost(t, base, "/talk/poll", M{"id": j["id"], "secret": j["secret"]})
+		return p["stream"]
+	}
+	if s := poll(); s != "no_obs" {
+		t.Errorf("OBS closed: %v", s)
+	}
+	out := &talkOut{playing: true}
+	talk.Lock()
+	talk.obsReady, talk.outs[out] = true, true
+	talk.Unlock()
+	t.Cleanup(func() {
+		talk.Lock()
+		delete(talk.outs, out)
+		talk.obsReady, talk.streamLive = false, false
+		talk.Unlock()
+	})
+	if s := poll(); s != "not_live" {
+		t.Errorf("OBS playing it, not streaming: %v", s)
+	}
+	talk.Lock()
+	talk.streamLive = true
+	talk.Unlock()
+	if s := poll(); s != "live" {
+		t.Errorf("streaming: %v", s)
+	}
+	if s := TalkStatus()["stream"]; s != "live" {
+		t.Errorf("the screen's status says %v", s)
+	}
+}
+
+// A yes from the clubhouse isn't being heard: the phone says ON AIR only once the stream is.
+func TestTalkPageSaysOnAirOnlyWhenTheStreamHearsIt(t *testing.T) {
+	bin, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not installed")
+	}
+	page := talkAsset(t, "talk.html")
+	var fns string
+	for _, name := range []string{"drawAir", "volWords"} {
+		fn := regexp.MustCompile(`(?s)function ` + name + `\(.*?\) \{.*?\n\}\n`).FindString(page)
+		if fn == "" {
+			t.Fatalf("no %s in talk.html", name)
+		}
+		fns += fn
+	}
+	test := `
+var els = {};
+function $(id) { return els[id] || (els[id] = {textContent: '', style: {}, classList: {on: {}, toggle: function (c, v) { this.on[c] = v; }}}); }
+var me = {id: 'a'}, lastReply = Date.now(), NO_CONTACT = 3000, muted = false, heldByClubhouse = false, micDown = false,
+  recovering = false, fails = 0, state = 'on_air', lastSound = Date.now(), streamNow = '', waitSince = 0, stopArmed = 0;
+` + fns + `
+function tag(s) { streamNow = s; drawAir(); return $('a_tag').textContent; }
+if (tag('no_obs') !== 'NOT ON THE STREAM YET' || !/still connecting/.test($('a_line').textContent)) throw new Error('OBS not playing it: ' + $('a_tag').textContent);
+if (tag('not_live') !== 'NOT ON THE STREAM YET' || !/hasn't started/.test($('a_line').textContent)) throw new Error('not streaming: ' + $('a_tag').textContent);
+if (tag('live') !== 'ON AIR' || $('a_line').textContent !== 'Viewers can hear you now.') throw new Error('live: ' + $('a_tag').textContent);
+if (tag('') !== 'ON AIR') throw new Error('an older laptop, which doesn\'t say: ' + $('a_tag').textContent);
+muted = true;
+if (tag('not_live') !== 'MUTED') throw new Error('muted beats not yet');
+muted = false;
+state = 'waiting'; waitSince = Date.now() - 3 * 60000; drawAir();
+if ($('w_long').classList.on.hidden !== false) throw new Error('a long wait says nothing');
+waitSince = Date.now(); drawAir();
+if ($('w_long').classList.on.hidden !== true) throw new Error('a short wait already worries');
+[[0, 'Normal'], [3, '1 step louder'], [6, '2 steps louder'], [-9, '3 steps quieter']].forEach(function (c) {
+  if (volWords(c[0]) !== c[1]) throw new Error(c[0] + ' dB reads ' + volWords(c[0]));
+});
+`
+	if out, err := exec.Command(bin, "-e", test).CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if !strings.Contains(page, "'Tap again to stop'") {
+		t.Error("Stop commentating ends it at one tap, right under Mute")
 	}
 }

@@ -28,6 +28,7 @@ button{font:inherit;font-weight:700;font-size:20px;width:100%;min-height:60px;pa
 button.go{background:var(--gold);border-color:var(--gold);color:#14140f}
 button.stop{background:#5b1f19;border-color:var(--live);color:#fff}
 button:disabled{opacity:.5}
+#a_leave{margin-top:28px}
 .note{background:var(--board);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--sage);margin:14px 0 0}
 .bad{color:var(--bad)}
 .grow{flex:1}
@@ -56,6 +57,7 @@ button:disabled{opacity:.5}
   <label for="name">Your name</label>
   <input id="name" maxlength="24" autocomplete="name" enterkeyhint="go" placeholder="As viewers will see it">
   <button class="go" id="join" type="button">Ask to go on air</button>
+  <p class="muted" style="margin:10px 0 0;font-size:15px">The phone asks to use its microphone: choose <b>Allow</b>.</p>
   <p class="bad" id="join_say" style="margin-top:10px"></p>
   <div class="grow"></div>
   <p class="note">Everyone watching can hear what you say, and the video stays on YouTube. Nothing is sent until the clubhouse says yes.</p>
@@ -64,6 +66,7 @@ button:disabled{opacity:.5}
 <section id="v-wait" class="hidden">
   <h1><span class="spin"></span>Asking the clubhouse</h1>
   <p class="muted">They'll see your name on the clubhouse screen. Stay on this page.</p>
+  <p class="note hidden" id="w_long" role="status" style="margin:0 0 14px">Nobody has answered yet. Find whoever is running the stream and ask them to look at the clubhouse screen.</p>
   <p class="muted" style="margin:14px 0 0">Say something to check your microphone. This isn't being sent yet.</p>
   <div class="meter"><i id="w_meter"></i></div>
   <button class="go hidden" id="w_back" type="button">Tap to bring your microphone back</button>
@@ -74,7 +77,7 @@ button:disabled{opacity:.5}
 <section id="v-air" class="hidden">
   <div class="air" id="a_tag">ON AIR</div>
   <p id="a_name"></p>
-  <p class="muted" id="a_line">Viewers can hear you now.</p>
+  <p class="muted" id="a_line" role="status" aria-live="polite">Viewers can hear you now.</p>
   <div class="meter"><i id="a_meter"></i></div>
   <p class="bad" id="a_net"></p>
   <button class="go hidden" id="a_back" type="button">Tap to bring your microphone back</button>
@@ -107,7 +110,7 @@ var queue = [], inFlight = 0, seq = 0, muted = false, state = '', fails = 0, sen
 var pollTimer = null, MOST_BEHIND = 8, IN_FLIGHT = 2, heldByClubhouse = false;
 var wantMic = false, micDown = false, recovering = false, autoTries = 0, recoverAt = 0;
 var micTurn = 0, MIC_STOPPED = {}, keepMute = false;
-var lastChunk = 0, lastSound = 0, lastReply = 0;
+var lastChunk = 0, lastSound = 0, lastReply = 0, streamNow = '', waitSince = 0, stopArmed = 0;
 var NO_CONTACT = 3000, GIVE_UP = 3 * 60000;
 window.talkDebug = function () {
   return {state: state, sent: sent, fails: fails, queued: queue.length, rate: ctx && ctx.sampleRate, micDown: micDown,
@@ -256,6 +259,7 @@ function send(pcm) {
     .then(function () { inFlight--; pump(); });
 }
 var END_WHY = {
+  again: 'You asked again from another page, so this one has stopped.',
   clubhouse: 'The clubhouse has taken you off air. Thanks for commentating.',
   handover: 'Someone else has taken over. Thanks for commentating.',
   lost: 'This phone was out of touch for too long. Ask again when you\'re ready.',
@@ -264,7 +268,7 @@ var END_WHY = {
 function onState(s, why) {
   if (s === state) return;
   var was = state; state = s;
-  if (s === 'waiting') view('wait');
+  if (s === 'waiting') { waitSince = Date.now(); view('wait'); }
   else if (s === 'on_air') {
     // A reloaded page keeps its mute: someone who muted to have a private word still thinks
     // they're muted, and the page comes back by itself with nobody looking at it.
@@ -281,11 +285,17 @@ function onReply(d) {
   lastReply = Date.now();
   onState(d.state, d.why);
   if (d.state !== 'on_air') { drawAir(); return; }
-  $('a_vol').textContent = !d.gain_db ? 'Normal' : (d.gain_db > 0 ? '+' : '−') + Math.abs(d.gain_db) + ' dB';
+  $('a_vol').textContent = volWords(d.gain_db);
+  streamNow = d.stream || '';
   $('a_quieter').disabled = d.can_quieter === false;
   $('a_louder').disabled = d.can_louder === false;
   heldByClubhouse = !!d.clubhouse_muted;
   drawAir();
+}
+// In steps, not decibels: 3 dB a press (talk.go).
+function volWords(db) {
+  var n = Math.round(Math.abs(db || 0) / 3);
+  return !n ? 'Normal' : n + (n === 1 ? ' step ' : ' steps ') + (db > 0 ? 'louder' : 'quieter');
 }
 function pollLoop() {
   clearTimeout(pollTimer);
@@ -301,13 +311,21 @@ function pollLoop() {
 function drawAir() {
   var now = Date.now(), lost = !!me && !!lastReply && now - lastReply > NO_CONTACT;
   var off = muted || heldByClubhouse;
+  // The clubhouse said yes, but that isn't the same as being heard: OBS may not be playing
+  // the commentary yet, or the stream may not have started.
+  var notYet = streamNow === 'no_obs' || streamNow === 'not_live';
   $('a_mute').textContent = muted ? 'Unmute' : 'Mute';
-  $('a_tag').textContent = lost ? 'RECONNECTING' : micDown ? 'MIC STOPPED' : off ? 'MUTED' : 'ON AIR';
-  $('a_tag').classList.toggle('muted-now', off || lost || micDown);
+  $('a_tag').textContent = lost ? 'RECONNECTING' : micDown ? 'MIC STOPPED' : off ? 'MUTED' : notYet ? 'NOT ON THE STREAM YET' : 'ON AIR';
+  $('a_tag').classList.toggle('muted-now', off || lost || micDown || notYet);
   $('a_line').textContent = lost ? 'Can\'t reach the clubhouse. Viewers can\'t hear you. Trying to get back: stay where the wifi is good.'
     : micDown ? 'Your microphone has stopped. Viewers can\'t hear you.'
     : heldByClubhouse ? 'The clubhouse has muted you. They can bring you back.'
-    : muted ? 'Viewers can\'t hear you.' : 'Viewers can hear you now.';
+    : muted ? 'Viewers can\'t hear you.'
+    : streamNow === 'no_obs' ? 'The clubhouse said yes, but the stream can\'t hear you yet: the laptop is still connecting. It starts by itself.'
+    : streamNow === 'not_live' ? 'The clubhouse said yes. The stream hasn\'t started yet, so nobody is watching. Viewers hear you once it does.'
+    : 'Viewers can hear you now.';
+  $('w_long').classList.toggle('hidden', !(state === 'waiting' && waitSince && now - waitSince > 2 * 60000));
+  if (stopArmed && now - stopArmed > 4000) { stopArmed = 0; $('a_leave').textContent = 'Stop commentating'; }
   if (muted) $('a_meter').style.width = '0';
   var showBack = micDown && !recovering;
   $('a_back').classList.toggle('hidden', !showBack);
@@ -357,7 +375,11 @@ $('w_cancel').addEventListener('click', function () {
   stopMic(); me = null; state = ''; remember(); view('name');
 });
 $('a_mute').addEventListener('click', function () { muted = !muted; if (muted) queue = []; remember(); drawAir(); });
-$('a_leave').addEventListener('click', leave);
+// Two taps, a moment apart: it's right under Mute, and a slip means asking the clubhouse again.
+$('a_leave').addEventListener('click', function () {
+  if (!stopArmed) { stopArmed = Date.now(); $('a_leave').textContent = 'Tap again to stop'; return; }
+  stopArmed = 0; $('a_leave').textContent = 'Stop commentating'; leave();
+});
 $('a_quieter').addEventListener('click', function () { stepVolume(-1); });
 $('a_louder').addEventListener('click', function () { stepVolume(1); });
 $('e_again').addEventListener('click', function () { view('name'); });

@@ -352,7 +352,7 @@ A single Anthropic API key unlocks the AI features:
 To set up:
 
 1. Go to **console.anthropic.com** and create an API key (starts with `sk-ant-`).
-2. Paste it into the control panel → **AI Commentary** card → **Anthropic API key**,
+2. Paste it into the control panel → **AI commentary** card → **Anthropic API key**,
    or into `config.ini` under `[API] anthropic_key`, or on the setup page.
 3. In the **Graphics** card, turn on **AI commentary (end of over)** if you want live
    commentary. The match report and social posts are generated on demand after the match.
@@ -418,7 +418,7 @@ be on with CricketStream open.
     - Click **Generate social post** for a ready-to-paste social media summary
     - The match figures are saved as the match goes, so this still works if the server
       was restarted during the match
-13. Same tab → **Instagram Result Graphic** → **Generate Instagram graphic** for the
+13. Same tab → **Instagram result graphic** → **Generate Instagram graphic** for the
     result card (pick a backdrop photo first if you like), then copy the caption
 14. Click **Compile highlights reel** to create the post-match video (needs
     [FFmpeg](https://ffmpeg.org/download.html) installed)
