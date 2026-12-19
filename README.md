@@ -764,7 +764,7 @@ The only costs are what you're likely already paying: a camera, a laptop, and a 
 
 ## Version history
 
-**v3.0.0 (beta)** — the whole app rewritten in Go as a single download (code signed once SignPath is set up): no Python,
+**v3.0.0 (beta)** — the whole app rewritten in Go as a single download (not yet code signed: see [Code signing policy](#code-signing-policy)): no Python,
 no installer, no project folder, and the same file on every machine. It opens in its own
 window: which computer is this, setup with a live preview of your stream, then a match-day
 screen with the control panel in the same window. Behaviour, the overlay and the control
@@ -896,15 +896,20 @@ Streaming via OBS Studio.
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org) — **being set up**: until it is, the Windows
-downloads are unsigned and Windows asks once (More info → Run anyway). Once signed, the
-Windows downloads (`CricketStream.exe`, `CricketStream-arm64.exe`) are signed, so
-Windows shows **SignPath Foundation** as the publisher; the file's own details name
-Bridestowe & Belstone CC. They are built only by this repository's
+**The Windows downloads aren't code signed yet**, so Windows asks once before the first
+run (More info → Run anyway). CricketStream has applied to the
+[SignPath Foundation](https://signpath.org) for its free code signing for open-source
+projects. The first application (December 2026) was turned down because the project was
+too new to be widely known; it will apply again once more clubs use it.
+
+Once accepted: free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org). The Windows downloads
+(`CricketStream.exe`, `CricketStream-arm64.exe`) will then be signed, and Windows will
+show **SignPath Foundation** as the publisher; the file's own details name Bridestowe &
+Belstone CC. They are built only by this repository's
 [release workflow](.github/workflows/build-executables.yml), on GitHub's own build machines,
-from the source code here — nothing built anywhere else is signed. Every signing request is
-approved by hand by an approver before anything is signed.
+from the source code here — nothing built anywhere else will be signed. Every signing
+request will be approved by hand by an approver before anything is signed.
 
 | Role | Who |
 |---|---|

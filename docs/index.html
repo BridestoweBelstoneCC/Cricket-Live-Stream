@@ -641,7 +641,7 @@
     <p><a id="dl-main" class="btn" style="background:var(--green);color:#fff" href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/releases">Download for Windows</a></p>
     <p id="dl-version" style="margin-top:10px;color:var(--muted);font-size:.9rem">Every version is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/releases">releases page</a>.</p>
     <p id="dl-others" style="margin-top:6px;font-size:.9rem"></p>
-    <p style="margin-top:14px;color:var(--muted);font-size:.85rem;max-width:620px;margin-left:auto;margin-right:auto">v3 is in beta. Until code signing is set up, Windows asks once before it runs (More info → Run anyway). The proven Python edition is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/tree/python">python branch</a>.</p>
+    <p style="margin-top:14px;color:var(--muted);font-size:.85rem;max-width:620px;margin-left:auto;margin-right:auto">v3 is in beta. The Windows download isn't code signed yet, so Windows asks once before it runs (More info → Run anyway). The proven Python edition is on the <a href="https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/tree/python">python branch</a>.</p>
   </div>
 </section>
 
@@ -716,7 +716,7 @@
         a.href = main.browser_download_url;
         a.textContent = 'Download for ' + (mac ? 'Mac' : 'Windows') + ' — ' + rel.tag_name;
       }
-      document.getElementById('dl-version').innerHTML = rel.tag_name + (rel.prerelease ? ' (beta)' : '') +
+      document.getElementById('dl-version').innerHTML = rel.tag_name + (!rel.prerelease ? '' : /-rc/.test(rel.tag_name) ? ' (release candidate)' : ' (beta)') +
         ' · <a href="' + rel.html_url + '">release notes</a>';
       var links = [['CricketStream.exe', 'Windows'], ['CricketStream-arm64.exe', 'Windows on Arm'],
                    ['CricketStream-mac.zip', 'Mac'], ['CricketStream-linux', 'Linux'],
