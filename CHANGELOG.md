@@ -4,6 +4,32 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.24 — the scorer's laptop and the commentary phone say what's really happening (2026-12-19)
+
+From a usability look at the two screens the 2026-12-18 review skipped:
+
+- **The scorer's laptop window** is green only while the streaming laptop is collecting
+  (amber "Waiting for the streaming laptop" before the first collection, amber "has
+  stopped collecting" after 30 s without one); a scorer's file not in CricketStream's
+  layout shows red; "On the streaming laptop" (with the pairing code) comes straight after
+  the status, and the "couldn't find it" message gives the code.
+- **The commentary phone** says NOT ON THE STREAM YET, with the reason, when the clubhouse
+  has said yes but OBS isn't playing the commentary or isn't streaming (`stream` in every
+  reply and in `/talk/status`; the clubhouse screen says it too). Asking again under the
+  same name ends the waiting request it replaces (`again`). Stop takes two taps. Volume
+  reads in steps of 3 dB on the phone and the screen; a note after 2 minutes waiting; a
+  microphone hint before asking.
+- **The control panel's cards are packed** into two columns with no holes (`packTiles`:
+  4 px grid rows, each card spanning its height; a card alone between two full-width
+  ones takes the width; repacked when one changes size or the page goes on air). Saved
+  card orders are keyed without emoji, and five headings lost theirs.
+- **A beta counts a release candidate as newer** (`versionNewer`: alpha < beta < rc), so
+  beta users will be offered `v3.0.0-rc.1`; before, `rc.1` read as older than `beta.23`.
+- README and website: the downloads aren't code signed yet (SignPath refused the first
+  application); nine scorebar styles, not seven.
+
+---
+
 ## v3.0.0-beta.23 — easier to use, and the squad from PlayCricket (2026-12-18)
 
 - **Keep the raw camera footage** (Cameras, off by default). Records every camera's
