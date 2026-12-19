@@ -27,8 +27,9 @@ installer, no command windows: download one file, double-click it, and it sets i
 
 - **One file, its own window** — asks which computer it's on, sets up with a live preview of
   your stream, then runs match day and the control panel in the same window.
-- **Seven scorebar styles** — new *Franchise*, *Neon* and *Block* looks inspired by the big T20
-  leagues, with matching wicket cards, over summaries and scorecards.
+- **Nine scorebar styles** — *Franchise*, *Neon* and *Block* looks inspired by the big T20
+  leagues, the old ground *Scoreboard* and a two-row *TV* bar, in your club's colours, with
+  matching wicket cards, over summaries and scorecards.
 - **Pictures, built in** — badges, player photos, sponsor logos and match photos added from the
   control panel, even from a phone. No folders, no renaming files.
 - **Finds your kit** — discovers the club's IP cameras, installs OBS if it's missing, and pairs
