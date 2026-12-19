@@ -691,8 +691,25 @@ func versionNewer(a, b string) bool {
 	case ap == "" || bp == "":
 		return ap == "" && bp != "" // the release beats its pre-releases
 	}
+	// The label first: alpha, then beta, then rc. Read as numbers alone, rc.1 was older than
+	// beta.23, and nobody on a beta would have been told the release candidate was out.
+	if al, bl := preLabel(ap), preLabel(bp); al != bl {
+		ar, aok := preRank[al]
+		br, bok := preRank[bl]
+		if aok && bok {
+			return ar > br
+		}
+		return al > bl
+	}
 	newer, _ := tupleNewer(versionTuple(ap), versionTuple(bp))
 	return newer
+}
+
+var preRank = map[string]int{"alpha": 0, "beta": 1, "rc": 2}
+
+// preLabel is a pre-release's word: "beta" of "beta.23", "rc" of "rc1".
+func preLabel(p string) string {
+	return strings.ToLower(strings.TrimRight(strings.SplitN(p, ".", 2)[0], "0123456789"))
 }
 
 // tupleNewer compares number runs; same reports a tie (3.0 and 3.0.0 count as one).
