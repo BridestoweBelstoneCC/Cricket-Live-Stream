@@ -3362,6 +3362,15 @@ function noteLiveFrame(now) {
   _lastLiveAt = now;
   return _catchingUp;
 }
+// The scorer's laptop's link back after a gap. /live kept answering with the last score
+// meanwhile, so noteLiveFrame saw no gap, and the first frame back replayed every wicket and
+// boundary from it over footage the buffer no longer held. The server says how long it was.
+function scoreGapCatchUp(liveData) {
+  const gap = Number(liveData && liveData.resumed_after) || 0;
+  if (gap * 1000 < CATCH_UP_AFTER_MS) return false;
+  console.log('[catch-up] the scorer\'s link was down ' + gap + 's: the scorebar catches up, what was missed is not replayed');
+  return true;
+}
 let _currentOverBalls = [];
 let _lastOvers = -1;
 
@@ -5526,7 +5535,7 @@ async function poll() {
     const liveRes=await fetch(`${SERVER}/live`);
     const liveData=await liveRes.json();
     const now=Date.now();
-    const frame={at:now, liveData:liveData, home:home, away:away, catchingUp:noteLiveFrame(now)};
+    const frame={at:now, liveData:liveData, home:home, away:away, catchingUp:noteLiveFrame(now) || scoreGapCatchUp(liveData)};
     _lastSource = liveData.source || '';
     // Graphics delay (the panel's "Hold the graphics back"): the frame waits its turn, so the
     // score never changes before the ball's been seen. Off: drawn now, as it always was.

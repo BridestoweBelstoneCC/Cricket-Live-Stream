@@ -10,6 +10,7 @@ match_data.db*
 talk_tls.pem*
 # ...and a crashed server's commentary session: the QR code's key and a phone's secret.
 talk_session.json*
+agent_last_frame.json*
 autocam_restore.json*
 session_epoch.txt*
 junior_names.json*

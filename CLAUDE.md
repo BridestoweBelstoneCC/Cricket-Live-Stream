@@ -370,6 +370,16 @@ problem + what to do + pause) or print and `console.Pause()`.
   and dispatches to `ReadAgentFile()` for agent mode. Same rule, one door higher: a new
   call site must go through `ReadScoreSource()`, not `ReadPCSFile()` directly, or it
   works in local/bridge mode and silently sees nothing when a club is running agent mode.
+- **The scorer's laptop out of touch keeps the last score, and is never asked on /live**
+  (`agentclient.go`, `agentdrop_test.go`; a probe, 2026-12-20). `StartAgentSync` asks it
+  every second and `ReadAgentFile` only reads what it got: asked on the overlay's poll, a
+  laptop off the wifi held every /live for 5s, 9.5s once the moved-laptop search ran. The
+  score used to go after 2 minutes, which put the pre-match graphics on air mid-match; now
+  it stays (the window's "Can't reach the scorer's laptop" says so), kept on disk too
+  (`agent_last_frame.json`, git-ignored) for a server restarted meanwhile. The first
+  overlay /live after a gap of 60s+ (agent or bridge) carries `resumed_after` (taken once,
+  never by `/live/view`), and the overlay catches up (`scoreGapCatchUp`) instead of
+  replaying the gap's wickets and boundaries: its own catch-up only sees gaps in /live.
 - **`/health`'s `thermal` block and the watchdog's throttle warning read `pmset -g therm`,
   not an actual temperature** — macOS doesn't expose real sensor readings without extra
   tooling, but `CPU_Speed_Limit`/`CPU_Scheduler_Limit` dropping below 100 is the signal that
