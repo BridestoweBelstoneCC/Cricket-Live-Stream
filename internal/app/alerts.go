@@ -110,6 +110,12 @@ func (s *alertState) health(h map[string]any) []notice {
 				out = append(out, notice{"Scorer's feed is back", "The score is updating again.", false, false})
 			}
 			s.feedSeen, s.feedAlerted = true, false
+		case s.feedSeen && !s.feedAlerted && pcs["source"] == "agent":
+			// Asked every second, the scorer's laptop answers even at a break: quiet means
+			// out of touch. The last score stays on screen meanwhile.
+			s.feedAlerted = true
+			out = append(out, notice{"Can't reach the scorer's laptop",
+				"No answer from it for 2 minutes; the last score stays on screen. Check CricketStream is open on it and it's on the wifi.", true, false})
 		case s.feedSeen && !s.feedAlerted:
 			s.feedAlerted = true
 			out = append(out, notice{"The scorer's feed has gone quiet",

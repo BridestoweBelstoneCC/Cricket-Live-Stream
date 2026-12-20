@@ -2119,7 +2119,15 @@ func (c *ctx) live(mutate bool) {
 		if manualState != nil {
 			feed = "manual"
 		}
-		c.json(M{"source": "pcs", "state": pcsState, "club_id": clubID, "events": events, "feed": feed})
+		out := M{"source": "pcs", "state": pcsState, "club_id": clubID, "events": events, "feed": feed}
+		if mutate && manualState == nil {
+			// The scorer's laptop's link is back after a gap: the overlay kept getting the
+			// last score, so only this tells it to catch up rather than replay the gap.
+			if gap := takeScoreGap(); gap > 0 {
+				out["resumed_after"] = int(gap)
+			}
+		}
+		c.json(out)
 	case configured:
 		// The scorer's feed is configured but hasn't written a match yet (pre-match, or
 		// between innings) — still report "pcs" so the overlay keeps fast-polling instead

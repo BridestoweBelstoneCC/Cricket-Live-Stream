@@ -50,6 +50,26 @@ func TestAlertFeedQuietIgnoredWhenScoringByHand(t *testing.T) {
 	}
 }
 
+// With the score from the scorer's laptop over the wifi, quiet means out of touch (it answers
+// every second, break or not), and the last score stays up: the alert says that.
+func TestAlertScorersLaptopOutOfTouch(t *testing.T) {
+	var s alertState
+	agent := func(fresh bool) map[string]any {
+		return map[string]any{"pcs": map[string]any{"fresh": fresh, "manual_scoring": false, "source": "agent"}}
+	}
+	s.health(agent(true))
+	n := s.health(agent(false))
+	if len(n) != 1 || !n[0].Warn || n[0].Title != "Can't reach the scorer's laptop" || !strings.Contains(n[0].Text, "last score stays") {
+		t.Fatalf("out of touch: %v", n)
+	}
+	if n := s.health(agent(false)); len(n) != 0 {
+		t.Fatalf("said again: %v", n)
+	}
+	if n := s.health(agent(true)); len(n) != 1 || n[0].Warn {
+		t.Fatalf("back: %v", n)
+	}
+}
+
 // Seen on a practice match (2026-11-16): two minutes after it ended, "the scorer's feed has
 // gone quiet" went off, because the practice's own feed had counted as the scorer's.
 func TestAlertFeedQuietNotAfterAPractice(t *testing.T) {

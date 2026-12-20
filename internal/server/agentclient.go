@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"cricketstream/internal/agent"
@@ -27,11 +28,15 @@ import (
 const (
 	agentDefaultPort = agent.DefaultHTTPPort
 	agentDiscovery   = agent.DefaultDiscoveryPort
-	// If the agent goes away mid-match the last score is kept, rather than blanking the
-	// scorebar while someone walks over to restart it. After this long with no contact it
-	// gives up, so the PlayCricket widget fallback (if enabled) can take over instead of
-	// the overlay quietly freezing.
-	agentStaleAfter = 120.0
+	// How often the background loop asks the scorer's laptop (a few bytes when nothing's
+	// changed). Not on the overlay's poll: a laptop gone off the wifi answers nothing, and
+	// each ask waited 5s for it, 9.5s once the search for a moved laptop ran, holding up
+	// /live and /live/view with it.
+	agentPollSec = 1
+	// The link back after this long out of touch: the overlay only brings the scorebar up
+	// to date (it's the overlay's CATCH_UP_AFTER_MS), rather than replaying every wicket and
+	// boundary from the gap over footage the replay buffer no longer holds.
+	scoreGapCatchUp = 60.0
 )
 
 var (
@@ -44,7 +49,13 @@ var (
 	agentNextDiscover float64
 	agentFailSince    float64 // the address in use stopped answering at (0: it's fine)
 	agentSearchNote   string  // why a search for a moved laptop found nothing (panel)
+	agentResumedGap   float64 // the link's back after this many seconds without it (for the overlay's next poll)
+	agentRestored     bool    // the last score kept on disk has been looked for
 )
+
+// agentSyncOn: the background loop is asking the scorer's laptop, so a read only takes what
+// it last got. Off (tests that call ReadAgentFile), a read asks the laptop itself.
+var agentSyncOn atomic.Bool
 
 // A paired (typed or pairing-code) address that's stopped answering this long is looked
 // for again. The pairing code IS the laptop's address, so when the club's router was
@@ -57,6 +68,7 @@ func ResetAgentClient() {
 	agentMu.Lock()
 	agentLastMtime, agentLastState, agentResolved, agentLastError, agentLastOK, agentNextDiscover = 0, nil, "", "", 0, 0
 	agentFailSince, agentSearchNote, agentTemplate = 0, "", ""
+	agentResumedGap, agentRestored = 0, false
 	leftoverFeedSaid, leftoverMtime, leftoverSince, leftoverWritten = false, 0, 0, false
 	agentMu.Unlock()
 }
@@ -351,25 +363,31 @@ var ScanForAgents = func(timeout time.Duration) []M {
 	return found
 }
 
-// agentLastGood is the last score collected — only while recent enough to show.
-// Caller holds agentMu.
-func agentLastGood() M {
-	if agentLastState == nil {
-		return nil
+// ReadAgentFile is the scorer's laptop's last scoreboard, parsed exactly as if it had been
+// read from a local folder: nil only before one has ever come. However long the laptop's
+// out of touch, the last score stays up: dropping it after two minutes put the pre-match
+// graphics (countdown, line-ups) on air in the middle of the match. The window's "feed has
+// gone quiet" alert and the panel's agent status tell the operator instead.
+func ReadAgentFile(s M) M {
+	agentMu.Lock()
+	restoreAgentFrame()
+	agentMu.Unlock()
+	if !agentSyncOn.Load() {
+		return fetchAgentFile(s)
 	}
-	if agentLastOK != 0 && now()-agentLastOK > agentStaleAfter {
-		return nil
-	}
+	agentMu.Lock()
+	defer agentMu.Unlock()
 	return agentLastState
 }
 
-// ReadAgentFile fetches the scoreboard from the scorer agent and parses it exactly as if
-// it had been read from a local folder. nil if the agent can't be reached — the caller
-// falls back the same way it would for a missing local file.
-func ReadAgentFile(s M) M {
+// fetchAgentFile asks the scorer's laptop for its scoreboard (the background loop, or a
+// test). Its last score whatever the answer.
+func fetchAgentFile(s M) M {
 	address := resolveAgentAddress(s, false)
 	if address == "" {
-		return nil
+		agentMu.Lock()
+		defer agentMu.Unlock()
+		return agentLastState
 	}
 	agentMu.Lock()
 	since := agentLastMtime
@@ -378,11 +396,12 @@ func ReadAgentFile(s M) M {
 	agentMu.Lock()
 	defer agentMu.Unlock()
 	if err != nil {
+		lost := fmt.Sprintf("Lost contact with the scorer laptop at %s: %v", address, err)
 		if agentFailSince == 0 {
 			agentFailSince = now()
+			say("  ✗  %s", lost) // once an outage: asked every second, it filled the activity log
 		}
-		agentLastError = fmt.Sprintf("Lost contact with the scorer laptop at %s: %v", address, err)
-		say("  ✗  %s", agentLastError)
+		agentLastError = lost
 		if agentSearchNote != "" {
 			agentLastError = agentSearchNote
 		}
@@ -391,12 +410,20 @@ func ReadAgentFile(s M) M {
 		if agentNormalise(gs(s, "agent_host", "")) == "" {
 			agentResolved = ""
 		}
-		return agentLastGood()
+		return agentLastState
+	}
+	if agentLastOK != 0 {
+		if gap := now() - agentLastOK; gap >= scoreGapCatchUp {
+			agentResumedGap = gap
+		}
+	}
+	if agentFailSince != 0 {
+		say("  ✓  In contact with the scorer's laptop again (out of touch for %ds).", int(now()-agentFailSince))
 	}
 	agentLastOK, agentFailSince, agentSearchNote = now(), 0, ""
 	if !gb(payload, "ok", false) {
 		agentLastError = gsOr(payload, "detail", gsOr(payload, "error", "Agent reported a problem"))
-		return agentLastGood()
+		return agentLastState
 	}
 	agentLastError = ""
 	if gb(payload, "unchanged", false) {
@@ -406,13 +433,93 @@ func ReadAgentFile(s M) M {
 	if state := parseScoreboardRaw(gs(payload, "content", ""), gs(payload, "name", "")); state != nil {
 		agentLastMtime = gf(payload, "mtime", 0)
 		agentLastState = state
+		keepAgentFrame(gs(payload, "content", ""), gs(payload, "name", ""), agentLastMtime)
 		logScore(state, "PCS(net)")
 		return state
 	}
 	agentLastError = fmt.Sprintf("Received %s from the scorer laptop but could not read it — "+
 		"is NV Play set to CricketStream's template? (on that laptop, NV Play: Tools → "+
 		"Configuration → Scoreboard → Template File → scoreboard.template)", gsOr(payload, "name", "a file"))
-	return agentLastGood()
+	return agentLastState
+}
+
+// agentFrameFile keeps the scorer's laptop's last scoreboard, so a server restarted while
+// that laptop's out of touch still has the score (in memory alone, the overlay went
+// straight to the pre-match graphics). A local file's on disk anyway; this one isn't.
+func agentFrameFile() string { return filepath.Join(appDir, "agent_last_frame.json") }
+
+// keepAgentFrame saves it, atomically. Caller holds agentMu. Never fails a read.
+func keepAgentFrame(content, name string, mt float64) {
+	b, err := json.Marshal(M{"content": content, "name": name, "mtime": mt, "seen": now()})
+	if err != nil {
+		return
+	}
+	p := agentFrameFile()
+	if os.WriteFile(p+".tmp", b, 0o644) == nil {
+		os.Rename(p+".tmp", p)
+	}
+}
+
+// restoreAgentFrame takes up the kept scoreboard once, before anything has come from the
+// laptop. Its file time goes with it, so the laptop answers "unchanged" if it is, and last
+// week's is still taken for the last match's (leftoverFeed). Caller holds agentMu.
+func restoreAgentFrame() {
+	if agentRestored {
+		return
+	}
+	agentRestored = true
+	if agentLastState != nil {
+		return
+	}
+	b, err := os.ReadFile(agentFrameFile())
+	if err != nil {
+		return
+	}
+	var kept M
+	if json.Unmarshal(b, &kept) != nil {
+		return
+	}
+	if state := parseScoreboardRaw(gs(kept, "content", ""), gs(kept, "name", "")); state != nil {
+		agentLastState, agentLastMtime = state, gf(kept, "mtime", 0)
+		agentLastOK = gf(kept, "seen", 0) // the last contact, before the restart
+	}
+}
+
+// takeScoreGap is how long the scorer's link (agent or bridge) was down, if it's just come
+// back after at least scoreGapCatchUp; 0 otherwise. Taken once, by the overlay's poll.
+func takeScoreGap() float64 {
+	agentMu.Lock()
+	g := agentResumedGap
+	agentResumedGap = 0
+	agentMu.Unlock()
+	pcsBridgeMu.Lock()
+	if bridgeResumedGap > g {
+		g = bridgeResumedGap
+	}
+	bridgeResumedGap = 0
+	pcsBridgeMu.Unlock()
+	return g
+}
+
+// StartAgentSync asks the scorer's laptop every second while the score comes from it. The
+// loop must never die: a dead one would freeze the score.
+func StartAgentSync() {
+	agentSyncOn.Store(true)
+	go func() {
+		for {
+			func() {
+				defer func() {
+					if r := recover(); r != nil {
+						say("  ✗  Scorer's laptop sync failed (will retry): %v", r)
+					}
+				}()
+				if st := LoadState(); gs(st, "pcs_source", "local") == "agent" {
+					fetchAgentFile(st)
+				}
+			}()
+			time.Sleep(agentPollSec * time.Second)
+		}
+	}()
 }
 
 // AgentStatus is everything the control panel needs to explain the connection.
@@ -514,8 +621,9 @@ func leftoverFeed(s M) bool {
 const pcsBridgePollSec = 2
 
 var (
-	pcsBridgeStatus = M{"connected": nil, "last_sync": nil, "last_error": nil}
-	pcsBridgeMu     sync.Mutex
+	pcsBridgeStatus  = M{"connected": nil, "last_sync": nil, "last_error": nil}
+	pcsBridgeMu      sync.Mutex
+	bridgeResumedGap float64 // under pcsBridgeMu: see takeScoreGap
 )
 
 func bridgeStatusUpdate(kv ...any) {
@@ -524,6 +632,18 @@ func bridgeStatusUpdate(kv ...any) {
 	for i := 0; i+1 < len(kv); i += 2 {
 		pcsBridgeStatus[kv[i].(string)] = kv[i+1]
 	}
+}
+
+// bridgeSynced records a sync, noting a gap since the last one long enough for the overlay
+// to catch up rather than replay what it missed.
+func bridgeSynced() {
+	pcsBridgeMu.Lock()
+	t := now()
+	if last := gf(pcsBridgeStatus, "last_sync", 0); last != 0 && t-last >= scoreGapCatchUp {
+		bridgeResumedGap = t - last
+	}
+	pcsBridgeStatus["connected"], pcsBridgeStatus["last_sync"], pcsBridgeStatus["last_error"] = true, t, nil
+	pcsBridgeMu.Unlock()
 }
 
 func pcsBridgeStatusCopy() M {
@@ -557,7 +677,7 @@ func pcsBridgeTick(state M) {
 	if !gb(data, "ok", false) || gs(data, "filename", "") == "" {
 		// Reachable but no file found yet — not an error, just nothing to mirror. Hold
 		// whatever was last mirrored.
-		bridgeStatusUpdate("connected", true, "last_sync", now(), "last_error", nil)
+		bridgeSynced()
 		return
 	}
 	err = func() error {
@@ -584,7 +704,7 @@ func pcsBridgeTick(state M) {
 		bridgeStatusUpdate("connected", false, "last_error", truncRunes(err.Error(), 200))
 		return
 	}
-	bridgeStatusUpdate("connected", true, "last_sync", now(), "last_error", nil)
+	bridgeSynced()
 }
 
 // StartPCSBridgeSync mirrors the bridge every 2s. The loop must never die — a dead sync

@@ -51,6 +51,7 @@ func Start() {
 	StartAVWatch()
 	StartReplayWatch()
 	StartPCSBridgeSync()
+	StartAgentSync()
 	StartSideCam()
 	StartRawFootage()
 	StartAutocam()
