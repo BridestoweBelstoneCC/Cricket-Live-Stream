@@ -226,7 +226,12 @@ problem + what to do + pause) or print and `console.Pause()`.
   line fails, OBS shows an error box and stops trying), never with OBS signed in to YouTube
   (a stop ends the broadcast), and never with OBS on another computer (`obsIsLocal`: the
   sign-in is read from this laptop's OBS; the recording folder is this laptop's too). A reconnecting stream is still `outputActive`: that's why "the stream has
-  stopped" never fired for an outage. The fault test's line must REFUSE connections while
+  stopped" never fired for an outage. **Go live with the internet down** (the checklist's `go_live`) knocks on YouTube's
+  server first and, with no answer, sends OBS nothing: `goLiveWhenLineBack` makes it a
+  `wantBack`, so it goes live by itself once the server answers twice running (OBS's own
+  failed start shows an error box and never retries; it stayed off after the line came
+  back). The checklist offers `cancel_go_live`. Not when signed in to YouTube, and never
+  for a start that fails with the line up (a wrong key would be an error box every 20s). The fault test's line must REFUSE connections while
   cut (it used to accept-and-close, which a TCP probe reads as up).
 - **Every replay is kept, both angles** (`replayarchive.go`, `replay_archive`, on by
   default): the replay folder is a rolling buffer (`max_clips`), so each replay's clip is
@@ -877,4 +882,7 @@ problem + what to do + pause) or print and `console.Pause()`.
   step up. The ladder's place is also saved in the state (`stream_ladder`, cleared at
   step 0) so a server the launcher restarts mid-match picks it up (`resumeLadderLocked`,
   only while OBS is still at that bitrate and within 12h); in memory alone, a restart took
-  the stepped-down bitrate as the full one for the rest of the day.
+  the stepped-down bitrate as the full one for the rest of the day. The next match day's OBS setup puts
+  back its `baseline_kbps` when config.ini has no bitrate and no upload test is on record
+  (`LadderBaselineKbps`): before, a match that ended stepped down started the next one at
+  a third of its quality, taken as full (the fault test, 2026-12-20).

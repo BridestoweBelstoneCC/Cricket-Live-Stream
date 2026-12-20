@@ -300,6 +300,38 @@ func TestBlankBitrateUsesTheRecommendationButManualOptsOut(t *testing.T) {
 	}
 }
 
+// A match that ended stepped down by the quality ladder: with no bitrate in config.ini and
+// no upload test, the next match day's setup puts back the full bitrate the ladder kept,
+// not the stepped-down one OBS still has. An upload test or config.ini still win.
+func TestLeftoverStepDownIsPutBackFromTheLadder(t *testing.T) {
+	dir := t.TempDir()
+	st := filepath.Join(dir, "match_state.json")
+	write := func(m map[string]any) {
+		b, _ := json.Marshal(m)
+		os.WriteFile(st, b, 0o644)
+	}
+	ladder := map[string]any{"step": 3, "baseline_kbps": 7000, "kbps": 2450, "at": 1.0}
+	for _, c := range []struct {
+		name  string
+		state map[string]any
+		raw   string
+		want  int
+	}{
+		{"stepped down, nothing else known", map[string]any{"stream_ladder": ladder}, "", 7000},
+		{"an upload test wins", map[string]any{"stream_ladder": ladder, "network_test_mbps": 4.0}, "", 3000},
+		{"config.ini wins", map[string]any{"stream_ladder": ladder}, "2500", 2500},
+		{"manual is left alone", map[string]any{"stream_ladder": ladder}, "manual", 0},
+		{"never stepped down", map[string]any{}, "", 0},
+	} {
+		write(c.state)
+		_, _, _, opts := swapSetup(t, [][]string{fine}, true)
+		SetupFromConfig(writeConfig(t, "[OBS]\nobs_password = pw\n\n[Stream]\nbitrate_kbps = "+c.raw+"\n"), st, false, false)
+		if got := (*opts)[0].BitrateKbps; got != c.want {
+			t.Errorf("%s: %d, want %d", c.name, got, c.want)
+		}
+	}
+}
+
 func targetNowhere() obsws.Target { return obsws.Target{Host: "127.0.0.1", Port: 1} }
 
 func TestInsidePortable(t *testing.T) {

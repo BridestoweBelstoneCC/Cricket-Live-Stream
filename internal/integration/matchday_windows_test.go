@@ -50,6 +50,7 @@ type mdLine struct {
 	conns atomic.Int64
 	kbps  atomic.Int64
 	down  atomic.Bool
+	quiet atomic.Bool // hushed: connections are taken and nothing comes back
 	mu    sync.Mutex
 	open  map[net.Conn]bool
 	sink  int
@@ -97,6 +98,16 @@ func (l *mdLine) accept() error {
 
 func (l *mdLine) relay(in *net.TCPConn) {
 	defer in.Close()
+	if l.quiet.Load() {
+		l.mu.Lock()
+		l.open[in] = true
+		l.mu.Unlock()
+		io.Copy(io.Discard, in)
+		l.mu.Lock()
+		delete(l.open, in)
+		l.mu.Unlock()
+		return
+	}
 	in.SetReadBuffer(64 << 10)
 	var out net.Conn
 	for i := 0; i < 50 && out == nil; i++ {
@@ -142,6 +153,17 @@ func (l *mdLine) cut() {
 		l.ln.Close()
 		l.ln = nil
 	}
+	for c := range l.open {
+		c.Close()
+	}
+	l.mu.Unlock()
+}
+
+// hush drops what's connected and lets what comes next connect and hear nothing, as a
+// laptop gone off the wifi does: nothing refuses, the packets just go nowhere.
+func (l *mdLine) hush(on bool) {
+	l.quiet.Store(on)
+	l.mu.Lock()
 	for c := range l.open {
 		c.Close()
 	}
@@ -1104,6 +1126,207 @@ func TestMatchDayWithEverythingOn(t *testing.T) {
 	until("moving", 60*time.Second, lineMoving)
 	report("7b line good again")
 
+	// ── 7c. The line drops in the middle of a replay ──
+	// The match pauses, as in 3, so no other replay cuts back for it.
+	simCmd.Process.Kill()
+	simCmd.Wait()
+	for i := 0; i < 40 && scene() != "Main"; i++ {
+		time.Sleep(time.Second)
+	}
+	time.Sleep(5 * time.Second)
+	if st, b := do("POST", base+"/replay", map[string]any{"reason": "Smoke"}, auth); st != 200 || !strings.Contains(string(b), `"ok":true`) {
+		t.Errorf("FAILED: replay: %d %s", st, b)
+	}
+	if until("the replay's on air", 40*time.Second, func() bool { return scene() == "Replay" }) {
+		time.Sleep(2 * time.Second)
+		line.cut()
+		t.Log("  line cut mid-replay")
+		if !until("OBS back on the cameras after the replay, the line still down", 75*time.Second, func() bool {
+			s := scene()
+			return s == "Main" || s == "Main-Bowler"
+		}) {
+			t.Logf("  STUCK on scene %q: putting it right by hand, so the test can carry on", scene())
+			tryOBS("SetCurrentProgramScene", map[string]any{"sceneName": "Main"})
+		}
+		time.Sleep(15 * time.Second)
+		line.restore(t)
+		cutAt = time.Now()
+		if until("the stream's back after a drop mid-replay", 3*time.Minute, lineMoving) {
+			t.Logf("  back %.0fs after the line was", time.Since(cutAt).Seconds())
+		}
+	}
+	replayBuffer := func() bool {
+		d, ok := tryOBS("GetReplayBufferStatus", nil)
+		return ok && d["outputActive"] == true
+	}
+	until("the replay buffer's running", 60*time.Second, replayBuffer)
+	report("7c line down mid-replay")
+
+	// ── 7d. The line drops during the break show ──
+	// A rain delay from the panel: the server plays the match's saved clips through the
+	// Replay scene, and the break ends with the line still down.
+	if st, b := do("POST", base+"/break/start", map[string]any{"kind": "rain"}, auth); st != 200 {
+		t.Errorf("FAILED: starting a rain delay: %d %s", st, b)
+	}
+	if !until("the break show's playing a clip", 90*time.Second, func() bool { return scene() == "Replay" }) {
+		t.Log("  (no clip played: the line's cut during the break graphics instead)")
+	}
+	line.cut()
+	t.Log("  line cut during the break show")
+	time.Sleep(30 * time.Second)
+	if st, b := do("POST", base+"/break/end", map[string]any{}, auth); st != 200 {
+		t.Errorf("FAILED: ending the break: %d %s", st, b)
+	}
+	if !until("back on the cameras when the break ends, the line still down", 45*time.Second, func() bool {
+		s := scene()
+		return s == "Main" || s == "Main-Bowler"
+	}) {
+		t.Logf("  STUCK on scene %q: putting it right by hand", scene())
+		tryOBS("SetCurrentProgramScene", map[string]any{"sceneName": "Main"})
+	}
+	time.Sleep(10 * time.Second)
+	line.restore(t)
+	cutAt = time.Now()
+	if until("the stream's back after a drop in the break show", 3*time.Minute, lineMoving) {
+		t.Logf("  back %.0fs after the line was", time.Since(cutAt).Seconds())
+	}
+	until("the replay buffer's running", 60*time.Second, replayBuffer)
+	report("7d line down in the break show")
+
+	// ── 7e. The line drops in the middle of a quality step ──
+	// A step stops the stream and starts it again. Steps happen on a bad line, and a bad
+	// line can go altogether in between: the start then finds no line.
+	monitor := func() map[string]any {
+		_, b := do("GET", base+"/stream/monitor", nil, nil)
+		var m map[string]any
+		json.Unmarshal(b, &m)
+		return m
+	}
+	action := "down"
+	if n, _ := monitor()["step"].(float64); n > 0 {
+		action = "up"
+	}
+	stepDone := make(chan string, 1)
+	go func() {
+		// The dropout watch may still be bringing the stream back from 7d, and it holds the
+		// same lock as a step: asked then, the step is refused ("already in progress").
+		for end := time.Now().Add(3 * time.Minute); ; time.Sleep(5 * time.Second) {
+			st, b := do("POST", base+"/stream/quality", map[string]any{"action": action}, auth)
+			if !strings.Contains(string(b), "already in progress") || time.Now().After(end) {
+				stepDone <- fmt.Sprintf("%d %s", st, b)
+				return
+			}
+		}
+	}()
+	if until("the step has stopped the stream", 4*time.Minute, func() bool { return !streaming() }) {
+		line.cut()
+		t.Logf("  line cut mid-step (%s)", action)
+	} else {
+		line.cut()
+		t.Logf("  the step never stopped the stream; line cut anyway")
+	}
+	time.Sleep(40 * time.Second)
+	line.restore(t)
+	cutAt = time.Now()
+	select {
+	case r := <-stepDone:
+		t.Logf("  the step said: %.300s", r)
+		if strings.Contains(r, "already in progress") {
+			t.Errorf("FAILED: the quality step was never let run")
+		}
+	case <-time.After(3 * time.Minute):
+		t.Errorf("FAILED: the quality step never finished")
+	}
+	if until("streaming again after a drop mid-step", 4*time.Minute, func() bool { return streaming() && lineMoving() }) {
+		t.Logf("  back %.0fs after the line was", time.Since(cutAt).Seconds())
+	}
+	until("the replay buffer's running after the step", 90*time.Second, replayBuffer)
+	report("7e line down mid-step")
+
+	// ── 7f. The scorer's laptop and the internet go together (two laptops) ──
+	// The score comes from the scorer's laptop's CricketStream over the wifi; that laptop
+	// goes off the wifi (nothing refuses: the packets go nowhere) as the internet drops, for
+	// three minutes. The score stays up, the overlay and /health never wait on the laptop,
+	// and the score moves again when it's back.
+	simCmd = sim()
+	agentPort, agentDisc, agentVia := freePort(t), freePort(t), freePort(t)
+	agentCmd := exec.Command(exe, "agent", "--port", strconv.Itoa(agentPort), "--discovery-port", strconv.Itoa(agentDisc), filepath.Join(app, "sim_pcs_output"))
+	agentHome := t.TempDir()
+	agentCmd.Dir, agentCmd.Env = agentHome, append(env, "CRICKETSTREAM_HOME="+agentHome)
+	agentLog := &syncBuf{}
+	agentCmd.Stdout, agentCmd.Stderr = agentLog, agentLog
+	if err := agentCmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { agentCmd.Process.Kill(); agentCmd.Wait() })
+	wifi := &mdLine{open: map[net.Conn]bool{}, sink: agentPort}
+	wifi.listen(t, agentVia, stop)
+	if st, b := do("POST", base+"/state", map[string]any{"pcs_source": "agent", "agent_host": fmt.Sprintf("127.0.0.1:%d", agentVia)}, auth); st != 200 {
+		t.Errorf("FAILED: two-laptop mode: %d %s", st, b)
+	}
+	liveScore := func() string {
+		_, b := do("GET", base+"/live/view", nil, nil)
+		var m map[string]any
+		json.Unmarshal(b, &m)
+		st, _ := m["state"].(map[string]any)
+		if st == nil {
+			return ""
+		}
+		return fmt.Sprintf("%v-%v (%v ov)", st["score"], st["wickets"], st["overs"])
+	}
+	until("the score comes from the scorer's laptop", 90*time.Second, func() bool {
+		_, b := do("GET", base+"/health", nil, nil)
+		var h map[string]any
+		json.Unmarshal(b, &h)
+		pcs, _ := h["pcs"].(map[string]any)
+		ag, _ := pcs["agent"].(map[string]any)
+		return ag["connected"] == true && liveScore() != ""
+	})
+	lostBefore, backBefore := strings.Count(log.String(), "Lost contact"), strings.Count(log.String(), "In contact with the scorer's laptop again")
+	before := liveScore()
+	t.Logf("  score before: %s", before)
+	line.cut()
+	wifi.hush(true)
+	slowest := time.Duration(0)
+	for end := time.Now().Add(3 * time.Minute); time.Now().Before(end); time.Sleep(10 * time.Second) {
+		t0 := time.Now()
+		st, _ := do("GET", base+"/health", nil, nil)
+		if d := time.Since(t0); d > slowest {
+			slowest = d
+		}
+		if st != 200 {
+			t.Errorf("FAILED: /health didn't answer with the scorer's laptop away")
+		}
+		if s := liveScore(); s == "" {
+			t.Errorf("FAILED: no score %.0fs into the scorer's laptop being away (the pre-match graphics would be on air)", time.Since(end.Add(-3*time.Minute)).Seconds())
+			break
+		}
+		if !overlayPolling() {
+			t.Errorf("FAILED: the overlay stopped polling with the scorer's laptop away")
+		}
+	}
+	t.Logf("  slowest /health with the laptop away: %s; score still %s", slowest.Round(time.Millisecond), liveScore())
+	wifi.hush(false)
+	line.restore(t)
+	cutAt = time.Now()
+	if until("the score moves again", 90*time.Second, func() bool { s := liveScore(); return s != "" && s != before }) {
+		t.Logf("  score now: %s", liveScore())
+	}
+	if until("the stream's back", 3*time.Minute, lineMoving) {
+		t.Logf("  back %.0fs after the line was", time.Since(cutAt).Seconds())
+	}
+	if n := strings.Count(log.String(), "Lost contact") - lostBefore; n != 1 {
+		t.Errorf("FAILED: \"Lost contact\" said %d times for one outage", n)
+	}
+	if strings.Count(log.String(), "In contact with the scorer's laptop again") == backBefore {
+		t.Errorf("FAILED: nothing said when the scorer's laptop came back")
+	}
+	// Back to the scorer's file on this laptop, for the stages that break it.
+	do("POST", base+"/state", map[string]any{"pcs_source": "local"}, auth)
+	agentCmd.Process.Kill()
+	agentCmd.Wait()
+	report("7f scorer's laptop and line down")
+
 	// ── 8. The scorer's file goes bad, and the scorer's laptop goes quiet ──
 	simCmd.Process.Kill()
 	simCmd.Wait()
@@ -1308,6 +1531,38 @@ func TestMatchDayWithEverythingOn(t *testing.T) {
 	}
 	reopen("after the app died")
 	report("13 app died, opened again")
+
+	// ── 14. Go live pressed with the internet down ──
+	// The stream's stopped (as at the start of a day), the line's dead, and Go live is
+	// pressed. Then the line comes back. Nobody presses anything else.
+	if st, b := do("POST", base+"/checklist/action", map[string]any{"action": "stop_stream"}, auth); st != 200 || !strings.Contains(string(b), `"ok":true`) {
+		t.Errorf("FAILED: stopping the stream: %d %s", st, b)
+	}
+	until("the stream's stopped", 60*time.Second, func() bool { return !streaming() })
+	line.cut()
+	time.Sleep(5 * time.Second)
+	_, b14 := do("POST", base+"/checklist/action", map[string]any{"action": "go_live"}, auth)
+	t.Logf("  Go live with the line down said: %.300s", b14)
+	time.Sleep(60 * time.Second)
+	t.Logf("  a minute on: streaming=%v, the checklist's Live step: %.300s", streaming(), func() string {
+		_, b := do("GET", base+"/checklist", nil, auth)
+		i := strings.Index(string(b), `"live"`)
+		if i < 0 {
+			return string(b)
+		}
+		return string(b[i:])
+	}())
+	line.restore(t)
+	cutAt = time.Now()
+	if until("live by itself after the line came back", 3*time.Minute, func() bool { return streaming() && lineMoving() }) {
+		t.Logf("  live %.0fs after the line was back", time.Since(cutAt).Seconds())
+	} else {
+		// What the operator would do next: press it again.
+		_, b := do("POST", base+"/checklist/action", map[string]any{"action": "go_live"}, auth)
+		t.Logf("  Go live pressed again: %.300s", b)
+		until("live after Go live pressed again", 2*time.Minute, func() bool { return streaming() && lineMoving() })
+	}
+	report("14 go live with the line down")
 
 	// ── What reached the receiver ──
 	parts, _ := filepath.Glob(filepath.Join(partsDir, "part*.flv"))

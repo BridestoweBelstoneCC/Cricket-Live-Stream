@@ -173,6 +173,9 @@ func TestE2EFirstRunInTheAppThenMatchDayThenStop(t *testing.T) {
 		t.Fatalf("answer: %d", r.status)
 	}
 	pg.phase("stopped", 30*time.Second)
+	// The app's output is read from a pipe, in the background: the phase can say stopped
+	// before its last lines have arrived (CI on Linux missed all three, 2026-12-19).
+	p.waitFor(`Match day is over\.`, 10*time.Second)
 	mustContain(t, p.output(), "No report generated.", "Server stopped. Bye!", "Match day is over.")
 	waitClosed(t, a.port, 10*time.Second)
 

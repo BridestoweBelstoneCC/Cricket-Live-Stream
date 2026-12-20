@@ -95,6 +95,16 @@ func noteOwnRestart() {
 	dropMu.Unlock()
 }
 
+// goLiveWhenLineBack: Go live was pressed with the internet down. The stream starts the
+// way a restart of ours that didn't hold does: once YouTube's server answers twice running.
+func goLiveWhenLineBack() {
+	dropMu.Lock()
+	drop.wantBack, drop.backTried, drop.backStreak, drop.ownRestartAt = dropNow(), 0, 0, 0
+	drop.backNote = "Waiting for the internet: it goes live by itself as soon as YouTube's server answers"
+	dropMu.Unlock()
+	say("  📶  Go live pressed with the internet down: it goes live by itself once it's back")
+}
+
 // cancelStreamBack: someone stopped the stream on purpose (the panel's checklist).
 func cancelStreamBack() {
 	dropMu.Lock()

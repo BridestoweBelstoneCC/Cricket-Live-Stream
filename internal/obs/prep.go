@@ -167,6 +167,27 @@ func LastUploadMbps(stateFile string) (float64, bool) {
 	return f, err == nil
 }
 
+// LadderBaselineKbps is the full bitrate the quality ladder stepped down from, if a match
+// ended stepped down (the server keeps it in the state as stream_ladder until it's back at
+// full). With no bitrate in config.ini and no upload test on record, that was the only
+// record of it: OBS keeps the stepped-down bitrate, so the next match day started at a
+// third of its quality and the server took that as full (the fault test, 2026-12-20).
+func LadderBaselineKbps(stateFile string) int {
+	b, err := os.ReadFile(stateFile)
+	if err != nil {
+		return 0
+	}
+	var st map[string]any
+	if json.Unmarshal(b, &st) != nil {
+		return 0
+	}
+	lad, _ := st["stream_ladder"].(map[string]any)
+	if lad == nil {
+		return 0
+	}
+	return max(pyval.IntOr(lad["baseline_kbps"], 0), 0)
+}
+
 // ChooseVideo is config.ini's [Stream] output_resolution / fps if set to something
 // valid, otherwise the last upload test's recommendation, otherwise 720p30.
 func ChooseVideo(configFile, stateFile string) (res, fps, why string) {

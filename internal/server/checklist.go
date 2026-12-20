@@ -161,6 +161,8 @@ func ChecklistStatus() M {
 	switch {
 	case obsOK && gb(res[1], "outputActive", false):
 		item("live", "Live on YouTube", "done", "Streaming.", "stop_stream", "End the stream")
+	case obsOK && dropStatus()["bringing_back"] == true:
+		item("live", "Live on YouTube", "todo", gs(dropStatus(), "bring_back_note", "Waiting for the internet."), "cancel_go_live", "Don't go live")
 	case obsOK && rehearsalMatchID() != "":
 		// Go live would be refused: offering it in red was an invitation.
 		item("live", "Live on YouTube", "todo", "Not during a practice match.", "", "")
@@ -271,10 +273,32 @@ func ChecklistAction(action string) (int, M) {
 		if gb(r[0], "outputActive", false) {
 			return 200, M{"ok": true, "message": "Already live."}
 		}
+		// With the internet down, OBS's start fails, it shows an error box, and it never
+		// tries again: the stream stayed off after the line came back, with "Going live…"
+		// said (the fault test, 2026-12-20). So YouTube's server is knocked on first, and
+		// with no answer the stream goes live by itself once it answers (the dropout
+		// watch's way back), with nothing for OBS to fail. Only a dead line: a start that
+		// fails for another reason (a wrong stream key) is OBS's to report, once.
+		if obsIsLocal(st) {
+			if addr := streamServerAddr(st); addr != "" && !dialStreamServer(addr) {
+				if obsSignedIn() {
+					// Signed in to YouTube, the dropout watch never starts a stream itself.
+					return 200, M{"ok": false, "error": "The internet's down right now (YouTube's server isn't answering). Press Go live again once it's back."}
+				}
+				goLiveWhenLineBack()
+				return 200, M{"ok": true, "waiting": true, "message": "The internet's down right now (YouTube's server isn't answering). " +
+					"It goes live by itself as soon as it's back: nothing else to press."}
+			}
+		}
 		if r = obsCall(st, []obsws.Req{{Type: "StartStream"}}, 8*time.Second); r == nil || r[0] == nil {
 			return 200, M{"ok": false, "error": "OBS wouldn't start the stream — check the stream key (OBS → Settings → Stream)."}
 		}
 		return 200, M{"ok": true, "message": "Going live…"}
+	case "cancel_go_live":
+		// Go live was waiting for the internet: not now after all.
+		cancelStreamBack()
+		say("  ■  Not going live after all")
+		return 200, M{"ok": true, "message": "It won't go live when the internet's back."}
 	case "stop_stream":
 		// "End the stream": the panel's, the clubhouse screen's and the window's when match
 		// day is stopped while live. Only the stream: the replay buffer and

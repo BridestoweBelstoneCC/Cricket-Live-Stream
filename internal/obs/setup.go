@@ -435,6 +435,8 @@ func SetupFromConfig(configPath, statePath string, verbose, allowRestart bool) (
 		if bitrate == 0 && statePath != "" {
 			if mbps, ok := LastUploadMbps(statePath); ok {
 				bitrate = RecommendStreamSettings(mbps).BitrateKbps
+			} else {
+				bitrate = LadderBaselineKbps(statePath)
 			}
 		}
 	}
