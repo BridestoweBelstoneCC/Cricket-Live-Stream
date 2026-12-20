@@ -609,3 +609,79 @@ func TestBringingBackGivesUpAfterHalfAnHour(t *testing.T) {
 		t.Fatal(r.said())
 	}
 }
+
+// goLiveRig is the dropout watch's rig with the checklist able to see OBS.
+func goLiveRig(t *testing.T) *dropRig {
+	r := newDropRig(t)
+	saved := checklistPortOpen
+	checklistPortOpen = func(int) bool { return true }
+	t.Cleanup(func() { checklistPortOpen = saved })
+	return r
+}
+
+// Go live pressed with the internet down (the fault test, 2026-12-20): OBS's start would
+// fail with an error box and never be tried again. Nothing is sent to OBS; the stream
+// goes live by itself once YouTube's server answers twice running, and the checklist
+// says it's waiting, with a way to say not after all.
+func TestGoLiveWithTheLineDownGoesLiveWhenItsBack(t *testing.T) {
+	r := goLiveRig(t)
+	r.at(0)
+	*r.reach = false
+	_, out := ChecklistAction("go_live")
+	if out["ok"] != true || out["waiting"] != true || !strings.Contains(gs(out, "message", ""), "by itself") {
+		t.Fatalf("go live: %v", out)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0, "a start into a dead line")
+	if it := checklistItems()["live"]; it["action"] != "cancel_go_live" || !strings.Contains(gs(it, "detail", ""), "Waiting for the internet") {
+		t.Fatalf("checklist: %v", it)
+	}
+	for s := 5.0; s <= 300; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0, "the line still down")
+	*r.reach = true
+	r.at(305)
+	r.at(330)
+	mustEq(t, r.obs.called("StartStream"), 1, "live once the line's back")
+	r.at(335)
+	if gb(dropStatus(), "bringing_back", true) {
+		t.Fatal("still waiting with the stream live")
+	}
+	mustEq(t, checklistItems()["live"]["action"], "stop_stream")
+}
+
+func TestGoLiveWaitingCanBeCalledOff(t *testing.T) {
+	r := goLiveRig(t)
+	r.at(0)
+	*r.reach = false
+	ChecklistAction("go_live")
+	if _, out := ChecklistAction("cancel_go_live"); out["ok"] != true {
+		t.Fatal(out)
+	}
+	*r.reach = true
+	for s := 5.0; s <= 120; s += 5 {
+		r.at(s)
+	}
+	mustEq(t, r.obs.called("StartStream"), 0, "called off")
+	mustEq(t, checklistItems()["live"]["action"], "go_live")
+}
+
+// The line up: Go live starts the stream as it always did. Signed in to YouTube and the
+// line down: said, and nothing waits (the dropout watch never starts a stream there).
+func TestGoLiveWithTheLineUpOrSignedIn(t *testing.T) {
+	r := goLiveRig(t)
+	r.at(0)
+	if _, out := ChecklistAction("go_live"); out["ok"] != true || out["waiting"] != nil {
+		t.Fatal(out)
+	}
+	mustEq(t, r.obs.called("StartStream"), 1)
+	r.set(false, false)
+	*r.reach, *r.signed = false, true
+	if _, out := ChecklistAction("go_live"); out["ok"] != false || !strings.Contains(gs(out, "error", ""), "internet") {
+		t.Fatal(out)
+	}
+	mustEq(t, r.obs.called("StartStream"), 1)
+	if gb(dropStatus(), "bringing_back", false) {
+		t.Fatal("waiting while signed in")
+	}
+}

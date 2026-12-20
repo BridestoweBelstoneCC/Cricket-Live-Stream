@@ -4,6 +4,31 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.25 — when the internet or the scorer's laptop drops out (2026-12-20)
+
+- **The scorer's laptop off the wifi** (two-laptop mode): the last score stays however long
+  it's away (it used to go after 2 minutes, putting the pre-match graphics on air), kept
+  on disk for a restart (`agent_last_frame.json`); the window says "Can't reach the
+  scorer's laptop". The first overlay `/live` after a gap of 60 s+ (agent or bridge)
+  carries `resumed_after`, and the overlay catches up instead of replaying the gap. The
+  laptop is asked every second in the background (`StartAgentSync`), so `/live` never
+  waits on it (it waited 5-9.5 s); "Lost contact" is logged once an outage.
+- **Go live with the internet down** knocks on YouTube's server first and, with no
+  answer, goes live by itself once it answers (`goLiveWhenLineBack`, the checklist's
+  `cancel_go_live`). OBS's own failed start showed an error box and never retried.
+- **A leftover step down is put back** at the next match day's OBS setup from the
+  ladder's saved `baseline_kbps`, when config.ini has no bitrate and no upload test is on
+  record (`LadderBaselineKbps`).
+- A quality step that loses the line as it restarts says so, not "signed in to YouTube".
+- **The commentary strap** is top left, beneath the club's own logos in the top left of
+  the match scenes (`clubPicturesBelow`, `/talk/onair`'s `below`), off the replay clip.
+- The fault test gains stages 7c-7f and 14: the line cut mid-replay, in the break show,
+  mid quality step, with the scorer's laptop (agent mode, a silent link), and at Go live.
+- Tests: the harness waits for background jobs before restoring anything (a race CI
+  caught), and the app's e2e test waits for its last output lines.
+
+---
+
 ## v3.0.0-beta.24 — the scorer's laptop and the commentary phone say what's really happening (2026-12-19)
 
 From a usability look at the two screens the 2026-12-18 review skipped:

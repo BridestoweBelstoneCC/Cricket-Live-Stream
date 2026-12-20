@@ -135,6 +135,10 @@ func sandbox(t *testing.T, password string) string {
 	}
 	DBInit()
 	t.Cleanup(closeDB)
+	// Cleanups run last-registered first: this one, before anything above is put back. A
+	// job a request started (a fixture fetch's badges) read badgePageGet while it was being
+	// restored — the race detector's catch on CI, 2026-12-18.
+	t.Cleanup(func() { waitBackground(t) })
 	return dir
 }
 

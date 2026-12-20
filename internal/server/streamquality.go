@@ -680,6 +680,13 @@ func applyQualityStepLocked(newStep int, reason, mode string) (ok bool, msg stri
 		}
 		if !stayed {
 			recordStep(newStep, target)
+			// The usual reason on a bad line: it went altogether as the stream restarted (the
+			// fault test, 2026-12-20). The dropout watch starts it again once YouTube's server
+			// answers; the message about a signed-in OBS sent people looking in the wrong place.
+			if addr := streamServerAddr(st); obsIsLocal(st) && addr != "" && !dialStreamServer(addr) {
+				return false, fmt.Sprintf("Bitrate set to %d kbps, but the internet dropped as the stream restarted. "+
+					"It goes back on air by itself as soon as YouTube's server answers.", target)
+			}
 			return false, fmt.Sprintf("Bitrate set to %d kbps and OBS restarted, but the stream did not STAY up. "+
 				"If YouTube shows the broadcast as ENDED, OBS's connected-account auto-stop ended it on "+
 				"StopStream — stream with a persistent stream key instead (YouTube Studio → copy key → OBS "+

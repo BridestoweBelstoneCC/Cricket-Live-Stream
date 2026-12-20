@@ -3720,6 +3720,11 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.25', items: [
+    {text: 'With the score coming from the scorer’s laptop, it dropping off the wifi no longer takes the score off the stream, and nothing from the gap is replayed when it’s back.', tab: 'scoring'},
+    {text: 'Go live pressed with the internet down now goes live by itself as soon as it’s back. The checklist says it’s waiting, with Don’t go live to call it off.', tab: 'match'},
+    {text: 'The Commentary strap is now top left, beneath your sponsors’ logos, instead of over the replays.'},
+  ]},
   {version: '3.0.0-beta.24', items: [
     {text: 'The scorer’s laptop is green only while this laptop is really collecting the score, and its pairing code is shown where you need it. Update that laptop too.', tab: 'scoring'},
     {text: 'Phone commentary: the phone says NOT ON THE STREAM YET until viewers can really hear it, asking again replaces the old request, and Stop takes two taps.'},
@@ -5092,7 +5097,9 @@ async function runChecklistAction(action, btn) {
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) });
     const d = await res.json().catch(function () { return {}; });
     if (!d.ok && (d.error || d.message)) alertBanner(d.error || d.message);
+    else if (d.waiting && d.message) alertBanner(d.message);   // live once the internet's back
     else if (action === 'stop_stream') showStatus('The stream has ended.', 'ok');
+    else if (action === 'cancel_go_live') showStatus(d.message || 'It won\u2019t go live.', 'ok');
   } catch (e) { alertBanner('Could not reach the server.'); }
   if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = was; }
   refreshChecklist();
