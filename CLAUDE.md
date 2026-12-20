@@ -714,6 +714,11 @@ problem + what to do + pause) or print and `console.Pause()`.
     `talkEnsureOBS` makes it at the first switch-on, so a club that never turns it on never
     gets it, and re-checks every 15s while on. OBS's load-once trap applies (see overlaywatch): a page that
     hasn't connected gets `refreshnocache`, up to 3 times.
+  - **The on-air strap goes top left, beneath the club's own logos** (`clubPicturesBelow`,
+    `/talk/onair`'s `below`): measured from the scene items the 15s check already reads.
+    It sat on the logos top left in the first real test, then on the replay clip's action
+    top right. Only pictures and text in the top-left third count, not cameras, video, a
+    full-screen frame or anything hidden; the overlay never puts it below 600px.
   - `internal/integration/talk_windows_test.go` is the proof: real Chrome through the real
     certificate warning, the Pi's page, real OBS, levels measured on the recording. Reading
     OBS's output needs the camera under the overlay: a source added by a test lands on top

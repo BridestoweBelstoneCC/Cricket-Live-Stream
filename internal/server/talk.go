@@ -138,6 +138,9 @@ var talk = struct {
 	obsReady  bool
 	obsNote   string
 	obsBusy   bool
+	// How far down the overlay's 1080 lines the club's own pictures in the top left of the
+	// match scenes reach (sponsors' logos): the strap goes beneath them. 0: none, or unknown.
+	strapBelow float64
 	// OBS is sending the stream, as last asked (with the source checks). Until it is, a
 	// phone on air is heard by nobody, and its page must not say otherwise.
 	streamLive bool
@@ -481,6 +484,9 @@ func TalkOnAir() M {
 	talk.Lock()
 	defer talk.Unlock()
 	out := M{"on": talk.on, "on_air": false, "name": "", "waiting": 0}
+	if talk.strapBelow > 0 {
+		out["below"] = int(math.Round(talk.strapBelow))
+	}
 	n := 0
 	for _, p := range talk.phones {
 		switch p.state {
@@ -1146,11 +1152,11 @@ func talkEnsureOBS() (bool, string) {
 		return r[0]
 	}
 	notOpen := "OBS isn't open yet. Commentary joins by itself when it is."
-	first := obsCall(s, []obsws.Req{{Type: "GetSceneList"}, {Type: "GetInputList"}}, 6*time.Second)
-	if len(first) != 2 || first[0] == nil || first[1] == nil {
+	first := obsCall(s, []obsws.Req{{Type: "GetSceneList"}, {Type: "GetInputList"}, {Type: "GetVideoSettings"}}, 6*time.Second)
+	if len(first) != 3 || first[0] == nil || first[1] == nil {
 		return false, notOpen
 	}
-	sl, il := first[0], first[1]
+	sl, il, video := first[0], first[1], first[2]
 	existing := map[string]bool{}
 	for _, sc := range toMs(gl(sl, "scenes")) {
 		existing[gs(sc, "sceneName", "")] = true
@@ -1199,6 +1205,12 @@ func talkEnsureOBS() (bool, string) {
 		return false, notOpen
 	}
 	sceneItems, filterLists := got[:len(scenes)], got[len(scenes):len(scenes)+len(camsHere)]
+	if video != nil {
+		below := clubPicturesBelow(sceneItems, gf(video, "baseWidth", 0), gf(video, "baseHeight", 0))
+		talk.Lock()
+		talk.strapBelow = below
+		talk.Unlock()
+	}
 	var muteReply M
 	fresh, freshID := "", any(nil)
 	if !inputs[TalkSource] {
@@ -1280,6 +1292,59 @@ func talkEnsureOBS() (bool, string) {
 		return false, "Commentary is muted in OBS's mixer, so viewers can't hear it. Unmute it in OBS."
 	}
 	return true, ""
+}
+
+// clubPicturesBelow is how far down (in the overlay's 1080 lines) the club's own pictures in
+// the top left of the match scenes reach: sponsors' logos, put there in OBS. The strap was top
+// right, and sat on the replay clip's action; the top left under the logos is the space a
+// club has already given up to things on top of the picture. 0 when there are none.
+func clubPicturesBelow(lists []M, canvasW, canvasH float64) float64 {
+	if canvasW <= 0 || canvasH <= 0 {
+		return 0
+	}
+	bottom := 0.0
+	for _, l := range lists {
+		for _, it := range toMs(gl(l, "sceneItems")) {
+			name, kind := gs(it, "sourceName", ""), gs(it, "inputKind", "")
+			if it["sceneItemEnabled"] != true || name == "Overlay" || name == TalkSource {
+				continue
+			}
+			switch kind {
+			case "image_source", "slideshow", "slideshow_v2", "browser_source", "text_gdiplus", "text_gdiplus_v2", "text_gdiplus_v3", "text_ft2_source", "text_ft2_source_v2":
+			default:
+				continue // cameras, video, capture: the picture itself
+			}
+			tr := gm(it, "sceneItemTransform")
+			w, h := gf(tr, "width", 0), gf(tr, "height", 0)
+			if bt := gs(tr, "boundsType", "OBS_BOUNDS_NONE"); bt != "" && bt != "OBS_BOUNDS_NONE" {
+				w, h = gf(tr, "boundsWidth", 0), gf(tr, "boundsHeight", 0)
+			}
+			// A frame or a full-screen picture isn't a logo in the corner.
+			if w <= 0 || h <= 0 || w > canvasW/2 || h > canvasH/2 {
+				continue
+			}
+			// OBS's alignment: 1 left, 2 right, 4 top, 8 bottom; neither of a pair is the middle.
+			x, y, align := gf(tr, "positionX", 0), gf(tr, "positionY", 0), int(gf(tr, "alignment", 5))
+			left, top := x, y
+			switch {
+			case align&2 != 0:
+				left = x - w
+			case align&1 == 0:
+				left = x - w/2
+			}
+			switch {
+			case align&8 != 0:
+				top = y - h
+			case align&4 == 0:
+				top = y - h/2
+			}
+			if left > canvasW/3 || top > canvasH/3 {
+				continue
+			}
+			bottom = math.Max(bottom, top+h)
+		}
+	}
+	return bottom * 1080 / canvasH
 }
 
 // ── After a crash ──
