@@ -1569,10 +1569,11 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 .sponsor-space-reserved { padding-bottom: var(--sponsor-strap-h) !important; }
 
 /* Whoever's commentating from a phone (talk.go): their own words, so their own name.
-   Top right, just left of the weather and the replay banner: clubs put their sponsors' logos
-   in OBS's top left, and this sat on them in the first real test. */
+   Top left, beneath the sponsors' logos clubs put there in OBS: the server measures how far
+   down they reach (/talk/onair's below) and the strap's top follows. It sat on those logos in
+   the first real test; moved top right, it sat on the replay clip's action. */
 #talk-strap {
-  position: absolute; top: 60px; right: 286px; z-index: 11;
+  position: absolute; top: 60px; left: 40px; z-index: 11;
   display: flex; align-items: center; gap: 12px; max-width: 370px;
   background: rgba(10,15,25,0.86); border-left: 5px solid #e04a3a; border-radius: 6px;
   padding: 10px 20px 10px 14px; color: #fff;
@@ -3334,6 +3335,9 @@ async function pollTalkStrap() {
     var r = await fetch(SERVER + '/talk/onair');
     var d = await r.json();
     if (d.on_air) el('talk-strap-name').textContent = d.name;
+    // Beneath the club's own logos, never down into the picture's middle.
+    var below = Number(d.below) || 0;
+    el('talk-strap').style.top = below > 0 ? Math.min(below + 20, 600) + 'px' : '';
     el('talk-strap').classList.toggle('show', !!d.on_air);
   } catch (e) {}
 }
