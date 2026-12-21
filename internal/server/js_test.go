@@ -793,12 +793,16 @@ func TestClubAccentNotAColourFallsBackToDefaults(t *testing.T) {
 	}
 }
 
-// The pre-match countdown: minutes to cfg.match_time today, and when the panel shows at
-// all (not with no time, once it's passed, or hours ahead).
+// The pre-match countdown band: minutes to cfg.match_time today, with the match's details;
+// when it shows at all (not with no time and nothing else to say, once it's passed, or
+// hours ahead), and with only the details, without the minutes.
 func TestPrematchCountdown(t *testing.T) {
 	src := overlayFunctions(t, "minutesToStart", "untilText", "fillCountdownPanel") + `
 var els = {};
-function el(id) { return els[id] || (els[id] = {style: {}, textContent: ''}); }
+function el(id) { return els[id] || (els[id] = {style: {}, textContent: '', innerHTML: '', className: '',
+  classList: { s: {}, add: function (c) { this.s[c] = 1; }, remove: function (c) { delete this.s[c]; } } }); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function fmtSurname(n) { return n.split(' ').pop(); }
 var cfg = {};
 // The clock stands at noon: on the real one, a start time "95 minutes from now" is
 // tomorrow's whenever the test runs late in the evening (CI's clock is UTC), and it failed.
@@ -811,26 +815,41 @@ function at(mins) { var d = new Date(Date.now() + mins * 60000 + 20000);
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 var out = {};
 cfg.match_time = at(25); out.m = minutesToStart(); out.shown = fillCountdownPanel(); out.left = el('countdown-left').textContent;
-out.label = el('countdown-label').textContent.indexOf('Play starts at ' + cfg.match_time) === 0;
-cfg.match_time = at(95); out.hr = untilText(minutesToStart());
+out.unit = el('countdown-unit').textContent; out.time = el('countdown-time').textContent === cfg.match_time;
+out.sideOn = !el('countdown-side').classList.s.off;
+cfg.match_time = at(95); out.hr = untilText(minutesToStart()); fillCountdownPanel(); out.hrLeft = el('countdown-left').textContent;
 cfg.match_time = ''; out.none = minutesToStart(); out.noneShown = fillCountdownPanel();
 cfg.match_time = at(-30); out.pastShown = fillCountdownPanel();
 cfg.match_time = at(300); out.farShown = fillCountdownPanel();
 cfg.match_time = '13.30'; out.dot = minutesToStart() !== null;
+cfg = { competition_name: 'Devon League — B <Division>', umpire1_name: 'Robert Smale', umpire2_name: 'Ian Daw', scorer1_name: 'Sue Ewen',
+  home_team: 'Home & Co', away_team: 'Rivals' };
+out.detailsShown = fillCountdownPanel(); out.sideOff = !!el('countdown-side').classList.s.off;
+out.comp = el('countdown-comp').innerHTML; out.teams = el('countdown-teams').innerHTML;
+out.who = el('countdown-officials').textContent; out.tile = el('countdown-label').textContent + ' ' + el('countdown-time').textContent;
 console.log(JSON.stringify(out));
 `
 	var got map[string]any
 	runJS(t, src, &got)
 	// "25 min" from now lands on 25 or 26 whole minutes, depending on this second.
 	m, _ := got["m"].(float64)
-	if (m != 25 && m != 26) || got["shown"] != true || got["left"] != fmt.Sprintf("in %d min", int(m)) || got["label"] != true {
+	if (m != 25 && m != 26) || got["shown"] != true || got["left"] != fmt.Sprint(int(m)) || got["unit"] != "Minutes" ||
+		got["time"] != true || got["sideOn"] != true {
 		t.Fatalf("25 min to go: %v", got)
 	}
 	if got["hr"] != "in 1 hr 35 min" && got["hr"] != "in 1 hr 36 min" {
 		t.Errorf("over an hour: %v", got["hr"])
 	}
+	if got["hrLeft"] != "1:35" && got["hrLeft"] != "1:36" {
+		t.Errorf("over an hour on the band: %v", got["hrLeft"])
+	}
 	if got["none"] != nil || got["noneShown"] != false || got["pastShown"] != false || got["farShown"] != false || got["dot"] != true {
 		t.Fatalf("when it doesn't show: %v", got)
+	}
+	if got["detailsShown"] != true || got["sideOff"] != true || got["tile"] != "Match Day" ||
+		got["comp"] != `Devon League <span class="eb-label-sub">B &lt;Division></span>` ||
+		got["teams"] != "Home &amp; Co <i>v</i> Rivals" || got["who"] != "Umpires Smale & Daw  \u00b7  Scorer Sue Ewen" {
+		t.Fatalf("the match's details without a start time: %v", got)
 	}
 }
 
@@ -1049,4 +1068,90 @@ console.log(JSON.stringify({ log: log, posts: posts, queued: queued, weather: we
 	if len(got.Queued) == 0 || got.Queued[0] != "break-panel" {
 		t.Errorf("break graphics: %v", got.Queued)
 	}
+}
+
+// The pre-match bands and cards: what each says, nothing from PlayCricket put in as markup,
+// and the season form (one named player, with a photo) never in junior mode.
+func TestPreMatchGraphicsFill(t *testing.T) {
+	src := overlayFunctions(t, "_sbRgb", "_sbLum", "_sbContrast", "_sbCss", "_sbInk", "teamInk", "teamPaint",
+		"fillLeagueTablePanel", "h2hSide", "fillH2HPanel", "fillXICard", "fillPregameForm") + `
+var _SB_WHITE = [255, 255, 255], _SB_DARK = [13, 21, 32];
+var els = {};
+function el(id) { return els[id] || (els[id] = { id: id, style: { setProperty: function () {} }, textContent: '', innerHTML: '',
+  parentNode: { classList: { s: {}, add: function (c) { this.s[c] = 1; }, remove: function (c) { delete this.s[c]; } } },
+  classList: { s: {}, add: function (c) { this.s[c] = 1; }, remove: function (c) { delete this.s[c]; } } }); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function syncClubMarks() {}
+var cfg = { home_team: 'Home CC', away_team: 'Rivals', home_abbrev: 'HOME', home_colour: '#1d4f2a', graphics_lineup: true };
+var out = {};
+var _leagueTable = { usable: true, name: 'B Division', total_teams: 10, row: { position: 3, team: 'Home <CC>', played: 12, points: 187 },
+  row_above: { position: 2, team: 'Lewdown', played: 12, points: 192 } };
+out.lt = fillLeagueTablePanel(); out.pos = el('league-table-position').innerHTML; out.rows = el('league-table-rows').innerHTML;
+out.note = el('league-table-note').textContent;
+_leagueTable = { usable: true, name: '', total_teams: 10, row: { position: 1, team: 'Home CC', played: 12, points: 200 } };
+fillLeagueTablePanel(); out.top = el('league-table-note').textContent; out.first = el('league-table-position').innerHTML;
+_leagueTable = { usable: true, row: { position: 12, team: 'Home CC' } }; fillLeagueTablePanel(); out.twelfth = el('league-table-position').innerHTML;
+_leagueTable = { usable: false }; out.cup = fillLeagueTablePanel();
+var _h2h = { record: { played: 6, won: 3, lost: 2, drawn: 1 }, meetings: [{ outcome: 'W' }, { outcome: 'L' }, { outcome: 'D' }, { outcome: '' }, { outcome: 'W' }, { outcome: 'L' }],
+  last: { date: '14 Jun 2026', result: 'Home CC won by 4 wickets', our: { team: 'Home CC', total: '156/6', overs: '38.2' }, their: { team: 'Rivals', total: '152' } } };
+out.h2h = fillH2HPanel(); out.record = el('h2h-record').textContent; out.dots = el('h2h-dots').innerHTML;
+out.sides = el('h2h-sides').textContent; out.dotsLabel = el('h2h-dots-label').textContent;
+var _lineups = { home: { team: 'Home CC', players: [{ name: 'A <b>Smith</b>', captain: true, keeper: true }, { name: 'B Jones' }] }, away: { players: [] } };
+out.xi = fillXICard(); out.xiBody = el('xi-body').innerHTML; out.one = !!el('xi-card').classList.s.one; out.xiTitle = el('xi-title').textContent;
+cfg.graphics_lineup = false; out.xiOff = fillXICard(); cfg.graphics_lineup = true;
+var _pregameForm = { home: { scorer: { name: 'Tom Hatton', runs: 412, avg: '41.2', inn: 11 } } };
+out.form = fillPregameForm('home', 'Home CC', 'HOME', '#1d4f2a'); out.formRuns = el('pregame-form-home-runs').textContent;
+cfg.junior_mode = true; out.formJunior = fillPregameForm('home', 'Home CC', 'HOME', '#1d4f2a');
+console.log(JSON.stringify(out));
+`
+	var got map[string]any
+	runJS(t, src, &got)
+	s := func(k string) string { v, _ := got[k].(string); return v }
+	if got["lt"] != true || s("pos") != "3<sup>rd</sup>" || !strings.Contains(s("rows"), "Home &lt;CC&gt;") || strings.Contains(s("rows"), "<CC>") ||
+		strings.Index(s("rows"), "Lewdown") > strings.Index(s("rows"), "lt-row us") || s("note") != "A win today moves them above Lewdown" {
+		t.Errorf("league table: %v", got)
+	}
+	if s("top") != "Top of the table of 10" || s("first") != "1<sup>st</sup>" || s("twelfth") != "12<sup>th</sup>" || got["cup"] != false {
+		t.Errorf("league table, top / 12th / a cup: %v", got)
+	}
+	// Newest meeting on the right, a no-result a dash, and only the last five.
+	if got["h2h"] != true || s("record") != "3\u20132\u20131" || s("dotsLabel") != "Last 5" || s("sides") != "Home CC 156/6 (38.2)  \u00b7  Rivals 152" ||
+		!strings.Contains(s("dots"), `class="pm-dot W"`) || strings.Count(s("dots"), "pm-dot") != 5 ||
+		strings.Index(s("dots"), ">\u2013<") > strings.Index(s("dots"), ">D<") || !strings.HasSuffix(s("dots"), ">W</span>") {
+		t.Errorf("head to head: %v", got)
+	}
+	if got["xi"] != true || !strings.Contains(s("xiBody"), "A &lt;b&gt;Smith&lt;/b&gt;") || !strings.Contains(s("xiBody"), "<em>c, wk</em>") ||
+		got["one"] != true || s("xiTitle") != "Home CC" || got["xiOff"] != false {
+		t.Errorf("today's XIs: %v", got)
+	}
+	if got["form"] != true || fmt.Sprint(got["formRuns"]) != "412" || got["formJunior"] != false {
+		t.Errorf("season form: %v", got)
+	}
+}
+
+// The league table goes up once at the innings break, not at drinks or a second time, and
+// the reply's first over then doesn't show it again.
+func TestLeagueTableAtTheInningsBreak(t *testing.T) {
+	src := overlayFunctions(t, "breakGraphics") + `
+var _break = null, graphicActive = false, queue = [], _lastCard = null, _leagueTableShownInnings = 1;
+var cfg = { graphics_league_table: true }, queued = [], loads = 0;
+function loadPregameForm() {} function fillBreakPanel() { return true; } function fillLeadersPanel() { return false; }
+function rainAbout() { return false; } function loadLeagueTable() { loads++; } function fillLeagueTablePanel() { return true; }
+function queueGraphic(id) { queued.push(id); }
+_break = { kind: 'drinks' }; breakGraphics(); var drinks = queued.slice(); queued = [];
+_break = { kind: 'innings' }; breakGraphics(); var first = queued.slice(); queued = [];
+breakGraphics(); var again = queued.slice();
+console.log(JSON.stringify({ drinks: drinks, first: first, again: again, shown: _leagueTableShownInnings }));
+`
+	var got struct {
+		Drinks, First, Again []string
+		Shown                int
+	}
+	runJS(t, src, &got)
+	has := func(l []string) bool { return strings.Contains(strings.Join(l, ","), "league-table-panel") }
+	if has(got.Drinks) || !has(got.First) || has(got.Again) || got.Shown != 2 {
+		t.Fatalf("%+v", got)
+	}
+	ov := page(t, "overlay.html")
+	contains(t, extractFunction(t, ov, "showOverSummary"), "_leagueTableShownInnings !== _lastPCSinnings")
 }

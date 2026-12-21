@@ -182,6 +182,8 @@ func TestPreviewDemoGraphicsMakeNoRequests(t *testing.T) {
 		"player":      `id="pc-name">J Hatton<`,
 		"openers":     `id="pc-name-right">T Gostling<`,
 		"endofover":   `id="pship-runs">71<`,
+		"prematch":    `id="h2h-record">3–2<`,
+		"drinks":      `id="break-side-word">Projected<`,
 	} {
 		t.Run(g, func(t *testing.T) {
 			dom, reqs := renderInBrowser(t, "/overlay?preview=1&graphic="+g, 15*time.Second)

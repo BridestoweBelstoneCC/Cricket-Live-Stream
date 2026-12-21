@@ -199,10 +199,11 @@ process.stdout.write(JSON.stringify({aloneInk: alone.props['--sb-ink'], aloneCla
 func TestEndOfOverBandsFollowTheColours(t *testing.T) {
 	ov := page(t, "overlay.html")
 	contains(t, ov,
-		"body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display {\n  --eb-accent: var(--sb-hl-panel); --eb-tile: var(--sb-hl); --eb-tile-ink: var(--sb-hl-ink); }",
-		"body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-band: var(--sb-panel); }")
+		"body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display, body.sb-custom .bc, body.sb-custom .vs-card {\n  --eb-accent: var(--sb-hl-panel); --eb-tile: var(--sb-hl); --eb-tile-ink: var(--sb-hl-ink); }",
+		"body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-bg .bc, body.sb-bg .vs-card { --eb-band: var(--sb-panel); }")
+	// The pre-match and break cards (.bc) and the versus card take the same colours.
 	for _, s := range []string{"franchise", "neon", "block", "scoreboard", "tv"} {
-		contains(t, ov, "body.style-"+s+" .eb, body.style-"+s+" #sponsor-strap, body.style-"+s+" #runrate-display {")
+		contains(t, ov, "body.style-"+s+" .eb, body.style-"+s+" #sponsor-strap, body.style-"+s+" #runrate-display, body.style-"+s+" .bc, body.style-"+s+" .vs-card {")
 	}
 	ours := strings.Index(ov, "body.sb-custom .eb, ")
 	for _, m := range regexp.MustCompile(`body\.style-[a-z]+ \.eb, `).FindAllStringIndex(ov, -1) {
