@@ -564,7 +564,7 @@ func TestEveryStyleKeepsTheSharedBarHeight(t *testing.T) {
 
 // ── The control panel's structure (tabs, pinned bar, preview, club accent) ──
 
-var tabs = []string{"match", "scoring", "cameras", "graphics", "players", "pictures", "after", "setup"}
+var tabs = []string{"before", "onair", "after", "scoring", "cameras", "graphics", "players", "pictures", "youtube", "setup"}
 
 func panelIDs(panel string) []string {
 	var ids []string
@@ -631,8 +631,8 @@ func TestPanelFourTabsEachWithAPanel(t *testing.T) {
 	for _, tab := range tabs {
 		contains(t, panel, `data-tab="`+tab+`"`, `id="tab-`+tab+`"`)
 	}
-	// Match day is shown in the markup itself, so nothing flashes before the script.
-	contains(t, panel, `class="tab-panel active" id="tab-match"`)
+	// Before the match is shown in the markup itself, so nothing flashes before the script.
+	contains(t, panel, `class="tab-panel active" id="tab-before"`)
 }
 
 func TestPanelTabVisibilityIsClassOnly(t *testing.T) {

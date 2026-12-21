@@ -1,6 +1,6 @@
 package server
 
-// The usual bitrate and resolution, from the control panel (Setup → Stream quality). They
+// The usual bitrate and resolution, from the control panel (This laptop → Stream quality). They
 // live in config.ini's [Stream] bitrate_kbps / output_resolution, which match day applies
 // when it opens OBS (obs.SetupFromConfig, obs.ChooseVideo) and the pre-match check
 // compares OBS against. Blank means "what the last upload test recommends".

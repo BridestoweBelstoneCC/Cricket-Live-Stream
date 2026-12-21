@@ -810,7 +810,7 @@ func (a *App) startPrecheck() error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.phase != phHome && a.phase != phStopped {
-		return errors.New("The pre-match check runs from the match-day screen (once match day is on, it's at the top of the control panel's Match day tab).")
+		return errors.New("The pre-match check runs from the match-day screen (once match day is on, it's at the top of the control panel's Before the match page).")
 	}
 	if a.precheckRunning {
 		return nil

@@ -308,7 +308,7 @@ func Run(o Options) int {
 		}
 	} else {
 		log("Today's match from PlayCricket: "+why, "warn")
-		log("Type the opposition's name in the control panel instead (Match day → Match)", "warn")
+		log("Type the opposition's name in the control panel instead (Before the match → Match)", "warn")
 	}
 
 	// ── match_state.json ──
@@ -393,16 +393,16 @@ func Run(o Options) int {
 		if practice {
 			if err := startPractice(token); err != nil {
 				log("The practice match didn't start: "+err.Error(), "warn")
-				log("Start it from the control panel: Match day → Practice match", "")
+				log("Start it from the control panel: Before the match → Practice match", "")
 			} else {
 				log("Practice match started: 2 overs a side, about 15 minutes — watch it in OBS", "ok")
-				log("Stop it any time: control panel → Match day → Practice match", "")
+				log("Stop it any time: control panel → Before the match → Practice match", "")
 			}
 		}
 	} else {
 		log("Server didn't respond in time — season stats will load on the first player card", "warn")
 		if practice {
-			log("Start the practice from the control panel: Match day → Practice match", "")
+			log("Start the practice from the control panel: Before the match → Practice match", "")
 		}
 	}
 	if tel := startTelemetry(); tel != nil {

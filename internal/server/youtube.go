@@ -270,7 +270,7 @@ func ytService(allowInteractive bool) (*YTClient, string) {
 				UpdateState(func(st M) { st["youtube_signed_in_at"] = now() })
 			case tok != nil:
 				return nil, "YouTube's login has expired — reconnect it ON THE STREAMING " +
-					"LAPTOP: YouTube & after tab → \"Update YouTube broadcast now\" " +
+					"LAPTOP: YouTube & sharing → \"Update YouTube broadcast now\" " +
 					"opens the Google login there. If it keeps expiring every " +
 					"week, publish the app in Google Cloud (OAuth consent screen " +
 					"→ In production)."

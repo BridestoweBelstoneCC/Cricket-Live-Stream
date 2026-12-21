@@ -491,9 +491,18 @@ problem + what to do + pause) or print and `console.Pause()`.
   optional feature not set up. Only the first kind counts in the verdict and the checklist's
   first step; the other two are folded away. A fresh install was seven warnings deep, and a
   list that's always yellow stops being read.
-- **Once live, the Match day tab puts the during-play cards first** (`body.on-air`, set from
-  the checklist's Live step; cards marked `during-match` / `before-match`). A new card for
-  before the match needs `before-match`, one for during play `during-match`.
+- **The panel is a rail of pages** (2026-12): Today's three (`before`, `onair`, `after`), then
+  the club's set-up (`scoring`, `cameras`, `graphics`, `players`, `pictures`, `youtube`,
+  `setup` = This laptop). A new card goes on the page for the moment it's needed. Old tab
+  names still land (`TAB_ALIASES`: `match` → `before`). Going live takes the panel from
+  Before to On air (`body.on-air`, from the checklist's Live step). The On air desk's buttons
+  call the same functions the old cards did; its picture is `/preview.jpg`, only while On
+  air is open and in sight.
+- **Simple or Everything** (`panel_view`, default `everything`): `body.view-simple` hides
+  every `.adv` card or setting, so a volunteer sees only what running a match needs. Mark a
+  new card `adv` if it's set once by whoever sets the club up; never one needed on the day.
+  Hidden is only out of sight: nothing switches off, and Go there still reaches it
+  (`.reveal`).
 - **Not every squad roster key is a shirt number.** "Fill from PlayCricket"
   (`rostersuggest.go`, `GET /roster/playcricket`) adds names with no number as `"?" + name`
   (`? = Name` in the panel), since PlayCricket has none. They can never answer a number from
@@ -790,7 +799,7 @@ problem + what to do + pause) or print and `console.Pause()`.
 
 ## Useful diagnostics
 
-- **Control panel → Match day → Ready for the match? → Check everything now** (the match-day screen has it too, before match day starts) (`POST /precheck`, token-gated, 20s
+- **Control panel → Before the match → Ready for the match? → Check everything now** (the match-day screen has it too, before match day starts) (`POST /precheck`, token-gated, 20s
   cooldown) — tries every credential and connection for real, in parallel with a time limit
   each: YouTube login + which channel, PlayCricket key, Anthropic key (free `models.list`),
   OBS WebSocket, scorer feed, replay disk space, OBS bitrate (from basic.ini when OBS is
@@ -803,7 +812,7 @@ problem + what to do + pause) or print and `console.Pause()`.
   scorer's laptop/bridge, the Discord alerts webhook (asked about with a GET, never a post —
   this runs every six hours), and (with the clubhouse screen on) whether the screen can switch
   the laptop on (`clubhouse.CheckWake`/`WakeAdvice`: cable, wake-armed port, Fast Startup,
-  auto sign-in, start at login, and the last wake the screen reported — ⚠ at worst). Read-only. It heads the Match day tab as **Ready for the match?** (problems first,
+  auto sign-in, start at login, and the last wake the screen reported — ⚠ at worst). Read-only. It's on the Before the match page as **Ready for the match?** (problems first,
   each with a **Go there** button: `PRECHECK_GO` in control.html maps a check's id to a tab
   and card heading — a new check that has a setting needs a line there), and the window's
   match-day screen runs it once when it opens. `connectionKind` (wifi or cable, by the

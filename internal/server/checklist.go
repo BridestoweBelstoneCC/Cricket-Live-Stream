@@ -139,7 +139,7 @@ func ChecklistStatus() M {
 	case trim(gs(st, "playcricket_api_key", "")) != "":
 		item("match", "Today's match", "todo", "Opposition not set yet.", "fetch_match", "Fetch today's match")
 	default:
-		item("match", "Today's match", "todo", "Opposition not set — type it in Match day → Match.", "", "")
+		item("match", "Today's match", "todo", "Opposition not set — type it in Before the match → Match.", "", "")
 	}
 	fresh, detail := false, ""
 	func() {
@@ -264,7 +264,7 @@ func ChecklistAction(action string) (int, M) {
 	case "go_live":
 		// The other way round from StartRehearsal's rule: a practice match would go out.
 		if rehearsalMatchID() != "" {
-			return 200, M{"ok": false, "error": "A practice match is playing: viewers would see the made-up match. Stop it first (Match day → Practice match)."}
+			return 200, M{"ok": false, "error": "A practice match is playing: viewers would see the made-up match. Stop it first (Before the match → Practice match)."}
 		}
 		r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 		if r == nil {
