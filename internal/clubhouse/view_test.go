@@ -49,7 +49,7 @@ func (h *questionHost) Status() map[string]any {
 
 func startTestLinkBoth(t *testing.T, h Host, key, viewKey string) *Link {
 	t.Helper()
-	l, err := StartLink(Config{Key: key, ViewKey: viewKey, Port: freePort(t), AllowPowerOff: true, Name: "Test CC"}, h)
+	l, err := startLinkOnFreePort(t, Config{Key: key, ViewKey: viewKey, AllowPowerOff: true, Name: "Test CC"}, h)
 	if err != nil {
 		t.Fatal(err)
 	}

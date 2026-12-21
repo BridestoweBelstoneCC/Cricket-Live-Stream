@@ -217,7 +217,7 @@ const testKey = "K8Q27WMX"
 
 func startTestLink(t *testing.T, h Host, allowOff bool) *Link {
 	t.Helper()
-	l, err := StartLink(Config{Key: testKey, Port: freePort(t), AllowPowerOff: allowOff, Name: "Test CC"}, h)
+	l, err := startLinkOnFreePort(t, Config{Key: testKey, AllowPowerOff: allowOff, Name: "Test CC"}, h)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,9 +225,23 @@ func startTestLink(t *testing.T, h Host, allowOff bool) *Link {
 	return l
 }
 
+// startLinkOnFreePort tries a few free ports: a port found free can be taken by another
+// package's test before the link binds it, which failed a Mac CI run (2026-12-21).
+func startLinkOnFreePort(t *testing.T, cfg Config, h Host) (l *Link, err error) {
+	t.Helper()
+	for i := 0; i < 5; i++ {
+		cfg.Port = freePort(t)
+		if l, err = StartLink(cfg, h); err == nil || !strings.Contains(err.Error(), "in use") {
+			return l, err
+		}
+	}
+	return l, err
+}
+
 func freePort(t *testing.T) int {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	// The link listens on every card, so the port is found free there too.
+	ln, err := net.Listen("tcp", "0.0.0.0:0")
 	if err != nil {
 		t.Fatal(err)
 	}
