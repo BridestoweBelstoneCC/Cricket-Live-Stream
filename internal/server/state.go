@@ -72,9 +72,11 @@ func DefaultState() M {
 		// the bar as it always was, so an unknown value renders at that size.
 		"scorebar_size": "medium",
 		// The bar's colour and its highlight, as #rrggbb; "" is the style's own. The overlay
-		// keeps whatever's picked readable (applyScorebarColours).
+		// keeps whatever's picked readable (applyScorebarColours). The text colour is the
+		// club's pick as it is; "" is white or near-black, whichever reads.
 		"scorebar_colour":    "",
 		"scorebar_highlight": "",
+		"scorebar_text":      "",
 		"replay_enabled":     true,
 		"replay_on_fifty":    false,
 		"obs_host":           "localhost",
@@ -443,6 +445,7 @@ var configStateMap = []configMapping{
 	{"Graphics", "scorebar_size", "scorebar_size", false},
 	{"Graphics", "scorebar_colour", "scorebar_colour", false},
 	{"Graphics", "scorebar_highlight", "scorebar_highlight", false},
+	{"Graphics", "scorebar_text", "scorebar_text", false},
 	{"Stream", "youtube_title", "youtube_title_template", false},
 	{"Stream", "max_overs", "max_overs", true},
 }

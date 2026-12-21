@@ -32,7 +32,7 @@ var document = {body: {
 	}
 	return js + `
 function rgb(s) { return s.match(/[\d.]+/g).slice(0, 3).map(Number); }
-function run(style, bar, hl) { classes = {}; props = {}; applyScorebarColours(style, bar, hl);
+function run(style, bar, hl, txt) { classes = {}; props = {}; applyScorebarColours(style, bar, hl, txt);
   return {classes: Object.keys(classes).sort(), props: Object.assign({}, props)}; }
 `
 }
@@ -41,7 +41,7 @@ function run(style, bar, hl) { classes = {}; props = {}; applyScorebarColours(st
 func TestScorebarColoursOffByDefault(t *testing.T) {
 	var got map[string]any
 	runJS(t, colourJS(t)+`
-var r = run('tv', '', ''), bad = run('tv', 'red', 'url(x)');
+var r = run('tv', '', '', ''), bad = run('tv', 'red', 'url(x)', 'blue');
 process.stdout.write(JSON.stringify({props: Object.keys(r.props).length, classes: r.classes,
   badProps: Object.keys(bad.props).length, badClasses: bad.classes}));`, &got)
 	if got["props"].(float64) != 0 || got["badProps"].(float64) != 0 {
@@ -49,7 +49,7 @@ process.stdout.write(JSON.stringify({props: Object.keys(r.props).length, classes
 	}
 	for _, k := range []string{"classes", "badClasses"} {
 		for _, c := range got[k].([]any) {
-			if c == "sb-bg" || c == "sb-custom" {
+			if c == "sb-bg" || c == "sb-custom" || c == "sb-ink" || c == "sb-txt" || c == "sb-light" {
 				t.Errorf("%s: %v with nothing (or nothing valid) picked", k, c)
 			}
 		}
@@ -104,8 +104,8 @@ func TestEveryStyleHasItsOwnColours(t *testing.T) {
 	}
 	// Classic has no style-* class (TestClassicIsNotAStyleClass), so the CSS calls it sb-classic.
 	contains(t, extractFunction(t, overlay, "applyScorebarColours"), "body.classList.toggle('sb-classic'")
-	contains(t, extractFunction(t, overlay, "poll"), "applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight)")
-	contains(t, extractFunction(t, overlay, "startPreview"), "applyScorebarColours(styleOverride, barOverride, hlOverride)")
+	contains(t, extractFunction(t, overlay, "poll"), "applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight, cfg.scorebar_text)")
+	contains(t, extractFunction(t, overlay, "startPreview"), "applyScorebarColours(styleOverride, barOverride, hlOverride, textOverride)")
 }
 
 // The colours are picked in Settings on the laptop (internal/setup); the panel only shows
@@ -113,11 +113,12 @@ func TestEveryStyleHasItsOwnColours(t *testing.T) {
 func TestPanelShowsSavedScorebarColours(t *testing.T) {
 	panel := page(t, "control.html")
 	contains(t, panel, `id="scorebar_colours"`, "'scorebar_style','scorebar_size'];", "showScorebarColours(s);")
-	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&bar=' + encodeURIComponent(_sbSaved.bar)", "'&hl=' + encodeURIComponent(_sbSaved.hl)")
+	contains(t, extractFunction(t, panel, "refreshScorebarPreview"), "'&bar=' + encodeURIComponent(_sbSaved.bar)", "'&hl=' + encodeURIComponent(_sbSaved.hl)",
+		"'&txt=' + encodeURIComponent(_sbSaved.txt)")
 	if strings.Contains(panel, `id="scorebar_colour"`) {
 		t.Error("the panel has a scorebar colour input again: they're set in Settings")
 	}
-	for _, k := range []string{"scorebar_colour", "scorebar_highlight"} {
+	for _, k := range []string{"scorebar_colour", "scorebar_highlight", "scorebar_text"} {
 		if v, ok := DefaultState()[k]; !ok || v != "" {
 			t.Errorf("%s must default to \"\" (the style's own), got %v", k, v)
 		}
@@ -138,6 +139,83 @@ func TestBoundaryGraphicsFollowTheColours(t *testing.T) {
 	for _, m := range regexp.MustCompile(`body\.style-[a-z]+ #event-flash[^{]*\{`).FindAllStringIndex(ov, -1) {
 		if m[0] > ours {
 			t.Errorf("a style's four/six rule comes after the colours' and would win: %q", ov[m[0]:m[1]])
+		}
+	}
+}
+
+// A highlight that doesn't read on the bar is the same colour made lighter or darker, never
+// plain white: a navy kit colour on TV's blue bar left the score white, and it looked as if
+// the highlight did nothing.
+func TestScorebarHighlightKeepsItsColour(t *testing.T) {
+	var got map[string]any
+	runJS(t, colourJS(t)+`
+var v = run('tv', '', '#1a3a5c', '').props, t = rgb(v['--sb-hl-text']);
+process.stdout.write(JSON.stringify({text: t, contrast: _sbContrast(t, _sbRgb('#163b94'))}));`, &got)
+	c := got["text"].([]any)
+	r, g, b := c[0].(float64), c[1].(float64), c[2].(float64)
+	if r == g && g == b {
+		t.Errorf("a navy highlight on TV's bar came out grey or white: %v", c)
+	}
+	if b <= r {
+		t.Errorf("a navy highlight lost its blue: %v", c)
+	}
+	if got["contrast"].(float64) < 3 {
+		t.Errorf("the lightened highlight doesn't read on the bar: %v", got["contrast"])
+	}
+}
+
+// The text colour is the club's, as picked, on its own or with a bar; and a light bar under
+// the styles whose team blocks fade into it gets them solid (sb-light).
+func TestScorebarTextColour(t *testing.T) {
+	var got map[string]any
+	runJS(t, colourJS(t)+`
+var alone = run('tv', '', '', '#ffd23f'), withBar = run('modern', '#ffffff', '', '#7b1e2c'),
+  light = run('tv', '#ffffff', '', ''), dark = run('tv', '#0b2545', '', '');
+process.stdout.write(JSON.stringify({aloneInk: alone.props['--sb-ink'], aloneClasses: alone.classes,
+  barInk: withBar.props['--sb-ink'], lightClasses: light.classes, darkClasses: dark.classes}));`, &got)
+	if got["aloneInk"] != "rgb(255,210,63)" || got["barInk"] != "rgb(123,30,44)" {
+		t.Errorf("the text colour isn't the one picked: %v, %v", got["aloneInk"], got["barInk"])
+	}
+	has := func(k, c string) bool {
+		for _, x := range got[k].([]any) {
+			if x == c {
+				return true
+			}
+		}
+		return false
+	}
+	if !has("aloneClasses", "sb-ink") || !has("aloneClasses", "sb-txt") || has("aloneClasses", "sb-bg") {
+		t.Errorf("a text colour alone: %v", got["aloneClasses"])
+	}
+	if !has("lightClasses", "sb-light") || has("darkClasses", "sb-light") {
+		t.Errorf("sb-light: white bar %v, navy bar %v", got["lightClasses"], got["darkClasses"])
+	}
+	ov := page(t, "overlay.html")
+	contains(t, ov, "body.sb-light.style-tv #seg-batting-team", "body.sb-ink:not(.style-scoreboard) .batter-name")
+}
+
+// The end of the over's bands take each style's colours and the club's picks, like the four
+// and six, and the sponsor rides on them.
+func TestEndOfOverBandsFollowTheColours(t *testing.T) {
+	ov := page(t, "overlay.html")
+	contains(t, ov,
+		"body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display {\n  --eb-accent: var(--sb-hl-panel); --eb-tile: var(--sb-hl); --eb-tile-ink: var(--sb-hl-ink); }",
+		"body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-band: var(--sb-panel); }")
+	for _, s := range []string{"franchise", "neon", "block", "scoreboard", "tv"} {
+		contains(t, ov, "body.style-"+s+" .eb, body.style-"+s+" #sponsor-strap, body.style-"+s+" #runrate-display {")
+	}
+	ours := strings.Index(ov, "body.sb-custom .eb, ")
+	for _, m := range regexp.MustCompile(`body\.style-[a-z]+ \.eb, `).FindAllStringIndex(ov, -1) {
+		if m[0] > ours {
+			t.Errorf("a style's band rule comes after the colours' and would win: %q", ov[m[0]:m[1]])
+		}
+	}
+	// Long names shrink to fit, or the partnership's second batter went off the end.
+	contains(t, extractFunction(t, ov, "nextGraphic"), "fitBandText(panel)")
+	contains(t, extractFunction(t, ov, "fitBandText"), "pair.classList.add('two')")
+	for _, id := range []string{"over-summary-panel", "partnership-display", "winpred-display", "over-commentary-display"} {
+		if !regexp.MustCompile(`id="` + id + `" class="eb"|class="graphic-panel eb" id="` + id + `"`).MatchString(ov) {
+			t.Errorf("%s isn't a band", id)
 		}
 	}
 }

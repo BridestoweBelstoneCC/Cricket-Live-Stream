@@ -70,9 +70,11 @@ type Values struct {
 	PCKey         string `json:"pc_key"`
 	PCSFolder     string `json:"pcs_folder"`
 	ScorebarStyle string `json:"scorebar_style"`
-	// The scorebar's own colours over the style, "#rrggbb"; "" is the style's own.
+	// The scorebar's own colours over the style, "#rrggbb"; "" is the style's own (for the
+	// text, white or near-black, whichever reads on the bar).
 	ScorebarColour    string `json:"scorebar_colour"`
 	ScorebarHighlight string `json:"scorebar_highlight"`
+	ScorebarText      string `json:"scorebar_text"`
 	ReplayFolder      string `json:"replay_folder"`
 	YTTitle           string `json:"yt_title"`
 	YTKey             string `json:"yt_key"`
@@ -133,7 +135,7 @@ func (v *Values) Normalise() {
 	}
 	trim := func(s *string) { *s = strings.TrimSpace(*s) }
 	for _, s := range []*string{&v.Name, &v.Abbrev, &v.Colour, &v.Motto, &v.PCID, &v.PCKey, &v.PCSFolder,
-		&v.ScorebarStyle, &v.ScorebarColour, &v.ScorebarHighlight, &v.ReplayFolder, &v.YTTitle, &v.YTKey, &v.MaxOvers, &v.AnthropicKey, &v.ClubPassword, &v.Discord} {
+		&v.ScorebarStyle, &v.ScorebarColour, &v.ScorebarHighlight, &v.ScorebarText, &v.ReplayFolder, &v.YTTitle, &v.YTKey, &v.MaxOvers, &v.AnthropicKey, &v.ClubPassword, &v.Discord} {
 		trim(s)
 	}
 	v.PCSFolder = strings.Trim(v.PCSFolder, `"`)
@@ -158,7 +160,7 @@ func (v *Values) Normalise() {
 	if !ok {
 		v.ScorebarStyle = "classic"
 	}
-	for _, c := range []*string{&v.ScorebarColour, &v.ScorebarHighlight} {
+	for _, c := range []*string{&v.ScorebarColour, &v.ScorebarHighlight, &v.ScorebarText} {
 		*c = strings.ToLower(*c)
 		if *c != "" && !strings.HasPrefix(*c, "#") {
 			*c = "#" + *c
@@ -194,7 +196,7 @@ func (v Values) Problems() []string {
 	if v.PCID == "" {
 		out = append(out, "The PlayCricket club ID is required.")
 	}
-	for _, c := range []struct{ val, what string }{{v.ScorebarColour, "bar"}, {v.ScorebarHighlight, "highlight"}} {
+	for _, c := range []struct{ val, what string }{{v.ScorebarColour, "bar"}, {v.ScorebarHighlight, "highlight"}, {v.ScorebarText, "text"}} {
 		if c.val != "" && !hexColour.MatchString(c.val) {
 			out = append(out, "The scorebar's "+c.what+" colour should look like #1a3a5c — or leave it empty for the style's own.")
 		}
@@ -233,6 +235,7 @@ func (v Values) Config() *ini.File {
 	f.Set("Graphics", "scorebar_style", v.ScorebarStyle)
 	f.Set("Graphics", "scorebar_colour", v.ScorebarColour)
 	f.Set("Graphics", "scorebar_highlight", v.ScorebarHighlight)
+	f.Set("Graphics", "scorebar_text", v.ScorebarText)
 	f.Set("Stream", "youtube_title", v.YTTitle)
 	f.Set("Stream", "youtube_stream_key", v.YTKey)
 	f.Set("Stream", "max_overs", v.MaxOvers)
