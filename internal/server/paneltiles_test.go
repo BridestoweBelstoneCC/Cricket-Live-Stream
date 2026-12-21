@@ -13,7 +13,10 @@ import (
 func TestPanelTilesPackAndKeepTheirSavedPlace(t *testing.T) {
 	page := talkAsset(t, "control.html")
 	for _, want := range []string{"function packTiles()", "packTiles();", "window.repackTiles = all",
-		"if (window.repackTiles) window.repackTiles();", ".tab-panel > .grid.packed"} {
+		"if (window.repackTiles) window.repackTiles();", ".tab-panel > .grid.packed",
+		// Packing inside the resize watcher made Chrome report a loop, and the panel's error
+		// banner said it hadn't loaded (seen on the Graphics tab, 2026-12-21).
+		"requestAnimationFrame(function () { queued = false;", "if (/ResizeObserver loop/.test(String(message))) return true;"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("control.html has no %q", want)
 		}
