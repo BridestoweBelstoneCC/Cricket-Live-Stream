@@ -4,6 +4,30 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.26 — the end of the over, and your own scorebar colours (2026-12-21)
+
+- **The end of the over** (over summary, partnership, win predictor, AI commentary) are
+  slanted bands above the scorebar in the four and six's language (`.eb`, `--eb-*` per
+  style; `sb-custom`/`sb-bg`/`sb-classic` outrank them): slide in, the tile slams, the
+  balls pop in turn, the runs count up, a shine, slide off (`.eb-out`). The worm keeps the
+  whole screen, with a wipe and the lines drawing themselves. The weekend sponsor is a tab
+  on the band that grows upward for its logo (88 px tall at most); the over's note is a
+  tab on the other side, and the two never meet. Long names shrink to fit
+  (`fitBandText`); two long batters go onto a line each. The preview plays it all:
+  `/overlay?preview=1&graphic=endofover`. Checked in a portable OBS 32.1.1 (CEF 127).
+- **Scorebar text colour** (`[Graphics] scorebar_text`), a third picker in Settings.
+- **A highlight that doesn't read on the bar** is taken lighter or darker (`_sbText`),
+  never plain white: a navy kit colour on TV's blue bar left the score white.
+- **A light bar** makes the faded team blocks solid (`sb-light`): their white names were
+  unreadable on it. TV's four and six balls (and Franchise's and Block's six) follow a
+  picked highlight.
+- **A replay on air hands over its way back**: a newer replay claims it before loading
+  its clip (`replayCutMu`), so the older one no longer cuts to "Back to Live" over it.
+- The window's "server keeps stopping" list starts at the crash.
+- The fault test resets the portable OBS to 2500 kbps before it starts.
+
+---
+
 ## v3.0.0-beta.25 — when the internet or the scorer's laptop drops out (2026-12-20)
 
 - **The scorer's laptop off the wifi** (two-laptop mode): the last score stays however long

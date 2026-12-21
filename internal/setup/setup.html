@@ -201,9 +201,16 @@ button:disabled{opacity:.6;cursor:default}
       <input type="color" class="sw-pick" id="scorebar_highlight_pick" tabindex="-1" aria-hidden="true">
       <input type="text" id="scorebar_highlight" maxlength="7" placeholder="Style's own" aria-label="Highlight colour, #rrggbb">
     </div>
-    <p class="hint" style="margin-top:6px">Over any style: the bar, and its highlight (the score, the
-    striker's marker, the accents). The pop-ups and the player card follow, and the text is always
-    kept readable, whatever you pick.</p>
+    <div class="sbcol" role="group" aria-label="Text colour">
+      <span class="sbname">Text</span>
+      <span class="sbsw" id="scorebar_text_sw"></span>
+      <input type="color" class="sw-pick" id="scorebar_text_pick" tabindex="-1" aria-hidden="true">
+      <input type="text" id="scorebar_text" maxlength="7" placeholder="Automatic" aria-label="Text colour, #rrggbb">
+    </div>
+    <p class="hint" style="margin-top:6px">Over any style: the bar, its highlight (the score, the
+    striker's marker, the accents) and its text (the names and figures). The pop-ups and the
+    player card follow. The highlight is always kept readable; the text is just as you pick it,
+    so check it in the preview, or leave it on Automatic (white or black, whichever reads).</p>
     <div class="stage" id="stage">
       <svg class="ground" id="ground" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -236,7 +243,7 @@ button:disabled{opacity:.6;cursor:default}
       <button type="button" class="chip" data-g="wicket" aria-pressed="false">Wicket</button>
       <button type="button" class="chip" data-g="four" aria-pressed="false">Four</button>
       <button type="button" class="chip" data-g="six" aria-pressed="false">Six</button>
-      <button type="button" class="chip" data-g="over" aria-pressed="false">End of over</button>
+      <button type="button" class="chip" data-g="endofover" aria-pressed="false">End of over</button>
       <button type="button" class="chip" data-g="fifty" aria-pressed="false">Fifty</button>
       <button type="button" class="chip" data-g="partnership" aria-pressed="false">Partnership</button>
       <button type="button" class="chip" data-g="openers" aria-pressed="false">Player cards</button>
@@ -404,7 +411,7 @@ function $(id) { return document.getElementById(id); }
 function role() { return document.querySelector('input[name=role]:checked').value; }
 var FIELDS = ['name','abbrev','colour','motto','pc_id','pc_key','pcs_folder','replay_folder',
               'yt_title','max_overs','yt_key','anthropic_key','club_password','discord_webhook',
-              'scorebar_colour','scorebar_highlight'];
+              'scorebar_colour','scorebar_highlight','scorebar_text'];
 
 // In CricketStream's window the page carries the window's key, which saving needs.
 function appKey() {
@@ -522,7 +529,8 @@ function buildSbSwatches(id) {
     box.appendChild(b);
     return b;
   };
-  add('own', "The style's own colour", '', "Style's own");
+  var ownName = id === 'scorebar_text' ? 'Automatic' : "Style's own";
+  add('own', id === 'scorebar_text' ? 'White or black, whichever reads on the bar' : "The style's own colour", '', ownName);
   var kit = add('kit', 'Our kit colour', currentColour().toLowerCase(), 'Kit');
   if (id === 'scorebar_colour') kit.id = 'scorebar_kit';
   SB_SWATCHES.forEach(function (s) { add('', s[1], s[0]); });
@@ -542,7 +550,7 @@ function markSb(id) {
     else on = !!v && v === b.getAttribute('data-v') && v !== kit;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
-    if (c.contains('own')) b.textContent = (on ? '✓ ' : '') + "Style's own";
+    if (c.contains('own')) b.textContent = (on ? '✓ ' : '') + (id === 'scorebar_text' ? 'Automatic' : "Style's own");
     if (c.contains('kit')) b.textContent = (on ? '✓ ' : '') + 'Kit';
     done = done || on;
   });
@@ -560,7 +568,7 @@ function syncSbPick(id) {
   if (v) $(id + '_pick').value = v;
   if ($(id + '_sw').firstChild) markSb(id);
 }
-['scorebar_colour', 'scorebar_highlight'].forEach(function (id) {
+['scorebar_colour', 'scorebar_highlight', 'scorebar_text'].forEach(function (id) {
   buildSbSwatches(id);
   $(id + '_pick').addEventListener('input', function () { setSb(id, $(id + '_pick').value); });
   $(id).addEventListener('input', function () { syncSbPick(id); refreshPreview(); });
@@ -580,6 +588,7 @@ function refreshPreview() {
       '&abbrev=' + encodeURIComponent($('abbrev').value.trim() || abbrevFromName($('name').value)) +
       '&bar=' + encodeURIComponent(sbColour('scorebar_colour')) +
       '&hl=' + encodeURIComponent(sbColour('scorebar_highlight')) +
+      '&txt=' + encodeURIComponent(sbColour('scorebar_text')) +
       '&club=' + encodeURIComponent($('pc_id').value.replace(/[^0-9]/g, '')) +
       (graphic ? '&graphic=' + encodeURIComponent(graphic) : '');
     var src = '/overlay?' + q;
@@ -760,10 +769,10 @@ function load() {
       var r = document.querySelector('input[name=role][value="' + e.role + '"]');
       if (r) r.checked = true;
       ['name','abbrev','colour','motto','pc_id','pcs_folder','replay_folder','yt_title','max_overs',
-       'scorebar_colour','scorebar_highlight'].forEach(function (k) {
+       'scorebar_colour','scorebar_highlight','scorebar_text'].forEach(function (k) {
         if (e[k]) $(k).value = e[k];
       });
-      syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight');
+      syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); syncSbPick('scorebar_text');
       abbrevTouched = !!e.abbrev;
       $('allow_remote').checked = !!e.allow_remote;
       if (e.scorebar_style) {
@@ -880,9 +889,9 @@ $('name').addEventListener('input', function () {
 });
 $('abbrev').addEventListener('input', function () { abbrevTouched = true; refreshPreview(); });
 $('pc_id').addEventListener('input', refreshPreview);   // the preview shows the club's badge
-$('colour').addEventListener('input', function () { refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });
+$('colour').addEventListener('input', function () { refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); syncSbPick('scorebar_text'); });
 $('colour').addEventListener('change', refreshPreview);
-$('colour_pick').addEventListener('input', function () { $('colour').value = $('colour_pick').value; refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); });
+$('colour_pick').addEventListener('input', function () { $('colour').value = $('colour_pick').value; refreshPreview(); syncSbPick('scorebar_colour'); syncSbPick('scorebar_highlight'); syncSbPick('scorebar_text'); });
 window.addEventListener('resize', scalePreview);
 ['pc_key','anthropic_key','yt_key','club_password','discord_webhook'].forEach(function (k) {
   $(k).addEventListener('input', function () { if ($(k).value && clearing[k]) { clearing[k] = false; showSaved(); } });

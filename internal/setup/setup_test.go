@@ -388,6 +388,19 @@ func TestSetupPicksScorebarColours(t *testing.T) {
 	if got, ok := f.Lookup("Graphics", "scorebar_highlight"); !ok || got != "" {
 		t.Errorf("scorebar_highlight must be written empty for the style's own: %q (%v)", got, ok)
 	}
+	tv := Values{Name: "Home CC", PCID: "1", ScorebarText: "FFD23F"}
+	tv.Normalise()
+	if tv.ScorebarText != "#ffd23f" {
+		t.Errorf("text colour normalised to %q", tv.ScorebarText)
+	}
+	if got, ok := tv.Config().Lookup("Graphics", "scorebar_text"); !ok || got != "#ffd23f" {
+		t.Errorf("scorebar_text = %q (%v)", got, ok)
+	}
+	short := Values{Name: "Home CC", PCID: "1", ScorebarText: "#12"}
+	short.Normalise()
+	if p := short.Problems(); len(p) != 1 || !strings.Contains(p[0], "text") {
+		t.Errorf("a text colour of \"#12\" should be refused: %v", p)
+	}
 	bad := Values{Name: "Home CC", PCID: "1", ScorebarHighlight: "red"}
 	bad.Normalise()
 	if p := bad.Problems(); len(p) != 1 || !strings.Contains(p[0], "highlight") {
@@ -395,8 +408,9 @@ func TestSetupPicksScorebarColours(t *testing.T) {
 	}
 	page := string(pageHTML)
 	for _, want := range []string{`id="scorebar_colour"`, `id="scorebar_highlight"`, `id="scorebar_colour_pick"`,
-		"kit.id = 'scorebar_kit';", "var SB_SWATCHES = [", "b.classList.toggle('on', on);", "'scorebar_colour','scorebar_highlight'];", "'&bar=' + encodeURIComponent(sbColour('scorebar_colour'))",
-		"'&hl=' + encodeURIComponent(sbColour('scorebar_highlight'))"} {
+		"kit.id = 'scorebar_kit';", "var SB_SWATCHES = [", "b.classList.toggle('on', on);", "'scorebar_colour','scorebar_highlight','scorebar_text'];", "'&bar=' + encodeURIComponent(sbColour('scorebar_colour'))",
+		"'&hl=' + encodeURIComponent(sbColour('scorebar_highlight'))", `id="scorebar_text"`,
+		"'&txt=' + encodeURIComponent(sbColour('scorebar_text'))"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("setup.html is missing %q", want)
 		}

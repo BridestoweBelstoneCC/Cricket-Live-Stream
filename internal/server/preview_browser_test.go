@@ -174,13 +174,14 @@ func TestPreviewDemoGraphicsMakeNoRequests(t *testing.T) {
 	// mid-animation when the page is captured depends on the browser's frame timing.)
 	for g, want := range map[string]string{
 		"wicket":      `id="fow-batter">Hatton`,
-		"over":        `id="over-runs">13 runs`,
+		"over":        `id="over-runs">13<`,
 		"fifty":       `id="milestone-sub">50 off 33 balls`,
 		"partnership": `id="partner-runs">50`,
 		"six":         `id="flash-word">SIX<`,
 		"four":        `id="flash-word">FOUR<`,
 		"player":      `id="pc-name">J Hatton<`,
 		"openers":     `id="pc-name-right">T Gostling<`,
+		"endofover":   `id="pship-runs">71<`,
 	} {
 		t.Run(g, func(t *testing.T) {
 			dom, reqs := renderInBrowser(t, "/overlay?preview=1&graphic="+g, 15*time.Second)

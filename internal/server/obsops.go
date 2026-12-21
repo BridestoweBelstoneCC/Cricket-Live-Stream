@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -219,17 +220,34 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 	// Off air (Main is live), unless the last replay is still on: then only the file
 	// changes (replayclip.go). Side-on clips have their own source, hidden till they play.
 	showSideClip(c, replay, false)
-	if !loadClip(c, replay, "ReplayClip", clip, programSceneOn(c) == replay) {
+	// A replay still on air: this clip replaces its picture, so this one owns the way back
+	// from here. Left to the old one, it played "Back to Live" and cut to the match over
+	// this clip, and this one wiped back in seconds later.
+	var gen int64
+	onAir := programSceneOn(c) == replay
+	if onAir {
+		replayCutMu.Lock()
+		gen = replayLatest.Add(1)
+		replayCutMu.Unlock()
+	}
+	if !loadClip(c, replay, "ReplayClip", clip, onAir) {
 		// Cutting now would put the last replay, or an empty scene, on air.
 		say("  ✗  OBS wouldn't load the clip into ReplayClip — replay skipped")
+		if onAir {
+			replayBack(state, gen, main, send)
+		}
 		return
 	}
 	if wait := time.Duration((trig + hold.Seconds() - now()) * float64(time.Second)); wait > 0 {
 		replaySleep(wait) // the four/six animation is still on air
 	}
-	gen := replayLatest.Add(1)
+	replayCutMu.Lock()
+	if !onAir {
+		gen = replayLatest.Add(1)
+	}
 	replaySting("in", caption)
 	send("SetCurrentProgramScene", M{"sceneName": replay})
+	replayCutMu.Unlock()
 	say("  ▶  Switched to %s scene", replay)
 	show := float64(duration)
 	if timed {
@@ -271,19 +289,32 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 			say("  ✗  Couldn't play camera 2's side-on clip (no ReplayClip in %s?)", replay)
 		}
 	}
-	// A newer replay has the scene now, and its own end cuts back: going back from this one
-	// would cut away from it part way through.
+	replayBack(state, gen, main, send)
+}
+
+// replayBack is replay gen's way back to the match, unless a newer replay has the scene
+// now: its own end cuts back, and going back from this one would cut away from it part
+// way through. Decided under replayCutMu, which is held through the wipe, so a replay
+// that starts meanwhile waits and then wipes in: it can't be cut away from by this one.
+func replayBack(state M, gen int64, main string, send func(string, any) bool) {
+	replayCutMu.Lock()
 	if replayLatest.Load() != gen {
+		replayCutMu.Unlock()
 		return
 	}
 	replaySting("out", "")
-	if send("SetCurrentProgramScene", M{"sceneName": main}) {
+	ok := send("SetCurrentProgramScene", M{"sceneName": main})
+	replayCutMu.Unlock()
+	if ok {
 		say("  ◀  Returned to %s scene", main)
 		return
 	}
 	// This socket has been open for the whole clip, and it's the only thing that would ever
 	// cut back: try again on a new one. Past that, the replay watch (replaywatch.go) has it.
 	for i := 0; i < 3; i++ {
+		if replayLatest.Load() != gen {
+			return
+		}
 		if cutToScene(state, main) {
 			say("  ◀  Returned to %s scene", main)
 			return
@@ -296,7 +327,12 @@ func obsTriggerReplayHeld(state M, reason string, hold time.Duration) {
 var replaySleep = time.Sleep // swappable for tests
 
 // replayLatest counts replays cutting to the Replay scene: the newest one owns the way back.
-var replayLatest atomic.Int64
+// replayCutMu makes a replay's decision and its cut one step: two at once used to wipe
+// "Back to Live" and "Instant Replay" over each other, and the older cut away last.
+var (
+	replayLatest atomic.Int64
+	replayCutMu  sync.Mutex
+)
 
 // graphicsSources must always sit above any camera.
 var graphicsSources = []string{"Overlay", "ReplayClip", sideClipSource}

@@ -50,8 +50,9 @@ var sizes = map[string]float64{"small": 0.85, "medium": 1, "large": 1.1}
 // size is the -size flag: the scorebar_size every shot is rendered at.
 var size = "medium"
 
-// barColour and hlColour are -bar and -hl: the scorebar_colour and scorebar_highlight.
-var barColour, hlColour string
+// barColour, hlColour and textColour are -bar, -hl and -text: the scorebar_colour,
+// scorebar_highlight and scorebar_text.
+var barColour, hlColour, textColour string
 
 var browsers = []string{
 	`C:\Program Files\Google\Chrome\Application\chrome.exe`,
@@ -85,7 +86,7 @@ func state(style string) map[string]any {
 		"home_abbrev": "HOME", "away_abbrev": "RIV",
 		"home_colour": "#1a3a5c", "away_colour": "#7b2d2d",
 		"max_overs": 20, "scorebar_style": style, "scorebar_size": size,
-		"scorebar_colour": barColour, "scorebar_highlight": hlColour,
+		"scorebar_colour": barColour, "scorebar_highlight": hlColour, "scorebar_text": textColour,
 		"home_club_id": "", "away_club_id": "",
 		"sponsor_name": "", "sponsor_id": "", "anthropic_key_set": false,
 		"camera2_configured": false, "drinks_over": 0, "replay_enabled": false,
@@ -147,7 +148,7 @@ const stub = `
   // at whatever point in their cycle the screenshot lands.
   window.addEventListener('load', function(){
     setTimeout(function(){
-      var sel = '.graphic-panel, #partnership-display, #runrate-display,'
+      var sel = '.graphic-panel, #partnership-display, #runrate-display, #winpred-display,'
               + '#over-commentary-display, #commentary-lower, #weather-widget, #vs-badge,'
               + '#innings-pill, #target-banner, #replay-banner, #event-flash, #sponsor-strap';
       document.querySelectorAll(sel).forEach(function(e){ e.style.display = 'none'; });
@@ -158,7 +159,7 @@ const stub = `
 `
 
 // panelShots are the pop-up panels -panels renders, each over the same match state: a
-// strap above the bar, a full-screen panel, the new batter's card, and the scorecard. Each fills in the panel
+// strap above the bar, the end of the over's band, the new batter's card, and the scorecard. Each fills in the panel
 // the way the overlay's own code would and shows it with its transition switched off.
 var panelShots = map[string]string{
 	"strap": `var p = document.getElementById('milestone-panel');
@@ -168,7 +169,7 @@ var panelShots = map[string]string{
 		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
 	"over": `var p = document.getElementById('over-summary-panel');
 		document.getElementById('over-num').textContent = '15';
-		document.getElementById('over-runs').textContent = '13 runs';
+		document.getElementById('over-runs').textContent = '13';
 		document.getElementById('over-bowler').textContent = 'S Ewen 3-0-28-2';
 		document.getElementById('over-balls-row').innerHTML = ['1','4','·','6','W','2'].map(function(b){
 			var c = {'4':'four','6':'six','W':'wicket','·':'dot'}[b] || '';
@@ -276,9 +277,10 @@ func main() {
 	flag.StringVar(&size, "size", "medium", "the scorebar_size to render at: small, medium or large")
 	flag.StringVar(&barColour, "bar", "", "a scorebar_colour (#rrggbb) to render with")
 	flag.StringVar(&hlColour, "hl", "", "a scorebar_highlight (#rrggbb) to render with")
+	flag.StringVar(&textColour, "text", "", "a scorebar_text (#rrggbb) to render with")
 	longNames := flag.Bool("long-names", false, "two long batter surnames, a long bowler and long club names: the widest the bar gets")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [-long-names] [-bar #RRGGBB] [-hl #RRGGBB] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
+		fmt.Fprintf(os.Stderr, "usage: go run ./scripts/renderscorebar [-out-dir DIR] [-full] [-panels] [-size SIZE] [-long-names] [-bar #RRGGBB] [-hl #RRGGBB] [-text #RRGGBB] [style ...]\n  styles: %s\n", strings.Join(styles, ", "))
 	}
 	flag.Parse()
 	if _, ok := sizes[size]; !ok {
@@ -296,6 +298,9 @@ func main() {
 	}
 	if barColour != "" {
 		suffix += "-bar" + strings.TrimPrefix(barColour, "#")
+	}
+	if textColour != "" {
+		suffix += "-text" + strings.TrimPrefix(textColour, "#")
 	}
 	if hlColour != "" {
 		suffix += "-hl" + strings.TrimPrefix(hlColour, "#")

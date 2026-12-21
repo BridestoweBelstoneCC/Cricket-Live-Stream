@@ -771,8 +771,6 @@ body.style-franchise .lineup-body, body.style-franchise .summary-body {
   background: linear-gradient(180deg, rgba(42,22,104,0.96) 0%, rgba(16,9,52,0.96) 100%);
   border-top: 2px solid #f7c948;
 }
-body.style-franchise #over-summary-panel, body.style-franchise #partnership-display,
-body.style-franchise #winpred-display, body.style-franchise #over-commentary-display,
 body.style-franchise #runrate-display, body.style-franchise #prematch-panel,
 body.style-franchise #pregame-form-home, body.style-franchise #pregame-form-away,
 body.style-franchise #league-table-panel, body.style-franchise #h2h-panel, body.style-franchise #countdown-panel,
@@ -832,8 +830,6 @@ body.style-neon .lineup-body, body.style-neon .summary-body {
   border-top: 2px solid transparent;
   border-image: linear-gradient(90deg, #ff2bd6, #7a5cff 50%, #00e5ff) 1;
 }
-body.style-neon #over-summary-panel, body.style-neon #partnership-display,
-body.style-neon #winpred-display, body.style-neon #over-commentary-display,
 body.style-neon #runrate-display, body.style-neon #prematch-panel,
 body.style-neon #pregame-form-home, body.style-neon #pregame-form-away,
 body.style-neon #league-table-panel, body.style-neon #h2h-panel, body.style-neon #countdown-panel,
@@ -896,8 +892,6 @@ body.style-block .fow-body, body.style-block .partner-body, body.style-block .mi
 body.style-block .lineup-body, body.style-block .summary-body {
   background: rgba(17,17,17,0.97); border-top: 4px solid #ffde00;
 }
-body.style-block #over-summary-panel, body.style-block #partnership-display,
-body.style-block #winpred-display, body.style-block #over-commentary-display,
 body.style-block #runrate-display, body.style-block #prematch-panel,
 body.style-block #pregame-form-home, body.style-block #pregame-form-away,
 body.style-block #league-table-panel, body.style-block #h2h-panel, body.style-block #countdown-panel,
@@ -947,8 +941,6 @@ body.style-scoreboard .fow-body, body.style-scoreboard .partner-body, body.style
 body.style-scoreboard .lineup-body, body.style-scoreboard .summary-body {
   background: linear-gradient(180deg, #23432f, #1d3a29 60%, #14291d); border-top: 4px solid #efe6c8;
 }
-body.style-scoreboard #over-summary-panel, body.style-scoreboard #partnership-display,
-body.style-scoreboard #winpred-display, body.style-scoreboard #over-commentary-display,
 body.style-scoreboard #runrate-display, body.style-scoreboard #prematch-panel,
 body.style-scoreboard #pregame-form-home, body.style-scoreboard #pregame-form-away,
 body.style-scoreboard #league-table-panel, body.style-scoreboard #h2h-panel, body.style-scoreboard #countdown-panel,
@@ -995,8 +987,6 @@ body.style-tv .fow-body, body.style-tv .partner-body, body.style-tv .milestone-b
 body.style-tv .lineup-body, body.style-tv .summary-body {
   background: linear-gradient(180deg, #2350b8, #163b94 45%, #0e2b70); border-top: 3px solid #ff8a1f;
 }
-body.style-tv #over-summary-panel, body.style-tv #partnership-display,
-body.style-tv #winpred-display, body.style-tv #over-commentary-display,
 body.style-tv #runrate-display, body.style-tv #prematch-panel,
 body.style-tv #pregame-form-home, body.style-tv #pregame-form-away,
 body.style-tv #league-table-panel, body.style-tv #h2h-panel, body.style-tv #countdown-panel,
@@ -1256,12 +1246,28 @@ body.sb-bg .seg-light:not(#seg-score):not(#seg-target):not(.striker), body.sb-bg
 body.sb-bg.sb-classic #seg-score, body.sb-bg.sb-classic #seg-target, body.sb-bg.sb-classic .seg-batter,
 body.sb-bg.style-block #seg-bowler { background: transparent !important; }
 body.sb-bg.sb-classic #score-total { color: var(--sb-ink); }
-body.sb-bg:not(.style-scoreboard):not(.style-tv) #overs-display, body.sb-bg:not(.style-scoreboard) #status-text,
-body.sb-bg:not(.style-scoreboard) .batter-name, body.sb-bg:not(.style-scoreboard) .batter-runs,
-body.sb-bg:not(.style-scoreboard):not(.sb-classic) #bowler-name { color: var(--sb-ink) !important; }
-body.sb-bg:not(.style-scoreboard):not(.style-tv) #overs-display .muted, body.sb-bg:not(.style-scoreboard) .batter-balls,
-body.sb-bg:not(.style-scoreboard) .seg-over-label, body.sb-bg:not(.style-scoreboard) #target-detail,
-body.sb-bg:not(.style-scoreboard):not(.sb-classic) #bowler-figures { color: var(--sb-ink-dim) !important; }
+body.sb-ink:not(.style-scoreboard):not(.style-tv) #overs-display, body.sb-ink:not(.style-scoreboard) #status-text,
+body.sb-ink:not(.style-scoreboard) .batter-name, body.sb-ink:not(.style-scoreboard) .batter-runs,
+body.sb-ink:not(.style-scoreboard):not(.sb-classic) #bowler-name { color: var(--sb-ink) !important; }
+body.sb-ink:not(.style-scoreboard):not(.style-tv) #overs-display .muted, body.sb-ink:not(.style-scoreboard) .batter-balls,
+body.sb-ink:not(.style-scoreboard) .seg-over-label, body.sb-ink:not(.style-scoreboard) #target-detail,
+body.sb-ink:not(.style-scoreboard):not(.sb-classic) #bowler-figures { color: var(--sb-ink-dim) !important; }
+/* A text colour picked: the rest of the bar's writing too. Classic's bowler sits on the
+   bowling side's colour, and Scoreboard's paint is its highlight, so only its writing. */
+body.sb-txt.sb-classic #bowler-name, body.sb-txt.style-scoreboard .batter-name,
+body.sb-txt.style-scoreboard #bowler-name, body.sb-txt.style-scoreboard #status-text,
+body.sb-txt.style-scoreboard #overs-display, body.sb-txt.style-tv #bowler-figures { color: var(--sb-ink) !important; }
+body.sb-txt.style-scoreboard .batter-balls, body.sb-txt.style-scoreboard #bowler-figures,
+body.sb-txt.style-scoreboard #overs-display .muted { color: var(--sb-ink-dim) !important; }
+body.sb-txt:not(.style-scoreboard) .batter-icon { color: var(--sb-ink) !important; }
+/* A light bar under the styles whose team blocks fade into it: the white team names (and
+   TV's overs beneath) were left on the light bar, unreadable. There, the blocks are solid. */
+body.sb-light.style-tv #seg-batting-team, body.sb-light.style-modern #seg-batting-team,
+body.sb-light.style-neon #seg-batting-team, body.sb-light.style-scoreboard #seg-batting-team {
+  background: var(--bat) !important; }
+body.sb-light.style-tv #seg-bowling-team, body.sb-light.style-modern #seg-bowling-team,
+body.sb-light.style-neon #seg-bowling-team, body.sb-light.style-scoreboard #seg-bowling-team {
+  background: var(--bowl) !important; }
 /* Things drawn for one kind of bar, light or dark, that need the ink on the other. */
 body.sb-bg.style-modern #innings-badge, body.sb-bg.style-minimal #innings-badge { background: var(--sb-rule); color: var(--sb-ink); }
 body.sb-bg.style-neon .seg-ball { color: var(--sb-ink); border-color: var(--sb-ink-dim); }
@@ -1305,8 +1311,6 @@ body.sb-custom.style-tv .seg-ball.four, body.sb-custom.style-tv .seg-ball.six { 
    on their accents, labels and numbers. */
 body.sb-bg .fow-body, body.sb-bg .partner-body, body.sb-bg .milestone-body,
 body.sb-bg .lineup-body, body.sb-bg .summary-body,
-body.sb-bg #over-summary-panel, body.sb-bg #partnership-display,
-body.sb-bg #winpred-display, body.sb-bg #over-commentary-display,
 body.sb-bg #runrate-display, body.sb-bg #prematch-panel,
 body.sb-bg #pregame-form-home, body.sb-bg #pregame-form-away,
 body.sb-bg #league-table-panel, body.sb-bg #h2h-panel, body.sb-bg #countdown-panel,
@@ -1509,11 +1513,6 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 .w-footer { font-size: 10px; color: rgba(255,255,255,0.2); margin-top: 10px; }
 
 /* Over summary card */
-#over-summary-panel {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h); height: auto;
-  background: rgba(10,15,25,0.92);
-}
 .over-accent { width: 80px; height: 4px; background: #2a8c5a;
   border-radius: 2px; margin-bottom: 24px; }
 .over-body {
@@ -1541,32 +1540,174 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 .over-ball-dot.bye     { background: #2d7a4a; }  /* green */
 .over-ball-dot.legbye  { background: #5a7a2a; }  /* olive */
 
-/* Weekend sponsor — a persistent strap overlaid along the bottom third of the over-summary,
-   partnership and AI-commentary panels (never the run-rate worm, which stays untouched).
-   Shown/hidden per-panel in nextGraphic() below, not queued as its own slide. Fully
-   transparent -- sits directly on whichever panel's own background is already showing.
-   --sponsor-strap-h is shared with .sponsor-space-reserved below so the two stay in sync;
-   deliberately a fixed px value, not a %, since percentage padding is relative to the
-   container's WIDTH even for padding-bottom -- a % here would reserve the wrong amount. */
-:root { --sponsor-strap-h: 356px; }
-#sponsor-strap {
-  position: absolute; left: 0; right: 0; bottom: var(--sb-h);
-  height: var(--sponsor-strap-h);
-  z-index: 10; /* .graphic-panel siblings use transform/opacity, which creates its own
-                  stacking context -- z-index makes sure the strap always paints on top */
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-  background: transparent;
-  opacity: 0; transition: opacity 0.3s;
-  pointer-events: none;
+/* ── The end of the over: bands (over, partnership, win predictor, commentary) ──
+   In the four and six's language: a slanted band above the scorebar slides in, its tile
+   slams, the rest follows, a shine crosses it, and it slides off the other way. The camera
+   stays in view; only the worm, which needs the room, is full screen. Each style gives the
+   band its own colours below, and the scorebar colours a club picks outrank them. The type
+   on the band is white: the band is always dark enough for it (--sb-panel when picked).
+   Shown by nextGraphic(): .show plays it in, .eb-out plays it out. Transform and opacity
+   only, bar the count-up: this runs in OBS on the laptop that's encoding the stream. */
+.eb, #sponsor-strap, #runrate-display {
+  --eb-accent: var(--bat-lift, #4da3ff); --eb-tile: #fff; --eb-tile-ink: #0b0f17;
+  --eb-band: #0b0f17; --eb-skew: -10deg; --eb-w: 1240px; --eb-h: 150px;
+  --eb-font: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
 }
-#sponsor-strap.show { opacity: 1; }
-.sponsor-strap-label { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.6);
-  text-transform: uppercase; letter-spacing: 2px; }
-.sponsor-strap-logo { max-height: 170px; max-width: 480px; object-fit: contain; }
-.sponsor-strap-name { font-size: 80px; font-weight: 400; color: #fff; text-align: center; }
-/* Applied (via JS, only to whichever panel is currently showing) to shift that panel's
-   centered content up out of the strap's reserved space, instead of the two overlapping. */
-.sponsor-space-reserved { padding-bottom: var(--sponsor-strap-h) !important; }
+body.sb-classic .eb, body.sb-classic #sponsor-strap, body.sb-classic #runrate-display {
+  --eb-accent: #ff6b5a; --eb-tile: #c0392b; --eb-tile-ink: #fff; }
+body.style-franchise .eb, body.style-franchise #sponsor-strap, body.style-franchise #runrate-display {
+  --eb-accent: #f7c948; --eb-tile: #f7c948; --eb-tile-ink: #1a0e3d; --eb-band: #1d1050; }
+body.style-neon .eb, body.style-neon #sponsor-strap, body.style-neon #runrate-display {
+  --eb-accent: #d4ff00; --eb-tile: #d4ff00; --eb-tile-ink: #050509; --eb-band: #050509;
+  --eb-font: 'Bahnschrift', 'CS Barlow Condensed', 'Segoe UI', sans-serif; }
+body.style-neon .eb-band { box-shadow: 0 0 28px var(--eb-accent); }
+body.style-block .eb, body.style-block #sponsor-strap, body.style-block #runrate-display {
+  --eb-accent: #ffde00; --eb-tile: #ffde00; --eb-tile-ink: #111; --eb-band: #111; --eb-skew: 0deg;
+  --eb-font: 'Segoe UI Black', 'Segoe UI', 'Arial Black', Arial, sans-serif; }
+body.style-scoreboard .eb, body.style-scoreboard #sponsor-strap, body.style-scoreboard #runrate-display {
+  --eb-accent: #efe6c8; --eb-tile: #0b0b0b; --eb-tile-ink: #fff; --eb-band: #1d3a29; --eb-skew: 0deg;
+  --eb-font: 'Rockwell', 'Roboto Slab', Georgia, serif; }
+body.style-tv .eb, body.style-tv #sponsor-strap, body.style-tv #runrate-display {
+  --eb-accent: #ff8a1f; --eb-tile: #ff8a1f; --eb-tile-ink: #fff; --eb-band: #0e2b70;
+  --eb-font: 'Segoe UI', 'CS Barlow', Arial, sans-serif; }
+/* Scoreboard's slab serif stands taller than the others: its numbers need the room. */
+body.style-scoreboard .eb-tile b, body.style-scoreboard .eb-side b { font-size: 84px; line-height: 1.05; }
+body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display {
+  --eb-accent: var(--sb-hl-panel); --eb-tile: var(--sb-hl); --eb-tile-ink: var(--sb-hl-ink); }
+/* The balls that each style draws in its own highlight take the picked one. */
+body.sb-custom.style-tv .over-ball-dot.four, body.sb-custom.style-tv .over-ball-dot.six,
+body.sb-custom.style-franchise .over-ball-dot.six, body.sb-custom.style-block .over-ball-dot.six {
+  background: var(--sb-hl); color: var(--sb-hl-ink); }
+body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-band: var(--sb-panel); }
+
+.eb, .eb.show {
+  position: absolute; left: 0; right: 0; top: auto; bottom: calc(var(--sb-h) + 20px); height: var(--eb-h);
+  display: block; background: none; transform: none; opacity: 1; transition: none; padding: 0;
+  pointer-events: none; color: #fff; font-family: var(--eb-font); visibility: hidden;
+}
+.eb.show, .eb.eb-out { visibility: visible; }
+.eb > i, .eb-band > i { display: block; position: absolute; font-style: normal; }
+.eb-band {
+  position: absolute; left: 50%; bottom: 0; width: var(--eb-w); height: var(--eb-h); margin-left: calc(var(--eb-w) / -2);
+  display: flex; align-items: stretch; overflow: hidden; box-sizing: border-box;
+  background: var(--eb-band); border-top: 5px solid var(--eb-accent);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55); transform: skewX(var(--eb-skew));
+}
+.eb-band > * { transform: skewX(calc(var(--eb-skew) * -1)); }
+.eb-tile {
+  flex: 0 0 190px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--eb-tile); color: var(--eb-tile-ink); box-shadow: 14px 0 0 var(--bat, #2a6496);
+}
+.eb-tile small { font-size: 18px; font-weight: 800; letter-spacing: 2px; line-height: 1.1; text-transform: uppercase; white-space: nowrap; }
+.eb-tile b { font-size: 96px; font-weight: 900; line-height: .9; }
+.eb-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 30px 0 56px; gap: 10px; }
+.eb-label { font-size: 22px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--eb-accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eb-label-sub { font-size: 16px; letter-spacing: 1px; text-transform: none; color: rgba(255,255,255,.55); margin-left: 10px; }
+.eb-big { font-size: 46px; font-weight: 800; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eb-big em { font-style: normal; color: rgba(255,255,255,.6); font-weight: 600; }
+.eb-big i { font-style: normal; margin: 0 .35em; }
+/* Two long names: a line each (fitBandText), each cut short on its own if it must be. */
+.eb-big.two { font-size: 36px; white-space: normal; }
+.eb-big.two .eb-who { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eb-big.two i { margin: 0 .3em 0 0; }
+.eb-text { font-size: 28px; font-weight: 600; font-style: italic; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.eb-line { font-size: 22px; color: rgba(255,255,255,.78); letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eb .over-spell { font-size: inherit; color: inherit; margin: 0; }
+.eb-line .over-spell:not(:empty)::before { content: '\00b7'; margin: 0 12px; }
+.eb-side { flex: 0 0 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-left: 2px solid rgba(255,255,255,.12); }
+.eb-side b { font-size: 104px; font-weight: 900; line-height: .9; color: #fff; }
+.eb-side small { font-size: 22px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; color: var(--eb-accent); }
+.eb-side-text { flex-basis: 300px; padding: 0 26px; font-size: 26px; font-weight: 700; line-height: 1.2; text-align: center; }
+.eb .over-balls-row { margin: 0; gap: 10px; }
+.eb .over-ball-dot { width: 58px; height: 58px; font-size: 26px; font-weight: 900; }
+.eb .wp-row { width: auto; gap: 16px; }
+.eb .wp-team { width: 130px; font-size: 24px; text-align: left; }
+.eb .wp-track { height: 26px; }
+.eb .wp-pct { width: 90px; font-size: 34px; text-align: right; }
+.eb-shine { top: 0; bottom: 0; left: 0; width: 30%; transform: translateX(-120%);
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.2), rgba(255,255,255,0)); }
+.eb-rope { left: 50%; bottom: -5px; width: 1500px; height: 4px; margin-left: -750px; opacity: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #fff 18%, #fff 82%, rgba(255,255,255,0)); }
+/* The over's moment (the chase, "at this stage", a milestone): a tab on the band's top left. */
+#over-moment {
+  display: none; position: absolute; bottom: calc(var(--eb-h) - 2px); left: calc(50% - var(--eb-w) / 2 + 40px);
+  /* 540px: it and the sponsor's tab (620px at most) never meet over the band. */
+  max-width: 540px; padding: 8px 20px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--eb-band); border-top: 3px solid var(--eb-accent); color: #fff;
+  font-size: 22px; font-weight: 700; letter-spacing: .5px; transform: skewX(var(--eb-skew));
+}
+#over-moment.on { display: block; }
+
+.eb.show .eb-band { animation: ebIn .55s cubic-bezier(.2,1.1,.3,1) both; }
+.eb.show .eb-tile { animation: ebSlam .42s .12s cubic-bezier(.2,1.5,.4,1) both; }
+.eb.show .eb-label, .eb.show .eb-big, .eb.show .eb-text, .eb.show .wp-row { animation: ebWord .34s .25s cubic-bezier(.2,.9,.3,1) both; }
+.eb.show .wp-row + .wp-row { animation-delay: .35s; }
+.eb.show .eb-side { animation: ebSide .34s .3s cubic-bezier(.2,.9,.3,1) both; }
+.eb.show .eb-line { animation: ebWord .34s 1.1s both; }
+.eb.show .over-ball-dot { animation: ebPop .32s cubic-bezier(.2,1.6,.4,1) both; }
+.eb.show .over-ball-dot.four, .eb.show .over-ball-dot.six { animation: ebPop .32s cubic-bezier(.2,1.6,.4,1) both, ebRing .7s ease-out both; }
+.eb.show .eb-shine { animation: ebShine .9s 1.25s ease-in-out both; }
+.eb.show .eb-rope { animation: ebRope .8s .1s ease-out both; }
+.eb.show #over-moment.on { animation: ebTab .35s cubic-bezier(.2,1.1,.3,1) both; }
+.eb.eb-out .eb-band { animation: ebOut .42s cubic-bezier(.6,0,.4,1) forwards; }
+.eb.eb-out .eb-rope, .eb.eb-out #over-moment { animation: ebFade .25s forwards; }
+@keyframes ebIn { 0% { opacity: 0; transform: translateX(-900px) skewX(var(--eb-skew)); } 70% { opacity: 1; transform: translateX(14px) skewX(var(--eb-skew)); } 100% { opacity: 1; transform: translateX(0) skewX(var(--eb-skew)); } }
+@keyframes ebOut { 0% { opacity: 1; transform: translateX(0) skewX(var(--eb-skew)); } 100% { opacity: 0; transform: translateX(1100px) skewX(var(--eb-skew)); } }
+@keyframes ebSlam { 0% { transform: skewX(calc(var(--eb-skew) * -1)) scale(1.9); opacity: 0; } 100% { transform: skewX(calc(var(--eb-skew) * -1)) scale(1); opacity: 1; } }
+/* transform, not the translate property: OBS's older browser predates it. */
+@keyframes ebWord { 0% { opacity: 0; transform: translateX(-40px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes ebSide { 0% { opacity: 0; transform: skewX(calc(var(--eb-skew) * -1)) translateX(-40px); } 100% { opacity: 1; transform: skewX(calc(var(--eb-skew) * -1)); } }
+@keyframes ebPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ebRing { 0%, 45% { box-shadow: 0 0 0 0 var(--eb-accent); } 100% { box-shadow: 0 0 0 16px rgba(0,0,0,0); } }
+@keyframes ebShine { 0% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
+@keyframes ebRope { 0% { transform: scaleX(0); opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes ebFade { to { opacity: 0; } }
+@keyframes ebTab { 0% { opacity: 0; transform: translateY(20px) skewX(var(--eb-skew)); } 100% { opacity: 1; transform: translateY(0) skewX(var(--eb-skew)); } }
+
+/* The worm keeps the whole screen: it needs the room. It comes in the same way, a wipe led
+   by the band's accent, and the worms draw themselves over the first second and a half. */
+#runrate-display.show { animation: rrWipe .5s cubic-bezier(.6,0,.2,1) both; }
+#runrate-display::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 90px; z-index: 2;
+  background: var(--eb-accent); transform: translateX(-200px) skewX(-12deg); }
+#runrate-display.show::before { animation: rrBar .5s cubic-bezier(.6,0,.2,1) both; }
+#runrate-display.show .rr-header, #runrate-display.show #rr-legend { animation: ebUp .35s .35s cubic-bezier(.2,.9,.3,1) both; }
+#runrate-display.show .rr-worm { stroke-dasharray: 1; animation: rrDraw 1.4s .45s cubic-bezier(.4,0,.2,1) both; }
+#runrate-display.show .rr-area { animation: rrArea .5s 1.5s both; }
+#runrate-display.show .rr-mark { animation: ebFadeIn .3s 1.8s both; }
+#runrate-display.show .rr-current { animation: ebUp .35s 1.7s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes rrWipe { 0% { clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%); } 100% { clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%); } }
+@keyframes rrBar { 0% { transform: translateX(-200px) skewX(-12deg); } 100% { transform: translateX(2100px) skewX(-12deg); } }
+@keyframes rrDraw { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes ebUp { 0% { opacity: 0; transform: translateY(24px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes ebFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+/* The area keeps its own faintness (an animation's opacity outranks the attribute's). */
+@keyframes rrArea { 0% { opacity: 0; } 100% { opacity: .07; } }
+
+/* Weekend sponsor: a tab on the top right of the end-of-the-over bands (the over, the
+   partnership, the commentary), in the band's colours. Shown and hidden with the band by
+   nextGraphic(); the server counts its airtime. */
+#sponsor-strap {
+  position: absolute; bottom: calc(var(--sb-h) + 20px + var(--eb-h) - 2px); right: calc(50% - var(--eb-w) / 2 + 40px);
+  z-index: 10; /* the panels use transform/opacity, which make their own stacking context */
+  display: flex; flex-direction: row; align-items: center; gap: 14px; max-width: 620px;
+  padding: 8px 22px; box-sizing: border-box; font-family: var(--eb-font);
+  background: var(--eb-band); border-top: 3px solid var(--eb-accent);
+  transform: translateY(20px) skewX(var(--eb-skew)); opacity: 0;
+  transition: opacity .3s, transform .35s cubic-bezier(.2,1.1,.3,1); pointer-events: none;
+}
+#sponsor-strap > * { transform: skewX(calc(var(--eb-skew) * -1)); }
+#sponsor-strap.show { opacity: 1; transform: translateY(0) skewX(var(--eb-skew)); transition-delay: .5s; }
+.sponsor-strap-label { font-size: 15px; font-weight: 700; color: var(--eb-accent);
+  text-transform: uppercase; letter-spacing: 2px; white-space: nowrap; }
+/* The logo is what the sponsor's paying for: the tab grows upward to give it room (it's
+   anchored by its bottom), so a round badge or a tall logo isn't a sliver beside the name. */
+.sponsor-strap-logo { max-height: 88px; max-width: 220px; object-fit: contain; }
+.sponsor-strap-name { font-size: 30px; font-weight: 700; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The label sits over the name, so a wide logo leaves the name its room. */
+.sponsor-strap-text { display: flex; flex-direction: column; min-width: 0; }
 
 /* Whoever's commentating from a phone (talk.go): their own words, so their own name.
    Top left, beneath the sponsors' logos clubs put there in OBS: the server measures how far
@@ -1587,28 +1728,12 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 #talk-strap b { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Partnership display */
-#partnership-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
-  background: rgba(10,15,25,0.92);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 16px;
-  opacity: 0; transition: opacity 0.4s; pointer-events: none;
-}
-#partnership-display.show { opacity: 1; }
 .pship-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45);
   text-transform: uppercase; letter-spacing: 2px; }
 .pship-runs { font-size: 96px; font-weight: 900; color: #fff; line-height: 1; }
 .pship-balls { font-size: 32px; color: rgba(255,255,255,0.65); }
 
 /* Win predictor (end-of-over) */
-#winpred-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
-  background: rgba(10,15,25,0.92);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 22px;
-  opacity: 0; transition: opacity 0.4s; pointer-events: none;
-}
-#winpred-display.show { opacity: 1; }
 .wp-label { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.55);
   text-transform: uppercase; letter-spacing: 4px; }
 .wp-row { display: flex; align-items: center; gap: 24px; width: 900px; }
@@ -1622,15 +1747,6 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 .wp-basis { font-size: 14px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
 
 /* Run rate trend */
-#over-commentary-display {
-  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h);
-  background: rgba(10,15,25,0.93);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 18px;
-  opacity: 0; transition: opacity 0.4s; pointer-events: none;
-  text-align: center; padding: 40px 120px; box-sizing: border-box;
-}
-#over-commentary-display.show { opacity: 1; }
 .oc-label  { font-size: 13px; font-weight: 700; letter-spacing: 4px;
   text-transform: uppercase; color: rgba(255,255,255,0.45); }
 .oc-text   { font-size: 36px; font-weight: 600; color: #fff;
@@ -2376,35 +2492,43 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 
 <!-- Replay banner -->
 <!-- Partnership display -->
-<div id="partnership-display">
-  <div style="font-size:16px;font-weight:700;color:rgba(255,255,255,0.55);
-              text-transform:uppercase;letter-spacing:4px;">Current Partnership</div>
-  <div style="display:flex;align-items:baseline;gap:20px;margin-top:8px;">
-    <span class="pship-runs" id="pship-runs">0</span>
-    <span class="pship-balls" id="pship-balls">(0 balls)</span>
+<div id="partnership-display" class="eb">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Partnership</small><b id="pship-runs">0</b></div>
+    <div class="eb-mid"><div class="eb-label">At the crease</div><div class="eb-big" id="pship-pair"></div></div>
+    <div class="eb-side"><b id="pship-balls">0</b><small>Balls</small></div>
+    <i class="eb-shine"></i>
   </div>
-  <div style="width:120px;height:3px;margin-top:20px;
-              background:linear-gradient(90deg,transparent,#1a3a5c,transparent);"></div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Win predictor (end-of-over): this season's scoring + DLS-style resources -->
-<div id="winpred-display">
-  <div class="wp-label">Win Predictor</div>
-  <div class="wp-row"><div class="wp-team" id="wp-bat-name"></div>
-    <div class="wp-track"><div class="wp-fill" id="wp-bat-fill"></div></div>
-    <div class="wp-pct" id="wp-bat-pct"></div></div>
-  <div class="wp-row"><div class="wp-team" id="wp-bowl-name"></div>
-    <div class="wp-track"><div class="wp-fill" id="wp-bowl-fill"></div></div>
-    <div class="wp-pct" id="wp-bowl-pct"></div></div>
-  <div class="wp-sub" id="wp-sub"></div>
-  <div class="wp-basis" id="wp-basis"></div>
+<div id="winpred-display" class="eb">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Win</small><b>%</b></div>
+    <div class="eb-mid">
+      <div class="eb-label">Win predictor <span class="eb-label-sub" id="wp-basis"></span></div>
+      <div class="wp-row"><div class="wp-team" id="wp-bat-name"></div>
+        <div class="wp-track"><div class="wp-fill" id="wp-bat-fill"></div></div>
+        <div class="wp-pct" id="wp-bat-pct"></div></div>
+      <div class="wp-row"><div class="wp-team" id="wp-bowl-name"></div>
+        <div class="wp-track"><div class="wp-fill" id="wp-bowl-fill"></div></div>
+        <div class="wp-pct" id="wp-bowl-pct"></div></div>
+    </div>
+    <div class="eb-side eb-side-text"><span id="wp-sub"></span></div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- End-of-over AI commentary panel -->
-<div id="over-commentary-display">
-  <div class="oc-label">Commentary</div>
-  <div class="oc-text" id="oc-text">Generating commentary...</div>
-  <div class="oc-accent"></div>
+<div id="over-commentary-display" class="eb">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Over</small><b id="oc-over">&mdash;</b></div>
+    <div class="eb-mid"><div class="eb-label">Commentary</div><div class="eb-text" id="oc-text">Generating commentary...</div></div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Worm (cumulative runs) -->
@@ -2416,20 +2540,19 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 </div>
 
 <!-- Over summary card -->
-<div class="graphic-panel" id="over-summary-panel">
-  <div class="over-accent"></div>
-  <div class="over-body">
-    <div class="over-label">End of over</div>
-    <div class="over-number" id="over-num">1</div>
-    <div class="over-divider"></div>
-    <div class="over-detail">
-      <div class="over-runs" id="over-runs">4 runs</div>
-      <div class="over-bowler" id="over-bowler">Harrison 1-0-4-0</div>
-      <div class="over-spell" id="over-spell"></div>
-    </div>
-    <div class="over-balls-row" id="over-balls-row"></div>
-  </div>
+<div class="graphic-panel eb" id="over-summary-panel">
   <div class="over-moment" id="over-moment"></div>
+  <div class="eb-band">
+    <div class="eb-tile"><small>Over</small><b id="over-num">1</b></div>
+    <div class="eb-mid">
+      <div class="eb-label">End of the over</div>
+      <div class="over-balls-row" id="over-balls-row"></div>
+      <div class="eb-line"><span id="over-bowler">Harrison 1-0-4-0</span><span class="over-spell" id="over-spell"></span></div>
+    </div>
+    <div class="eb-side"><b id="over-runs">4</b><small id="over-runs-word">Runs</small></div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Who is commentating from a phone (pollTalkStrap). -->
@@ -2438,9 +2561,9 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 <!-- Weekend sponsor — persistent strap along the bottom of the over-summary/partnership/AI
      commentary panels (see nextGraphic()). Only shown when a sponsor name is set. -->
 <div id="sponsor-strap">
-  <span class="sponsor-strap-label">Weekend Sponsor</span>
   <img id="sponsor-logo" class="sponsor-strap-logo" style="display:none" onerror="this.style.display='none'">
-  <span class="sponsor-strap-name" id="sponsor-name-text">—</span>
+  <span class="sponsor-strap-text"><span class="sponsor-strap-label">Weekend Sponsor</span>
+  <span class="sponsor-strap-name" id="sponsor-name-text">—</span></span>
 </div>
 
 <!-- Full innings scorecard (auto at the innings break, or via the control panel) -->
@@ -2494,6 +2617,9 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 // for every POST (e.g. /replay), which a browser rejects even though curl testing (no Origin
 // header sent) makes it look fine. See server.py's initOverlayLink for the same fix pattern.
 const SERVER = location.origin;
+// The settings pages' preview (/overlay?preview=1): one static frame of demo data, no
+// requests with side effects (see startPreview).
+var _preview = new URLSearchParams(location.search).get('preview') === '1';
 let MAX_OVERS = 50;
 let cfg = {};
 // Scorebar styles that have a body.style-* CSS block below. "classic" is deliberately NOT
@@ -2540,20 +2666,40 @@ function _sbCss(c, a) { return a === undefined ? 'rgb(' + c.join(',') + ')' : 'r
 var _SB_WHITE = [255, 255, 255], _SB_DARK = [13, 21, 32], _SB_BLACK = [0, 0, 0];
 // White or near-black, whichever reads better on c.
 function _sbInk(c) { return _sbContrast(c, _SB_WHITE) >= _sbContrast(c, _SB_DARK) ? _SB_WHITE : _SB_DARK; }
-// The highlight as text on a background: itself where it reads, else that background's ink.
-function _sbText(hl, on) { return _sbContrast(hl, on) >= 3 ? hl : _sbInk(on); }
+// The highlight as text on a background: itself where it reads, else the same colour taken
+// lighter (or darker, on a light background) until it does. Falling back to plain white
+// lost the pick: a navy kit colour on TV's blue bar left the score white, and the club
+// thought the highlight didn't work.
+function _sbText(hl, on) {
+  if (_sbContrast(hl, on) >= 3) return hl;
+  var to = _sbInk(on), out = hl;
+  for (var t = 0.1; _sbContrast(out, on) < 3 && t <= 1; t += 0.1) out = _sbMix(hl, to, t);
+  return _sbContrast(out, on) >= 3 ? out : to;
+}
 
-function applyScorebarColours(style, bar, highlight) {
+// text: the bar's writing (names, figures, the status), the club's own pick and taken as
+// it is. Left empty, it's white or near-black, whichever reads on the bar.
+function applyScorebarColours(style, bar, highlight, text) {
   var body = document.body;
   SB_VARS.forEach(function(v) { body.style.removeProperty(v); });
   var own = STYLE_COLOURS[style] || STYLE_COLOURS.classic;
-  var bg = _sbRgb(bar), picked = _sbRgb(highlight);
+  var bg = _sbRgb(bar), picked = _sbRgb(highlight), txt = _sbRgb(text);
   body.classList.toggle('sb-bg', !!bg);
   // Classic is the base stylesheet with no style-* class, so the CSS needs a name for it.
   body.classList.toggle('sb-classic', !STYLE_COLOURS[style] || style === 'classic');
   body.classList.toggle('sb-custom', !!(bg || picked));
-  if (!bg && !picked) return;
+  // sb-ink: the bar's writing follows --sb-ink (a bar or a text colour was picked).
+  // sb-light: the picked bar is a light one (dark writing).
+  body.classList.toggle('sb-ink', !!(bg || txt));
+  body.classList.toggle('sb-txt', !!txt);
+  body.classList.toggle('sb-light', !!bg && _sbInk(bg) !== _SB_WHITE);
+  if (!bg && !picked && !txt) return;
   var set = function(k, v) { body.style.setProperty(k, v); };
+  if (txt) {
+    set('--sb-ink', _sbCss(txt));
+    set('--sb-ink-dim', _sbCss(txt, 0.7));
+    set('--sb-rule', _sbCss(txt, 0.2));
+  }
   var barRgb = bg || _sbRgb(own.bar), card = bg || _sbRgb(own.card);
   // The pop-ups are dark under every style, with white type: a dark bar's colour darkened
   // until that type reads on it (7:1). A light bar darkened only goes grey, so then it's the
@@ -2570,13 +2716,16 @@ function applyScorebarColours(style, bar, highlight) {
     set('--sb-bg', _sbCss(bg));
     set('--sb-bg-hi', _sbCss(_sbMix(bg, _SB_WHITE, 0.14)));
     set('--sb-bg-lo', _sbCss(_sbMix(bg, _SB_BLACK, 0.3)));
-    set('--sb-ink', _sbCss(ink));
-    set('--sb-ink-dim', _sbCss(ink, 0.62));
-    set('--sb-rule', _sbCss(ink, 0.16));
+    if (!txt) {
+      set('--sb-ink', _sbCss(ink));
+      set('--sb-ink-dim', _sbCss(ink, 0.62));
+      set('--sb-rule', _sbCss(ink, 0.16));
+    }
     if (ink === _SB_WHITE) panel = darken(bg);
     else if (_sbInk(hl) === _SB_WHITE) panel = darken(hl);
     set('--sb-panel', _sbCss(panel, 0.95));
   }
+  if (!bg && !picked) return;
   var text = _sbText(hl, barRgb);
   set('--sb-hl', _sbCss(hl));
   set('--sb-hl-hi', _sbCss(_sbMix(hl, _SB_WHITE, 0.3)));
@@ -2671,10 +2820,12 @@ function nextGraphic() {
   // it IS a .graphic-panel, already correctly protected above while _playerCardVisible is
   // true; forcing it closed here bypassed that guard and collapsed the two-opener split view
   // down to just the left card the instant any other graphic finished its cycle.
-  ['partnership-display','runrate-display','over-commentary-display'].forEach(id => {
+  ['partnership-display','runrate-display','over-commentary-display','winpred-display'].forEach(id => {
     const el2 = document.getElementById(id);
     if (el2) el2.classList.remove('show');
   });
+  // The end-of-the-over bands have played their way out by now.
+  document.querySelectorAll('.eb.eb-out').forEach(function(p) { p.classList.remove('eb-out'); });
   // Weekend sponsor strap: isolated in its own try/catch below (hideSponsorStrap/
   // showSponsorStripFor) so it can never break the queue advancement that every other
   // end-of-over graphic depends on, whatever happens with it.
@@ -2687,8 +2838,9 @@ function nextGraphic() {
   if (!panel) { nextGraphic(); return; }
   requestAnimationFrame(() => requestAnimationFrame(() => {
     panel.classList.add('show');
+    if (panel.classList.contains('eb')) { try { fitBandText(panel); } catch(e) { console.warn('band fit error:', e); } }
     try { showSponsorStripFor(id); } catch(e) { console.warn('sponsor strap error:', e); }
-    if (id === 'over-commentary-display') {
+    if (id === 'over-commentary-display' && !_preview) {
       fetch('/commentary/over').then(function(r){return r.json();})
         .then(function(d){
           if (d && d.text) el('oc-text').textContent = d.text;
@@ -2697,12 +2849,9 @@ function nextGraphic() {
         .catch(function(){});
     }
     setTimeout(() => {
+      // A band slides off (.eb-out, 420ms) before the next graphic, 450ms below.
+      if (panel.classList.contains('eb')) panel.classList.add('eb-out');
       panel.classList.remove('show');
-      // Fade the strap's opacity out in sync with the panel starting to fade -- but don't
-      // touch sponsor-space-reserved here (that's hideSponsorStrap(), called once everything
-      // is already invisible at the top of the next nextGraphic(), 450ms below). Removing that
-      // padding isn't itself animated, so doing it now would snap the panel's own centered
-      // content to a different vertical position while still visibly mid-fade.
       try { fadeSponsorStrap(); } catch(e) { console.warn('sponsor strap error:', e); }
       setTimeout(nextGraphic, 450);
     }, duration);
@@ -2806,6 +2955,10 @@ function applyColours(home, away, homeBatting) {
     // The four/six graphic sits outside the bar, so it needs them too.
     var fx = el('event-flash');
     if (fx) { fx.style.setProperty('--bat', bat); fx.style.setProperty('--bat-lift', wormColour(bat)); }
+    // And the end of the over's bands, the sponsor's tab on them and the worm.
+    document.querySelectorAll('.eb, #sponsor-strap, #runrate-display').forEach(function(b) {
+      b.style.setProperty('--bat', bat); b.style.setProperty('--bat-lift', wormColour(bat));
+    });
   }
   el('seg-batting-team').style.background = bat;
   el('seg-bowling-team').style.background = bowl;
@@ -3474,10 +3627,66 @@ function updateTicker(balls) {
   });
 }
 
+// The over's runs count up as the band lands (start ms after it's put up, over ms). Ends on
+// the number whatever the browser's frames do.
+var _countUps = new WeakMap();
+function countUp(node, to, start, over) {
+  to = Number(to) || 0;
+  var gen = (_countUps.get(node) || 0) + 1;
+  _countUps.set(node, gen);
+  node.textContent = '0';
+  var t0 = null;
+  function step(ts) {
+    if (_countUps.get(node) !== gen) return;
+    if (t0 === null) t0 = ts;
+    var q = Math.min(1, Math.max(0, (ts - t0 - start) / over));
+    node.textContent = String(Math.round(to * (1 - Math.pow(1 - q, 3))));
+    if (q < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  setTimeout(function () { if (_countUps.get(node) === gen) node.textContent = String(to); }, start + over + 200);
+}
+
+// The partnership band's two batters, as the scorebar has them now.
+function fillPartnershipPair() {
+  var out = [];
+  ['batter1', 'batter2'].forEach(function (b) {
+    var n = el(b + '-name'), r = el(b + '-runs');
+    var name = n ? n.textContent.trim() : '';
+    if (name && name !== '—') out.push(esc(name) + ' <em>' + esc(r ? r.textContent.trim() : '') + '</em>');
+  });
+  el('pship-pair').innerHTML = out.map(function (h, i) {
+    return '<span class="eb-who">' + (i ? '<i>&amp;</i>' : '') + h + '</span>';
+  }).join('');
+}
+
+// Long names on a band: each line shrinks a little to fit (never below about two thirds),
+// and only then is cut short with "...". The partnership's two names go onto a line each
+// first. Run as the band goes up, when what's on it is final and laid out.
+function fitBandText(panel) {
+  var shrink = function (node, minPx) {
+    if (!node) return;
+    node.style.fontSize = '';
+    var px = parseFloat(getComputedStyle(node).fontSize);
+    while (node.scrollWidth > node.clientWidth + 1 && px > minPx) { px -= 1; node.style.fontSize = px + 'px'; }
+  };
+  var pair = panel.querySelector('#pship-pair');
+  if (pair) {
+    pair.classList.remove('two');
+    pair.style.fontSize = '';
+    if (pair.scrollWidth > pair.clientWidth + 1) pair.classList.add('two');
+    else shrink(pair, 32);
+    if (pair.classList.contains('two')) pair.querySelectorAll('.eb-who').forEach(function (w) { shrink(w, 26); });
+  }
+  panel.querySelectorAll('.eb-line, .eb-text').forEach(function (n) { shrink(n, 16); });
+  shrink(panel.querySelector('#over-moment.on'), 16);
+  shrink(el('sponsor-name-text'), 20);
+}
+
 // ── Partnership display ───────────────────────────────────
 function updatePartnership(runs, balls) {
   el('pship-runs').textContent = runs;
-  el('pship-balls').textContent = `(${balls} balls)`;
+  el('pship-balls').textContent = balls;
   // partnership shown via end-of-over queue only
 }
 
@@ -3595,22 +3804,22 @@ function drawRRChart() {
     var pts = w.map(function(p){ return xS(p.ov) + ',' + yS(p.runs); }).join(' ');
     // Subtle fill beneath the worm
     var area = xS(0)+','+yS(0)+' '+pts+' '+xS(w[w.length-1].ov)+','+yS(0);
-    svg.appendChild(mk('polygon',{points:area,fill:colour,opacity:'0.07'}));
+    svg.appendChild(mk('polygon',{points:area,fill:colour,opacity:'0.07','class':'rr-area'}));
     // The worm itself — cumulative, always climbing
-    svg.appendChild(mk('polyline',{points:pts,fill:'none',stroke:colour,'stroke-width':'3',
+    svg.appendChild(mk('polyline',{points:pts,fill:'none',stroke:colour,'stroke-width':'3','class':'rr-worm',pathLength:'1',
                                    'stroke-linejoin':'round','stroke-linecap':'round'}));
     // Mark overs in which a wicket fell
     w.forEach(function(p){
       if (p.wkt) {
         svg.appendChild(mk('circle',{cx:xS(p.ov),cy:yS(p.runs),r:'6',fill:'#c0392b',
-                                     stroke:'#fff','stroke-width':'1.6'}));
+                                     stroke:'#fff','stroke-width':'1.6','class':'rr-mark'}));
       }
     });
     // Running total at the head of the worm
     var last = w[w.length-1];
     var atEnd = last.ov >= maxOv - 0.5;
-    svg.appendChild(mk('circle',{cx:xS(last.ov),cy:yS(last.runs),r:'3.5',fill:colour}));
-    svg.appendChild(mk('text',{x:xS(last.ov)+(atEnd?-8:8),y:yS(last.runs)-8,fill:colour,
+    svg.appendChild(mk('circle',{cx:xS(last.ov),cy:yS(last.runs),r:'3.5',fill:colour,'class':'rr-mark'}));
+    svg.appendChild(mk('text',{x:xS(last.ov)+(atEnd?-8:8),y:yS(last.runs)-8,fill:colour,'class':'rr-mark',
         'font-size':'13','font-weight':'800','text-anchor':(atEnd?'end':'start')}, last.runs));
   }
 
@@ -3658,7 +3867,9 @@ function showOverSummary(overNum, overRuns, bowlerName, bowlerFigs, balls) {
   _lastOverShown = overNum;
 
   el('over-num').textContent = overNum;
-  el('over-runs').textContent = overRuns === 1 ? '1 run' : `${overRuns} runs`;
+  el('oc-over').textContent = overNum;
+  countUp(el('over-runs'), overRuns, 400, 900);
+  el('over-runs-word').textContent = overRuns === 1 ? 'Run' : 'Runs';
   el('over-bowler').textContent = bowlerName + ' ' + bowlerFigs;
   // v2.1 extras start blank; updateSpell/overExtras fill them right after this call
   el('over-spell').textContent = '';
@@ -3667,12 +3878,16 @@ function showOverSummary(overNum, overRuns, bowlerName, bowlerFigs, balls) {
 
   const row = el('over-balls-row');
   row.innerHTML = '';
-  balls.forEach(b => {  // show all balls including extras
+  balls.forEach((b, i) => {  // show all balls including extras
     const div = document.createElement('div');
     div.className = 'over-ball-dot ' + b.cls;
     div.textContent = b.label;
+    // One after another as the band lands; a four or six's ring at the same moment.
+    const at = (0.4 + i * 0.1).toFixed(2) + 's';
+    div.style.animationDelay = /\b(four|six)\b/.test(b.cls) ? at + ', ' + at : at;
     row.appendChild(div);
   });
+  fillPartnershipPair();
 
   queueGraphic('over-summary-panel', 7000);
   // End-of-over sequence — partnership then run rate
@@ -3682,7 +3897,7 @@ function showOverSummary(overNum, overRuns, bowlerName, bowlerFigs, balls) {
   if (cfg.graphics_commentary_over && cfg.anthropic_key_set) {
     el('oc-text').textContent = 'Generating commentary...';
     queueGraphic('over-commentary-display', 9000);
-    fetch('/commentary/over/generate', {
+    if (!_preview) fetch('/commentary/over/generate', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
         over_num: overNum, over_runs: overRuns,
@@ -3883,13 +4098,6 @@ function fadeSponsorStrap() {
 }
 function hideSponsorStrap() {
   fadeSponsorStrap();
-  // Clear the reserved-space class from all three -- cheaper than tracking which one had it,
-  // and idempotent (removing a class that isn't there is a no-op). Only called once everything
-  // is already fully faded (see nextGraphic()), since this padding change isn't itself animated.
-  SPONSOR_STRAP_PANELS.forEach(function(id) {
-    var p = document.getElementById(id);
-    if (p) p.classList.remove('sponsor-space-reserved');
-  });
 }
 function showSponsorStripFor(panelId) {
   if (!cfg.sponsor_name || SPONSOR_STRAP_PANELS.indexOf(panelId) < 0) return;
@@ -3898,10 +4106,6 @@ function showSponsorStripFor(panelId) {
     if (!s.classList.contains('show')) sponsorAirtime('show');
     s.classList.add('show');
   }
-  // Shift that panel's own centered content up out of the strap's space instead of the two
-  // overlapping -- see .sponsor-space-reserved (CSS above).
-  var p = document.getElementById(panelId);
-  if (p) p.classList.add('sponsor-space-reserved');
 }
 
 // ── v2.2: bowler milestones — hat-trick chain + five-wicket haul ──
@@ -5524,7 +5728,7 @@ async function poll() {
     document.body.classList.toggle('style-' + s, cfg.scorebar_style === s);
   });
   applyScorebarSize(cfg.scorebar_size);
-  applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight);
+  applyScorebarColours(cfg.scorebar_style, cfg.scorebar_colour, cfg.scorebar_highlight, cfg.scorebar_text);
   MAX_OVERS=cfg.max_overs||50;
   const home=cfg.home_team||'Home CC';
   const away=cfg.away_team||'Opposition CC';
@@ -5668,14 +5872,14 @@ function scheduleNext() {
 // and /commands pops the command queue, so a preview left open in a browser tab would eat
 // replay/scorecard commands meant for the real overlay. Hence the early return below
 // instead of a flag checked inside poll(). See CLAUDE.md.
-function startPreview(styleOverride, sizeOverride, barOverride, hlOverride) {
+function startPreview(styleOverride, sizeOverride, barOverride, hlOverride, textOverride) {
   if (styleOverride) {
     SCOREBAR_STYLES.forEach(function(s) {
       document.body.classList.toggle('style-' + s, styleOverride === s);
     });
   }
   applyScorebarSize(sizeOverride);
-  applyScorebarColours(styleOverride, barOverride, hlOverride);
+  applyScorebarColours(styleOverride, barOverride, hlOverride, textOverride);
   // The setup and settings pages pass the club's name and colours as they're being
   // edited (before anything is saved), so the preview is THEIR stream, not a stand-in.
   var homeName = (_params.get('name') || '').trim() || 'Home CC';
@@ -5761,6 +5965,33 @@ var PREVIEW_GRAPHICS = {
     triggerPartnership(50, 'J Hatton', '41*', 'T Gostling', '9*');
   },
   player: function() { previewPlayerCard('', 'J Hatton'); },
+  // The whole end of the over as it plays: the over, the partnership, the worm, the win
+  // predictor and the AI's commentary, with a weekend sponsor on the bands. Made-up figures,
+  // and still no requests.
+  endofover: function() {
+    Object.assign(cfg, { graphics_over_summary: true, graphics_partnership_display: true,
+      graphics_runrate_trend: true, graphics_win_predictor: true, graphics_commentary_over: true,
+      anthropic_key_set: true, sponsor_name: 'The Plough Inn', sponsor_id: '', graphics_league_table: false });
+    updatePartnership(71, 50);
+    var runs = [4, 7, 2, 9, 5, 11, 3, 8, 6, 1, 10, 7, 4, 12, 6], wk = [0,0,1,0,0,0,1,0,0,1,0,0,0,0,1];
+    _rrData.inn1 = [8, 5, 10, 3, 6, 12, 7, 4, 9, 6, 8, 2, 11, 5, 7, 9, 6, 10, 4, 8].map(function(r, i) { return {rr: r, wkt: i % 6 === 4}; });
+    _rrData.inn2 = runs.map(function(r, i) { return {rr: r, wkt: !!wk[i]}; });
+    _rrData.team1 = 'Riverside CC'; _rrData.team2 = cfg.home_team || 'Home CC';
+    updateRunRateTrend(null, 6.33);
+    _latestWinPrediction = { batting: 64, bowling: 36, need: 38, balls_left: 30, model_matches: 23 };
+    _lastOverShown = -1; _lastWicketOver = -1;
+    showOverSummary(16, 13, 'S Ewen', '2-41', parseOverString('1 4 . 6 1 1'));
+    // After showOverSummary, which refreshes the strap (and, with no sponsor_id, hides the logo).
+    var logo = el('sponsor-logo');
+    logo.onload = logo.onerror = null;
+    logo.src = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><circle cx="60" cy="60" r="57" fill="#d9480f"/>' +
+      '<path d="M30 82 L60 32 L90 82 Z" fill="#f2c14e"/></svg>');
+    logo.style.display = '';
+    el('over-moment').innerHTML = 'Need 38 off 30 balls &nbsp;·&nbsp; 100 up in 15 overs';
+    el('over-moment').className = 'over-moment on';
+    el('oc-text').textContent = 'Ewen goes for thirteen as Hatton clears the rope at midwicket, but the required rate is still under eight with six wickets in hand.';
+  },
   openers: function() {
     previewPlayerCard('', 'J Hatton');
     previewPlayerCard('-right', 'T Gostling');
@@ -5804,7 +6035,8 @@ if (_params.get('preview') === '1') {
       // shows is what's being picked, saved or not.
       startPreview(_params.get('style') || cfg.scorebar_style, _params.get('size') || cfg.scorebar_size,
         _params.has('bar') ? _params.get('bar') : cfg.scorebar_colour,
-        _params.has('hl') ? _params.get('hl') : cfg.scorebar_highlight);
+        _params.has('hl') ? _params.get('hl') : cfg.scorebar_highlight,
+        _params.has('txt') ? _params.get('txt') : cfg.scorebar_text);
     });
 } else {
   poll().then(scheduleNext);

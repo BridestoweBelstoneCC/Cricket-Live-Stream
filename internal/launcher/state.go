@@ -237,6 +237,7 @@ func BuildState(cfg *ini.File, match *Match, exist M) M {
 		"graphics_player_card":         get(exist, "graphics_player_card", false),
 		"scorebar_colour":              cfgOr("Graphics", "scorebar_colour"),
 		"scorebar_highlight":           cfgOr("Graphics", "scorebar_highlight"),
+		"scorebar_text":                cfgOr("Graphics", "scorebar_text"),
 		// Replay — on by default (including 50s), but panel edits survive re-runs
 		"replay_enabled":  get(exist, "replay_enabled", true),
 		"replay_on_fifty": get(exist, "replay_on_fifty", true),

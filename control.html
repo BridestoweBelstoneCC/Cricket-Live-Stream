@@ -3643,6 +3643,7 @@ function refreshScorebarPreview() {
             + '&size=' + encodeURIComponent((size && size.value) || 'medium')
             + '&bar=' + encodeURIComponent(_sbSaved.bar)
             + '&hl=' + encodeURIComponent(_sbSaved.hl)
+            + '&txt=' + encodeURIComponent(_sbSaved.txt)
             + '&t=' + Date.now();
   scaleScorebarPreview();
 }
@@ -3651,10 +3652,10 @@ window.addEventListener('resize', scaleScorebarPreview);
 
 // The scorebar colours as saved ("" = the style's own). They're set in Settings on the
 // laptop; here they only colour the preview and the line saying what they are.
-let _sbSaved = {bar: '', hl: ''};
+let _sbSaved = {bar: '', hl: '', txt: ''};
 function showScorebarColours(s) {
   const ok = function (v) { v = String(v || '').trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(v) ? v : ''; };
-  _sbSaved = {bar: ok(s.scorebar_colour), hl: ok(s.scorebar_highlight)};
+  _sbSaved = {bar: ok(s.scorebar_colour), hl: ok(s.scorebar_highlight), txt: ok(s.scorebar_text)};
   const now = document.getElementById('scorebar_colours_now');
   if (!now) return;
   now.textContent = '';
@@ -3665,10 +3666,12 @@ function showScorebarColours(s) {
     w.appendChild(sw); w.appendChild(document.createTextNode(name + ' ' + v));
     return w;
   };
-  if (!_sbSaved.bar && !_sbSaved.hl) { now.textContent = "the style's own"; return; }
-  if (_sbSaved.bar) now.appendChild(part('bar', _sbSaved.bar));
-  if (_sbSaved.bar && _sbSaved.hl) now.appendChild(document.createTextNode(', '));
-  if (_sbSaved.hl) now.appendChild(part('highlight', _sbSaved.hl));
+  const picked = [['bar', _sbSaved.bar], ['highlight', _sbSaved.hl], ['text', _sbSaved.txt]].filter(function (p) { return p[1]; });
+  if (!picked.length) { now.textContent = "the style's own"; return; }
+  picked.forEach(function (p, i) {
+    if (i) now.appendChild(document.createTextNode(', '));
+    now.appendChild(part(p[0], p[1]));
+  });
 }
 (function () {
   const picker = document.getElementById('scorebar_style');
@@ -3720,6 +3723,10 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.26', items: [
+    {text: 'The end of the over has new graphics: bands above the scorebar that slide in, in your scorebar’s colours, with the weekend sponsor’s logo on them. The run-rate worm still has the whole screen.', tab: 'graphics'},
+    {text: 'Scorebar colours: you can now pick the text colour too, in Settings on the laptop. A highlight colour that was hard to see on the bar used to turn white; now it’s made lighter or darker instead.', tab: 'graphics', field: 'scorebar_colours'},
+  ]},
   {version: '3.0.0-beta.25', items: [
     {text: 'With the score coming from the scorer’s laptop, it dropping off the wifi no longer takes the score off the stream, and nothing from the gap is replayed when it’s back.', tab: 'scoring'},
     {text: 'Go live pressed with the internet down now goes live by itself as soon as it’s back. The checklist says it’s waiting, with Don’t go live to call it off.', tab: 'match'},
