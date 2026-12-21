@@ -3723,6 +3723,10 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.26', items: [
+    {text: 'The end of the over has new graphics: bands above the scorebar that slide in, in your scorebar’s colours, with the weekend sponsor’s logo on them. The run-rate worm still has the whole screen.', tab: 'graphics'},
+    {text: 'Scorebar colours: you can now pick the text colour too, in Settings on the laptop. A highlight colour that was hard to see on the bar used to turn white; now it’s made lighter or darker instead.', tab: 'graphics', field: 'scorebar_colours'},
+  ]},
   {version: '3.0.0-beta.25', items: [
     {text: 'With the score coming from the scorer’s laptop, it dropping off the wifi no longer takes the score off the stream, and nothing from the gap is replayed when it’s back.', tab: 'scoring'},
     {text: 'Go live pressed with the internet down now goes live by itself as soon as it’s back. The checklist says it’s waiting, with Don’t go live to call it off.', tab: 'match'},
