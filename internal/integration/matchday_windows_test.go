@@ -325,6 +325,15 @@ func TestMatchDayWithEverythingOn(t *testing.T) {
 	if err != nil {
 		t.Skip("needs ffmpeg")
 	}
+	// Each run is a fresh match day with no upload test on record, so OBS setup leaves the
+	// bitrate alone and the portable copy kept wherever the last run's ladder (or anything
+	// else run on it) left it: stage 1 started at 1225 kbps one run, 6000 the next. Start
+	// every run where a fresh OBS does.
+	if p := obs.ActiveProfileINI(filepath.Join(root, "config", "obs-studio")); p != "" {
+		if _, err := obs.SetINIValues(p, []obs.Update{{Section: "SimpleOutput", Values: [][2]string{{"VBitrate", "2500"}}}}); err != nil {
+			t.Fatalf("couldn't reset the portable OBS's bitrate: %v", err)
+		}
+	}
 	own := ownOBSFiles(t)
 	t.Cleanup(func() {
 		for p, m := range ownOBSFiles(t) {
