@@ -71,6 +71,10 @@ func DefaultState() M {
 		// "small" | "medium" | "large" — overlay.html's body.size-* and SCOREBAR_SIZES. Medium is
 		// the bar as it always was, so an unknown value renders at that size.
 		"scorebar_size": "medium",
+		// "everything" | "simple" — how much the control panel shows (control.html's
+		// body.view-simple hides the .adv cards and settings). Everything is the default, so
+		// an update never hides a setting someone was using.
+		"panel_view": "everything",
 		// The bar's colour and its highlight, as #rrggbb; "" is the style's own. The overlay
 		// keeps whatever's picked readable (applyScorebarColours). The text colour is the
 		// club's pick as it is; "" is white or near-black, whichever reads.

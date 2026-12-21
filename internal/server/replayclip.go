@@ -169,7 +169,7 @@ func remakeClipSource(c obsRequester, scene, source, path string) bool {
 				"inputSettings":    M{"local_file": path, "is_local_file": true, "restart_on_activate": true, "looping": false},
 				"sceneItemEnabled": enabled}))
 			if newID, has = made["sceneItemId"]; !has {
-				say("  ✗  OBS wouldn't make the %s source again: running OBS setup (Setup → OBS) puts it back", source)
+				say("  ✗  OBS wouldn't make the %s source again: running OBS setup (This laptop → OBS) puts it back", source)
 				return false
 			}
 		}

@@ -39,13 +39,7 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
   /* On air (the checklist's Live step done): the controls for during play come first and the
      cards for before the match fold away, so nothing needed mid-over is two screens down. */
-  .on-air-note{display:none}
   details.advanced{margin:6px 0 10px} details.advanced>summary{cursor:pointer;color:var(--text-2);font-size:13px;padding:4px 0}
-  body.on-air .on-air-note{display:block;order:-2}
-  body.on-air .during-match{order:-1}
-  body.on-air:not(.show-before) .before-match{display:none}
-  body.on-air:not(.show-checklist) #checklist-items{display:none !important}
-  body.on-air #checklist-bar{padding:10px 18px}
   .split-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
   .half-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   /* The Pictures tab: the club's badges, player photos, sponsor logos and match photos. */
@@ -375,6 +369,231 @@ ol.steps li{margin-bottom:6px}
 .ps-look img{display:block;height:34px;max-width:126px;object-fit:contain;background:#fff;padding:2px 6px;border-radius:4px;box-sizing:border-box}
 .ps-row .ps-remove{width:auto;padding:0 12px;min-height:34px}
 @media (max-width:640px){.ps-row{grid-template-columns:1fr 1fr}}
+
+  /* ══ The panel in the graphics' style (2026-12) ════════════════════════════════════
+     A rail down the left (Today's three stages, then the club's set-up), health along
+     the top, and everything in the bands' language: condensed capitals, slanted tiles
+     with a figure in them, a yellow stripe. Slants are clip-path cuts, never skewX: the
+     text inside stays upright and a card's corner stays where a click expects it. */
+  @font-face{font-family:'CS Barlow Condensed';src:url('/fonts/BarlowCondensed-Bold.ttf') format('truetype');font-weight:700}
+  @font-face{font-family:'CS Barlow Condensed';src:url('/fonts/BarlowCondensed-ExtraBold.ttf') format('truetype');font-weight:800}
+  @font-face{font-family:'CS Barlow Condensed';src:url('/fonts/BarlowCondensed-Black.ttf') format('truetype');font-weight:900}
+  :root{
+    --bg:#0a111c; --surface:#111b2b; --surface-2:#17243a; --surface-3:#1e2d47;
+    --line:#24344f; --line-strong:#33476a; --text:#eef3fa; --text-2:#b6c4d8; --muted:#8fa1bb;
+    --hi:#ffd23f; --on-hi:#151100; --ok:#3ecf8e; --bad:#ff5d5d; --warn:#ffb020;
+    --cond:'CS Barlow Condensed','Arial Narrow',Arial,sans-serif;
+    --rail:250px; --radius:3px; --radius-sm:3px; --shadow:none;
+  }
+  body{background:var(--bg);background-image:none;padding:0 26px 40px calc(var(--rail) + 26px)}
+  .cut,.mb>*,.day>*,.hb>*{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+
+  /* The rail */
+  #rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:60;display:flex;flex-direction:column;
+        background:#0d1626;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+  .rail-club{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 30px 10px 16px;flex:none;
+        background:var(--club,var(--accent-strong));clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  .rail-club .crest,.rail-club .crest .badge,.rail-club .crest img{width:44px;height:44px}
+  .rail-club .crest .badge{font-size:15px;background:#fff;color:var(--club,#111);border:none}
+  .rail-club .eyebrow{font-size:10.5px;color:var(--on-club,#fff);opacity:.75;letter-spacing:1.4px}
+  .rail-club h1{font:900 23px/1.05 var(--cond);text-transform:uppercase;color:var(--on-club,#fff);margin:2px 0 0;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .rail-h{font:800 12px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--hi);padding:18px 18px 8px}
+  .day{display:flex;height:56px;margin:0 12px 8px;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:var(--text);font:inherit}
+  .day>*+*{margin-left:-3px}
+  .day .tl{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        background:#22324d;font:900 19px/1 var(--cond)}
+  .day .tl small{font:800 9px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .day .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 15px;background:var(--surface-2)}
+  .day .bd b{font:800 19px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+  .day .bd small{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day.done .tl{background:#1d5a3f;color:#b8f5d6} .day.done .tl small{color:#b8f5d6}
+  .day.live .tl{background:var(--bad);color:#fff} .day.live .tl small{color:#fff}
+  .day.active .bd{background:linear-gradient(100deg,var(--hi) 0 12px,#26385a 12px)}
+  .day:hover .bd{background-color:#1f2f4b}
+  .rail-nav button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 18px;border:0;background:none;cursor:pointer;
+        color:var(--text);font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.03em;text-align:left;white-space:nowrap}
+  .rail-nav button i{width:22px;text-align:center;font-style:normal;color:var(--muted);font-size:14px}
+  .rail-nav button:hover{background:rgba(255,255,255,.04)}
+  .rail-nav button.active{background:linear-gradient(90deg,rgba(255,210,63,.16),transparent);box-shadow:inset 4px 0 0 var(--hi);color:var(--hi)}
+  .rail-nav button.active i{color:var(--hi)}
+  .rail-foot{margin-top:auto;padding:14px 14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .rail-pills{display:flex;flex-wrap:wrap;gap:6px}
+  .rail-pills>*{margin:0 !important}
+  #remote-pill{margin-left:0}
+  .view-note{display:none;background:none;border:1px dashed var(--line-strong);color:var(--muted);font-size:12px;padding:6px 8px;
+        cursor:pointer;text-align:left;font-family:inherit}
+  body.view-simple .view-note{display:block}
+  .view-note:hover{color:var(--text);border-color:var(--hi)}
+
+  /* The top bar: health as bands, Find a setting, Saved */
+  #topbar{margin:0 -26px 0;padding:10px 26px;gap:10px;align-items:center;background:var(--surface);backdrop-filter:none;
+        border-bottom:3px solid var(--hi);flex-wrap:wrap}
+  #topbar #live-status{flex:1 1 260px;min-width:0;border-radius:0 !important;padding:0 !important;border:0 !important;
+        background:none !important;gap:0 !important;height:40px}
+  #topbar #live-status>*{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+  #topbar #live-status>*+*{margin-left:-3px}
+  #status-dot{width:40px !important;height:40px !important;border-radius:0 !important}
+  #topbar #live-status>div:nth-child(2){background:var(--surface-2);height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 14px 0 16px;min-width:0}
+  #status-line1{font:800 16px/1.1 var(--cond) !important;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status-line2{margin-top:1px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status-source{border-radius:0 !important;height:40px;display:flex !important;align-items:center;padding:0 14px !important;
+        background:#22324d !important;color:var(--hi) !important;font:800 13px var(--cond) !important}
+  #status-source:empty{display:none !important}
+  .hb{display:flex;height:40px;flex:none}
+  .hb>*+*{margin-left:-3px}
+  .hb i{width:40px;display:flex;align-items:center;justify-content:center;background:#33415a;color:var(--muted);font:900 17px var(--cond);font-style:normal}
+  .hb.ok i{background:var(--ok);color:#062b1a} .hb.warn i{background:var(--warn);color:#3a2600} .hb.bad i{background:var(--bad);color:#fff}
+  .hb div{background:var(--surface-2);display:flex;align-items:center;gap:7px;padding:0 14px 0 13px;font:800 16px var(--cond);
+        text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+  .hb div small{font:600 12.5px var(--font);text-transform:none;letter-spacing:0;color:var(--muted)}
+  #onair-pill,#practice-pill{height:40px;border-radius:0;font:900 18px var(--cond);letter-spacing:.12em;
+        clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 20px}
+  #onair-pill{background:var(--bad)}
+  .find{position:relative;flex:0 1 230px}
+  .find input{height:40px;border-radius:0;background:var(--bg);font-size:14px}
+  .find-list{position:absolute;right:0;top:44px;width:min(380px,80vw);background:var(--surface);border:1px solid var(--line-strong);
+        box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:80;max-height:60vh;overflow:auto}
+  .find-list button{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;padding:9px 13px;border:0;
+        border-bottom:1px solid var(--line);background:none;color:var(--text);cursor:pointer;font:inherit;font-size:13.5px}
+  .find-list button small{color:var(--muted);font-size:12px}
+  .find-list button:hover,.find-list button.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--hi)}
+  .find-list p{padding:10px 13px;color:var(--muted);font-size:13px}
+  #save-btn,#normal-btn,#topbar-cams .btn,#precheck-alert,#spotter-alert,#scoring-qr-btn{height:40px;border-radius:0;
+        font:800 15px var(--cond);text-transform:uppercase;letter-spacing:.06em;
+        clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 18px}
+  #save-btn{background:none;border:0;color:var(--ok);clip-path:none;padding:0 4px}
+
+  /* Pages */
+  .page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:22px 0 16px}
+  .page-head h1{font:900 42px/1 var(--cond);text-transform:uppercase;letter-spacing:.01em;color:var(--text);margin:0}
+  .page-head p{color:var(--muted);font-size:14.5px;padding-bottom:4px;margin:0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none;padding:0 18px 18px}
+  .card.highlight{background:var(--surface);border-color:var(--line)}
+  .card h2{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px -18px;padding:8px 22px 8px 18px;
+        background:var(--hi);color:var(--on-hi);font:900 15px var(--cond);letter-spacing:.14em;text-transform:uppercase;
+        clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+  .card h2::before{display:none}
+  .card.highlight h2{color:var(--on-hi)}
+  .card h2 .tile-grip{position:static;transform:none;color:var(--on-hi);margin-left:4px}
+  .card h3{font:800 18px var(--cond);text-transform:uppercase;letter-spacing:.02em}
+  .card .subhead{font:800 13px var(--cond);letter-spacing:.16em;color:var(--hi)}
+  .btn{border-radius:0;background:var(--hi);color:var(--on-hi);font:800 16px var(--cond);text-transform:uppercase;letter-spacing:.06em;
+        clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);box-shadow:none}
+  .btn:hover{background:var(--hi);filter:brightness(1.08)}
+  .btn-test{background:var(--surface-3);color:var(--text);border:0;font-size:15px}
+  .btn-test:hover{background:#26385a;filter:none}
+  input[type=text],input[type=number],input[type=password],input[type=search],textarea,select{border-radius:0;background:var(--bg)}
+  input:focus,textarea:focus,select:focus{border-color:var(--hi);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+  .toggle input:checked+.track{background:var(--ok)}
+  .toggle-row{border-bottom-color:rgba(255,255,255,.06)}
+  .toggle-label{font-weight:600}
+  kbd{border-radius:0}
+
+  /* The checklist, as steps in bands */
+  #checklist-bar{margin-bottom:16px}
+  #checklist-bar>div:first-child{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  #checklist-bar>div:first-child>span{padding-top:10px}
+  #checklist-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .ck-row{display:flex;min-height:64px}
+  .ck-row>*{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+  .ck-row>*+*{margin-left:-3px}
+  .ck-tick{width:46px;flex:none;display:flex;align-items:center;justify-content:center;background:#33415a;color:var(--text);
+        font:900 22px var(--cond)}
+  .ck-row.done .ck-tick{background:var(--ok);color:#062b1a}
+  .ck-row.busy .ck-tick{background:var(--hi);color:var(--on-hi)}
+  .ck-row.na .ck-tick{background:#26324a;color:var(--muted)}
+  .ck-text{flex:1;min-width:0;background:var(--surface-2);padding:9px 14px 10px 16px}
+  .ck-label{font:800 17px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+  .ck-row.done .ck-label{color:var(--ok)} .ck-row.na .ck-label{color:var(--muted)}
+  .ck-detail{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ck-btn{margin-top:8px;padding:7px 14px;font-size:14px;width:auto;display:inline-block}
+  .ck-btn.go-live{background:var(--bad);color:#fff}
+  .ck-btn.stop{background:var(--surface-3);color:var(--text)}
+  #checklist-bar.all-done h2{background:var(--ok)}
+
+  /* On air: the desk */
+  .desk{padding:16px 18px}
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:22px}
+  .desk-pv{position:relative;aspect-ratio:16/9;background:#05090f;overflow:hidden}
+  .desk-pv img{width:100%;height:100%;object-fit:cover;display:block}
+  .desk-pv img:not([src]){display:none}
+  .desk-pv .tag{position:absolute;left:12px;top:10px;background:var(--hi);color:var(--on-hi);padding:3px 14px;font:900 14px var(--cond);
+        letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+  .desk-pv-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+  .desk-pv img[src]~.desk-pv-off{display:none}
+  .desk-cams{margin-top:12px}
+  #camera-cut-msg{margin-top:6px;font-size:12.5px;min-height:16px}
+  .lbl{display:flex;justify-content:space-between;gap:10px;font:800 14px var(--cond);letter-spacing:.18em;text-transform:uppercase;
+        color:var(--hi);margin:2px 0 8px 2px}
+  .lbl span+span{color:var(--muted);letter-spacing:.06em;text-align:right}
+  .desk-right .mbs{margin-bottom:12px}
+  .mbs{display:grid;gap:9px 12px}
+  .mbs.two{grid-template-columns:1fr 1fr} .mbs.four{grid-template-columns:1fr 1fr}
+  .mb{display:flex;height:60px;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:var(--text);font:inherit;width:100%}
+  .mb>*+*{margin-left:-3px}
+  .mb .tl{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#22324d;
+        font:900 24px/1 var(--cond);text-transform:uppercase}
+  .mb .tl small{font:800 9.5px var(--cond);letter-spacing:.13em;color:var(--muted);margin-top:2px}
+  .mb .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 12px 0 24px;
+        background:linear-gradient(100deg,var(--hi) 0 13px,var(--surface-2) 13px)}
+  .mb .bd b{font:800 20px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb .bd small{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mb:hover .bd{background:linear-gradient(100deg,var(--hi) 0 13px,#22324d 13px)}
+  .mb:active{transform:translateY(1px)}
+  .mb.quiet .bd{background:linear-gradient(100deg,#33476a 0 13px,var(--surface-2) 13px)}
+  .mb.big{height:92px;margin-bottom:14px}
+  .mb.big .tl{width:170px;background:var(--hi);color:var(--on-hi);font-size:40px}
+  .mb.big .tl small{color:#4a3d00;font-size:11px}
+  .mb.big .bd{background:var(--surface-2)} .mb.big .bd b{font-size:25px}
+  .mb.big:hover .bd{background:#22324d}
+  .mbs.four .mb .tl{width:44px;font-size:20px} .mbs.four .mb .bd{padding-left:20px}
+  .mb.cam-btn.live .tl{background:var(--bad);color:#fff} .mb.cam-btn.live .tl small{color:#fff}
+  .mb.cam-btn.live .bd{background:linear-gradient(100deg,var(--bad) 0 13px,#3a1820 13px)}
+  .mb.cam-btn.failed .tl{background:#6e1f1f}
+  .cam-btn.live{box-shadow:none}
+  #weather-preview,#break-status{margin:-4px 0 12px;font-size:12.5px}
+  #weather-preview:empty{display:none}
+  .desk-end{margin-top:6px;text-align:right}
+  .desk-end .btn{width:auto;display:inline-block;margin:0}
+
+  /* How much the panel shows */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .seg button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 18px;border:0;cursor:pointer;color:var(--text);
+        background:var(--surface-2);font:inherit;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+  .seg button b{font:900 22px var(--cond);text-transform:uppercase;letter-spacing:.04em}
+  .seg button small{color:var(--muted);font-size:12.5px}
+  .seg button.on{background:var(--hi);color:var(--on-hi)} .seg button.on small{color:#4a3d00}
+  body.view-simple .adv{display:none !important}
+  body.view-simple .card.adv.reveal{display:block !important}  /* a Go there to a card Simple hides */
+  .simple-only{display:none}
+  body.view-simple .simple-only{display:block}
+
+  @media(max-width:900px){
+    .desk-grid{grid-template-columns:minmax(0,1fr)}
+    .mbs.two,.mbs.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
+  /* Phones and narrow windows: the rail becomes a strip across the top. */
+  @media(max-width:768px){
+    body{padding:0 12px 30px}
+    #rail{position:static;width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0 -12px;
+          border-right:0;border-bottom:1px solid var(--line);align-items:center;gap:6px;padding:8px 8px}
+    .rail-club{min-height:44px;padding:4px 24px 4px 8px}
+    .rail-club .eyebrow,.rail-h,.day .bd small,.rail-foot,.rail-nav button i{display:none}
+    .rail-club h1{font-size:18px;max-width:110px}
+    .rail-club .crest,.rail-club .crest .badge,.rail-club .crest img{width:32px;height:32px}
+    .day{height:44px;margin:0;flex:none}
+    .day .tl{width:40px;font-size:15px}
+    .day .bd b{font-size:15px;white-space:nowrap}
+    .rail-nav{display:flex;flex:none}
+    .rail-nav button{padding:8px 10px;font-size:15px;width:auto}
+    #topbar{margin:0 -12px;padding:8px 12px}
+    .hb,.find{display:none}
+    .page-head h1{font-size:32px}
+    .mbs.two{grid-template-columns:minmax(0,1fr)}
+    .mb.big .tl{width:110px;font-size:30px}
+    .mb .bd{padding-left:20px}
+  }
 </style>
 </head>
 <body>
@@ -411,17 +630,33 @@ ol.steps li{margin-bottom:6px}
   </div>
 </div>
 
-<header>
-  <!-- The club's own badge (the one the scorebar uses); its initials until there is one. -->
-  <div class="crest">
+
+<nav id="rail" aria-label="Pages">
+  <div class="rail-club">
+    <div class="crest">
     <img id="panel-club-logo" alt="" hidden>
     <div class="badge" id="panel-club-badge">CC</div>
   </div>
-  <div class="titles">
-    <div class="eyebrow"><img src="/favicon.png" alt="">CricketStream<span>&middot; Match-day control</span></div>
-    <h1 id="panel-club-name">Your Club</h1>
+    <div class="titles"><div class="eyebrow"><img src="/favicon.png" alt="">CricketStream</div><h1 id="panel-club-name">Your Club</h1></div>
   </div>
-  <div id="remote-pill" onclick="showRemoteOverlay()" title="Click for a QR code to open this panel on another device">
+  <div class="rail-h">Today</div>
+  <button type="button" class="day" data-tab="before" onclick="showTab('before')"><span class="tl" id="rail-before-t">&ndash;<small>Steps</small></span><span class="bd"><b>Before the match</b><small id="rail-before-s">Ready check, teams, set up</small></span></button>
+  <button type="button" class="day" data-tab="onair" onclick="showTab('onair')"><span class="tl" id="rail-onair-t">Off<small>Air</small></span><span class="bd"><b>On air</b><small id="rail-onair-s">Replays, graphics, breaks</small></span></button>
+  <button type="button" class="day" data-tab="after" onclick="showTab('after')"><span class="tl" id="rail-after-t">&ndash;<small>Later</small></span><span class="bd"><b>After the match</b><small>Report, highlights, clips</small></span></button>
+  <div class="rail-h">The club&rsquo;s set-up</div>
+  <div class="rail-nav">
+    <button type="button" data-tab="scoring" onclick="showTab('scoring')"><i>&#8644;</i>Scoring</button>
+    <button type="button" data-tab="cameras" onclick="showTab('cameras')"><i>&#9673;</i>Cameras &amp; replays</button>
+    <button type="button" data-tab="graphics" onclick="showTab('graphics')"><i>&#9645;</i>Graphics</button>
+    <button type="button" data-tab="players" onclick="showTab('players')"><i>&#9776;</i>Players &amp; sponsors</button>
+    <button type="button" data-tab="pictures" onclick="showTab('pictures')"><i>&#9635;</i>Pictures</button>
+    <button type="button" data-tab="youtube" onclick="showTab('youtube')"><i>&#9654;</i>YouTube &amp; sharing</button>
+    <button type="button" data-tab="setup" onclick="showTab('setup')"><i>&#8962;</i>This laptop</button>
+  </div>
+  <div class="rail-foot">
+    <button type="button" class="view-note" id="view-note" onclick="showTab('setup')">Simple view: some settings are out of sight</button>
+    <div class="rail-pills">
+    <div id="remote-pill" onclick="showRemoteOverlay()" title="Click for a QR code to open this panel on another device">
     <span class="dot"></span><span id="remote-pill-label">This machine</span>
   </div>
   <div id="security-pill" onclick="showSecurityOverlay()" title="Recent sign-in activity and session controls"
@@ -441,7 +676,9 @@ ol.steps li{margin-bottom:6px}
              cursor:pointer;font-size:12px;color:var(--text-2);white-space:nowrap;font-family:inherit">Stop</button>
   </div>
   <script>if (window.csApp && window.csApp.go) document.getElementById('app-pills').style.display = 'flex';</script>
-</header>
+    </div>
+  </div>
+</nav>
 
 <!-- ── Remote access overlay — QR code for pairing another device ── -->
 <div id="remote-overlay" style="display:none;position:fixed;inset:0;background:rgba(13,27,46,0.85);
@@ -522,7 +759,7 @@ ol.steps li{margin-bottom:6px}
           title="A QR code that opens the scoring page on the scorer's phone">&#128241;<span class="long"> Scoring link</span></button>
   <button class="btn" id="precheck-alert" style="display:none" onclick="openPrecheck()"
           title="The pre-match check found a problem — click for details"></button>
-  <button class="btn" id="spotter-alert" style="display:none" onclick="showTab('match')"
+  <button class="btn" id="spotter-alert" style="display:none" onclick="showTab('cameras')"
           title="The AI camera spotter found a problem — see the Cameras card"></button>
   <div id="topbar-cams" style="display:none">
     <button class="btn btn-test cam-btn" data-cam="main" onclick="cutToCameraScene('main')"
@@ -532,6 +769,12 @@ ol.steps li{margin-bottom:6px}
   </div>
   <button class="btn btn-test" id="normal-btn" onclick="backToNormal()"
           title="Cut to camera 1, take the weather card down and end any break">&#10226;<span class="long"> Back to normal</span></button>
+  <div class="hb" id="hb-health" title="System health: sound, picture, the scorer's feed, the laptop"><i id="hb-health-t">&ndash;</i><div>Health <small id="hb-health-s">Checking&hellip;</small></div></div>
+  <div class="find" id="find-box">
+    <input type="search" id="find-setting" placeholder="Find a setting&hellip;" autocomplete="off" aria-label="Find a setting"
+           oninput="findSetting(this.value)" onkeydown="findKey(event)" onfocus="findSetting(this.value)">
+    <div class="find-list" id="find-list" hidden></div>
+  </div>
   <button class="btn" id="save-btn" data-state="saved" onclick="saveState()" title="Every change saves itself as you make it.">✓ Saved</button>
 </div>
 <div class="status" id="status"></div>
@@ -545,44 +788,23 @@ ol.steps li{margin-bottom:6px}
   <ul id="whats-new-items" style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;"></ul>
 </div>
 
-<!-- ── Match-day checklist ── -->
-<div id="checklist-bar" style="background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
+
+<section class="tab-panel active" id="tab-before" role="tabpanel">
+<div class="page-head"><h1>Before the match</h1><p>Get ready in order: each step ticks itself as it&rsquo;s done. The ready check tries everything for real.</p></div>
+<!-- ── The match-day checklist: the steps of setting up, each ticking itself ── -->
+<div id="checklist-bar" class="card full">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-    <span id="checklist-title" style="font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);font-weight:700;">Match-day checklist</span>
+    <h2 id="checklist-title">Match-day checklist</h2>
     <span style="font-size:12px;color:var(--muted);">Ticks itself — use the buttons to do each step
       <button type="button" id="checklist-more" class="btn btn-test" onclick="showChecklistSteps()"
               style="display:none;margin:0 0 0 8px;padding:2px 10px;font-size:12px;width:auto">Show the steps</button></span>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;" id="checklist-items">
+  <div id="checklist-items">
     <div style="font-size:12px;color:var(--muted);padding:5px 8px;">Checking…</div>
   </div>
 </div>
-
-<!-- ── Tabs, by the moment you need them (2026-10 refresh) ── -->
-<nav id="tabbar" role="tablist">
-  <button type="button" role="tab" data-tab="match" onclick="showTab('match')">Match day</button>
-  <button type="button" role="tab" data-tab="scoring" onclick="showTab('scoring')">Scoring</button>
-  <button type="button" role="tab" data-tab="cameras" onclick="showTab('cameras')">Cameras<span class="long"> &amp; replays</span></button>
-  <button type="button" role="tab" data-tab="graphics" onclick="showTab('graphics')">Graphics</button>
-  <button type="button" role="tab" data-tab="players" onclick="showTab('players')">Players<span class="long"> &amp; sponsors</span></button>
-  <button type="button" role="tab" data-tab="pictures" onclick="showTab('pictures')">Pictures</button>
-  <button type="button" role="tab" data-tab="after" onclick="showTab('after')">YouTube<span class="long"> &amp; after</span></button>
-  <button type="button" role="tab" data-tab="setup" onclick="showTab('setup')">Setup</button>
-</nav>
-
-<section class="tab-panel active" id="tab-match" role="tabpanel">
 <div class="grid">
-  <div class="card full on-air-note" id="on-air-note">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div><strong style="color:var(--bad)">&#9679; On air.</strong> What you need during play is first; the
-        before-the-match cards are folded away.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn btn-test" style="margin:0;width:auto" onclick="toggleBeforeMatch()" id="before-match-btn">Show the before-the-match cards</button>
-        <button type="button" class="btn btn-test" style="margin:0;width:auto;border-color:#c62828" onclick="runChecklistAction('stop_stream', this)">&#9632; End the stream</button>
-      </div>
-    </div>
-  </div>
-  <div class="card full before-match" id="precheck-card">
+<div class="card full before-match" id="precheck-card">
     <h2>Ready for the match?</h2>
     <div class="pc-head">
       <div class="pc-verdict" id="precheck-verdict">Not checked yet</div>
@@ -593,7 +815,7 @@ ol.steps li{margin-bottom:6px}
     <p class="hint" id="precheck-intro" style="margin:4px 0 0;">Tries every login and connection for real and says what to do about anything wrong. It changes nothing. Run it again at the ground: the internet and cameras are only there.</p>
     <div id="precheck-results" style="margin-top:10px;font-size:13px;"></div>
   </div>
-  <div class="card before-match">
+<div class="card before-match">
     <h2>Today's match</h2>
     <button class="btn" onclick="fetchTodaysMatch()"
             style="background:var(--accent-strong);white-space:nowrap;height:38px;">
@@ -613,7 +835,7 @@ ol.steps li{margin-bottom:6px}
       <span id="season-stats-status" style="font-size:12px;color:var(--muted);display:block;margin-top:8px;">Builds player averages/best/innings from this season's scorecards. Click once before the match to pre-load. Uses your PlayCricket API key.</span>
     </div>
   </div>
-  <div class="card">
+<div class="card">
     <h2>Match</h2>
     <div id="demo-row" class="toggle-row" style="margin-bottom:12px;padding:8px 10px;
          background:#0a1a0a;border:1px solid #1a4a1a;border-radius:6px;">
@@ -679,50 +901,78 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">Set to 0 to disable. Weather card shows automatically at the end of this over.</p>
     </div>
   </div>
-  <div class="card during-match">
-    <h2>Cameras</h2>
-    <div class="half-grid" style="margin-top:8px;">
-      <button class="btn btn-test cam-btn" id="cam-btn-main" data-cam="main" onclick="cutToCameraScene('main')">&#127909; Camera 1</button>
-      <button class="btn btn-test cam-btn" id="cam-btn-bowler" data-cam="bowler" onclick="cutToCameraScene('bowler')">&#127909; Camera 2</button>
+<div class="card before-match">
+    <h2>Practice match</h2>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">A made-up match plays through the real graphics and replays, paced like a real one, so you can rehearse in OBS. Nothing is kept. Not while you're live.</p>
+    <div class="half-grid">
+      <div class="field">
+        <label for="practice-scenario">Match</label>
+        <select id="practice-scenario">
+          <option value="full">A whole match</option>
+          <option value="chase">A tense chase</option>
+          <option value="century">A century</option>
+          <option value="collapse">A batting collapse</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="practice-overs">Overs each side</label>
+        <select id="practice-overs">
+          <option value="2" selected>2 (about 15 minutes)</option>
+          <option value="5">5 (about 30 minutes)</option>
+          <option value="10">10 (about 50 minutes)</option>
+        </select>
+      </div>
     </div>
-    <p class="hint" style="margin-top:6px;">
-      Press <kbd>C</kbd> to flick between the two without aiming at a button — the quickest
-      way to cut while you're watching the play. The live angle is highlighted.
-    </p>
-    <div id="camera-cut-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    <div style="margin-top:8px">
-      <button class="btn btn-test" id="cut-test-btn" onclick="runCutTest()">&#9654; Test the camera cut</button>
-      <p class="hint" style="margin-top:4px">Before going live: checks both cameras are in every scene, cuts to the bowler's end and back as a match does, and watches both pictures.</p>
-      <ul id="cut-test-steps" style="margin:8px 0 0;padding-left:0;list-style:none;font-size:13px"></ul>
-    </div>
-        <div id="spotter-status" style="font-size:12px;"></div>
-    <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
+    <button class="btn btn-test" id="practice-btn" onclick="togglePractice()" style="width:100%;">&#9654; Start a practice match</button>
+    <div id="practice-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
   </div>
-  <div class="card during-match">
-    <h2>Show on screen now</h2>
-    <p class="section-note">Put a graphic up yourself. The weather card shows the conditions at your ground in the top corner (handy in a rain delay).</p>
-    <div class="btn-row" style="margin-top:4px;">
-      <button class="btn btn-test" onclick="showWeather()" style="flex:1;">&#9728; Show weather</button>
-      <button class="btn btn-test" onclick="hideWeather()" style="flex:1;">&#10005; Hide weather</button>
-      <button class="btn btn-test" onclick="showScorecard()" style="flex:1;">&#9783; Show scorecard</button>
-      <button class="btn btn-test" onclick="showPlayerCards()" style="flex:1;">&#9786; Show player cards</button>
-      <button class="btn btn-test" onclick="showH2H()" style="flex:1;">&#8644; Show head-to-head</button>
-      <button class="btn btn-test" style="flex:1;" onclick="testReplay()">&#9654; Test a replay</button>
+</div>
+</section>
+
+
+<section class="tab-panel" id="tab-onair" role="tabpanel">
+<div class="page-head"><h1>On air</h1><p>What&rsquo;s going out, the cameras, and what you&rsquo;d put on screen.</p></div>
+<div class="card full desk" id="onair-desk">
+  <div class="desk-grid">
+    <div class="desk-left">
+      <div class="desk-pv">
+        <img id="desk-preview" alt="What's going out">
+        <span class="tag"><span>What's going out</span></span>
+        <div class="desk-pv-off" id="desk-preview-off">The picture going out shows here once OBS is open.</div>
+      </div>
+      <div class="mbs two desk-cams">
+        <button type="button" class="mb cam-btn" id="cam-btn-main" data-cam="main" onclick="cutToCameraScene('main')"><span class="tl">1<small>Camera</small></span><span class="bd"><b>Camera 1</b><small>Press C to flick between them</small></span></button>
+        <button type="button" class="mb cam-btn" id="cam-btn-bowler" data-cam="bowler" onclick="cutToCameraScene('bowler')"><span class="tl">2<small>Camera</small></span><span class="bd"><b>Camera 2</b><small>The bowler's end</small></span></button>
+      </div>
+      <div id="camera-cut-msg"></div>
     </div>
-    <div id="weather-preview" class="hint" style="margin-top:10px;font-size:12.5px;">Click "Show weather" to fetch current conditions</div>
-  </div>
-  <div class="card during-match">
-    <h2>Breaks</h2>
-    <p class="section-note">Drinks and the innings break start by themselves. Start any other break here (rain, bad light, an injury): it shows the scorecard, stats, weather and the best replays so far, and ends by itself at the next ball.</p>
-    <div class="btn-row" style="margin-top:4px;">
-      <button class="btn btn-test" onclick="startBreak('rain')" style="flex:1;">&#9730; Rain delay</button>
-      <button class="btn btn-test" onclick="startBreak('drinks')" style="flex:1;">&#9749; Drinks</button>
-      <button class="btn btn-test" onclick="startBreak('break')" style="flex:1;">&#9208; Break in play</button>
-      <button class="btn btn-test" onclick="endBreak()" style="flex:1;">&#9654; End the break</button>
+    <div class="desk-right">
+      <div class="lbl"><span>Replay</span><span>The last few seconds</span></div>
+      <button type="button" class="mb big" onclick="testReplay()"><span class="tl">Replay<small>Now</small></span><span class="bd"><b>Play it again</b><small>With the REPLAY screen, then back to live</small></span></button>
+      <div class="lbl"><span>Put on screen</span></div>
+      <div class="mbs two">
+        <button type="button" class="mb" onclick="showScorecard()"><span class="tl">&#9783;</span><span class="bd"><b>Scorecard</b><small>The batting side's</small></span></button>
+        <button type="button" class="mb" onclick="showPlayerCards()"><span class="tl">&#9786;</span><span class="bd"><b>Player cards</b><small>The two batters</small></span></button>
+        <button type="button" class="mb" onclick="showH2H()"><span class="tl">&#8644;</span><span class="bd"><b>Head to head</b><small>Against today's side</small></span></button>
+        <button type="button" class="mb" onclick="showWeather()"><span class="tl">&#9728;</span><span class="bd"><b>Weather</b><small>In the top corner</small></span></button>
+        <button type="button" class="mb quiet" onclick="hideWeather()"><span class="tl">&#10005;</span><span class="bd"><b>Weather off</b><small>Take it down</small></span></button>
+        <button type="button" class="mb quiet" onclick="backToNormal()"><span class="tl">&#10226;</span><span class="bd"><b>Back to normal</b><small>Camera 1, nothing on top</small></span></button>
+      </div>
+      <div id="weather-preview" class="hint"></div>
+      <div class="lbl"><span>Breaks</span><span>Drinks and the innings break start by themselves</span></div>
+      <div class="mbs four">
+        <button type="button" class="mb" onclick="startBreak('drinks')"><span class="tl">&#9749;</span><span class="bd"><b>Drinks</b></span></button>
+        <button type="button" class="mb" onclick="startBreak('rain')"><span class="tl">&#9730;</span><span class="bd"><b>Rain</b></span></button>
+        <button type="button" class="mb" onclick="startBreak('break')"><span class="tl">&#9208;</span><span class="bd"><b>Break</b></span></button>
+        <button type="button" class="mb quiet" onclick="endBreak()"><span class="tl">&#9654;</span><span class="bd"><b>Play on</b></span></button>
+      </div>
+      <div id="break-status" class="hint">No break on.</div>
+      <div class="desk-end"><button type="button" class="btn btn-test" onclick="runChecklistAction('stop_stream', this)">&#9632; End the stream</button></div>
     </div>
-    <div id="break-status" style="margin-top:8px;font-size:12px;min-height:16px;color:var(--muted);">No break on.</div>
   </div>
-  <div class="card during-match">
+</div>
+<div class="grid">
+<div class="card during-match">
     <h2>Stream quality</h2>
   <p class="section-note">What's reaching YouTube now. For a line that stays bad, step the quality down (the stream restarts for about 2 seconds).</p>
   <div id="stream-monitor-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
@@ -734,7 +984,7 @@ ol.steps li{margin-bottom:6px}
     <button class="btn btn-test" onclick="streamQuality('restore')" style="flex:1;">&#9650; Restore full quality</button>
   </div>
   </div>
-  <div class="card full">
+<div class="adv card full">
     <h2>System health</h2>
     <div id="live-status-bar">
   <!-- Health strip: one dot per subsystem, refreshed every 10s from /health -->
@@ -773,37 +1023,129 @@ ol.steps li{margin-bottom:6px}
   </div>
     </div>
   </div>
-  <div class="card before-match">
-    <h2>Practice match</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">A made-up match plays through the real graphics and replays, paced like a real one, so you can rehearse in OBS. Nothing is kept. Not while you're live.</p>
-    <div class="half-grid">
-      <div class="field">
-        <label for="practice-scenario">Match</label>
-        <select id="practice-scenario">
-          <option value="full">A whole match</option>
-          <option value="chase">A tense chase</option>
-          <option value="century">A century</option>
-          <option value="collapse">A batting collapse</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="practice-overs">Overs each side</label>
-        <select id="practice-overs">
-          <option value="2" selected>2 (about 15 minutes)</option>
-          <option value="5">5 (about 30 minutes)</option>
-          <option value="10">10 (about 50 minutes)</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn btn-test" id="practice-btn" onclick="togglePractice()" style="width:100%;">&#9654; Start a practice match</button>
-    <div id="practice-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-  </div>
 </div>
 </section>
 
-<section class="tab-panel" id="tab-scoring" role="tabpanel">
+
+<section class="tab-panel" id="tab-after" role="tabpanel">
+<div class="page-head"><h1>After the match</h1><p>What the day made. Most of it runs by itself once the stream ends.</p></div>
 <div class="grid">
-  <div class="card full" id="score-source-card">
+<div class="card full">
+    <h2>Match report &amp; social posts</h2>
+    <p class="section-note">Generate an AI-written match report or a short social media post from the match so far. Needs an Anthropic API key (This laptop → Accounts &amp; keys). Best run at the end of the match.</p>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn btn-test" onclick="generateReport('report')" style="flex:1;">&#128240; Generate match report</button>
+      <button class="btn btn-test" onclick="generateReport('social')" style="flex:1;">&#128241; Generate social post</button>
+    </div>
+    <textarea id="report-output" placeholder="Generated text will appear here — edit freely before copying." style="width:100%;margin-top:12px;min-height:140px;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+      <button class="btn btn-test" onclick="copyReport()" style="flex:0 0 auto;">&#128203; Copy</button>
+      <span id="report-status" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div id="social-photos" style="margin-top:12px;"></div>
+
+    <!-- Instagram result graphic -->
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
+      <div class="subhead">Instagram result graphic</div>
+      <p class="section-note">Builds a ready-to-post 1080&times;1350 image using a photo from your socials folder as the backdrop, with the result and key match facts laid over it. Needs an Anthropic API key.</p>
+      <div class="field" style="margin-top:8px;">
+        <label>Match <span style="color:var(--muted);font-weight:400;">(pick a past result, or use the streamed match)</span></label>
+        <div class="split-grid">
+          <select id="ig-match" onchange="onMatchPick()" style="flex:1;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:8px;font-size:13px;box-sizing:border-box;">
+            <option value="">Streamed match (live data)</option>
+          </select>
+          <button class="btn btn-test" onclick="loadRecentMatches()" style="white-space:nowrap;">&#8635; Load results</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>Backdrop photo <span style="color:var(--muted);font-weight:400;">(optional — newest photo used if blank)</span></label>
+        <select id="ig-photo" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:8px;font-size:13px;box-sizing:border-box;">
+          <option value="">Newest photo in socials folder</option>
+        </select>
+      </div>
+      <button class="btn btn-test" onclick="generateIgGraphic()" style="width:100%;margin-top:10px;">&#127919; Generate Instagram graphic</button>
+      <div id="ig-youth-note" style="display:none;margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:6px;font-size:12px;color:#d2c08a;line-height:1.5;">
+        &#9888;&#65039; Youth match selected. Backdrop photos are drawn from <b>socials/youth</b> (use club/ground stock images, not photos of children), and player names use the discreet first-name + initial form. Check your club's safeguarding/consent policy before posting.
+      </div>
+      <span id="ig-status" style="font-size:12px;color:var(--muted);display:block;margin-top:8px;"></span>
+      <div id="ig-preview-wrap" style="display:none;margin-top:12px;">
+        <img id="ig-preview" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);" alt="Instagram graphic preview">
+        <div class="btn-row" style="margin-top:8px;">
+          <a id="ig-download" class="btn btn-test" download="result-card.png" style="flex:1;text-align:center;text-decoration:none;">&#11015;&#65039; Download image</a>
+          <button class="btn btn-test" onclick="copyIgCaption()" style="flex:1;">&#128203; Copy caption</button>
+        </div>
+        <textarea id="ig-caption" placeholder="Caption will appear here." style="width:100%;margin-top:8px;min-height:70px;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box;"></textarea>
+      </div>
+    </div>
+  </div>
+<div class="card">
+      <h2>Match page</h2>
+      <p class="section-note">One page for the whole match (result, report, scorecard, chart, sponsors) to put on the club website or send to WhatsApp. Made by itself a minute after the stream ends, or here any time.</p>
+      <button class="btn btn-test" onclick="buildMatchPage()" style="width:100%;">&#128196; Build match page</button>
+      <div id="match-page-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      <a id="match-page-open" class="btn btn-test" href="/match/page/latest" target="_blank" rel="noopener"
+         style="display:none;width:100%;margin-top:6px;text-align:center;">Open the match page</a>
+  </div>
+<div class="card">
+      <h2>Social clips</h2>
+      <p class="section-note">Every big moment as an upright video for Shorts, Reels and TikTok, with a caption to paste. Made after the match. Needs FFmpeg.</p>
+      <div class="field">
+        <label>Channel / social handle shown on the clips</label>
+        <input type="text" id="social_handle" placeholder="@YourClubCC">
+      </div>
+      <button class="btn btn-test" id="social-clips-btn" onclick="makeSocialClips()" style="width:100%;">&#127909; Make social clips</button>
+      <div id="social-clips-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      <div id="social-clips-list" style="margin-top:8px;"></div>
+  </div>
+<div class="card">
+      <h2>Post-match Highlights</h2>
+      <p class="section-note">
+        Stitches all saved replay clips into a single highlights reel.
+        Needs FFmpeg, a free video tool. To install it on Windows, open the Start menu, type
+        <b>cmd</b>, press Enter, type <code>winget install Gyan.FFmpeg</code> and press Enter again, then
+        restart CricketStream. (Or <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download it</a>.)
+      </p>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;
+                  background:var(--surface-2);border-radius:5px;font-size:12px;">
+        <span style="color:var(--accent);">&#127916;</span>
+        <span id="clip-count-display" style="color:var(--text);">— clips saved</span>
+        <span style="color:var(--muted);margin-left:auto;font-size:12px;overflow:hidden;
+                     text-overflow:ellipsis;max-width:180px;" id="clip-folder-display"></span>
+      </div>
+      <div class="toggle-row">
+        <div><div class="toggle-label">Keep every replay</div>
+             <div class="toggle-desc">Keeps every replay for good, in the replay folder's <code>match-replays</code> folder, named by the time and what happened (&ldquo;14-03-22 SIX - Smith 45&rdquo;), with camera 2's view beside it. About 30 MB each; stops below 10 GB free.</div></div>
+        <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
+      </div>
+      <div class="field">
+        <label>Max clips to keep (rolling buffer)</label>
+        <input type="number" id="max_clips" min="10" max="500" style="width:90px">
+        <p class="hint">Oldest deleted automatically once limit reached. Default: 100.</p>
+      </div>
+      <button class="btn btn-test" onclick="compileHighlights()" style="margin-top:4px;">
+        &#127916; Compile highlights reel
+      </button>
+      <div id="highlights-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+    </div>
+<div class="adv card">
+      <h2>Match data</h2>
+      <p class="section-note">Every ball is logged to a local database (<code>match_data.db</code>) as you stream — your own season-long dataset. The current over is rewritten live so scorer edits are captured; "Reconcile" then pulls the final scorecard from PlayCricket as the authoritative record.</p>
+      <div id="data-status" style="margin:8px 0;padding:10px;background:var(--surface-2);border-radius:6px;font-size:13px;color:var(--text-2);">Loading…</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-test" onclick="reconcileMatch()" style="flex:1;">&#10003; Reconcile latest</button>
+        <button class="btn btn-test" onclick="exportLatestCsv()" style="flex:1;">&#8681; Export CSV</button>
+        <button class="btn btn-test" onclick="loadDataStatus()" style="flex:1;">&#8635; Refresh</button>
+      </div>
+      <div id="data-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+    </div>
+</div>
+</section>
+
+
+<section class="tab-panel" id="tab-scoring" role="tabpanel">
+<div class="page-head"><h1>Scoring</h1><p>Where the score comes from.</p></div>
+<div class="grid">
+<div class="card full" id="score-source-card">
     <h2>Where the score comes from</h2>
     <p class="section-note">The scorer keeps the book in NV Play (or PCS Pro) as usual. CricketStream reads the
       score from it after every ball. Pick the one that's true at your ground:</p>
@@ -886,7 +1228,7 @@ ol.steps li{margin-bottom:6px}
       <label class="toggle"><input type="checkbox" id="use_widget"><span class="track"></span></label>
     </div>
   </div>
-  <div class="card" id="pcs-monitor">
+<div class="adv card" id="pcs-monitor">
       <h2>Live data feed</h2>
       <p class="section-note">What's arriving from the scorer's file, live, and going to the overlay. Check it here when the scorebar looks wrong.</p>
       <div id="pcs-monitor-body">
@@ -898,9 +1240,11 @@ ol.steps li{margin-bottom:6px}
 </div>
 </section>
 
+
 <section class="tab-panel" id="tab-cameras" role="tabpanel">
+<div class="page-head"><h1>Cameras &amp; replays</h1><p>Connecting the cameras, checking them, and replays.</p></div>
 <div class="grid">
-  <div class="card">
+<div class="card">
     <h2>Connect the cameras</h2>
     <div class="field">
       <button class="btn btn-test" type="button" onclick="findCameras()">&#128269; Find cameras on this network</button>
@@ -946,10 +1290,44 @@ ol.steps li{margin-bottom:6px}
     <button class="btn btn-test" onclick="addCameraToObs(2)" style="width:100%;">&#128247; Add camera 2 to OBS</button>
     <div id="camera2-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
   </div>
-  <div class="card">
+<div class="card">
+    <h2>Check the cameras</h2>
+    <p class="hint">Before going live. Cutting between the cameras is on the On air page.</p>
+    <div style="margin-top:8px">
+      <button class="btn btn-test" id="cut-test-btn" onclick="runCutTest()">&#9654; Test the camera cut</button>
+      <p class="hint" style="margin-top:4px">Before going live: checks both cameras are in every scene, cuts to the bowler's end and back as a match does, and watches both pictures.</p>
+      <ul id="cut-test-steps" style="margin:8px 0 0;padding-left:0;list-style:none;font-size:13px"></ul>
+    </div>
+        <div id="spotter-status" style="font-size:12px;"></div>
+    <button class="btn btn-test" onclick="checkCamerasNow()" style="margin-top:6px;">&#128247; Check cameras now</button>
+  </div>
+<div class="adv card">
+    <h2>Replays</h2>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Enable instant replay</div>
+           <div class="toggle-desc">Wickets, fours, sixes and hundreds each get a replay by themselves.</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row" style="margin-bottom:10px">
+      <div><div class="toggle-label">Replay on fifties</div>
+           <div class="toggle-desc">Also replay when a batter reaches 50, 150, 200...</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_on_fifty"><span class="track"></span></label>
+    </div>
+    <div class="field">
+      <label>Replay scene duration (seconds)</label>
+      <input type="number" id="replay_duration" min="5" max="60" style="width:90px">
+      <p class="hint">How long to stay on the Replay scene before returning. <b>Play it again</b> is on the On air page.</p>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Replays in breaks</div>
+           <div class="toggle-desc">Plays the match's best saved replays (wickets, fifties, sixes, fours) through the Replay scene between the break graphics. Needs replays switched on.</div></div>
+      <label class="toggle"><input type="checkbox" id="break_reel"><span class="track"></span></label>
+    </div>
+  </div>
+<div class="adv card">
     <h2>Camera cuts</h2>
     <p class="section-note">When CricketStream cuts between the cameras by itself, and keeping the
-      graphics in step with the picture. The buttons to cut by hand are on <b>Match day</b>.</p>
+      graphics in step with the picture. The buttons to cut by hand are on the <b>On air</b> page.</p>
 <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Camera 2 at the over change</div>
            <div class="toggle-desc">At each over change, camera 2 for the time below, then back to camera 1. Run <b>Test the camera cut</b> before your first match with it.</div></div>
@@ -992,30 +1370,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div id="raw-footage-status" class="hint" style="margin-top:4px;min-height:14px;"></div>
   </div>
-  <div class="card">
-    <h2>Replays</h2>
-    <div class="toggle-row">
-      <div><div class="toggle-label">Enable instant replay</div>
-           <div class="toggle-desc">Wickets, fours, sixes and hundreds each get a replay by themselves.</div></div>
-      <label class="toggle"><input type="checkbox" id="replay_enabled"><span class="track"></span></label>
-    </div>
-    <div class="toggle-row" style="margin-bottom:10px">
-      <div><div class="toggle-label">Replay on fifties</div>
-           <div class="toggle-desc">Also replay when a batter reaches 50, 150, 200...</div></div>
-      <label class="toggle"><input type="checkbox" id="replay_on_fifty"><span class="track"></span></label>
-    </div>
-    <div class="field">
-      <label>Replay scene duration (seconds)</label>
-      <input type="number" id="replay_duration" min="5" max="60" style="width:90px">
-      <p class="hint">How long to stay on the Replay scene before returning. <b>Test a replay</b> is on Match day &rarr; Show on screen now.</p>
-    </div>
-    <div class="toggle-row" style="margin-top:10px">
-      <div><div class="toggle-label">Replays in breaks</div>
-           <div class="toggle-desc">Plays the match's best saved replays (wickets, fifties, sixes, fours) through the Replay scene between the break graphics. Needs replays switched on.</div></div>
-      <label class="toggle"><input type="checkbox" id="break_reel"><span class="track"></span></label>
-    </div>
-  </div>
-  <div class="card">
+<div class="adv card">
     <h2>AI camera spotter</h2>
 <div class="toggle-row">
       <div><div class="toggle-label">AI camera spotter</div>
@@ -1028,7 +1383,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <p class="hint" style="margin-top:6px">What it finds shows on <b>Match day</b> &rarr; Cameras, with a <b>Check cameras now</b> button.</p>
   </div>
-  <div class="card" id="autocam-card">
+<div class="adv card" id="autocam-card">
     <h2>AI camera operator <span class="beta-sticker">&#9888; WARNING &mdash; BETA</span></h2>
     <p class="hint" style="margin-top:0">Camera 1 follows each ball by itself: close on the bowler, cut to the batter, back to the whole picture. <strong>Untested at a real match</strong>: expect it to miss some balls. Needs a fixed wide camera 1 and FFmpeg.</p>
     <div class="toggle-row">
@@ -1072,9 +1427,11 @@ ol.steps li{margin-bottom:6px}
 </div>
 </section>
 
+
 <section class="tab-panel" id="tab-graphics" role="tabpanel">
+<div class="page-head"><h1>Graphics</h1><p>How the stream looks, and which graphics go up.</p></div>
 <div class="grid">
-  <div class="card">
+<div class="card">
     <h2>Graphics</h2>
     <div class="field" style="margin-bottom:14px;">
       <label>Scorebar style</label>
@@ -1120,99 +1477,100 @@ ol.steps li{margin-bottom:6px}
           colours are used.</p>
       </div>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Fall of wicket card</div>
            <div class="toggle-desc">Slides up when a wicket falls</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_fow"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Partnership milestones</div>
            <div class="toggle-desc">Shows at 50, 100, 150... run partnerships</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_partnership"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Batting lineup card</div>
            <div class="toggle-desc">Appears at start of each innings</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_lineup"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Boundary / six flash</div>
            <div class="toggle-desc">FOUR! and SIX! banner on boundaries</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_boundary_flash"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Player card on new batter</div>
            <div class="toggle-desc">The new batter's name and photo; with a PlayCricket API key, also
              their season stats and a home player's appearances for the club. No AI key needed.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_player_card"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Player card at a wicket, a fifty or a hundred</div>
            <div class="toggle-desc">With the player card on: the batter who's out, after their replay
              ("Out · 34 (41) · Caught by Jones · bowled by Patel"), until the next batter's card replaces
              it; and a batter reaching 50 or 100, after the milestone graphic. Never in junior mode.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_player_card_events"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Player milestones</div>
            <div class="toggle-desc">Gold graphic at 50 and 100 runs</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_milestones"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Innings summary card</div>
            <div class="toggle-desc">Top scorers &amp; bowlers at end of innings</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_innings_summary"><span class="track"></span></label>
     </div>
     <hr>
-    <div class="subhead">From the scorer's software, ball by ball</div>
+    <div class="adv subhead">From the scorer's software, ball by ball</div>
 
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Over summary card</div>
            <div class="toggle-desc">Slides up at end of each over with runs &amp; bowler figures</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_over_summary"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Partnership display</div>
            <div class="toggle-desc">Current partnership runs &amp; balls — bottom left</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_partnership_display"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Run rate trend</div>
            <div class="toggle-desc">Bar chart of runs per over — top left corner</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_runrate_trend"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">League table context</div>
            <div class="toggle-desc">Where today's result leaves the home club in the table — once pre-match, once per innings. Needs competition_id (set automatically by "Fetch today's match")</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_league_table"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Head to head before play</div>
            <div class="toggle-desc">In the pre-match show: the record against today's opposition over the last five meetings, and how the last one went (PlayCricket). The countdown to the start and both teams' XIs (when the clubs have entered them) show too.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_h2h"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Rain radar</div>
            <div class="toggle-desc">In a rain delay, the last hour's rain around the ground and when it should stop; while play's on, a strap half an hour before rain is due.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_rain_radar"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Club milestones</div>
            <div class="toggle-desc">A strap when a home player passes a club landmark (1,000 runs, 100 wickets, a first fifty or five-for), from every past PlayCricket scorecard.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_club_milestones"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Season leaders</div>
            <div class="toggle-desc">The home club's top three run-scorers and wicket-takers this season (PlayCricket), in the pre-match show and during breaks.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_season_leaders"><span class="track"></span></label>
     </div>
-    <div class="toggle-row">
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Win predictor</div>
            <div class="toggle-desc">Each team's chance of winning after every over (and the projected score in the first innings), from this season's PlayCricket scorecards — loaded by "Refresh season stats". Shown after the run rate worm.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_win_predictor"><span class="track"></span></label>
     </div>
-  </div>
-  <div class="card">
+    <p class="hint simple-only">Which graphics go up is set in the Everything view (This laptop &rarr; How much the panel shows).</p>
+</div>
+<div class="card">
     <h2>Team colours &amp; badges</h2>
     <div class="field">
       <label>Home kit</label>
@@ -1287,7 +1645,7 @@ ol.steps li{margin-bottom:6px}
       <p class="hint" style="margin-top:8px;">Pick each side's badge from the ones you've added in the <b>Pictures</b> tab — handy when PlayCricket didn't supply the opposition's club ID. Picking one sets that side's badge immediately.</p>
     </div>
   </div>
-  <div class="card highlight">
+<div class="adv card highlight">
   <h2>AI commentary <span class="beta-sticker">Beta</span></h2>
   <p class="section-note">
     End-of-over AI commentary. Uses Claude Haiku — fast and
@@ -1324,9 +1682,11 @@ ol.steps li{margin-bottom:6px}
 </div>
 </section>
 
+
 <section class="tab-panel" id="tab-players" role="tabpanel">
+<div class="page-head"><h1>Players &amp; sponsors</h1><p>The squad, and the sponsors on screen.</p></div>
 <div class="grid">
-  <div class="card">
+<div class="card">
     <h2>Squad roster</h2>
     <label>Squad Roster — tells brothers apart</label>
     <p class="hint" style="margin-bottom:8px;">One player per line as <b>number = Full Name</b> (<code>21 = Peter Smith</code>). The shirt number tells brothers apart when the scorebar shows only the surname.</p>
@@ -1346,7 +1706,7 @@ ol.steps li{margin-bottom:6px}
       </div>
     </div>
   </div>
-  <div class="card">
+<div class="card">
     <h2>Weekend sponsor</h2>
     <div class="field">
       <label>Weekend sponsor name</label>
@@ -1396,7 +1756,7 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">How long the sponsor's strap has been on screen while live, to send them.</p>
     </div>
   </div>
-  <div class="card full" id="player-sponsors-card">
+<div class="adv card full" id="player-sponsors-card">
     <h2>Player sponsors</h2>
     <p class="hint" style="margin-top:3px;margin-bottom:10px;">Each player's sponsor for the season: the player's card shows <b>Sponsored by</b> and the logo when they bat. Our players only, never in a junior match.</p>
     <p class="hint" style="margin-bottom:10px;"><b>Logos:</b> add them in <b>Pictures &rarr; Sponsor logos</b>, each named after the sponsor (<code>Acme Builders.png</code>), and they're found by themselves.</p>
@@ -1412,9 +1772,66 @@ ol.steps li{margin-bottom:6px}
 </div>
 </section>
 
-<section class="tab-panel" id="tab-after" role="tabpanel">
+
+<section class="tab-panel" id="tab-pictures" role="tabpanel">
+<div class="page-head"><h1>Pictures</h1><p>Badges, photos and logos for the graphics.</p></div>
 <div class="grid">
-  <div class="card">
+<div class="card">
+    <h2>Club badges</h2>
+    <p class="hint">Beside each team's name on the stream. The strip under each badge shows how it'll look. Fetching today's match gets a missing one from PlayCricket.</p>
+    <div class="pic-quick" id="pics-badges-quick"></div>
+    <div class="pic-grid" id="pics-badges-grid"></div>
+    <div class="pic-row">
+      <input type="text" id="pics-badge-id" placeholder="Another club's PlayCricket ID (the number in its play-cricket.com address)">
+      <label class="pic-add" style="margin:0;white-space:nowrap"><button type="button" onclick="pickBadgeFile(this)">Add badge…</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="addBadgeByID(this)"></label>
+    </div>
+    <div class="pic-row">
+      <button type="button" id="badges-fetch-btn" onclick="fetchSeasonBadges()">Get this season's badges from PlayCricket</button>
+      <span class="hint" style="margin:0">Every club in this season's fixtures that has no badge here yet. A badge you've added is never replaced.</span>
+    </div>
+    <div class="pic-msg" id="pics-badges-msg"></div>
+  </div>
+<div class="card">
+    <h2>Player photos</h2>
+    <p class="hint">Shown on the player card when a batter comes in. Name each photo after the
+      player ("John Walker"), or by shirt number if the squad roster (Players &amp; sponsors tab) has them.</p>
+    <div id="pics-headshots-squad"></div>
+    <div class="pic-grid" id="pics-headshots-grid"></div>
+    <div id="pics-headshots-pending"></div>
+    <label class="btn btn-test pic-add">Add photos…<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onchange="stagePictures('headshots', this)"></label>
+    <div class="pic-msg" id="pics-headshots-msg"></div>
+  </div>
+<div class="card">
+    <h2>Sponsor logos</h2>
+    <p class="hint">Every sponsor's logo, kept from week to week. <b>Use this weekend</b> puts one on the
+      sponsor strap (the name and transparent-background tools are in Players &amp; sponsors &rarr; Weekend sponsor).</p>
+    <div class="pic-grid" id="pics-sponsors-grid"></div>
+    <label class="btn btn-test pic-add">Add a sponsor logo…<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="addSponsorPicture(this)"></label>
+    <div class="pic-msg" id="pics-sponsors-msg"></div>
+  </div>
+<div class="card">
+    <h2>Match photos</h2>
+    <p class="hint">Photos for the result card and social posts (After the match) to use as a backdrop.
+      A team's own photos are used for that team's matches when it has some.</p>
+    <div class="pic-row"><label style="margin:0;white-space:nowrap">Team</label>
+      <select id="pics-photo-team" onchange="loadPictures('photos')">
+        <option value="">Every team</option><option value="1st">1st XI</option><option value="2nd">2nd XI</option>
+        <option value="3rd">3rd XI</option><option value="youth">Youth sides (stock photos — no players' faces)</option>
+      </select></div>
+    <div class="pic-grid" id="pics-photos-grid"></div>
+    <div id="pics-photos-pending"></div>
+    <label class="btn btn-test pic-add">Add photos…<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onchange="stagePictures('photos', this)"></label>
+    <div class="pic-msg" id="pics-photos-msg"></div>
+  </div>
+</div>
+
+</section>
+
+
+<section class="tab-panel" id="tab-youtube" role="tabpanel">
+<div class="page-head"><h1>YouTube &amp; sharing</h1><p>The channel, and the broadcast&rsquo;s title and description.</p></div>
+<div class="grid">
+<div class="card">
     <h2>YouTube Broadcast</h2>
     <p class="section-note">
       Sets your live broadcast's title, description, privacy, category and "made for kids"
@@ -1502,165 +1919,165 @@ ol.steps li{margin-bottom:6px}
       <span style="color:var(--warn);">Tip: create the broadcast first (YouTube Studio → Go Live → Stream), then click Update to fill in its details.</span>
     </div>
   </div>
-  <div class="card full">
-    <h2>Match report &amp; social posts</h2>
-    <p class="section-note">Generate an AI-written match report or a short social media post from the match so far. Needs an Anthropic API key (Setup → Accounts &amp; keys). Best run at the end of the match.</p>
-    <div class="btn-row" style="margin-top:4px;">
-      <button class="btn btn-test" onclick="generateReport('report')" style="flex:1;">&#128240; Generate match report</button>
-      <button class="btn btn-test" onclick="generateReport('social')" style="flex:1;">&#128241; Generate social post</button>
-    </div>
-    <textarea id="report-output" placeholder="Generated text will appear here — edit freely before copying." style="width:100%;margin-top:12px;min-height:140px;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box;"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
-      <button class="btn btn-test" onclick="copyReport()" style="flex:0 0 auto;">&#128203; Copy</button>
-      <span id="report-status" style="font-size:12px;color:var(--muted);"></span>
-    </div>
-    <div id="social-photos" style="margin-top:12px;"></div>
-
-    <!-- Instagram result graphic -->
-    <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
-      <div class="subhead">Instagram result graphic</div>
-      <p class="section-note">Builds a ready-to-post 1080&times;1350 image using a photo from your socials folder as the backdrop, with the result and key match facts laid over it. Needs an Anthropic API key.</p>
-      <div class="field" style="margin-top:8px;">
-        <label>Match <span style="color:var(--muted);font-weight:400;">(pick a past result, or use the streamed match)</span></label>
-        <div class="split-grid">
-          <select id="ig-match" onchange="onMatchPick()" style="flex:1;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:8px;font-size:13px;box-sizing:border-box;">
-            <option value="">Streamed match (live data)</option>
-          </select>
-          <button class="btn btn-test" onclick="loadRecentMatches()" style="white-space:nowrap;">&#8635; Load results</button>
-        </div>
-      </div>
-      <div class="field" style="margin-top:8px;">
-        <label>Backdrop photo <span style="color:var(--muted);font-weight:400;">(optional — newest photo used if blank)</span></label>
-        <select id="ig-photo" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:8px;font-size:13px;box-sizing:border-box;">
-          <option value="">Newest photo in socials folder</option>
-        </select>
-      </div>
-      <button class="btn btn-test" onclick="generateIgGraphic()" style="width:100%;margin-top:10px;">&#127919; Generate Instagram graphic</button>
-      <div id="ig-youth-note" style="display:none;margin-top:8px;padding:8px 10px;background:#2a2410;border:1px solid #5c4a18;border-radius:6px;font-size:12px;color:#d2c08a;line-height:1.5;">
-        &#9888;&#65039; Youth match selected. Backdrop photos are drawn from <b>socials/youth</b> (use club/ground stock images, not photos of children), and player names use the discreet first-name + initial form. Check your club's safeguarding/consent policy before posting.
-      </div>
-      <span id="ig-status" style="font-size:12px;color:var(--muted);display:block;margin-top:8px;"></span>
-      <div id="ig-preview-wrap" style="display:none;margin-top:12px;">
-        <img id="ig-preview" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.1);" alt="Instagram graphic preview">
-        <div class="btn-row" style="margin-top:8px;">
-          <a id="ig-download" class="btn btn-test" download="result-card.png" style="flex:1;text-align:center;text-decoration:none;">&#11015;&#65039; Download image</a>
-          <button class="btn btn-test" onclick="copyIgCaption()" style="flex:1;">&#128203; Copy caption</button>
-        </div>
-        <textarea id="ig-caption" placeholder="Caption will appear here." style="width:100%;margin-top:8px;min-height:70px;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:10px;font-size:13px;line-height:1.5;resize:vertical;box-sizing:border-box;"></textarea>
-      </div>
-    </div>
-  </div>
-  <div class="card">
-      <h2>Match page</h2>
-      <p class="section-note">One page for the whole match (result, report, scorecard, chart, sponsors) to put on the club website or send to WhatsApp. Made by itself a minute after the stream ends, or here any time.</p>
-      <button class="btn btn-test" onclick="buildMatchPage()" style="width:100%;">&#128196; Build match page</button>
-      <div id="match-page-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
-      <a id="match-page-open" class="btn btn-test" href="/match/page/latest" target="_blank" rel="noopener"
-         style="display:none;width:100%;margin-top:6px;text-align:center;">Open the match page</a>
-  </div>
-  <div class="card">
-      <h2>Social clips</h2>
-      <p class="section-note">Every big moment as an upright video for Shorts, Reels and TikTok, with a caption to paste. Made after the match. Needs FFmpeg.</p>
-      <div class="field">
-        <label>Channel / social handle shown on the clips</label>
-        <input type="text" id="social_handle" placeholder="@YourClubCC">
-      </div>
-      <button class="btn btn-test" id="social-clips-btn" onclick="makeSocialClips()" style="width:100%;">&#127909; Make social clips</button>
-      <div id="social-clips-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
-      <div id="social-clips-list" style="margin-top:8px;"></div>
-  </div>
-  <div class="card">
-      <h2>Post-match Highlights</h2>
-      <p class="section-note">
-        Stitches all saved replay clips into a single highlights reel.
-        Needs FFmpeg, a free video tool. To install it on Windows, open the Start menu, type
-        <b>cmd</b>, press Enter, type <code>winget install Gyan.FFmpeg</code> and press Enter again, then
-        restart CricketStream. (Or <a href="https://ffmpeg.org/download.html" target="_blank" style="color:var(--accent);">download it</a>.)
-      </p>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 10px;
-                  background:var(--surface-2);border-radius:5px;font-size:12px;">
-        <span style="color:var(--accent);">&#127916;</span>
-        <span id="clip-count-display" style="color:var(--text);">— clips saved</span>
-        <span style="color:var(--muted);margin-left:auto;font-size:12px;overflow:hidden;
-                     text-overflow:ellipsis;max-width:180px;" id="clip-folder-display"></span>
-      </div>
-      <div class="toggle-row">
-        <div><div class="toggle-label">Keep every replay</div>
-             <div class="toggle-desc">Keeps every replay for good, in the replay folder's <code>match-replays</code> folder, named by the time and what happened (&ldquo;14-03-22 SIX - Smith 45&rdquo;), with camera 2's view beside it. About 30 MB each; stops below 10 GB free.</div></div>
-        <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
-      </div>
-      <div class="field">
-        <label>Max clips to keep (rolling buffer)</label>
-        <input type="number" id="max_clips" min="10" max="500" style="width:90px">
-        <p class="hint">Oldest deleted automatically once limit reached. Default: 100.</p>
-      </div>
-      <button class="btn btn-test" onclick="compileHighlights()" style="margin-top:4px;">
-        &#127916; Compile highlights reel
-      </button>
-      <div id="highlights-status" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
-    </div>
-  <div class="card">
-      <h2>Match data</h2>
-      <p class="section-note">Every ball is logged to a local database (<code>match_data.db</code>) as you stream — your own season-long dataset. The current over is rewritten live so scorer edits are captured; "Reconcile" then pulls the final scorecard from PlayCricket as the authoritative record.</p>
-      <div id="data-status" style="margin:8px 0;padding:10px;background:var(--surface-2);border-radius:6px;font-size:13px;color:var(--text-2);">Loading…</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-test" onclick="reconcileMatch()" style="flex:1;">&#10003; Reconcile latest</button>
-        <button class="btn btn-test" onclick="exportLatestCsv()" style="flex:1;">&#8681; Export CSV</button>
-        <button class="btn btn-test" onclick="loadDataStatus()" style="flex:1;">&#8635; Refresh</button>
-      </div>
-      <div id="data-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
-    </div>
 </div>
 </section>
 
-<section class="tab-panel" id="tab-pictures" role="tabpanel">
+
+<section class="tab-panel" id="tab-setup" role="tabpanel">
+<div class="page-head"><h1>This laptop</h1><p>OBS, the stream&rsquo;s quality, accounts and keys, and the panel itself.</p></div>
 <div class="grid">
-  <div class="card">
-    <h2>Club badges</h2>
-    <p class="hint">Beside each team's name on the stream. The strip under each badge shows how it'll look. Fetching today's match gets a missing one from PlayCricket.</p>
-    <div class="pic-quick" id="pics-badges-quick"></div>
-    <div class="pic-grid" id="pics-badges-grid"></div>
-    <div class="pic-row">
-      <input type="text" id="pics-badge-id" placeholder="Another club's PlayCricket ID (the number in its play-cricket.com address)">
-      <label class="pic-add" style="margin:0;white-space:nowrap"><button type="button" onclick="pickBadgeFile(this)">Add badge…</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="addBadgeByID(this)"></label>
+<div class="card full" id="panel-view-card">
+  <h2>How much the panel shows</h2>
+  <div class="seg" role="group" aria-label="How much the panel shows">
+    <button type="button" data-view="simple" onclick="setPanelView('simple')"><b>Simple</b><small>The essentials, for running a match</small></button>
+    <button type="button" data-view="everything" onclick="setPanelView('everything')"><b>Everything</b><small>Every setting, for whoever sets the club up</small></button>
+  </div>
+  <select id="panel_view" hidden><option value="everything">Everything</option><option value="simple">Simple</option></select>
+  <p class="hint">Simple hides the settings a club sets once (which graphics show, the AI, the encoder, accounts and keys), so a volunteer sees only what running a match needs. Nothing is switched off: it&rsquo;s only out of sight. Every computer that opens the panel shows the same.</p>
+</div>
+
+<div class="card">
+    <h2>Settings</h2>
+    <p class="hint" style="margin-top:3px;margin-bottom:10px;">
+      Everything first-time setup asked &mdash; club name and colours, the scorebar style with a
+      preview of the stream, PlayCricket, the AI key, the club password &mdash; on one page.
+      Changes reach the overlay straight away.
+    </p>
+    <a class="btn" id="open-settings" href="/settings" style="text-align:center;text-decoration:none;">&#9881;&#65039; Open settings</a>
+  </div>
+<div class="adv card">
+    <h2>OBS</h2>
+    <div class="field">
+      <label>OBS WebSocket password</label>
+      <input type="text" id="obs_password" placeholder="Set in OBS → Tools → WebSocket Server">
     </div>
-    <div class="pic-row">
-      <button type="button" id="badges-fetch-btn" onclick="fetchSeasonBadges()">Get this season's badges from PlayCricket</button>
-      <span class="hint" style="margin:0">Every club in this season's fixtures that has no badge here yet. A badge you've added is never replaced.</span>
+    <div class="half-grid">
+      <div class="field">
+        <label>OBS host</label>
+        <input type="text" id="obs_host" placeholder="localhost">
+      </div>
+      <div class="field">
+        <label>Port</label>
+        <input type="number" id="obs_port" placeholder="4455" style="width:100%">
+      </div>
     </div>
-    <div class="pic-msg" id="pics-badges-msg"></div>
+    <div class="half-grid">
+      <div class="field">
+        <label>Main scene name</label>
+        <input type="text" id="obs_main_scene" placeholder="Main">
+      </div>
+      <div class="field">
+        <label>Replay scene name</label>
+        <input type="text" id="obs_replay_scene" placeholder="Replay">
+      </div>
+    </div>
+    <div class="field">
+      <label>Replay folder path (leave blank to auto-detect)</label>
+      <input type="text" id="replay_folder" placeholder="C:/Users/You/Videos/Replays">
+      <p class="hint">Where OBS saves replay buffer clips. Max 100 clips — oldest deleted automatically.</p>
+    </div>
   </div>
-  <div class="card">
-    <h2>Player photos</h2>
-    <p class="hint">Shown on the player card when a batter comes in. Name each photo after the
-      player ("John Walker"), or by shirt number if the squad roster (Players &amp; sponsors tab) has them.</p>
-    <div id="pics-headshots-squad"></div>
-    <div class="pic-grid" id="pics-headshots-grid"></div>
-    <div id="pics-headshots-pending"></div>
-    <label class="btn btn-test pic-add">Add photos…<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onchange="stagePictures('headshots', this)"></label>
-    <div class="pic-msg" id="pics-headshots-msg"></div>
+<div class="adv card" id="stream-settings-card">
+    <h2>Stream quality</h2>
+    <p class="section-note">What the stream is sent at. It must fit in what the ground's internet can
+      <em>send</em> (its upload), with room to spare: a stream that doesn't fit buffers for viewers.</p>
+    <div class="half-grid">
+      <div class="field">
+        <label for="usual-bitrate">Usual bitrate (kbps)</label>
+        <input type="number" id="usual-bitrate" min="500" max="20000" step="100" placeholder="from the upload test">
+      </div>
+      <div class="field">
+        <label for="usual-res">Resolution</label>
+        <select id="usual-res">
+          <option value="">From the upload test</option>
+          <option value="720p">720p</option>
+          <option value="1080p">1080p</option>
+          <option value="manual">Leave OBS's own setting alone</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-test" onclick="saveStreamUsual()" style="width:100%;">Save the usual bitrate</button>
+    <div id="usual-msg" class="hint" style="margin-top:6px;min-height:14px;"></div>
+    <p class="hint">A rough guide: about two-thirds of the upload. An upload of about 3 Mbps: 2000 kbps at 720p.
+      10 Mbps or more: 6000 kbps at 1080p. Blank uses the last upload test. Match day puts it on OBS each time it opens OBS.</p>
+    <h3 style="margin-top:14px;">Upload test</h3>
+    <p class="hint">Run it at the ground, on the ground's internet, with nothing else using it. A test taken at home says nothing about the ground.</p>
+    <div id="stream-check-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
+       background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:36px;">
+    Waiting to run…
   </div>
-  <div class="card">
-    <h2>Sponsor logos</h2>
-    <p class="hint">Every sponsor's logo, kept from week to week. <b>Use this weekend</b> puts one on the
-      sponsor strap (the name and transparent-background tools are in Players &amp; sponsors &rarr; Weekend sponsor).</p>
-    <div class="pic-grid" id="pics-sponsors-grid"></div>
-    <label class="btn btn-test pic-add">Add a sponsor logo…<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="addSponsorPicture(this)"></label>
-    <div class="pic-msg" id="pics-sponsors-msg"></div>
+  <button class="btn" onclick="runStreamHealthCheck(true)"
+          style="background:var(--accent-strong);margin-top:10px;">
+    &#128225; Test the upload now
+  </button>
+    <div class="toggle-row" style="margin-top:8px;">
+    <div>
+      <div class="toggle-label">Auto quality scaling</div>
+      <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"><span class="track"></span></label>
   </div>
-  <div class="card">
-    <h2>Match photos</h2>
-    <p class="hint">Photos for the result card and social posts (After the match) to use as a backdrop.
-      A team's own photos are used for that team's matches when it has some.</p>
-    <div class="pic-row"><label style="margin:0;white-space:nowrap">Team</label>
-      <select id="pics-photo-team" onchange="loadPictures('photos')">
-        <option value="">Every team</option><option value="1st">1st XI</option><option value="2nd">2nd XI</option>
-        <option value="3rd">3rd XI</option><option value="youth">Youth sides (stock photos — no players' faces)</option>
-      </select></div>
-    <div class="pic-grid" id="pics-photos-grid"></div>
-    <div id="pics-photos-pending"></div>
-    <label class="btn btn-test pic-add">Add photos…<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onchange="stagePictures('photos', this)"></label>
-    <div class="pic-msg" id="pics-photos-msg"></div>
+  <div class="toggle-row" style="margin-top:8px;">
+    <div>
+      <div class="toggle-label">Backup recording on this laptop</div>
+      <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="backup_recording"><span class="track"></span></label>
+  </div>
+  <div class="toggle-row" style="margin-top:8px;">
+    <div>
+      <div class="toggle-label">Warn about silence and a frozen picture</div>
+      <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="stream_av_watch"><span class="track"></span></label>
+  </div>
+  </div>
+<div class="adv card">
+    <h2>Accounts &amp; keys</h2>
+  <p class="section-note">
+    Fetches today's fixture automatically — fills in opposition name,
+    umpires, competition, and ground coordinates for weather.
+    The API only works from your registered laptop.
+  </p>
+    <div class="field" style="margin-bottom:0">
+      <label>PlayCricket API key</label>
+      <input type="text" id="playcricket_api_key" placeholder="Paste your API key here">
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Ground name filter</label>
+      <input type="text" id="ground_filter" placeholder="e.g. The Green">
+      <p class="hint">Only fetch home fixtures at this ground. Partial match, case-insensitive. Leave blank for any home ground.</p>
+    </div>
+  <div class="field">
+    <label>Anthropic API key</label>
+    <input type="text" id="anthropic_api_key"
+           placeholder="sk-ant-api03-...">
+    <p class="hint">Get a free key at <a href="https://console.anthropic.com"
+       target="_blank" style="color:var(--accent);">console.anthropic.com</a> —
+       Claude Haiku costs ~$0.001 per commentary line</p>
+  </div>
+  </div>
+<div class="adv card">
+    <h2>Where pictures are kept</h2>
+    <p class="hint">Add badges, player photos, sponsor logos and match photos in the <b>Pictures</b> tab —
+      no folders needed. Only if the club already keeps them somewhere else (a shared drive), point
+      CricketStream at that folder here; blank uses the CricketStream folder.</p>
+    <!-- Logos folder -->
+    <div class="field" style="margin-top:14px;">
+      <label>Logos folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use logos/ in the CricketStream folder)</span></label>
+      <input type="text" id="logos_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/logos">
+      <p class="hint">Folder containing club badge PNG files named by PlayCricket club ID (e.g. 12345.png)</p>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Headshots folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use headshots/ in the CricketStream folder)</span></label>
+      <input type="text" id="headshots_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/headshots">
+      <p class="hint">Player photo PNGs named by player name. Spaces, dots and case don't matter (e.g. <code>p.smith.jpg</code>, <code>P SMITH.png</code> and <code>psmith.jpg</code> all match the scorebar name "P SMITH").</p>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label>Socials folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use socials/ in the CricketStream folder)</span></label>
+      <input type="text" id="socials_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/socials">
+      <p class="hint">Match photos for social posts (JPG/PNG). The match report tool lists these so you can attach one.</p>
+    </div>
   </div>
 </div>
 </section>
@@ -1986,167 +2403,26 @@ async function useSponsor(id) {
 }
 </script>
 
-<section class="tab-panel" id="tab-setup" role="tabpanel">
-<div class="grid">
-  <div class="card">
-    <h2>Settings</h2>
-    <p class="hint" style="margin-top:3px;margin-bottom:10px;">
-      Everything first-time setup asked &mdash; club name and colours, the scorebar style with a
-      preview of the stream, PlayCricket, the AI key, the club password &mdash; on one page.
-      Changes reach the overlay straight away.
-    </p>
-    <a class="btn" id="open-settings" href="/settings" style="text-align:center;text-decoration:none;">&#9881;&#65039; Open settings</a>
-  </div>
-  <div class="card">
-    <h2>OBS</h2>
-    <div class="field">
-      <label>OBS WebSocket password</label>
-      <input type="text" id="obs_password" placeholder="Set in OBS → Tools → WebSocket Server">
-    </div>
-    <div class="half-grid">
-      <div class="field">
-        <label>OBS host</label>
-        <input type="text" id="obs_host" placeholder="localhost">
-      </div>
-      <div class="field">
-        <label>Port</label>
-        <input type="number" id="obs_port" placeholder="4455" style="width:100%">
-      </div>
-    </div>
-    <div class="half-grid">
-      <div class="field">
-        <label>Main scene name</label>
-        <input type="text" id="obs_main_scene" placeholder="Main">
-      </div>
-      <div class="field">
-        <label>Replay scene name</label>
-        <input type="text" id="obs_replay_scene" placeholder="Replay">
-      </div>
-    </div>
-    <div class="field">
-      <label>Replay folder path (leave blank to auto-detect)</label>
-      <input type="text" id="replay_folder" placeholder="C:/Users/You/Videos/Replays">
-      <p class="hint">Where OBS saves replay buffer clips. Max 100 clips — oldest deleted automatically.</p>
-    </div>
-  </div>
-  <div class="card" id="stream-settings-card">
-    <h2>Stream quality</h2>
-    <p class="section-note">What the stream is sent at. It must fit in what the ground's internet can
-      <em>send</em> (its upload), with room to spare: a stream that doesn't fit buffers for viewers.</p>
-    <div class="half-grid">
-      <div class="field">
-        <label for="usual-bitrate">Usual bitrate (kbps)</label>
-        <input type="number" id="usual-bitrate" min="500" max="20000" step="100" placeholder="from the upload test">
-      </div>
-      <div class="field">
-        <label for="usual-res">Resolution</label>
-        <select id="usual-res">
-          <option value="">From the upload test</option>
-          <option value="720p">720p</option>
-          <option value="1080p">1080p</option>
-          <option value="manual">Leave OBS's own setting alone</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn btn-test" onclick="saveStreamUsual()" style="width:100%;">Save the usual bitrate</button>
-    <div id="usual-msg" class="hint" style="margin-top:6px;min-height:14px;"></div>
-    <p class="hint">A rough guide: about two-thirds of the upload. An upload of about 3 Mbps: 2000 kbps at 720p.
-      10 Mbps or more: 6000 kbps at 1080p. Blank uses the last upload test. Match day puts it on OBS each time it opens OBS.</p>
-    <h3 style="margin-top:14px;">Upload test</h3>
-    <p class="hint">Run it at the ground, on the ground's internet, with nothing else using it. A test taken at home says nothing about the ground.</p>
-    <div id="stream-check-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
-       background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:36px;">
-    Waiting to run…
-  </div>
-  <button class="btn" onclick="runStreamHealthCheck(true)"
-          style="background:var(--accent-strong);margin-top:10px;">
-    &#128225; Test the upload now
-  </button>
-    <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Auto quality scaling</div>
-      <div class="toggle-desc">Steps the bitrate down on sustained congestion, and back up one step after 10 clean minutes (at the end of an over or a pause in play). A step up that doesn't hold makes it wait twice as long before trying again.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="stream_auto_downshift"><span class="track"></span></label>
-  </div>
-  <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Backup recording on this laptop</div>
-      <div class="toggle-desc">Records the whole match in OBS as well as streaming it, so if the internet drops, nothing is lost: upload the missing part afterwards. Starts when the stream does and stops two minutes after it's stopped, into a <em>match-recordings</em> folder inside the replay folder. It uses the stream's own encoding, so it costs disk space (1&ndash;3 GB an hour), not processing power. When space runs low, the oldest recordings (never today's) are deleted.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="backup_recording"><span class="track"></span></label>
-  </div>
-  <div class="toggle-row" style="margin-top:8px;">
-    <div>
-      <div class="toggle-label">Warn about silence and a frozen picture</div>
-      <div class="toggle-desc">While on air, listens to OBS's sound and looks at each camera every 15 seconds. If the sound stops for 45 seconds (after there's been some), or a camera's picture stops changing, it says so here, on the clubhouse screen, as a Windows notification and in Discord. It only warns: nothing is changed in OBS.</div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="stream_av_watch"><span class="track"></span></label>
-  </div>
-  </div>
-  <div class="card">
-    <h2>Accounts &amp; keys</h2>
-  <p class="section-note">
-    Fetches today's fixture automatically — fills in opposition name,
-    umpires, competition, and ground coordinates for weather.
-    The API only works from your registered laptop.
-  </p>
-    <div class="field" style="margin-bottom:0">
-      <label>PlayCricket API key</label>
-      <input type="text" id="playcricket_api_key" placeholder="Paste your API key here">
-    </div>
-    <div class="field" style="margin-top:10px;">
-      <label>Ground name filter</label>
-      <input type="text" id="ground_filter" placeholder="e.g. The Green">
-      <p class="hint">Only fetch home fixtures at this ground. Partial match, case-insensitive. Leave blank for any home ground.</p>
-    </div>
-  <div class="field">
-    <label>Anthropic API key</label>
-    <input type="text" id="anthropic_api_key"
-           placeholder="sk-ant-api03-...">
-    <p class="hint">Get a free key at <a href="https://console.anthropic.com"
-       target="_blank" style="color:var(--accent);">console.anthropic.com</a> —
-       Claude Haiku costs ~$0.001 per commentary line</p>
-  </div>
-  </div>
-  <div class="card">
-    <h2>Where pictures are kept</h2>
-    <p class="hint">Add badges, player photos, sponsor logos and match photos in the <b>Pictures</b> tab —
-      no folders needed. Only if the club already keeps them somewhere else (a shared drive), point
-      CricketStream at that folder here; blank uses the CricketStream folder.</p>
-    <!-- Logos folder -->
-    <div class="field" style="margin-top:14px;">
-      <label>Logos folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use logos/ in the CricketStream folder)</span></label>
-      <input type="text" id="logos_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/logos">
-      <p class="hint">Folder containing club badge PNG files named by PlayCricket club ID (e.g. 12345.png)</p>
-    </div>
-    <div class="field" style="margin-top:10px;">
-      <label>Headshots folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use headshots/ in the CricketStream folder)</span></label>
-      <input type="text" id="headshots_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/headshots">
-      <p class="hint">Player photo PNGs named by player name. Spaces, dots and case don't matter (e.g. <code>p.smith.jpg</code>, <code>P SMITH.png</code> and <code>psmith.jpg</code> all match the scorebar name "P SMITH").</p>
-    </div>
-    <div class="field" style="margin-top:10px;">
-      <label>Socials folder <span style="color:var(--muted);font-weight:400;">(optional — leave blank to use socials/ in the CricketStream folder)</span></label>
-      <input type="text" id="socials_folder" placeholder="e.g. /Users/yourname/Documents/CricketStream/socials">
-      <p class="hint">Match photos for social posts (JPG/PNG). The match report tool lists these so you can attach one.</p>
-    </div>
-  </div>
-</div>
-</section>
 
 <script>
+// Old tab names (a saved tab, a link, the pre-match check) land on their new page.
+const TAB_ALIASES = {match: 'before', setup: 'setup'};
 function showTab(name) {
-  if (!document.getElementById('tab-' + name)) name = 'match';
+  name = TAB_ALIASES[name] || name;
+  if (!document.getElementById('tab-' + name)) name = 'before';
   document.querySelectorAll('.tab-panel').forEach(function (p) {
     const on = p.id === 'tab-' + name;
     p.classList.toggle('active', on);
   });
-  document.querySelectorAll('#tabbar button').forEach(function (b) {
+  document.querySelectorAll('#rail [data-tab]').forEach(function (b) {
     const on = b.dataset.tab === name;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   try { localStorage.setItem('cs_panel_tab', name); } catch (e) {}
+  document.body.dataset.page = name;
+  window.scrollTo(0, 0);
+  if (typeof deskPreview === 'function') deskPreview(name === 'onair');
   // The scorebar preview sizes itself from its box's width, which is 0 while its tab is
   // hidden; re-measure when it becomes visible. (Defined in the main script below; a
   // click can only happen after that has run.)
@@ -2161,8 +2437,8 @@ function showTab(name) {
   }
 }
 (function () {
-  let t = 'match';
-  try { t = localStorage.getItem('cs_panel_tab') || 'match'; } catch (e) {}
+  let t = 'before';
+  try { t = localStorage.getItem('cs_panel_tab') || 'before'; } catch (e) {}
   showTab(t);
 })();
 </script>
@@ -2834,17 +3110,18 @@ function openPrecheck() {
 // Where each check is put right in the panel: [tab, the card's heading]. A check not
 // listed has nothing here to change (the software version, the clubhouse screen).
 const PRECHECK_GO = {
-  youtube: ['after', 'YouTube Broadcast'], playcricket: ['setup', 'Accounts'], anthropic: ['setup', 'Accounts'],
+  youtube: ['youtube', 'YouTube Broadcast'], playcricket: ['setup', 'Accounts'], anthropic: ['setup', 'Accounts'],
   obs: ['setup', 'OBS'], scorer: ['scoring', 'Where the score comes from'],
   scorer_link: ['scoring', 'Where the score comes from'], disk: ['setup', 'Where pictures are kept'],
   obs_bitrate: ['setup', 'Stream quality'], upload: ['setup', 'Stream quality'],
   connection: ['setup', 'Stream quality'], auto_quality: ['setup', 'Stream quality'],
   backup_recording: ['setup', 'Stream quality'], cameras: ['cameras', 'Connect the cameras'],
-  fixture: ['match', "Today's match"], badge: ['pictures', 'Club badges'], surnames: ['players', 'Squad roster'],
+  fixture: ['before', "Today's match"], badge: ['pictures', 'Club badges'], surnames: ['players', 'Squad roster'],
   discord: ['setup', 'Settings']
 };
 // goToCard shows a tab and brings the card with that heading into view, briefly lit.
 function goToCard(tab, heading) {
+  tab = TAB_ALIASES[tab] || tab;
   showTab(tab);
   const panel = document.getElementById('tab-' + tab);
   if (!panel) return;
@@ -2853,7 +3130,10 @@ function goToCard(tab, heading) {
   });
   const card = h && h.closest('.card');
   if (!card) return;
-  if (card.classList.contains('before-match') && !document.body.classList.contains('show-before')) toggleBeforeMatch();
+  if (card.classList.contains('adv') && !card.classList.contains('reveal')) {
+    card.classList.add('reveal');
+    if (window.repackTiles) window.repackTiles();
+  }
   card.scrollIntoView({behavior: 'smooth', block: 'start'});
   card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
 }
@@ -3099,7 +3379,7 @@ async function savePlayerSponsors(quiet) {
   } catch (e) { msg.textContent = 'Could not reach the server.'; msg.style.color = '#e06060'; }
 }
 
-// ── The usual stream bitrate (Setup → Stream quality): config.ini [Stream] ──
+// ── The usual stream bitrate (This laptop → Stream quality): config.ini [Stream] ──
 async function loadStreamUsual() {
   var b = document.getElementById('usual-bitrate');
   if (!b) return;
@@ -3402,7 +3682,7 @@ function applyClubAccent(hex) {
   const rgb = _hexRgb(hex);
   const root = document.documentElement.style;
   if (!rgb) {                    // not a colour: back to the stylesheet's defaults
-    ['--accent', '--accent-strong', '--on-accent'].forEach(function (v) { root.removeProperty(v); });
+    ['--accent', '--accent-strong', '--on-accent', '--club', '--on-club'].forEach(function (v) { root.removeProperty(v); });
     return;
   }
   let fill = rgb, t = 0;
@@ -3413,6 +3693,10 @@ function applyClubAccent(hex) {
   root.setProperty('--accent', _css(text));
   root.setProperty('--accent-strong', _css(fill));
   root.setProperty('--on-accent', onFill);
+  // The rail's club block wears the club's colour as it is, with white or black on it.
+  root.setProperty('--club', hex);
+  root.setProperty('--on-club', _contrast(rgb, [255, 255, 255]) >= _contrast(rgb, [10, 14, 20]) ? '#ffffff' : '#0a0e14');
+  try { localStorage.setItem('cs_panel_club', hex); } catch (e) {}
 }
 
 function updatePreview() {
@@ -3434,7 +3718,7 @@ const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbr
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene','autocam_stumps','autocam_zoom',
-  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','scorebar_style','scorebar_size'];
+  'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','panel_view','scorebar_style','scorebar_size'];
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
 const DECIMAL_FIELDS = ['graphics_delay_seconds','autocam_delay'];   // numbers that may have a decimal point
@@ -3693,6 +3977,7 @@ async function loadState() {
   BOOL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.checked=!!s[id]; });
   DECIMAL_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   noteSaved(); wireAutosave();
+  applyPanelView(s.panel_view);
   updateSwatch(document.getElementById('home-swatch'), s.home_colour||'#1a3a5c');
   updateSwatch(document.getElementById('away-swatch'), s.away_colour||'#7b2d2d');
   updatePreview();
@@ -3726,6 +4011,12 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.27', items: [
+    {text: 'A new look for the panel, in the graphics’ style. Down the left: today’s match in three steps (Before the match, On air, After the match), then the club’s set-up. The steps tick themselves, and going live takes you to On air.', tab: 'before'},
+    {text: 'On air has the picture going out, the two cameras, Play it again, what to put on screen and the breaks, all on one page.', tab: 'onair'},
+    {text: 'Simple or Everything: Simple shows only what running a match needs, for a volunteer who isn’t technical. Nothing is switched off, only out of sight.', tab: 'setup', field: 'panel_view'},
+    {text: 'Find a setting, at the top (Ctrl K): type a word and go straight to it.'},
+  ]},
   {version: '3.0.0-beta.26', items: [
     {text: 'The end of the over has new graphics: bands above the scorebar that slide in, in your scorebar’s colours, with the weekend sponsor’s logo on them. The run-rate worm still has the whole screen.', tab: 'graphics'},
     {text: 'Scorebar colours: you can now pick the text colour too, in Settings on the laptop. A highlight colour that was hard to see on the bar used to turn white; now it’s made lighter or darker instead.', tab: 'graphics', field: 'scorebar_colours'},
@@ -4605,11 +4896,7 @@ async function backToNormal() {
     else showStatus('Couldn\u2019t cut to camera 1: OBS didn\u2019t answer. The weather card is down' + (b && b.active ? ' and the break ended' : '') + '.', 'err');
   } catch (e) { showStatus('Could not reach CricketStream', 'err'); }
 }
-function toggleBeforeMatch() {
-  const on = document.body.classList.toggle('show-before');
-  document.getElementById('before-match-btn').textContent = on ? 'Fold the before-the-match cards away' : 'Show the before-the-match cards';
-}
-function showChecklistSteps() { document.body.classList.toggle('show-checklist'); }
+function showChecklistSteps() { showTab('before'); }
 
 async function hideWeather() {
   await apiFetch('/weather/hide', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
@@ -5075,16 +5362,13 @@ loadDataStatus();
 // Every item is detected by the server (/checklist), never ticked by hand, and carries the
 // button that does that step where one can. Text goes in with textContent: details can
 // include the opposition's name, and the operator can type that.
-const CHECK_COLOURS = { done: 'var(--ok)', todo: 'var(--warn)', busy: 'var(--accent)', na: 'var(--muted)' };
 let _checklistTimer = null;
 
-function checklistTick(state) {
+// A step's tile, like the bands': its number until it's done, then a tick.
+function checklistTick(state, n) {
   const box = document.createElement('div');
-  const c = CHECK_COLOURS[state] || 'var(--muted)';
-  box.style.cssText = 'width:18px;height:18px;border-radius:4px;flex-shrink:0;display:flex;'
-    + 'align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;'
-    + 'border:2px solid ' + c + ';background:' + (state === 'done' ? c : 'transparent') + ';';
-  box.textContent = state === 'done' ? '✓' : state === 'busy' ? '…' : state === 'na' ? '–' : '';
+  box.className = 'ck-tick';
+  box.textContent = state === 'done' ? '✓' : state === 'busy' ? '…' : state === 'na' ? '–' : String(n || '');
   return box;
 }
 
@@ -5093,7 +5377,7 @@ async function runChecklistAction(action, btn) {
   if (action === 'fetch_match') { await fetchTodaysMatch(); return refreshChecklist(); }
   if (action === 'find_agent')  { await discoverAgent();    return refreshChecklist(); }
   if (action === 'go_live' && document.body.classList.contains('practice')) {
-    alertBanner('A practice match is playing: viewers would see the made-up match. Stop it first (Match day \u2192 Practice match).');
+    alertBanner('A practice match is playing: viewers would see the made-up match. Stop it first (Before the match \u2192 Practice match).');
     return;
   }
   if (action === 'go_live' && !confirm('Go live on YouTube now? The stream will be public '
@@ -5155,30 +5439,27 @@ async function _renderChecklist() {
   const live = d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
   if (document.body.classList.contains('on-air') !== live) {
     document.body.classList.toggle('on-air', live);
+    // Going live takes the panel to On air (once, from Before: someone elsewhere is left be).
+    if (live && document.body.dataset.page === 'before') showTab('onair');
     if (window.repackTiles) window.repackTiles();
   }
+  let step = 0;   // numbered as the steps that apply today
   d.items.forEach(function (item) {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:5px;'
-      + 'background:' + (item.state === 'done' ? 'rgba(76,175,80,0.1)' : 'rgba(255,255,255,0.03)') + ';';
-    row.appendChild(checklistTick(item.state));
+    row.className = 'ck-row ' + (item.state || 'todo');
+    row.appendChild(checklistTick(item.state, item.state === 'na' ? 0 : ++step));
     const text = document.createElement('div');
-    text.style.cssText = 'flex:1;min-width:0;';
+    text.className = 'ck-text';
     const label = document.createElement('div');
-    label.style.cssText = 'font-size:12px;font-weight:600;color:'
-      + (item.state === 'done' ? 'var(--ok)' : item.state === 'na' ? 'var(--muted)' : 'var(--text)') + ';';
+    label.className = 'ck-label';
     label.textContent = item.label;
     const detail = document.createElement('div');
-    detail.style.cssText = 'font-size:12px;color:var(--muted);margin-top:1px;';
+    detail.className = 'ck-detail';
     detail.textContent = item.detail || '';
     text.appendChild(label); text.appendChild(detail);
     if (item.action && (item.state !== 'done' || item.action === 'stop_stream') && item.state !== 'busy') {
       const btn = document.createElement('button');
-      btn.className = 'btn';
-      btn.style.cssText = 'margin-top:6px;padding:7px 12px;font-size:13px;'
-        + (item.action === 'go_live' ? 'background:#c62828;'
-          : item.action === 'stop_stream' ? 'background:var(--surface-2);border:1px solid #c62828;color:var(--text);'
-          : 'background:var(--accent-strong);');
+      btn.className = 'btn ck-btn' + (item.action === 'go_live' ? ' go-live' : item.action === 'stop_stream' ? ' stop' : '');
       btn.textContent = item.action_label || 'Do it';
       btn.onclick = item.run || function () { runChecklistAction(item.action, btn); };
       text.appendChild(btn);
@@ -5193,8 +5474,8 @@ async function _renderChecklist() {
     : 'Match-day checklist (' + done + '/' + counted.length + ')';
   const more = document.getElementById('checklist-more');
   if (more) more.style.display = live ? '' : 'none';
-  document.getElementById('checklist-bar').style.borderColor =
-    done === counted.length ? 'var(--ok)' : 'var(--line)';
+  document.getElementById('checklist-bar').classList.toggle('all-done', done === counted.length);
+  railProgress(done, counted.length, live);
   return !!(d.job && d.job.running);
 }
 refreshChecklist();
@@ -5543,6 +5824,209 @@ function packTiles() {
   window.addEventListener('resize', all);
   all();
 }
+</script>
+<script>
+// ── The new panel's frame (2026-12): the rail's stages, the desk's picture, the health
+// band, "Find a setting", and how much the panel shows. ──
+
+// The rail's Before tile follows the checklist; On air shows when the stream is out.
+function railProgress(done, total, live) {
+  const bt = document.getElementById('rail-before-t'), bs = document.getElementById('rail-before-s');
+  const before = document.querySelector('#rail .day[data-tab="before"]');
+  const onair = document.querySelector('#rail .day[data-tab="onair"]');
+  if (bt) bt.innerHTML = done === total ? '&#10003;<small>Ready</small>' : done + '/' + total + '<small>Steps</small>';
+  if (bs) bs.textContent = done === total ? 'Every step done' : (total - done) + ' step' + (total - done === 1 ? '' : 's') + ' to go';
+  if (before) before.classList.toggle('done', done === total);
+  if (onair) onair.classList.toggle('live', !!live);
+  const ot = document.getElementById('rail-onair-t'), os = document.getElementById('rail-onair-s');
+  if (ot) ot.innerHTML = live ? 'Live<small>On air</small>' : 'Off<small>Air</small>';
+  if (os) os.textContent = live ? 'Streaming now' : 'Replays, graphics, breaks';
+}
+
+// What's going out, on the desk: the server's small still of OBS's programme, every few
+// seconds while the On air page is open and the panel is in sight. The same picture the
+// clubhouse screen shows; nothing extra is encoded for it.
+let _deskTimer = null, _deskBusy = false;
+function deskPreview(on) {
+  clearTimeout(_deskTimer);
+  _deskTimer = null;
+  if (on) deskPreviewTick();
+}
+async function deskPreviewTick() {
+  _deskTimer = setTimeout(deskPreviewTick, 2500);
+  if (document.hidden || _deskBusy || document.body.dataset.page !== 'onair') return;
+  const img = document.getElementById('desk-preview'), off = document.getElementById('desk-preview-off');
+  if (!img) return;
+  _deskBusy = true;
+  try {
+    const r = await apiFetch('/preview.jpg');
+    if (!r.ok) {
+      let why = 'The picture going out shows here once OBS is open.';
+      try { const d = await r.json(); if (d && d.error) why = d.error; } catch (e) {}
+      img.removeAttribute('src');
+      if (off) off.textContent = why;
+      return;
+    }
+    // A data: URL: the panel's security policy allows those for pictures, not blob:.
+    const blob = await r.blob();
+    img.src = await new Promise(function (ok, bad) {
+      const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = bad; fr.readAsDataURL(blob);
+    });
+  } catch (e) {
+    img.removeAttribute('src');
+  } finally {
+    _deskBusy = false;
+  }
+}
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && document.body.dataset.page === 'onair') deskPreview(true);
+});
+
+// The health band sums up the health strip (System health, on the On air page): the
+// worst of its lights, and what that light says.
+function healthBand() {
+  const band = document.getElementById('hb-health');
+  if (!band) return;
+  const names = {'hl-feed': 'Scorer', 'hl-stats': 'Stats', 'hl-photos': 'Photos', 'hl-badges': 'Badges', 'hl-ai': 'AI',
+    'hl-thermal': 'Laptop', 'hl-bitrate': 'Bitrate', 'hl-sound': 'Sound', 'hl-picture': 'Picture'};
+  let bad = [], warn = [];
+  Object.keys(names).forEach(function (id) {
+    const d = document.getElementById(id);
+    const item = d && d.closest('.hl-item');
+    if (!d || (item && item.style.display === 'none')) return;
+    const t = (document.getElementById(id + '-t') || {}).textContent || '';
+    // Stats, photos, badges and the AI key are about the graphics, not the stream: they
+    // never turn the band red on their own.
+    const minor = ['hl-stats', 'hl-photos', 'hl-badges', 'hl-ai'].indexOf(id) >= 0;
+    if (d.classList.contains('hl-bad') && !minor) bad.push(names[id] + ': ' + t);
+    else if (d.classList.contains('hl-bad') || (d.classList.contains('hl-warn') && !minor)) warn.push(names[id] + ': ' + t);
+  });
+  const t = document.getElementById('hb-health-t'), s = document.getElementById('hb-health-s');
+  band.className = 'hb ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
+  if (t) t.textContent = bad.length ? '!' : warn.length ? '!' : '\u2713';
+  if (s) s.textContent = bad.length ? bad[0] : warn.length ? warn[0] : 'All well';
+  band.title = bad.concat(warn).join('\n') || 'Everything the panel watches is fine.';
+}
+setTimeout(healthBand, 1500);
+setInterval(healthBand, 10000);
+
+// Find a setting: every card's title, labels and switches, across every page. A result
+// takes you to its card, lit. In the Simple view, what's out of sight isn't offered.
+const PAGE_NAMES = {before: 'Before the match', onair: 'On air', after: 'After the match', scoring: 'Scoring',
+  cameras: 'Cameras & replays', graphics: 'Graphics', players: 'Players & sponsors', pictures: 'Pictures',
+  youtube: 'YouTube & sharing', setup: 'This laptop'};
+let _findIndex = null, _findSel = -1;
+function findIndex() {
+  if (_findIndex) return _findIndex;
+  _findIndex = [];
+  document.querySelectorAll('.tab-panel').forEach(function (panel) {
+    const page = panel.id.replace('tab-', '');
+    panel.querySelectorAll('.card').forEach(function (card) {
+      const h = card.querySelector('h2');
+      if (!h) return;
+      const title = h.textContent.replace(/⠇/g, '').trim();
+      _findIndex.push({page: page, card: card, title: title, label: title, words: title.toLowerCase()});
+      card.querySelectorAll('label, .toggle-label, h3, .subhead').forEach(function (l) {
+        const text = l.textContent.replace(/\s+/g, ' ').trim();
+        if (text.length < 3 || text.length > 80) return;
+        _findIndex.push({page: page, card: card, title: title, label: text, words: (text + ' ' + title).toLowerCase(), el: l});
+      });
+    });
+  });
+  return _findIndex;
+}
+function findSetting(q) {
+  const list = document.getElementById('find-list');
+  if (!list) return;
+  q = (q || '').toLowerCase().trim();
+  if (q.length < 2) { list.hidden = true; return; }
+  const words = q.split(/\s+/);
+  const simple = document.body.classList.contains('view-simple');
+  const seen = {};
+  const hits = findIndex().filter(function (x) {
+    if (simple && (x.card.closest('.adv') || (x.el && x.el.closest('.adv')))) return false;
+    return words.every(function (w) { return x.words.indexOf(w) >= 0; });
+  }).filter(function (x) {
+    const k = x.page + '|' + x.label; if (seen[k]) return false; seen[k] = 1; return true;
+  }).slice(0, 9);
+  list.textContent = '';
+  _findSel = -1;
+  if (!hits.length) {
+    const p = document.createElement('p');
+    p.textContent = simple ? 'Nothing found. Some settings are out of sight in the Simple view (This laptop).' : 'Nothing found.';
+    list.appendChild(p);
+  }
+  hits.forEach(function (x) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const name = document.createElement('span');
+    name.textContent = x.label;
+    const where = document.createElement('small');
+    where.textContent = PAGE_NAMES[x.page] + (x.label !== x.title ? ' \u00b7 ' + x.title : '');
+    b.appendChild(name); b.appendChild(where);
+    b.onclick = function () { findGo(x); };
+    list.appendChild(b);
+  });
+  list.hidden = false;
+}
+function findGo(x) {
+  const list = document.getElementById('find-list'), box = document.getElementById('find-setting');
+  if (list) list.hidden = true;
+  if (box) { box.value = ''; box.blur(); }
+  showTab(x.page);
+  const target = x.el || x.card;
+  const det = target.closest('details');
+  if (det) det.open = true;
+  target.scrollIntoView({behavior: 'smooth', block: 'center'});
+  x.card.classList.remove('flash-card'); void x.card.offsetWidth; x.card.classList.add('flash-card');
+}
+function findKey(e) {
+  const list = document.getElementById('find-list');
+  const items = list ? list.querySelectorAll('button') : [];
+  if (e.key === 'Escape') { list.hidden = true; e.target.blur(); return; }
+  if (!items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    _findSel = (_findSel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach(function (b, i) { b.classList.toggle('sel', i === _findSel); });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    items[Math.max(0, _findSel)].click();
+  }
+}
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    const box = document.getElementById('find-setting');
+    if (box && box.offsetParent) { e.preventDefault(); box.focus(); box.select(); }
+  }
+});
+document.addEventListener('click', function (e) {
+  const list = document.getElementById('find-list');
+  if (list && !list.hidden && !e.target.closest('#find-box')) list.hidden = true;
+});
+
+// How much the panel shows: Simple hides what's marked .adv (set once, by whoever sets the
+// club up). A saved setting, so the laptop and a phone agree.
+function applyPanelView(v) {
+  v = v === 'simple' ? 'simple' : 'everything';
+  document.body.classList.toggle('view-simple', v === 'simple');
+  document.querySelectorAll('#panel-view-card [data-view]').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.view === v);
+    b.setAttribute('aria-pressed', b.dataset.view === v ? 'true' : 'false');
+  });
+  const sel = document.getElementById('panel_view');
+  if (sel && sel.value !== v) sel.value = v;
+  if (window.repackTiles) window.repackTiles();
+}
+function setPanelView(v) {
+  const sel = document.getElementById('panel_view');
+  applyPanelView(v);
+  if (sel) { sel.value = v; sel.dispatchEvent(new Event('change')); }
+}
+(function () {
+  // Before the state arrives: the club's colour on the rail's block, kept from last time.
+  try { const c = localStorage.getItem('cs_panel_club'); if (c) document.documentElement.style.setProperty('--club', c); } catch (e) {}
+})();
 </script>
 </body>
 </html>

@@ -280,7 +280,7 @@ func pcOBSBitrate(st M) CheckResult {
 		// the club test (2026-12-16) for a bitrate chosen deliberately.
 		return chk("warn", fmt.Sprintf("OBS is set to %d kbps, not the usual %d.", configured, want),
 			"If that's left over from a quality step down, match day puts it back when it starts OBS. "+
-				"If it's on purpose (a slow line), make it the usual: Setup → Stream quality → Usual bitrate.")
+				"If it's on purpose (a slow line), make it the usual: This laptop → Stream quality → Usual bitrate.")
 	}
 	if mbps := gf(st, "network_test_mbps", 0); mbps != 0 && float64(configured) > mbps*1000*0.8 {
 		return chk("warn", fmt.Sprintf("OBS is set to %d kbps — more than your last upload test (%s Mbps) can carry.", configured, pyfmt.Fixed(mbps, 1)),
@@ -349,7 +349,7 @@ func pcSurnames(st M) CheckResult {
 	lookup := gm(seasonStats, "lookup")
 	seasonStatsMu.Unlock()
 	if len(lookup) == 0 {
-		return chk("skip", "Season stats aren't loaded yet.", "Match day → Refresh season stats from PlayCricket, then run this again.")
+		return chk("skip", "Season stats aren't loaded yet.", "Before the match → Refresh season stats from PlayCricket, then run this again.")
 	}
 	names := map[string]bool{}
 	for _, v := range lookup {
@@ -457,7 +457,7 @@ func pcUpload(st M) CheckResult {
 	mbps, at := gf(st, "network_test_mbps", 0), gf(st, "network_test_at", 0)
 	if mbps == 0 {
 		return atGround("No upload-speed test yet — it's what decides the stream's quality.",
-			"Run one at the ground, at about the time of a match: Setup → Stream quality → Test the upload now.")
+			"Run one at the ground, at about the time of a match: This laptop → Stream quality → Test the upload now.")
 	}
 	days := (now() - at) / 86400
 	want, _ := targetBitrate(st)
@@ -472,7 +472,7 @@ func pcUpload(st M) CheckResult {
 	}
 	if float64(want) > mbps*1000*0.8 {
 		return chk("bad", fmt.Sprintf("Last upload test: %s Mbps — too slow for the stream's %d kbps.", pyfmt.Fixed(mbps, 1), want),
-			fmt.Sprintf("Make the usual bitrate %d kbps, what this line can carry (Setup → Stream quality → Usual bitrate), "+
+			fmt.Sprintf("Make the usual bitrate %d kbps, what this line can carry (This laptop → Stream quality → Usual bitrate), "+
 				"or test again at the ground if this test was taken somewhere slower.", fits))
 	}
 	note := fmt.Sprintf("%s Mbps upload, %d %s ago — enough for %d kbps.", pyfmt.Fixed(mbps, 1), int(days), plural(int(days), "day"), want)
@@ -481,13 +481,13 @@ func pcUpload(st M) CheckResult {
 	// that carried about 2.
 	if where, here := gs(st, "network_test_lan", ""), uploadTestLAN(); where != "" && here != "" && where != here {
 		return atGround(fmt.Sprintf("Last upload test: %s Mbps, taken on a different network from this one.", pyfmt.Fixed(mbps, 1)),
-			"Run one here: Setup → Stream quality → Test the upload now.")
+			"Run one here: This laptop → Stream quality → Test the upload now.")
 	}
 	if days > 7 {
 		return atGround(note, "That test is old — run a fresh one at the ground on the day.")
 	}
 	if mbps < tightLineMbps {
-		fix := "Switch on Auto quality (Setup → Stream quality), keep the wifi to the streaming laptop if you can, " +
+		fix := "Switch on Auto quality (This laptop → Stream quality), keep the wifi to the streaming laptop if you can, " +
 			"and test again at the time of a match. More: " + slowLineGuide
 		if gb(st, "stream_auto_downshift", false) {
 			fix = "Auto quality is on, which helps. Keep the wifi to the streaming laptop if you can, and test again " +
@@ -647,7 +647,7 @@ func pcBackupRecording(st M) CheckResult {
 func pcAutoQuality(st M) CheckResult {
 	auto, signedIn := gb(st, "stream_auto_downshift", false), obsSignedInToYouTube()
 	keyFix := "Stream with a stream key instead (YouTube Studio → copy the stream key → OBS Settings → Stream), " +
-		"or switch Auto quality scaling off (Setup → Stream quality)."
+		"or switch Auto quality scaling off (This laptop → Stream quality)."
 	if auto && signedIn {
 		return chk("warn", "Auto quality scaling is on, but OBS is signed in to YouTube (\"Connect account\"): "+
 			"a quality step stops the stream, and in that mode stopping it ends the broadcast.", keyFix)
@@ -662,7 +662,7 @@ func pcAutoQuality(st M) CheckResult {
 	}
 	if mbps > 0 && want > 0 && mbps*1000 < 2*float64(want) && !signedIn {
 		return chk("warn", fmt.Sprintf("Off, and the last upload test (%s Mbps) leaves little room over the stream's %d kbps.",
-			pyfmt.Fixed(mbps, 1), want), "Switch on Auto quality scaling (Setup → Stream quality). More: "+slowLineGuide)
+			pyfmt.Fixed(mbps, 1), want), "Switch on Auto quality scaling (This laptop → Stream quality). More: "+slowLineGuide)
 	}
 	return chk("skip", "Off.", "")
 }

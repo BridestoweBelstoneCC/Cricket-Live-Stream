@@ -6,6 +6,18 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ## Unreleased
 
+- **The control panel, rebuilt in the graphics' style.** A rail down the left: today's
+  match as three steps (Before the match, On air, After the match, each with its state),
+  then the club's set-up (Scoring, Cameras & replays, Graphics, Players & sponsors,
+  Pictures, YouTube & sharing, This laptop). Health along the top as a band, and **Find a
+  setting** (Ctrl K) across every page. The checklist's steps are numbered bands that
+  tick themselves; going live moves the panel to On air.
+- **On air** is one desk: the picture going out (`/preview.jpg`, only while it's open),
+  the two cameras, Play it again, what to put on screen, and the breaks.
+- **Simple or Everything** (This laptop, `panel_view`): Simple hides what a club sets
+  once (which graphics show, the AI, the encoder, accounts and keys), so a volunteer sees
+  only what running a match needs. Everything is the default. Help text and the server's
+  messages name the new pages.
 - **Before the match, new graphics in the bands' language**: a full-screen versus card
   (`#vs-card`, the two clubs' colours and badges), then bands above the scorebar for the
   countdown with the match's details (competition, umpires, scorer), the league table,
