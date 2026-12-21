@@ -790,13 +790,21 @@ function renderStarting() {
   $('back_panel').hidden = !running || gone;
   $('stop_match').hidden = !running;
   var ul = $('steps');
-  var lines = stepLines(S.start_line || 0).slice(-60);
+  var lines = stepLines(S.start_line || 0);
+  // With the server gone, the reason is in the crash lines: start there, not under
+  // a screenful of how match day began (it was all below the fold).
+  if (gone) {
+    var from = -1;
+    lines.forEach(function (t, i) { if (from < 0 && /Server stopped unexpectedly/.test(t)) from = i; });
+    if (from > 0) lines = lines.slice(from);
+  }
+  lines = lines.slice(-60);
   ul.textContent = '';
   lines.forEach(function (t) {
     var li = document.createElement('li');
     var k = kind(t);
     li.className = k || (/^\s{0,2}\S/.test(t) && /[:—]$|^─/.test(t.trim()) ? 'head' : 'plain');
-    li.textContent = t.trim().replace(/^(✓|⚠|✗|\[OK\]|\[!!\])\s*/i, '');
+    li.textContent = t.trim().replace(/^(✓|✔|⚠|✗|\[OK\]|\[!!\])\s*/i, '');
     ul.appendChild(li);
   });
 }

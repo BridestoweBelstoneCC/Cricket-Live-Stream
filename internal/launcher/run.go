@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -589,12 +590,16 @@ func startServer(bind string, manual bool) (Proc, error) {
 // window turns into a notification and a post to the club's Discord channel.
 func sayServerKeepsCrashing(maxRestarts int) {
 	log(fmt.Sprintf("The server keeps crashing (restarted it %d times)", maxRestarts), "err")
+	// One cause a line: the window shows each line as an item of its own.
+	inUse := fmt.Sprintf("  - Port %d already in use (another copy still running?)", server.Port)
+	if runtime.GOOS == "darwin" {
+		inUse = fmt.Sprintf("  - Port %d already in use (another copy, or AirPlay Receiver: System Settings → General → AirDrop & Handoff)", server.Port)
+	}
 	for _, l := range []string{
 		"The stream carries on, but the score and graphics won't update and replays won't run.",
 		"CricketStream keeps trying every minute until you stop match day.",
 		"Whatever stopped it is in the lines above. Common causes:",
-		fmt.Sprintf("  - Port %d already in use (another copy still running? on a Mac,", server.Port),
-		"    AirPlay Receiver: System Settings → General → AirDrop & Handoff)",
+		inUse,
 		"  - A setting in config.ini the server can't read",
 		"If it isn't obvious, please open an issue with those lines:",
 		"  https://github.com/BridestoweBelstoneCC/Cricket-Live-Stream/issues",
