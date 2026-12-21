@@ -1393,48 +1393,17 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
 @keyframes scorePulse { 0%{transform:scale(1)} 35%{transform:scale(1.18)} 100%{transform:scale(1)} }
 .score-pulse { animation: scorePulse .5s ease; display: inline-block; }
 
-/* Fall of wicket */
-#fow-panel { display: flex; align-items: stretch; height: 72px; }
-.fow-accent { width: 8px; background: #c0392b; flex-shrink: 0; }
-.fow-body {
-  background: rgba(12,12,18,0.92); flex: 1;
-  display: flex; align-items: center; padding: 0 24px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-.fow-label { font-size: 11px; font-weight: 700; color: #c0392b; text-transform: uppercase; letter-spacing: 2px; margin-right: 20px; flex-shrink: 0; }
-.fow-batter { font-size: 26px; font-weight: 900; color: #fff; margin-right: 6px; }
-.fow-score { font-size: 26px; font-weight: 400; color: rgba(255,255,255,0.7); }
-.fow-detail { font-size: 14px; color: rgba(255,255,255,0.45); margin-left: 18px; }
-.fow-team-score { margin-left: auto; font-size: 22px; font-weight: 800; color: rgba(255,255,255,0.35); flex-shrink: 0; }
-
-/* Partnership milestone */
-#partnership-panel { display: flex; align-items: stretch; height: 72px; }
-.partner-accent { width: 8px; flex-shrink: 0; }
-.partner-body {
-  background: rgba(12,12,18,0.92); flex: 1;
-  display: flex; align-items: center; padding: 0 24px; gap: 24px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-.partner-milestone { font-size: 42px; font-weight: 900; color: #fff; line-height: 1; flex-shrink: 0; }
-.partner-milestone span { font-size: 18px; font-weight: 400; color: rgba(255,255,255,0.5); }
-.partner-divider { width: 1px; background: rgba(255,255,255,0.15); align-self: stretch; margin: 12px 0; }
-.partner-batters { display: flex; flex-direction: column; gap: 4px; }
-.partner-batter { font-size: 16px; font-weight: 700; color: #fff; }
-.partner-batter span { font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.5); margin-left: 8px; }
-
-/* Player milestone */
-#milestone-panel { display: flex; align-items: stretch; height: 72px; }
-.milestone-accent { width: 8px; background: #c8a84b; flex-shrink: 0; }
-.milestone-body {
-  background: rgba(12,12,18,0.92); flex: 1;
-  display: flex; align-items: center; padding: 0 24px; gap: 20px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-.milestone-runs { font-size: 48px; font-weight: 900; color: #c8a84b; line-height: 1; flex-shrink: 0; }
-.milestone-divider { width: 1px; background: rgba(255,255,255,0.15); align-self: stretch; margin: 12px 0; }
-.milestone-detail { display: flex; flex-direction: column; gap: 3px; }
-.milestone-name { font-size: 22px; font-weight: 800; color: #fff; }
-.milestone-sub  { font-size: 13px; color: rgba(255,255,255,0.45); }
+/* The wicket and the milestone keep their meaning in every style: red for out, gold for
+   a fifty or a hundred. The partnership is the style's own band. */
+body[class] .eb.ev-wicket { --eb-tile: #d7263d; --eb-tile-ink: #fff; --eb-accent: #ff5a6e; }
+body[class] .eb.ev-milestone { --eb-tile: #f5c842; --eb-tile-ink: #1a1200; --eb-accent: #f5c842; }
+.eb.ev-milestone.ev-hundred .eb-tile { box-shadow: 14px 0 0 #fff2b0, 0 0 46px rgba(245,200,66,.75); }
+body[class] .eb.ev-milestone.ev-bowling { --eb-tile: #d7263d; --eb-tile-ink: #fff; --eb-accent: #ff5a6e; }
+.eb.ev-milestone.ev-bowling .eb-side { display: none; }
+.eb.ev-milestone.ev-bowling .eb-tile b { font-size: 50px; white-space: nowrap; }
+.eb-side-score { flex-basis: 320px; padding: 0 14px; }
+.eb-side-score b { display: block; max-width: 100%; overflow: hidden; text-align: center; font-size: 80px; white-space: nowrap; }
+#milestone-panel .eb-side small { letter-spacing: 2px; white-space: nowrap; }
 
 /* Lineup card */
 #lineup-panel { display: flex; align-items: stretch; }
@@ -2443,44 +2412,45 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
   </div>
 </div>
 
-<!-- Fall of wicket -->
-<div class="graphic-panel" id="fow-panel">
-  <div class="fow-accent"></div>
-  <div class="fow-body">
-    <img class="fow-badge club-mark" data-side="bat" alt="" style="display:none">
-    <span class="fow-label">Wicket</span>
-    <span class="fow-batter" id="fow-batter">—</span>
-    <span class="fow-score"  id="fow-score"></span>
-    <span class="fow-detail" id="fow-detail"></span>
-    <span class="fow-team-score" id="fow-team-score"></span>
+<!-- Fall of wicket: a band like the end of the over's, its tile red whatever the style
+     (a wicket reads as red on every broadcast). -->
+<div class="graphic-panel eb ev-wicket" id="fow-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Wicket</small><b id="fow-num">—</b></div>
+    <div class="eb-mid">
+      <div class="eb-label">Out</div>
+      <div class="eb-big"><span id="fow-batter">—</span> <em id="fow-score"></em></div>
+      <div class="eb-line" id="fow-detail"></div>
+    </div>
+    <div class="eb-side eb-side-score"><b id="fow-team-score">—</b><small>Score</small></div>
+    <i class="eb-shine"></i>
   </div>
+  <i class="eb-rope"></i>
 </div>
 
-<!-- Partnership milestone -->
-<div class="graphic-panel" id="partnership-panel">
-  <div class="partner-accent" id="partner-accent"></div>
-  <div class="partner-body">
-    <div class="partner-milestone" id="partner-runs">50<span> partnership</span></div>
-    <div class="partner-divider"></div>
-    <div class="partner-batters">
-      <div class="partner-batter" id="partner-b1">—</div>
-      <div class="partner-batter" id="partner-b2">—</div>
-    </div>
+<!-- Partnership milestone (50, 100…) -->
+<div class="graphic-panel eb" id="partnership-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Stand</small><b id="partner-runs">50</b></div>
+    <div class="eb-mid"><div class="eb-label">Partnership</div><div class="eb-big" id="partner-pair"></div></div>
+    <i class="eb-shine"></i>
   </div>
+  <i class="eb-rope"></i>
 </div>
 
-<!-- Player milestone -->
-<div class="graphic-panel" id="milestone-panel">
-  <div class="milestone-accent" id="milestone-accent"></div>
-  <div class="milestone-body">
-    <img class="ms-badge club-mark" data-side="bat" alt="" style="display:none">
-    <div class="milestone-runs" id="milestone-runs">50</div>
-    <div class="milestone-divider"></div>
-    <div class="milestone-detail">
-      <div class="milestone-name" id="milestone-name">Richards</div>
-      <div class="milestone-sub"  id="milestone-sub">50 off 68 balls</div>
+<!-- Player milestone (a fifty, a hundred): a gold tile that counts up -->
+<div class="graphic-panel eb ev-milestone" id="milestone-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small id="milestone-word">Fifty</small><b id="milestone-runs">50</b></div>
+    <div class="eb-mid">
+      <div class="eb-label" id="milestone-label">Milestone</div>
+      <div class="eb-big" id="milestone-name">—</div>
+      <div class="eb-line" id="milestone-sub"></div>
     </div>
+    <div class="eb-side"><b id="milestone-sr">—</b><small>Strike rate</small></div>
+    <i class="eb-shine"></i>
   </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Lineup card -->
@@ -3044,7 +3014,6 @@ function applyColours(home, away, homeBatting) {
   // Batter names in batting team colour, bowler name in bowling team colour
   document.querySelectorAll('.batter-name').forEach(n => n.style.color = shadeColour(bat, -40));
   document.querySelectorAll('.batter-runs').forEach(n => n.style.color = shadeColour(bat, -40));
-  el('partner-accent').style.background   = bat;
   el('lineup-accent').style.background    = bat;
   el('summary-accent').style.background   = bat;
   // The player card takes both forms of the colour and each style picks: raw on a light
@@ -3254,7 +3223,8 @@ function expandHowOut(s) {
 function triggerFOW(batter, runs, balls, howOut, teamScore, teamWkts) {
   if (!cfg.graphics_fow) return;
   el('fow-batter').textContent     = fmtSurname(batter);
-  el('fow-score').textContent      = runs ? ` ${runs} (${balls}b)` : '';
+  el('fow-score').textContent      = runs ? `${runs} (${balls})` : (balls ? `0 (${balls})` : '');
+  el('fow-num').textContent        = teamWkts || '—';
   // Only overwrite detail if we have a value (a later poll may fill it via _pendingFOW)
   if (howOut) el('fow-detail').textContent = expandHowOut(howOut);
   else        el('fow-detail').textContent = '';
@@ -3265,9 +3235,9 @@ function triggerFOW(batter, runs, balls, howOut, teamScore, teamWkts) {
 // ── Partnership milestone ─────────────────────────────────
 function triggerPartnership(runs, b1n, b1r, b2n, b2r) {
   if (!cfg.graphics_partnership) return;
-  el('partner-runs').innerHTML = `${runs}<span> partnership</span>`;
-  el('partner-b1').innerHTML   = `${esc(fmtSurname(b1n))} <span>${esc(b1r)}</span>`;
-  el('partner-b2').innerHTML   = `${esc(fmtSurname(b2n))} <span>${esc(b2r)}</span>`;
+  el('partner-runs').textContent = runs;
+  el('partner-pair').innerHTML = `<span class="eb-who">${esc(fmtSurname(b1n))} <em>${esc(b1r)}</em></span><i>&amp;</i>`
+    + `<span class="eb-who">${esc(fmtSurname(b2n))} <em>${esc(b2r)}</em></span>`;
   queueGraphic('partnership-panel', 7000);
 }
 
@@ -3275,7 +3245,6 @@ function triggerPartnership(runs, b1n, b1r, b2n, b2r) {
 function triggerMilestone(name, runs, balls, milestone) {
   if (!cfg.graphics_milestones) return;
   const isCent = milestone >= 100;
-  const gold   = isCent ? '#f5c842' : '#c8a84b';
   // v2.1: count the number up to the milestone (broadcast-style), ease-out over ~0.8s
   const mEl = el('milestone-runs');
   let _t0 = null;
@@ -3288,8 +3257,11 @@ function triggerMilestone(name, runs, balls, milestone) {
     else mEl.textContent = milestone;
   }
   requestAnimationFrame(_cnt);
-  mEl.style.color = gold;
-  el('milestone-accent').style.background = gold;
+  el('milestone-panel').classList.remove('ev-bowling');
+  el('milestone-label').textContent = 'Milestone';
+  el('milestone-panel').classList.toggle('ev-hundred', isCent);
+  el('milestone-word').textContent = milestone >= 200 ? 'Double' : isCent ? 'Hundred' : 'Fifty';
+  el('milestone-sr').textContent = balls ? Math.round(runs / balls * 100) : '—';
   el('milestone-name').textContent = fmtSurname(name);
   el('milestone-sub').textContent  = `${runs} off ${balls} ball${balls!==1?'s':''}`;
   queueGraphic('milestone-panel', isCent ? 10000 : 7000);
@@ -3311,8 +3283,11 @@ function triggerBowlerMilestone(bigText, name, sub) {
   if (!cfg.graphics_milestones) return;
   const mEl = el('milestone-runs');
   mEl.textContent = bigText;                 // figures, not a score — no count-up
-  mEl.style.color = '#c0392b';
-  el('milestone-accent').style.background = '#c0392b';
+  el('milestone-panel').classList.remove('ev-hundred');
+  el('milestone-panel').classList.add('ev-bowling');
+  el('milestone-label').textContent = 'Bowling';
+  el('milestone-word').textContent = /hat/i.test(sub) ? 'Hat-trick' : 'Bowling';
+  el('milestone-sr').textContent = '';
   el('milestone-name').textContent = name;
   el('milestone-sub').textContent  = sub;
   queueGraphic('milestone-panel', 9000);
@@ -3748,7 +3723,7 @@ function fitBandText(panel) {
     var px = parseFloat(getComputedStyle(node).fontSize);
     while (node.scrollWidth > node.clientWidth + 1 && px > minPx) { px -= 1; node.style.fontSize = px + 'px'; }
   };
-  var pair = panel.querySelector('#pship-pair');
+  var pair = panel.querySelector('#pship-pair, #partner-pair');
   if (pair) {
     pair.classList.remove('two');
     pair.style.fontSize = '';
@@ -3764,6 +3739,7 @@ function fitBandText(panel) {
   });
   panel.querySelectorAll('.eb-line, .eb-text').forEach(function (n) { shrink(n, 16); });
   shrink(panel.querySelector('#over-moment.on'), 16);
+  shrink(panel.querySelector('.eb-side-score b'), 44);
   shrink(el('sponsor-name-text'), 20);
 }
 
