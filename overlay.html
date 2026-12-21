@@ -45,6 +45,10 @@ body.size-small #scorebar, body.size-large #scorebar {
    nearly fills the screen at medium, and ran its bowler off the edge. The balls say what
    they are without the label. */
 body.size-large .seg-over-label { display: none; }
+/* Names too long for the bar (fitScorebar): first a size or two smaller, as far as three
+   quarters of the style's own, and only then cut short with an ellipsis. */
+body.sb-nostatus #seg-status { display: none; }
+body.sb-shrink .batter-name, body.sb-shrink #bowler-name { font-size: var(--sb-name-fs) !important; letter-spacing: 0 !important; }
 /* Names too long for the bar (fitScorebar): cut short with an ellipsis, only as far as it takes. */
 body.sb-tight .batter-name, body.sb-tight #bowler-name {
   display: inline-block; max-width: var(--sb-name-max, 220px); vertical-align: bottom;
@@ -2758,7 +2762,8 @@ function fitScorebar() {
   body.style.removeProperty('--sb-scale');
   body.style.removeProperty('--sb-h');
   body.style.removeProperty('--sb-name-max');
-  body.classList.remove('sb-tight');
+  body.style.removeProperty('--sb-name-fs');
+  body.classList.remove('sb-tight', 'sb-shrink', 'sb-nostatus');
   var bar = document.getElementById('scorebar');
   if (!bar) return;
   // Laid out at its full width, what's in the bar takes scrollWidth: more than the bar
@@ -2769,6 +2774,23 @@ function fitScorebar() {
     body.style.setProperty('--sb-scale', s);
     body.style.setProperty('--sb-h', (72 * s) + 'px');
     if (bar.scrollWidth <= bar.clientWidth) return;
+  }
+  // In a chase the scorer's status line ("Needs 31 off 27") says what the target box beside
+  // it says: it goes before anything is made smaller. Any other status line stays.
+  var tgt = document.getElementById('seg-target'), st = document.getElementById('status-text');
+  if (tgt && tgt.style.display !== 'none' && st && /^\s*needs?\s+\d+/i.test(st.textContent)) {
+    body.classList.add('sb-nostatus');
+    if (bar.scrollWidth <= bar.clientWidth) return;
+  }
+  // A smaller name reads better than half of one: shrink the names first.
+  var first = bar.querySelector('.batter-name');
+  var fs = first ? parseFloat(getComputedStyle(first).fontSize) : 0;
+  if (fs > 0) {
+    body.classList.add('sb-shrink');
+    for (var f = fs - 1; f >= Math.max(14, Math.round(fs * 0.75)); f--) {
+      body.style.setProperty('--sb-name-fs', f + 'px');
+      if (bar.scrollWidth <= bar.clientWidth) return;
+    }
   }
   var longest = 0;
   bar.querySelectorAll('.batter-name, #bowler-name').forEach(function(n) {

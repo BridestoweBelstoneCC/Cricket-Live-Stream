@@ -697,6 +697,13 @@ func TestScorebarSize(t *testing.T) {
 	// (Block, Neon and Impact did at medium). The fit must run at every size, not only large.
 	contains(t, fit, "body.classList.add('sb-tight')", "--sb-name-max")
 	contains(t, ov, "body.sb-tight .batter-name, body.sb-tight #bowler-name {", "text-overflow: ellipsis")
+	// Before a name is cut: a chase's status line that repeats the target box goes, then the
+	// names get smaller (Scoreboard and Block cut "Featherstone" mid-chase), in that order.
+	contains(t, fit, "body.classList.add('sb-nostatus')", "/^\\s*needs?\\s+\\d+/i", "--sb-name-fs", "Math.round(fs * 0.75)")
+	if a, b, c := strings.Index(fit, "add('sb-nostatus')"), strings.Index(fit, "add('sb-shrink')"), strings.Index(fit, "add('sb-tight')"); !(a < b && b < c) {
+		t.Errorf("the scorebar fit's steps are out of order: repeated status %d, smaller names %d, cut names %d", a, b, c)
+	}
+	contains(t, ov, "body.sb-nostatus #seg-status { display: none; }", "body.sb-shrink .batter-name, body.sb-shrink #bowler-name { font-size: var(--sb-name-fs) !important;")
 	if strings.Contains(ov, "if (_fitQueued || !document.body.classList.contains('size-large'))") {
 		t.Error("the scorebar fit only watches the large size: long names overflow at medium too")
 	}
