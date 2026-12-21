@@ -4,6 +4,26 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **Before the match, new graphics in the bands' language**: a full-screen versus card
+  (`#vs-card`, the two clubs' colours and badges), then bands above the scorebar for the
+  countdown with the match's details (competition, umpires, scorer), the league table,
+  head to head (the record, the last meeting, the last five as W/L), each side's season
+  form, and cards (`.bc`) for the season leaders, today's XIs and the rain radar. One
+  round: `showPreMatchInfo`. The old full-screen panels are gone.
+- **Drinks and the innings break** are a band (`#break-panel`): the score and run rate,
+  the batters, and the projected total, or the target at the innings break.
+- **The league table** shows in the pre-match round and once at the innings break, no
+  longer after the reply's first over.
+- **Season form is off in junior match mode** (it names one child, with a photo).
+- **Long names on the scorebar shrink before they're cut** (`sb-shrink`), and "Needs N"
+  makes way first when the target already says it (`sb-nostatus`).
+- Settings' preview has **Before the match** and **Drinks**
+  (`/overlay?preview=1&graphic=prematch|drinks`). Checked in a portable OBS 32.1.1
+  (CEF 127): no frames skipped; the versus card's slide was softened after it read as a
+  judder at 30 fps.
+
 ## v3.0.0-beta.26 — the end of the over, and your own scorebar colours (2026-12-21)
 
 - **The end of the over** (over summary, partnership, win predictor, AI commentary) are

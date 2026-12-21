@@ -45,6 +45,10 @@ body.size-small #scorebar, body.size-large #scorebar {
    nearly fills the screen at medium, and ran its bowler off the edge. The balls say what
    they are without the label. */
 body.size-large .seg-over-label { display: none; }
+/* Names too long for the bar (fitScorebar): first a size or two smaller, as far as three
+   quarters of the style's own, and only then cut short with an ellipsis. */
+body.sb-nostatus #seg-status { display: none; }
+body.sb-shrink .batter-name, body.sb-shrink #bowler-name { font-size: var(--sb-name-fs) !important; letter-spacing: 0 !important; }
 /* Names too long for the bar (fitScorebar): cut short with an ellipsis, only as far as it takes. */
 body.sb-tight .batter-name, body.sb-tight #bowler-name {
   display: inline-block; max-width: var(--sb-name-max, 220px); vertical-align: bottom;
@@ -771,10 +775,7 @@ body.style-franchise .lineup-body, body.style-franchise .summary-body {
   background: linear-gradient(180deg, rgba(42,22,104,0.96) 0%, rgba(16,9,52,0.96) 100%);
   border-top: 2px solid #f7c948;
 }
-body.style-franchise #runrate-display, body.style-franchise #prematch-panel,
-body.style-franchise #pregame-form-home, body.style-franchise #pregame-form-away,
-body.style-franchise #league-table-panel, body.style-franchise #h2h-panel, body.style-franchise #countdown-panel,
-body.style-franchise #break-panel, body.style-franchise #leaders-panel, body.style-franchise #radar-panel {
+body.style-franchise #runrate-display {
   background: radial-gradient(ellipse at 50% 35%, rgba(52,28,124,0.95) 0%, rgba(12,7,41,0.96) 70%);
 }
 body.style-franchise #weather-widget, body.style-franchise #replay-banner, body.style-franchise #club-strap {
@@ -830,10 +831,7 @@ body.style-neon .lineup-body, body.style-neon .summary-body {
   border-top: 2px solid transparent;
   border-image: linear-gradient(90deg, #ff2bd6, #7a5cff 50%, #00e5ff) 1;
 }
-body.style-neon #runrate-display, body.style-neon #prematch-panel,
-body.style-neon #pregame-form-home, body.style-neon #pregame-form-away,
-body.style-neon #league-table-panel, body.style-neon #h2h-panel, body.style-neon #countdown-panel,
-body.style-neon #break-panel, body.style-neon #leaders-panel, body.style-neon #radar-panel {
+body.style-neon #runrate-display {
   background: radial-gradient(ellipse at 50% 40%, rgba(24,14,40,0.95) 0%, rgba(4,4,8,0.97) 70%);
 }
 body.style-neon #weather-widget, body.style-neon #replay-banner, body.style-neon #club-strap { background: rgba(6,6,11,0.95); }
@@ -892,10 +890,7 @@ body.style-block .fow-body, body.style-block .partner-body, body.style-block .mi
 body.style-block .lineup-body, body.style-block .summary-body {
   background: rgba(17,17,17,0.97); border-top: 4px solid #ffde00;
 }
-body.style-block #runrate-display, body.style-block #prematch-panel,
-body.style-block #pregame-form-home, body.style-block #pregame-form-away,
-body.style-block #league-table-panel, body.style-block #h2h-panel, body.style-block #countdown-panel,
-body.style-block #break-panel, body.style-block #leaders-panel, body.style-block #radar-panel { background: rgba(17,17,17,0.95); }
+body.style-block #runrate-display { background: rgba(17,17,17,0.95); }
 body.style-block #weather-widget, body.style-block #replay-banner, body.style-block #club-strap { background: rgba(17,17,17,0.97); }
 body.style-block #target-banner, body.style-block #vs-badge {
   background: #111; border: 2px solid #ffde00; border-radius: 0; color: #fff; font-weight: 800;
@@ -941,10 +936,7 @@ body.style-scoreboard .fow-body, body.style-scoreboard .partner-body, body.style
 body.style-scoreboard .lineup-body, body.style-scoreboard .summary-body {
   background: linear-gradient(180deg, #23432f, #1d3a29 60%, #14291d); border-top: 4px solid #efe6c8;
 }
-body.style-scoreboard #runrate-display, body.style-scoreboard #prematch-panel,
-body.style-scoreboard #pregame-form-home, body.style-scoreboard #pregame-form-away,
-body.style-scoreboard #league-table-panel, body.style-scoreboard #h2h-panel, body.style-scoreboard #countdown-panel,
-body.style-scoreboard #break-panel, body.style-scoreboard #leaders-panel, body.style-scoreboard #radar-panel { background: rgba(26,52,37,0.96); }
+body.style-scoreboard #runrate-display { background: rgba(26,52,37,0.96); }
 body.style-scoreboard #weather-widget, body.style-scoreboard #replay-banner, body.style-scoreboard #club-strap { background: rgba(26,52,37,0.97); }
 body.style-scoreboard #target-banner, body.style-scoreboard #vs-badge {
   background: #1d3a29; border: 2px solid #efe6c8; border-radius: 0; color: #efe6c8; font-weight: 700;
@@ -987,10 +979,7 @@ body.style-tv .fow-body, body.style-tv .partner-body, body.style-tv .milestone-b
 body.style-tv .lineup-body, body.style-tv .summary-body {
   background: linear-gradient(180deg, #2350b8, #163b94 45%, #0e2b70); border-top: 3px solid #ff8a1f;
 }
-body.style-tv #runrate-display, body.style-tv #prematch-panel,
-body.style-tv #pregame-form-home, body.style-tv #pregame-form-away,
-body.style-tv #league-table-panel, body.style-tv #h2h-panel, body.style-tv #countdown-panel,
-body.style-tv #break-panel, body.style-tv #leaders-panel, body.style-tv #radar-panel { background: rgba(14,43,112,0.95); }
+body.style-tv #runrate-display { background: rgba(14,43,112,0.95); }
 body.style-tv #weather-widget, body.style-tv #replay-banner, body.style-tv #club-strap { background: rgba(14,43,112,0.97); }
 body.style-tv #target-banner, body.style-tv #vs-badge {
   background: #0e2b70; border: 2px solid #ff8a1f; color: #fff; font-weight: 700;
@@ -1027,13 +1016,6 @@ body.style-tv #event-flash.six  { --fx-accent: #ff8a1f; --fx-tile: #fff; --fx-ti
 ═══════════════════════════ */
 .pc-accent  { width:6px; height:100%; background:#2a8c5a;
   position:absolute; left:0; top:0; border-radius:4px 0 0 4px; }
-/* Pre-match panels — full-screen centered treatment, same shell as #over-summary-panel
-   (defined further down), since nothing else needs to be on screen until play starts. */
-#prematch-panel, #pregame-form-home, #pregame-form-away, #league-table-panel, #h2h-panel, #countdown-panel, #break-panel, #leaders-panel, #radar-panel {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h); height: auto;
-  background: rgba(10,15,25,0.92);
-}
 .pc-headshot { width:72px; height:72px; border-radius:50%;
   object-fit:cover; border:2px solid rgba(255,255,255,0.15);
   flex-shrink:0; }
@@ -1311,10 +1293,7 @@ body.sb-custom.style-tv .seg-ball.four, body.sb-custom.style-tv .seg-ball.six { 
    on their accents, labels and numbers. */
 body.sb-bg .fow-body, body.sb-bg .partner-body, body.sb-bg .milestone-body,
 body.sb-bg .lineup-body, body.sb-bg .summary-body,
-body.sb-bg #runrate-display, body.sb-bg #prematch-panel,
-body.sb-bg #pregame-form-home, body.sb-bg #pregame-form-away,
-body.sb-bg #league-table-panel, body.sb-bg #h2h-panel, body.sb-bg #countdown-panel,
-body.sb-bg #break-panel, body.sb-bg #leaders-panel, body.sb-bg #radar-panel,
+body.sb-bg #runrate-display,
 body.sb-bg #weather-widget, body.sb-bg #replay-banner, body.sb-bg #club-strap,
 body.sb-bg #scorecard-panel { background: var(--sb-panel) !important; }
 body.sb-custom .over-accent, body.sb-custom .oc-accent, body.sb-custom .milestone-accent { background: var(--sb-hl-panel) !important; }
@@ -1548,37 +1527,37 @@ body.sb-custom.style-scoreboard #player-card .pc-stat-val, body.sb-custom.style-
    on the band is white: the band is always dark enough for it (--sb-panel when picked).
    Shown by nextGraphic(): .show plays it in, .eb-out plays it out. Transform and opacity
    only, bar the count-up: this runs in OBS on the laptop that's encoding the stream. */
-.eb, #sponsor-strap, #runrate-display {
+.eb, #sponsor-strap, #runrate-display, .bc, .vs-card {
   --eb-accent: var(--bat-lift, #4da3ff); --eb-tile: #fff; --eb-tile-ink: #0b0f17;
   --eb-band: #0b0f17; --eb-skew: -10deg; --eb-w: 1240px; --eb-h: 150px;
   --eb-font: 'CS Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
 }
-body.sb-classic .eb, body.sb-classic #sponsor-strap, body.sb-classic #runrate-display {
+body.sb-classic .eb, body.sb-classic #sponsor-strap, body.sb-classic #runrate-display, body.sb-classic .bc, body.sb-classic .vs-card {
   --eb-accent: #ff6b5a; --eb-tile: #c0392b; --eb-tile-ink: #fff; }
-body.style-franchise .eb, body.style-franchise #sponsor-strap, body.style-franchise #runrate-display {
+body.style-franchise .eb, body.style-franchise #sponsor-strap, body.style-franchise #runrate-display, body.style-franchise .bc, body.style-franchise .vs-card {
   --eb-accent: #f7c948; --eb-tile: #f7c948; --eb-tile-ink: #1a0e3d; --eb-band: #1d1050; }
-body.style-neon .eb, body.style-neon #sponsor-strap, body.style-neon #runrate-display {
+body.style-neon .eb, body.style-neon #sponsor-strap, body.style-neon #runrate-display, body.style-neon .bc, body.style-neon .vs-card {
   --eb-accent: #d4ff00; --eb-tile: #d4ff00; --eb-tile-ink: #050509; --eb-band: #050509;
   --eb-font: 'Bahnschrift', 'CS Barlow Condensed', 'Segoe UI', sans-serif; }
 body.style-neon .eb-band { box-shadow: 0 0 28px var(--eb-accent); }
-body.style-block .eb, body.style-block #sponsor-strap, body.style-block #runrate-display {
+body.style-block .eb, body.style-block #sponsor-strap, body.style-block #runrate-display, body.style-block .bc, body.style-block .vs-card {
   --eb-accent: #ffde00; --eb-tile: #ffde00; --eb-tile-ink: #111; --eb-band: #111; --eb-skew: 0deg;
   --eb-font: 'Segoe UI Black', 'Segoe UI', 'Arial Black', Arial, sans-serif; }
-body.style-scoreboard .eb, body.style-scoreboard #sponsor-strap, body.style-scoreboard #runrate-display {
+body.style-scoreboard .eb, body.style-scoreboard #sponsor-strap, body.style-scoreboard #runrate-display, body.style-scoreboard .bc, body.style-scoreboard .vs-card {
   --eb-accent: #efe6c8; --eb-tile: #0b0b0b; --eb-tile-ink: #fff; --eb-band: #1d3a29; --eb-skew: 0deg;
   --eb-font: 'Rockwell', 'Roboto Slab', Georgia, serif; }
-body.style-tv .eb, body.style-tv #sponsor-strap, body.style-tv #runrate-display {
+body.style-tv .eb, body.style-tv #sponsor-strap, body.style-tv #runrate-display, body.style-tv .bc, body.style-tv .vs-card {
   --eb-accent: #ff8a1f; --eb-tile: #ff8a1f; --eb-tile-ink: #fff; --eb-band: #0e2b70;
   --eb-font: 'Segoe UI', 'CS Barlow', Arial, sans-serif; }
 /* Scoreboard's slab serif stands taller than the others: its numbers need the room. */
 body.style-scoreboard .eb-tile b, body.style-scoreboard .eb-side b { font-size: 84px; line-height: 1.05; }
-body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display {
+body.sb-custom .eb, body.sb-custom #sponsor-strap, body.sb-custom #runrate-display, body.sb-custom .bc, body.sb-custom .vs-card {
   --eb-accent: var(--sb-hl-panel); --eb-tile: var(--sb-hl); --eb-tile-ink: var(--sb-hl-ink); }
 /* The balls that each style draws in its own highlight take the picked one. */
 body.sb-custom.style-tv .over-ball-dot.four, body.sb-custom.style-tv .over-ball-dot.six,
 body.sb-custom.style-franchise .over-ball-dot.six, body.sb-custom.style-block .over-ball-dot.six {
   background: var(--sb-hl); color: var(--sb-hl-ink); }
-body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-band: var(--sb-panel); }
+body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-bg .bc, body.sb-bg .vs-card { --eb-band: var(--sb-panel); }
 
 .eb, .eb.show {
   position: absolute; left: 0; right: 0; top: auto; bottom: calc(var(--sb-h) + 20px); height: var(--eb-h);
@@ -1685,6 +1664,127 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-ba
 @keyframes ebFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
 /* The area keeps its own faintness (an animation's opacity outranks the attribute's). */
 @keyframes rrArea { 0% { opacity: 0; } 100% { opacity: .07; } }
+
+/* ── The pre-match and break graphics ──
+   Bands (.eb) as above; the big ones are cards over most of the picture, not a wash over all
+   of it, coming in like the worm; the versus card opens the pre-match show. */
+.bc-badge { position: relative; width: 110px; height: 110px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: var(--badge, #2a6496); color: var(--badge-ink, #fff); border: 4px solid rgba(255,255,255,.85);
+  font-size: 26px; font-weight: 900; letter-spacing: .5px; overflow: hidden; }
+.bc-badge > img { width: 100%; height: 100%; object-fit: contain; }
+/* The club's own picture, when there is one, instead of the circle (syncClubMarks). */
+.bc-badge.mark-on { background: none; border: none; border-radius: 0; overflow: visible; }
+.bc-badge.mark-on > span { display: none; }
+.eb-tile .bc-head { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid rgba(255,255,255,.85); }
+.eb-tile:has(.bc-head:not([style*="none"])) .bc-badge { display: none; }
+.eb-side.off { display: none; }
+/* The side's words (the league table's note): three lines at most, smaller if it takes that. */
+.eb-side-text > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.eb-side-head { font-size: 16px; letter-spacing: 3px; text-transform: uppercase; color: var(--eb-accent); margin-bottom: 10px; }
+.eb-tile b.eb-tile-word { font-size: 56px; }
+.eb-tile b sup { font-size: .42em; vertical-align: top; margin-left: 2px; line-height: 1; }
+#countdown-time, #h2h-record { font-size: 64px; line-height: 1; }
+#break-overs { font-size: 72px; line-height: 1; }
+#break-score i { font-style: normal; margin: 0; color: var(--eb-accent); }
+.eb-big i { color: var(--eb-accent); }
+/* The league table's two rows: the team above, then ours picked out. */
+.lt-rows { display: flex; flex-direction: column; gap: 6px; }
+.lt-row { display: grid; grid-template-columns: 52px 1fr 120px 130px; align-items: baseline; font-size: 30px; font-weight: 700;
+  color: rgba(255,255,255,.72); padding: 2px 14px 2px 12px; border-left: 5px solid transparent; }
+.lt-row.us { color: #fff; background: rgba(255,255,255,.1); border-left-color: var(--eb-accent); }
+.lt-row .p { font-weight: 900; color: var(--eb-accent); }
+.lt-row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-row .n { text-align: right; font-size: 22px; font-weight: 600; color: rgba(255,255,255,.6); }
+.lt-row .n b { font-size: 30px; color: inherit; margin-right: 6px; }
+.lt-row.us .n { color: rgba(255,255,255,.8); }
+.lt-row .pts b { color: #fff; }
+.eb.show .lt-row { animation: ebWord .34s .3s cubic-bezier(.2,.9,.3,1) both; }
+.eb.show .lt-row + .lt-row { animation-delay: .42s; }
+/* Head to head's last meetings: the over's ball dots, won in the accent. */
+.pm-dots { display: flex; gap: 10px; justify-content: center; }
+.pm-dot { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900;
+  background: rgba(255,255,255,.14); color: #fff; }
+.pm-dot.W { background: var(--eb-accent); color: var(--eb-band); }
+.pm-dot.L { background: rgba(255,255,255,.08); color: rgba(255,255,255,.55); }
+.eb.show .pm-dot { animation: ebPop .32s cubic-bezier(.2,1.6,.4,1) both; }
+
+.bc { position: absolute; left: 50%; right: auto; top: auto; bottom: calc(var(--sb-h) + 50px); width: 1560px; margin-left: -780px;
+  max-height: calc(100% - var(--sb-h) - 110px); box-sizing: border-box; overflow: hidden;
+  display: flex; flex-direction: column; transform: none; opacity: 0; transition: opacity .3s;
+  background: var(--eb-band); border-top: 6px solid var(--eb-accent); box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  font-family: var(--eb-font); color: #fff; }
+.bc.show { opacity: 1; transform: none; animation: rrWipe .5s cubic-bezier(.6,0,.2,1) both; }
+.bc::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 90px; z-index: 2;
+  background: var(--eb-accent); transform: translateX(-200px) skewX(-12deg); }
+.bc.show::before { animation: rrBar .5s cubic-bezier(.6,0,.2,1) both; }
+.bc-head-row { display: flex; align-items: stretch; height: 110px; flex: 0 0 auto; }
+.bc .eb-tile { flex: 0 0 auto; padding: 0 44px; box-shadow: none; }
+.bc .eb-tile b { font-size: 64px; line-height: 1; }
+.bc-title { display: flex; flex-direction: column; justify-content: center; padding: 0 40px; gap: 4px; min-width: 0; }
+.bc-title > div:last-child { font-size: 44px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-body { flex: 1; display: flex; min-height: 0; }
+.bc-col { flex: 1; padding: 26px 50px 36px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bc-col + .bc-col { border-left: 2px solid rgba(255,255,255,.1); }
+.bc-col > .eb-label { margin-bottom: 8px; }
+.bc.show .bc-title, .bc.show .bc-col > .eb-label { animation: ebUp .35s .35s cubic-bezier(.2,.9,.3,1) both; }
+/* Season leaders: the top of each list picked out large. */
+.bc-lead { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 2px solid rgba(255,255,255,.08); }
+.bc-lead .n { font-size: 36px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-lead .n small { display: block; font-size: 20px; color: rgba(255,255,255,.55); font-weight: 600; }
+.bc-lead .v { font-size: 64px; font-weight: 900; text-align: right; line-height: 1; }
+.bc-lead.top { padding: 22px 26px; margin: 0 -26px 8px; background: rgba(255,255,255,.07); border-left: 8px solid var(--eb-accent); border-bottom: none; }
+.bc-lead.top .n { font-size: 50px; }
+.bc-lead.top .v { font-size: 110px; color: var(--eb-accent); }
+.bc.show .bc-lead { animation: ebWord .34s cubic-bezier(.2,.9,.3,1) both; }
+/* Today's XIs: a column a side under the club's badge, in its colour. */
+.xi-head { display: flex; align-items: center; gap: 18px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 3px solid var(--badge, var(--eb-accent)); }
+.xi-head .bc-badge { width: 64px; height: 64px; font-size: 15px; border-width: 3px; }
+.xi-head > span:last-child { font-size: 38px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xi-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; font-size: 31px; font-weight: 700; line-height: 1.32; }
+.xi-row i { font-style: normal; color: var(--eb-accent); font-weight: 900; }
+.xi-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xi-row em { font-style: normal; font-size: 17px; font-weight: 800; letter-spacing: 1px; padding: 2px 9px; background: rgba(255,255,255,.14); text-transform: uppercase; }
+.bc.show .xi-row { animation: ebWord .3s cubic-bezier(.2,.9,.3,1) both; }
+#xi-card.one { width: 860px; margin-left: -430px; }
+/* The rain radar: the map, and when it should stop or start beside it. */
+.bc-radar { align-items: center; padding: 30px 40px 36px; gap: 10px; }
+.bc-radar img { width: 768px; height: 576px; display: block; background: #1e222a; flex-shrink: 0; }
+.bc-radar .bc-col { justify-content: center; gap: 18px; }
+.radar-outlook { font-size: 52px; font-weight: 800; line-height: 1.1; }
+.radar-credit { font-size: 16px; color: rgba(255,255,255,.45); }
+
+/* The versus card: the two clubs' colours meeting on the slant, badges and names large. */
+.vs-card { position: absolute; top: 0; left: 0; right: 0; bottom: var(--sb-h); transform: none; opacity: 0; transition: opacity .35s;
+  overflow: hidden; font-family: var(--eb-font); color: #fff; }
+.vs-card.show { opacity: 1; transform: none; }
+.vs-half { position: absolute; top: 0; bottom: 0; width: 62%; display: flex; flex-direction: column; justify-content: center; gap: 26px;
+  background: var(--badge); color: var(--badge-ink, #fff); }
+.vs-home { left: -6%; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); padding-left: 14%; align-items: flex-start; }
+.vs-away { right: -6%; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); padding-right: 14%; align-items: flex-end; }
+/* The halves are the size of the screen: each kept on its own layer, ready, so the first
+   frames of the slide aren't spent making one. The curve is gentle on purpose: a sharp one
+   crossed the screen in five frames at OBS's 30, which read as a judder. */
+.vs-half, .vs-v { will-change: transform; }
+.vs-card.show .vs-home { animation: vsL .8s cubic-bezier(.33,.9,.35,1) both; }
+.vs-card.show .vs-away { animation: vsR .8s cubic-bezier(.33,.9,.35,1) both; }
+@keyframes vsL { 0% { transform: translateX(-100%); } 100% { transform: none; } }
+@keyframes vsR { 0% { transform: translateX(100%); } 100% { transform: none; } }
+.vs-half .bc-badge { width: 220px; height: 220px; font-size: 40px; border-width: 6px; background: rgba(0,0,0,.18); color: inherit; border-color: currentColor; }
+.vs-name { font-size: 92px; font-weight: 900; line-height: .95; text-transform: uppercase; max-width: 620px; overflow-wrap: anywhere; }
+.vs-away .vs-name { text-align: right; }
+.vs-v { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 2;
+  background: var(--eb-band); border: 6px solid var(--eb-accent); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; font-size: 84px; font-weight: 900; color: var(--eb-accent);
+  transform: skewX(var(--eb-skew)); }
+.vs-card.show .vs-v { animation: vsSlam .45s .55s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes vsSlam { 0% { opacity: 0; transform: skewX(var(--eb-skew)) scale(1.9); } 100% { opacity: 1; transform: skewX(var(--eb-skew)) scale(1); } }
+.vs-foot { position: absolute; left: 50%; bottom: 46px; z-index: 2; transform: translateX(-50%) skewX(var(--eb-skew));
+  background: var(--eb-band); border-top: 4px solid var(--eb-accent); padding: 14px 44px; font-size: 30px; font-weight: 700; white-space: nowrap; }
+.vs-foot > span { display: inline-block; transform: skewX(calc(var(--eb-skew) * -1)); }
+.vs-foot b { color: var(--eb-accent); }
+.vs-card.show .vs-foot { animation: vsFoot .4s .7s both; }
+@keyframes vsFoot { 0% { opacity: 0; transform: translateX(-50%) translateY(24px) skewX(var(--eb-skew)); } 100% { opacity: 1; transform: translateX(-50%) skewX(var(--eb-skew)); } }
 
 /* Weekend sponsor: a tab on the top right of the end-of-the-over bands (the over, the
    partnership, the commentary), in the band's colours. Shown and hidden with the band by
@@ -1895,6 +1995,8 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display { --eb-ba
   border-radius: 4px; padding: 4px 14px;
   color: #fff; font-size: 13px; font-weight: 600; display: none;
 }
+/* The pre-match "Home v Away" tab gives way to the pre-match graphics, which say it bigger. */
+body:has(.eb.show, .eb.eb-out, .bc.show, .vs-card.show) #vs-badge { visibility: hidden; }
 #vs-badge {
   position: absolute; bottom: calc(var(--sb-h) + 6px); left: 50%; transform: translateX(-50%);
   background: rgba(8,8,8,0.82); border: 1px solid rgba(255,255,255,0.18);
@@ -2094,11 +2196,8 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
 .fow-badge { height: 46px; max-width: 140px; object-fit: contain; align-self: center; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
 .sc-badge { height: 40px; max-width: 140px; object-fit: contain; margin-right: 12px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
 .sc-header #sc-total { margin-left: auto; }
-.ms-badge.ink, .fow-badge.ink, .sc-badge.ink, .h2h-badges img.ink {
+.ms-badge.ink, .fow-badge.ink, .sc-badge.ink, .bc-badge img.ink {
   filter: drop-shadow(0 0 1px rgba(255,255,255,0.95)) drop-shadow(0 0 3px rgba(255,255,255,0.7)); }
-.h2h-badges { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 2px 0 10px; }
-.h2h-badges img { height: 96px; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
-.h2h-badges b { font-size: 26px; color: rgba(255,255,255,0.75); font-weight: 800; }
 </style>
 </head>
 <body>
@@ -2150,183 +2249,142 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
   </div>
 </div>
 
-<!-- Pre-match info panel — same full-screen shell as #over-summary-panel -->
-<div class="graphic-panel" id="prematch-panel">
-  <div class="over-accent" style="background:#2a6496;"></div>
-  <div class="pc-stats">
-    <div class="pc-stat">
-      <span class="pc-label" style="color:#2a6496;">Competition</span>
-      <span class="pc-stat-val" id="prematch-competition">—</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-label" style="color:#2a6496;">Umpires</span>
-      <span class="pc-stat-val" id="prematch-umpires">—</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-label" style="color:#2a6496;">Scorer</span>
-      <span class="pc-stat-val" id="prematch-scorer">—</span>
-    </div>
-  </div>
+<!-- The pre-match and break graphics. The ones with a few facts are bands like the end of
+     the over's (.eb), the ones that need room are cards above the scorebar (.bc), the ground
+     still showing round them, and the versus card opens the pre-match show. A badge is the
+     club's own picture (.club-mark, syncClubMarks) or, with none, its short name in its colour. -->
+<div class="graphic-panel vs-card" id="vs-card">
+  <div class="vs-half vs-home" id="vs-home"><span class="bc-badge"><img class="club-mark" data-side="us" data-big="1" alt="" style="display:none"><span id="vs-home-abbr"></span></span><div class="vs-name" id="vs-home-name"></div></div>
+  <div class="vs-half vs-away" id="vs-away"><span class="bc-badge"><img class="club-mark" data-side="them" data-big="1" alt="" style="display:none"><span id="vs-away-abbr"></span></span><div class="vs-name" id="vs-away-name"></div></div>
+  <div class="vs-v">v</div>
+  <div class="vs-foot"><span id="vs-foot"></span></div>
 </div>
 
-<!-- Pre-game season form — fills the dead time before the openers are selected. Same
-     full-screen shell as #over-summary-panel/#prematch-panel above. -->
-<div id="pregame-form-home" class="graphic-panel">
-  <div class="over-accent" id="pregame-form-home-accent"></div>
-  <div style="display:flex;align-items:center;gap:24px;">
-    <img id="pregame-form-home-headshot" class="pc-headshot" style="display:none" onerror="this.style.display='none'">
-    <div style="text-align:left;">
-      <div class="pc-label" id="pregame-form-home-label">Season Form</div>
-      <div class="pc-name" id="pregame-form-home-name">—</div>
+<!-- Before play: when it starts, what it is, who's standing (cfg.match_time and the
+     fixture's competition, umpires and scorer). -->
+<div class="graphic-panel eb" id="countdown-panel">
+  <div class="eb-band">
+    <div class="eb-tile" id="countdown-tile"><small id="countdown-label">Starts</small><b id="countdown-time">—</b></div>
+    <div class="eb-mid">
+      <div class="eb-label" id="countdown-comp">Today</div>
+      <div class="eb-big" id="countdown-teams">—</div>
+      <div class="eb-line" id="countdown-officials"></div>
     </div>
+    <div class="eb-side" id="countdown-side"><b id="countdown-left">—</b><small id="countdown-unit">Minutes</small></div>
+    <i class="eb-shine"></i>
   </div>
-  <div class="pc-stats" style="margin-top:16px;">
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-home-runs">—</span>
-      <span class="pc-stat-key">Season Runs</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-home-avg">—</span>
-      <span class="pc-stat-key">Average</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-home-inn">—</span>
-      <span class="pc-stat-key">Innings</span>
-    </div>
-  </div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:16px;">
-    Leading wicket-taker: <span id="pregame-form-home-bowler-name" style="color:#fff;font-weight:700;">—</span><span id="pregame-form-home-bowler-figs"></span>
-  </div>
+  <i class="eb-rope"></i>
 </div>
 
-<div id="pregame-form-away" class="graphic-panel">
-  <div class="over-accent" id="pregame-form-away-accent"></div>
-  <div style="display:flex;align-items:center;gap:24px;">
-    <img id="pregame-form-away-headshot" class="pc-headshot" style="display:none" onerror="this.style.display='none'">
-    <div style="text-align:left;">
-      <div class="pc-label" id="pregame-form-away-label">Season Form</div>
-      <div class="pc-name" id="pregame-form-away-name">—</div>
+<!-- Season form: each side's top run-scorer and wicket-taker this season (GET /season/top). -->
+<div class="graphic-panel eb" id="pregame-form-home">
+  <div class="eb-band">
+    <div class="eb-tile"><span class="bc-badge" id="pregame-form-home-badge"><img class="club-mark" data-side="us" alt="" style="display:none"><span id="pregame-form-home-abbr"></span></span><img id="pregame-form-home-headshot" class="bc-head" alt="" style="display:none"></div>
+    <div class="eb-mid">
+      <div class="eb-label">Season form <span class="eb-label-sub" id="pregame-form-home-label"></span></div>
+      <div class="eb-big"><span id="pregame-form-home-name">—</span> <em id="pregame-form-home-avg"></em></div>
+      <div class="eb-line" id="pregame-form-home-bowler"></div>
     </div>
+    <div class="eb-side"><b id="pregame-form-home-runs">—</b><small>Runs</small></div>
+    <i class="eb-shine"></i>
   </div>
-  <div class="pc-stats" style="margin-top:16px;">
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-away-runs">—</span>
-      <span class="pc-stat-key">Season Runs</span>
+  <i class="eb-rope"></i>
+</div>
+<div class="graphic-panel eb" id="pregame-form-away">
+  <div class="eb-band">
+    <div class="eb-tile"><span class="bc-badge" id="pregame-form-away-badge"><img class="club-mark" data-side="them" alt="" style="display:none"><span id="pregame-form-away-abbr"></span></span><img id="pregame-form-away-headshot" class="bc-head" alt="" style="display:none"></div>
+    <div class="eb-mid">
+      <div class="eb-label">Season form <span class="eb-label-sub" id="pregame-form-away-label"></span></div>
+      <div class="eb-big"><span id="pregame-form-away-name">—</span> <em id="pregame-form-away-avg"></em></div>
+      <div class="eb-line" id="pregame-form-away-bowler"></div>
     </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-away-avg">—</span>
-      <span class="pc-stat-key">Average</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="pregame-form-away-inn">—</span>
-      <span class="pc-stat-key">Innings</span>
-    </div>
+    <div class="eb-side"><b id="pregame-form-away-runs">—</b><small>Runs</small></div>
+    <i class="eb-shine"></i>
   </div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:16px;">
-    Leading wicket-taker: <span id="pregame-form-away-bowler-name" style="color:#fff;font-weight:700;">—</span><span id="pregame-form-away-bowler-figs"></span>
-  </div>
+  <i class="eb-rope"></i>
 </div>
 
-<!-- League table context — "where does today leave the home club" — same full-screen shell
-     as #prematch-panel/#pregame-form-*. Shown once pre-match and once per innings during the
-     end-of-over rotation (see loadLeagueTable()/showOverSummary() in the script below);
-     skipped entirely when /league/table reports usable:false (cup/friendly fixture). -->
-<div class="graphic-panel" id="league-table-panel">
-  <div class="over-accent" style="background:#2a6496;"></div>
-  <div class="pc-label" id="league-table-name" style="color:#2a6496;">League Table</div>
-  <div class="pc-stats" style="margin-top:10px;">
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="league-table-position">—</span>
-      <span class="pc-stat-key" id="league-table-team">—</span>
+<!-- League table: where today leaves the home club (GET /league/table): our row under the
+     one above. Before play, and once more at the innings break (loadLeagueTable() and
+     breakGraphics()); skipped for a cup or a friendly (/league/table's usable:false). -->
+<div class="graphic-panel eb" id="league-table-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Table</small><b id="league-table-position">—</b></div>
+    <div class="eb-mid">
+      <div class="eb-label">League table <span class="eb-label-sub" id="league-table-name"></span></div>
+      <div class="lt-rows" id="league-table-rows"></div>
     </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="league-table-points">—</span>
-      <span class="pc-stat-key">Points</span>
-    </div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat">
-      <span class="pc-stat-val" id="league-table-played">—</span>
-      <span class="pc-stat-key">Played</span>
-    </div>
+    <div class="eb-side eb-side-text"><span id="league-table-note"></span></div>
+    <i class="eb-shine"></i>
   </div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:16px;" id="league-table-above-row">
-    A win today moves them above <span id="league-table-above-team" style="color:#fff;font-weight:700;">—</span>
-  </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Head to head — "the last time we played them" (GET /h2h, h2h.go): the record over the
-     last few meetings of today's two teams, and the last game's totals and stars. Shown
-     in the pre-match rotation and from the control panel's "Show head-to-head". -->
-<div class="graphic-panel" id="h2h-panel">
-  <div class="over-accent" id="h2h-accent"></div>
-  <div class="pc-label" id="h2h-label">Head to Head</div>
-  <div class="h2h-badges" id="h2h-badges" style="display:none"><img class="club-mark" data-side="us" data-big="1" alt="" style="display:none"><b>v</b><img class="club-mark" data-side="them" data-big="1" alt="" style="display:none"></div>
-  <div class="pc-name" id="h2h-title" style="font-size:26px;">Last time we met</div>
-  <div class="pc-stats" style="margin-top:12px;">
-    <div class="pc-stat"><span class="pc-stat-val" id="h2h-won">0</span><span class="pc-stat-key" id="h2h-won-key">Won</span></div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat"><span class="pc-stat-val" id="h2h-lost">0</span><span class="pc-stat-key" id="h2h-lost-key">Lost</span></div>
-    <div class="pc-divider"></div>
-    <div class="pc-stat"><span class="pc-stat-val" id="h2h-other">0</span><span class="pc-stat-key">Drawn / no result</span></div>
+     last few meetings and how the last one went. In the pre-match show and from the
+     control panel's "Show head-to-head". -->
+<div class="graphic-panel eb" id="h2h-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Head to head</small><b id="h2h-record">—</b></div>
+    <div class="eb-mid">
+      <div class="eb-label">Last time <span class="eb-label-sub" id="h2h-date"></span></div>
+      <div class="eb-big" id="h2h-result">—</div>
+      <div class="eb-line" id="h2h-sides"></div>
+    </div>
+    <div class="eb-side eb-side-text"><div class="eb-side-head" id="h2h-dots-label">Last 5</div><div class="pm-dots" id="h2h-dots"></div></div>
+    <i class="eb-shine"></i>
   </div>
-  <div style="font-size:15px;color:#fff;font-weight:700;margin-top:14px;" id="h2h-result">—</div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:6px;" id="h2h-our"></div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:2px;" id="h2h-their"></div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Season leaders (GET /season/top's "leaders", season.go): the home club's top three
      run-scorers and wicket-takers this season. In the pre-match show and the break show. -->
-<div class="graphic-panel" id="leaders-panel">
-  <div class="over-accent" id="leaders-accent"></div>
-  <div class="pc-label" id="leaders-label">Season leaders</div>
-  <div class="pc-name" id="leaders-title" style="font-size:26px;">—</div>
-  <div style="display:flex;gap:40px;margin-top:14px;">
-    <div style="flex:1;min-width:0;"><div class="pc-stat-key" style="margin-bottom:6px;">Runs</div><div id="leaders-runs"></div></div>
-    <div style="flex:1;min-width:0;"><div class="pc-stat-key" style="margin-bottom:6px;">Wickets</div><div id="leaders-wkts"></div></div>
+<div class="graphic-panel bc" id="leaders-panel">
+  <div class="bc-head-row"><div class="eb-tile"><b id="leaders-year">—</b></div>
+    <div class="bc-title"><div class="eb-label" id="leaders-label">Season leaders</div><div id="leaders-title">—</div></div></div>
+  <div class="bc-body">
+    <div class="bc-col"><div class="eb-label">Runs</div><div id="leaders-runs"></div></div>
+    <div class="bc-col"><div class="eb-label">Wickets</div><div id="leaders-wkts"></div></div>
   </div>
+</div>
+
+<!-- Today's two XIs as entered on PlayCricket (GET /lineups), side by side. -->
+<div class="graphic-panel bc" id="xi-card">
+  <div class="bc-head-row"><div class="eb-tile"><b>XI</b></div>
+    <div class="bc-title"><div class="eb-label">Today&rsquo;s teams</div><div id="xi-title">—</div></div></div>
+  <div class="bc-body" id="xi-body"></div>
 </div>
 
 <!-- Rain radar (GET /weather/radar, radar.go): the last hour of rain around the ground as
      a loop, and when it should stop or start. In a rain delay, and before play or at a
      break when rain is about. -->
-<div class="graphic-panel" id="radar-panel">
-  <div class="over-accent" id="radar-accent"></div>
-  <div class="pc-label" id="radar-label">Rain radar</div>
-  <div style="display:flex;gap:28px;align-items:center;margin-top:12px;">
-    <img id="radar-img" alt="" style="width:576px;height:432px;border-radius:6px;display:block;background:#1e222a;">
-    <div style="width:300px;">
-      <div class="pc-name" id="radar-outlook" style="font-size:30px;line-height:1.15;">—</div>
-      <div class="pc-stat-key" id="radar-time" style="font-size:14px;margin-top:14px;"></div>
-      <div style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:22px;" id="radar-credit"></div>
+<div class="graphic-panel bc" id="radar-panel">
+  <div class="bc-head-row"><div class="eb-tile"><small>Rain</small><b>Radar</b></div>
+    <div class="bc-title"><div class="eb-label" id="radar-label">Rain radar</div><div id="radar-title">The last hour</div></div></div>
+  <div class="bc-body bc-radar">
+    <img id="radar-img" alt="">
+    <div class="bc-col">
+      <div class="radar-outlook" id="radar-outlook">—</div>
+      <div class="eb-line" id="radar-time"></div>
+      <div class="radar-credit" id="radar-credit"></div>
     </div>
   </div>
 </div>
 
-<!-- Pre-match countdown — "play starts at 13:00 · in 25 min" (cfg.match_time, from today's
-     PlayCricket fixture), first in the pre-match rotation while play is still to come. -->
-<div class="graphic-panel" id="countdown-panel">
-  <div class="over-accent" id="countdown-accent"></div>
-  <div class="pc-label" id="countdown-label">Play starts at —</div>
-  <div class="pc-name" id="countdown-teams" style="margin-top:6px;">—</div>
-  <div class="pc-stat-val" id="countdown-left" style="font-size:60px;margin-top:22px;">—</div>
-  <div class="pc-stat-key" id="countdown-comp" style="font-size:12px;margin-top:10px;"></div>
-</div>
-
 <!-- The break show (startBreak below): drinks, the innings break, or a break the operator
      started. Between the replays the server plays (breakshow.go), on the main scene. -->
-<div class="graphic-panel" id="break-panel">
-  <div class="over-accent" id="break-accent"></div>
-  <div class="pc-label" id="break-label">Drinks</div>
-  <div class="pc-name" id="break-teams" style="margin-top:6px;">—</div>
-  <div class="pc-stat-val" id="break-score" style="font-size:52px;margin-top:22px;">—</div>
-  <div class="pc-stat-key" id="break-sub" style="font-size:13px;margin-top:10px;"></div>
+<div class="graphic-panel eb" id="break-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small id="break-label">Drinks</small><b id="break-overs">—</b><small>overs</small></div>
+    <div class="eb-mid">
+      <div class="eb-label" id="break-teams">—</div>
+      <div class="eb-big" id="break-score">—</div>
+      <div class="eb-line" id="break-sub"></div>
+    </div>
+    <div class="eb-side" id="break-side"><b id="break-side-num"></b><small id="break-side-word"></small></div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
 </div>
 
 <!-- Player card (new batter) -->
@@ -2758,7 +2816,8 @@ function fitScorebar() {
   body.style.removeProperty('--sb-scale');
   body.style.removeProperty('--sb-h');
   body.style.removeProperty('--sb-name-max');
-  body.classList.remove('sb-tight');
+  body.style.removeProperty('--sb-name-fs');
+  body.classList.remove('sb-tight', 'sb-shrink', 'sb-nostatus');
   var bar = document.getElementById('scorebar');
   if (!bar) return;
   // Laid out at its full width, what's in the bar takes scrollWidth: more than the bar
@@ -2769,6 +2828,23 @@ function fitScorebar() {
     body.style.setProperty('--sb-scale', s);
     body.style.setProperty('--sb-h', (72 * s) + 'px');
     if (bar.scrollWidth <= bar.clientWidth) return;
+  }
+  // In a chase the scorer's status line ("Needs 31 off 27") says what the target box beside
+  // it says: it goes before anything is made smaller. Any other status line stays.
+  var tgt = document.getElementById('seg-target'), st = document.getElementById('status-text');
+  if (tgt && tgt.style.display !== 'none' && st && /^\s*needs?\s+\d+/i.test(st.textContent)) {
+    body.classList.add('sb-nostatus');
+    if (bar.scrollWidth <= bar.clientWidth) return;
+  }
+  // A smaller name reads better than half of one: shrink the names first.
+  var first = bar.querySelector('.batter-name');
+  var fs = first ? parseFloat(getComputedStyle(first).fontSize) : 0;
+  if (fs > 0) {
+    body.classList.add('sb-shrink');
+    for (var f = fs - 1; f >= Math.max(14, Math.round(fs * 0.75)); f--) {
+      body.style.setProperty('--sb-name-fs', f + 'px');
+      if (bar.scrollWidth <= bar.clientWidth) return;
+    }
   }
   var longest = 0;
   bar.querySelectorAll('.batter-name, #bowler-name').forEach(function(n) {
@@ -3324,11 +3400,14 @@ function matchResult(state) {
 // The end of the match: the result on the break card's panel, then the innings summary and
 // the final scorecard. The winning runs may have a replay to play out first.
 function showMatchResult(state, result) {
-  el('break-accent').style.background = cfg.home_colour || '#1a3a5c';
+  var ov = parseFloat(state.overs) || 0;
   el('break-label').textContent = 'Result';
+  el('break-overs').textContent = ov === Math.floor(ov) ? String(ov) : oversDisplay(ov);
   el('break-teams').textContent = (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
-  el('break-score').textContent = (state.battingTeamName ? state.battingTeamName + ' ' : '') + (state.score || 0) + '/' + (state.wickets || 0);
+  el('break-score').innerHTML = esc(state.battingTeamName ? state.battingTeamName + ' ' : '') + (parseInt(state.score, 10) || 0)
+    + '<i>/</i>' + (parseInt(state.wickets, 10) || 0);
   el('break-sub').textContent = result;
+  el('break-side').classList.add('off');
   queueGraphic('break-panel', 14000);
 }
 
@@ -3402,8 +3481,7 @@ function stepRadar() {
 function fillRadarPanel() {
   if (cfg.graphics_rain_radar === false || !_radar) return false;
   var o = _rainOutlook || _radar;
-  el('radar-accent').style.background = cfg.home_colour || '#1a3a5c';
-  el('radar-label').textContent = 'Rain radar · the last hour';
+  el('radar-label').textContent = 'Rain radar';
   el('radar-outlook').textContent = o.outlook || _radar.outlook || '';
   el('radar-credit').textContent = _radar.credit || '';
   _radarFrame = 0;
@@ -3678,6 +3756,12 @@ function fitBandText(panel) {
     else shrink(pair, 32);
     if (pair.classList.contains('two')) pair.querySelectorAll('.eb-who').forEach(function (w) { shrink(w, 26); });
   }
+  panel.querySelectorAll('.eb-big').forEach(function (n) { if (n !== pair) shrink(n, 26); });
+  panel.querySelectorAll('.eb-side-text > span').forEach(function (n) {
+    n.style.fontSize = '';
+    var px = parseFloat(getComputedStyle(n).fontSize);
+    while (n.scrollHeight > n.clientHeight + 1 && px > 18) { px -= 1; n.style.fontSize = px + 'px'; }
+  });
   panel.querySelectorAll('.eb-line, .eb-text').forEach(function (n) { shrink(n, 16); });
   shrink(panel.querySelector('#over-moment.on'), 16);
   shrink(el('sponsor-name-text'), 20);
@@ -4828,7 +4912,6 @@ function syncClubMarks() {
   var us = (bat && bat.id === _badgeHomeId) ? bat : (bowl && bowl.id === _badgeHomeId) ? bowl : null;
   var them = us === bat ? bowl : us === bowl ? bat : null;
   var sides = {bat: bat, bowl: bowl, us: us, them: them};
-  var anyH2H = false;
   document.querySelectorAll('.club-mark').forEach(function (m) {
     var b = sides[m.getAttribute('data-side')];
     var on = !!(b && b.cut && (b.big || m.getAttribute('data-big') !== '1'));
@@ -4836,10 +4919,11 @@ function syncClubMarks() {
     m.classList.toggle('ink', on && b.ink);
     m.classList.toggle('mono', on && b.mono);
     m.style.display = on ? '' : 'none';
-    if (on && m.parentNode && m.parentNode.id === 'h2h-badges') anyH2H = true;
+    // A badge circle (.bc-badge) gives way to the club's own picture.
+    if (m.parentNode && m.parentNode.classList && m.parentNode.classList.contains('bc-badge')) {
+      m.parentNode.classList.toggle('mark-on', on);
+    }
   });
-  var row = el('h2h-badges');
-  if (row) row.style.display = anyH2H ? '' : 'none';
 }
 
 function updateBadges(homeId, awayId, battingTeam, homeTeamName) {
@@ -5214,11 +5298,10 @@ function loadPregameForm() {
 var _seasonLeaders = null;   // {runs: [{name, runs, inn, avg}], wkts: [{name, wkts, avg}]}
 
 function leaderRows(list, big, small) {
-  return list.map(function (p) {
-    return '<div style="display:flex;align-items:baseline;gap:10px;font-size:17px;color:#fff;margin-top:4px;">'
-      + '<span style="font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.name) + '</span>'
-      + '<span style="font-weight:800;font-size:22px;">' + esc(String(p[big])) + '</span>'
-      + '<span style="font-size:12px;color:rgba(255,255,255,0.6);width:64px;">' + esc(small(p)) + '</span></div>';
+  return list.map(function (p, i) {
+    return '<div class="bc-lead' + (i ? '' : ' top') + '" style="animation-delay:' + (0.4 + i * 0.12).toFixed(2) + 's">'
+      + '<div class="n">' + esc(p.name) + '<small>' + esc(small(p)) + '</small></div>'
+      + '<div class="v">' + esc(String(p[big])) + '</div></div>';
   }).join('');
 }
 
@@ -5229,23 +5312,36 @@ function fillLeadersPanel() {
   if (cfg.graphics_season_leaders === false || !d) return false;
   var runs = d.runs || [], wkts = d.wkts || [];
   if (!runs.length && !wkts.length) return false;
-  el('leaders-accent').style.background = cfg.home_colour || '#1a3a5c';
-  el('leaders-label').textContent = 'Season leaders · ' + new Date().getFullYear();
+  el('leaders-year').textContent = new Date().getFullYear();
   el('leaders-title').textContent = cfg.home_team || 'Home';
-  el('leaders-runs').innerHTML = runs.length ? leaderRows(runs, 'runs', function (p) { return 'avg ' + p.avg; }) : '—';
+  el('leaders-runs').innerHTML = runs.length ? leaderRows(runs, 'runs', function (p) {
+    return (p.inn ? p.inn + ' innings \u00b7 ' : '') + 'avg ' + p.avg; }) : '—';
   el('leaders-wkts').innerHTML = wkts.length ? leaderRows(wkts, 'wkts', function (p) { return 'avg ' + p.avg; }) : '—';
   return true;
+}
+
+// A club's colour on its badge circle or its half of the versus card, with whichever ink
+// reads on it.
+function teamInk(hex) { var c = _sbRgb(hex); return c ? _sbCss(_sbInk(c)) : ''; }
+function teamPaint(node, hex) {
+  if (!node) return;
+  var ok = !!_sbRgb(hex);
+  node.style.setProperty('--badge', ok ? hex : '');
+  node.style.setProperty('--badge-ink', ok ? teamInk(hex) : '');
 }
 
 // Fills the DOM for one side and returns true if there was data worth showing.
 function fillPregameForm(side, teamName, teamAbbrev, colour) {
   var data = _pregameForm[side];
-  if (!data || !data.scorer) return false;
+  // One named player, with their photo: never in junior mode.
+  if (!data || !data.scorer || cfg.junior_mode) return false;
   var pfx = 'pregame-form-' + side;
-  var accent = el(pfx + '-accent');
-  if (accent) accent.style.background = colour || '';
-  el(pfx + '-label').textContent = (teamAbbrev || teamName || side).toUpperCase() + ' — SEASON FORM';
-  el(pfx + '-name').textContent  = data.scorer.name;
+  teamPaint(el(pfx + '-badge'), colour);
+  el(pfx + '-abbr').textContent = (teamAbbrev || teamName || side).toUpperCase().slice(0, 6);
+  el(pfx + '-label').textContent = teamName || '';
+  el(pfx + '-name').textContent = data.scorer.name;
+  el(pfx + '-avg').textContent = 'avg ' + data.scorer.avg + ' \u00b7 ' + data.scorer.inn + ' innings';
+  el(pfx + '-runs').textContent = data.scorer.runs;
   var hs = el(pfx + '-headshot');
   if (hs) {
     hs.style.display = 'none';
@@ -5253,18 +5349,8 @@ function fillPregameForm(side, teamName, teamAbbrev, colour) {
     hs.onerror = function() { hs.style.display = 'none'; };
     hs.src = '/headshot/' + encodeURIComponent(data.scorer.name);
   }
-  el(pfx + '-runs').textContent = data.scorer.runs;
-  el(pfx + '-avg').textContent  = data.scorer.avg;
-  el(pfx + '-inn').textContent  = data.scorer.inn;
-  var bowlerName = el(pfx + '-bowler-name');
-  var bowlerFigs = el(pfx + '-bowler-figs');
-  if (data.bowler) {
-    bowlerName.textContent = data.bowler.name;
-    bowlerFigs.textContent = ' (' + data.bowler.wkts + ' wkts, avg ' + data.bowler.avg + ')';
-  } else {
-    bowlerName.textContent = '—';
-    bowlerFigs.textContent = '';
-  }
+  el(pfx + '-bowler').textContent = data.bowler
+    ? 'Leading wicket-taker  ' + data.bowler.name + ' \u00b7 ' + data.bowler.wkts + ' wkts, avg ' + data.bowler.avg : '';
   return true;
 }
 
@@ -5300,21 +5386,23 @@ function loadLeagueTable() {
 // table to show -- callers use this to decide whether to queue the panel at all.
 function fillLeagueTablePanel() {
   if (!_leagueTable.usable || !_leagueTable.row) return false;
-  var row = _leagueTable.row;
-  var pos = row.position ? (row.position + (_leagueTable.total_teams ? ' of ' + _leagueTable.total_teams : '')) : '—';
-  el('league-table-name').textContent     = _leagueTable.name || 'League Table';
-  el('league-table-position').textContent = pos;
-  el('league-table-team').textContent     = row.team || '—';
-  el('league-table-points').textContent   = row.points !== '' ? row.points : '—';
-  el('league-table-played').textContent   = row.played !== '' ? row.played : '—';
-  var aboveRow = el('league-table-above-row');
-  if (_leagueTable.row_above && _leagueTable.row_above.team) {
-    el('league-table-above-team').textContent = _leagueTable.row_above.team;
-    aboveRow.style.display = '';
-  } else {
-    // Already top of the table -- nothing to move up past.
-    aboveRow.style.display = 'none';
-  }
+  var row = _leagueTable.row, above = _leagueTable.row_above;
+  var pos = String(row.position || '');
+  var n = parseInt(pos, 10), suf = '';
+  if (n > 0 && /^\d+$/.test(pos)) suf = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
+  el('league-table-position').innerHTML = pos ? esc(pos) + (suf ? '<sup>' + suf + '</sup>' : '') : '—';
+  el('league-table-name').textContent = _leagueTable.name || '';
+  var has = function (v) { return v !== undefined && v !== null && v !== ''; };
+  var line = function (r, us) {
+    return '<div class="lt-row' + (us ? ' us' : '') + '"><span class="p">' + esc(r.position || '') + '</span>'
+      + '<span class="t">' + esc(r.team || '—') + '</span>'
+      + '<span class="n">' + (has(r.played) ? '<b>' + esc(r.played) + '</b>played' : '') + '</span>'
+      + '<span class="n pts">' + (has(r.points) ? '<b>' + esc(r.points) + '</b>pts' : '') + '</span></div>';
+  };
+  el('league-table-rows').innerHTML = (above && above.team ? line(above, false) : '') + line(row, true);
+  el('league-table-note').textContent = above && above.team
+    ? 'A win today moves them above ' + above.team
+    : 'Top of the table' + (_leagueTable.total_teams ? ' of ' + _leagueTable.total_teams : '');
   return true;
 }
 
@@ -5335,12 +5423,8 @@ function loadH2H(then) {
 }
 
 function h2hSide(s) {
-  if (!s) return '';
-  var bits = [];
-  if (s.top_bat) bits.push(s.top_bat);
-  if (s.best_bowl) bits.push(s.best_bowl);
-  return (s.team || '') + ' ' + (s.total || '') + (s.overs ? ' (' + s.overs + ' ov)' : '') +
-    (bits.length ? ' — ' + bits.join(', ') : '');
+  if (!s || !s.team) return '';
+  return s.team + ' ' + (s.total || '') + (s.overs ? ' (' + s.overs + ')' : '');
 }
 
 // Fills #h2h-panel from _h2h; false when there's nothing to show (first meeting, no
@@ -5348,17 +5432,21 @@ function h2hSide(s) {
 function fillH2HPanel() {
   if (!_h2h || !_h2h.last) return false;
   var rec = _h2h.record || {}, last = _h2h.last;
-  el('h2h-accent').style.background = cfg.home_colour || '#1a3a5c';
-  el('h2h-label').textContent = 'Head to Head · last ' + (rec.played || 0) + ' meeting' + (rec.played === 1 ? '' : 's');
-  el('h2h-title').textContent = (cfg.home_team || _h2h.us || 'Us') + ' v ' + (cfg.away_team || _h2h.them || 'Them');
-  el('h2h-won').textContent = rec.won || 0;
-  el('h2h-lost').textContent = rec.lost || 0;
-  el('h2h-other').textContent = (rec.drawn || 0) + (rec.tied || 0) + (rec.no_result || 0);
-  el('h2h-won-key').textContent = (cfg.home_abbrev || 'Home') + ' won';
-  el('h2h-lost-key').textContent = (cfg.away_abbrev || 'Away') + ' won';
-  el('h2h-result').textContent = 'Last time (' + (last.date || '?') + '): ' + (last.result || 'no result recorded');
-  el('h2h-our').textContent = h2hSide(last.our);
-  el('h2h-their').textContent = h2hSide(last.their);
+  var other = (rec.drawn || 0) + (rec.tied || 0) + (rec.no_result || 0);
+  el('h2h-record').textContent = (rec.won || 0) + '\u2013' + (rec.lost || 0) + (other ? '\u2013' + other : '');
+  el('h2h-date').textContent = (last.date || '') + (rec.played ? '  \u00b7  last ' + rec.played + ' meeting' + (rec.played === 1 ? '' : 's') : '');
+  el('h2h-result').textContent = last.result || 'No result recorded';
+  el('h2h-sides').textContent = [h2hSide(last.our), h2hSide(last.their)].filter(Boolean).join('  \u00b7  ');
+  // Newest on the right; the list comes newest first.
+  var games = (_h2h.meetings || []).slice(0, 5).reverse();
+  el('h2h-dots').innerHTML = games.map(function (g, i) {
+    var o = String(g.outcome || '').charAt(0);
+    if (!o || 'WLDT'.indexOf(o) < 0) o = '';
+    return '<span class="pm-dot ' + o + '" style="animation-delay:' + (0.4 + i * 0.1).toFixed(1) + 's">' + (o || '\u2013') + '</span>';
+  }).join('');
+  el('h2h-dots-label').textContent = 'Last ' + games.length;
+  var side = el('h2h-dots').parentNode;
+  if (side) side.classList[games.length ? 'remove' : 'add']('off');
   return true;
 }
 
@@ -5440,8 +5528,8 @@ function endBreak(tell) {
 // Play's starting: the pre-match and break graphics come down, and any still queued are
 // dropped, or a show's whole round carried on over the cricket. Anything else in the queue
 // (the over's own graphics, a milestone) is about the game, and stays.
-var SHOW_PANELS = ['prematch-panel', 'pregame-form-home', 'pregame-form-away', 'leaders-panel', 'radar-panel',
-  'league-table-panel', 'countdown-panel', 'h2h-panel', 'lineup-panel', 'break-panel', 'scorecard-panel'];
+var SHOW_PANELS = ['vs-card', 'pregame-form-home', 'pregame-form-away', 'leaders-panel', 'radar-panel',
+  'league-table-panel', 'countdown-panel', 'h2h-panel', 'xi-card', 'lineup-panel', 'break-panel', 'scorecard-panel'];
 function clearShowGraphics() {
   for (var i = queue.length - 1; i >= 0; i--) {
     if (SHOW_PANELS.indexOf(queue[i].id) >= 0) queue.splice(i, 1);
@@ -5453,20 +5541,37 @@ function clearShowGraphics() {
 function fillBreakPanel() {
   if (!_break) return false;
   var st = (_breakAt && _breakAt.state) || {};
-  el('break-accent').style.background = cfg.home_colour || '#1a3a5c';
   el('break-label').textContent = BREAK_LABELS[_break.kind] || 'Break';
-  el('break-teams').textContent = (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
   var team = st.battingTeamName || '';
-  el('break-score').textContent = (team ? team + ' ' : '') + (st.score || 0) + '/' + (st.wickets || 0);
+  el('break-teams').textContent = team ? team + ' batting' : (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
   var ov = parseFloat(st.overs) || 0;
-  var sub = 'after ' + (ov === Math.floor(ov) ? String(ov) : oversDisplay(ov)) + ' overs';
-  if (_break.kind === 'innings' && parseInt(st.innings || 1, 10) === 1) {
+  var ovs = ov === Math.floor(ov) ? String(ov) : oversDisplay(ov);
+  el('break-overs').textContent = ovs;
+  var score = parseInt(st.score || 0, 10), wkts = parseInt(st.wickets || 0, 10), balls = ballsOf(st.overs);
+  el('break-score').innerHTML = score + '<i>/</i>' + wkts
+    + (balls >= 6 ? ' <em>run rate ' + (score * 6 / balls).toFixed(2) + '</em>' : '');
+  var inn = parseInt(st.innings || 1, 10), target = parseInt(st.targetRuns || 0, 10);
+  var sub, sideNum = '', sideWord = '';
+  if (_break.kind === 'innings' && inn === 1) {
     sub = (cfg.away_team && team === cfg.home_team ? cfg.away_team : cfg.home_team && team === cfg.away_team ? cfg.home_team : 'The reply')
-      + ' need ' + ((parseInt(st.score || 0, 10)) + 1) + ' to win';
-  } else if (parseInt(st.targetRuns || 0, 10) > 0) {
-    sub += ' · need ' + st.runsRequired + ' more';
+      + ' need ' + (score + 1) + ' to win';
+    sideNum = score + 1; sideWord = 'Target';
+  } else {
+    // Who's in, and in a chase what's left; in the first innings, where it's heading.
+    var bats = [st.batter1, st.batter2].filter(function (b) { return b && b.name && b.name !== '—'; })
+      .map(function (b) { return fmtSurname(b.name) + ' ' + (b.runs || 0) + '*'; });
+    if (target > 0) {
+      bats.push('need ' + st.runsRequired + ' more');
+      sideNum = st.runsRequired; sideWord = 'To win';
+    } else if (balls >= 30 && MAX_OVERS > 0 && balls < MAX_OVERS * 6) {
+      sideNum = Math.round(score / balls * MAX_OVERS * 6); sideWord = 'Projected';
+    }
+    sub = bats.join('  \u00b7  ');
   }
   el('break-sub').textContent = sub;
+  el('break-side-num').textContent = sideNum;
+  el('break-side-word').textContent = sideWord;
+  el('break-side').classList[sideWord ? 'remove' : 'add']('off');
   return true;
 }
 
@@ -5477,6 +5582,12 @@ function breakGraphics() {
   if (!_break || graphicActive || queue.length) return;
   if (fillBreakPanel()) queueGraphic('break-panel', 12000);
   if (_lastCard) showScorecard(_lastCard, _lastCardMeta);
+  // The league table once at the innings break: the reply's first over then has nothing
+  // to wait behind (showOverSummary shows it there only when no break did).
+  if (cfg.graphics_league_table && _break.kind === 'innings' && _leagueTableShownInnings < 2) {
+    loadLeagueTable();
+    if (fillLeagueTablePanel()) { queueGraphic('league-table-panel', 9000); _leagueTableShownInnings = 2; }
+  }
   if (fillLeadersPanel()) queueGraphic('leaders-panel', 10000);
   if (_break.kind === 'rain' || rainAbout()) {
     loadRadar();
@@ -5508,46 +5619,27 @@ function showPreMatchInfo() {
   if (_weatherOK && !_weatherPrematch && !el('weather-widget').classList.contains('show')) {
     el('weather-widget').classList.add('show'); _weatherPrematch = true;
   }
-  // Show pre-match competition/umpires panel if we have API data
-  const comp   = cfg.competition_name || '';
-  const u1     = cfg.umpire1_name     || '';
-  const u2     = cfg.umpire2_name     || '';
-  // (was `a || b && c ? '' : ''` — both ternary arms were '', so the scorer never showed)
-  const scorer = cfg.scorer1_name || '';
-  const umpStr = u1 && u2 ? `${fmtSurname(u1)} / ${fmtSurname(u2)}`
-               : u1 ? fmtSurname(u1) : '—';
-  if (comp || u1) {
-    el('prematch-competition').textContent = comp || '—';
-    el('prematch-umpires').textContent     = umpStr;
-    el('prematch-scorer').textContent      = scorer || '—';
-  }
   // This runs every poll (2-3s) while there's no live batter data, so only queue a fresh
-  // cycle once the previous one has fully drained — otherwise prematch-panel would get
-  // re-queued every poll and starve the season-form panels out entirely.
+  // round once the previous one has fully drained, or the first would be queued every poll
+  // and starve the rest. A round: the versus card, when and what, the league, the last
+  // meeting, each side's form, our leaders, the two XIs, and the radar when rain's about.
   if (queue.length === 0 && !graphicActive) {
-    if (comp || u1) queueGraphic('prematch-panel', 9000);
-    if (fillPregameForm('home', cfg.home_team, cfg.home_abbrev, cfg.home_colour)) {
-      queueGraphic('pregame-form-home', 9000);
-    }
-    if (fillPregameForm('away', cfg.away_team, cfg.away_abbrev, cfg.away_colour)) {
-      queueGraphic('pregame-form-away', 9000);
-    }
-    if (fillLeadersPanel()) queueGraphic('leaders-panel', 9000);
-    if (rainAbout()) { loadRadar(); if (fillRadarPanel()) queueGraphic('radar-panel', 12000); }
+    if (fillVsCard()) queueGraphic('vs-card', 7000);
+    if (fillCountdownPanel()) queueGraphic('countdown-panel', 9000);
     if (cfg.graphics_league_table && fillLeagueTablePanel()) {
       queueGraphic('league-table-panel', 9000);
       _leagueTableShownInnings = 1;   // covers the pre-match showing for innings 1
     }
-    // The pre-match show: the countdown, head to head and today's XIs.
-    if (fillCountdownPanel()) queueGraphic('countdown-panel', 8000);
-    if (cfg.graphics_h2h !== false && fillH2HPanel()) queueGraphic('h2h-panel', 10000);
-    ['home', 'away'].forEach(function (side) {
-      var t = _lineups && _lineups[side];
-      if (!t || !t.players || !t.players.length) return;
-      showLineup(t.team || (side === 'home' ? cfg.home_team : cfg.away_team) || '', t.players.map(function (p) {
-        return { name: p.name, tag: p.captain && p.keeper ? 'c, wk' : p.captain ? 'c' : p.keeper ? 'wk' : '' };
-      }), 0, "Today's XI");
-    });
+    if (cfg.graphics_h2h !== false && fillH2HPanel()) queueGraphic('h2h-panel', 9000);
+    if (fillPregameForm('home', cfg.home_team, cfg.home_abbrev, cfg.home_colour)) {
+      queueGraphic('pregame-form-home', 8000);
+    }
+    if (fillPregameForm('away', cfg.away_team, cfg.away_abbrev, cfg.away_colour)) {
+      queueGraphic('pregame-form-away', 8000);
+    }
+    if (fillLeadersPanel()) queueGraphic('leaders-panel', 10000);
+    if (fillXICard()) queueGraphic('xi-card', 14000);
+    if (rainAbout()) { loadRadar(); if (fillRadarPanel()) queueGraphic('radar-panel', 12000); }
   }
 }
 
@@ -5566,12 +5658,81 @@ function untilText(m) {
 // passed, or it's hours away — a stream doesn't start that early).
 function fillCountdownPanel() {
   var m = minutesToStart();
-  if (m === null || m < 1 || m > 180) return false;
-  el('countdown-accent').style.background = cfg.home_colour || '#1a3a5c';
-  el('countdown-label').textContent = 'Play starts at ' + String(cfg.match_time).slice(0, 5);
-  el('countdown-teams').textContent = (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
-  el('countdown-left').textContent = untilText(m);
-  el('countdown-comp').textContent = cfg.competition_name || '';
+  var soon = m !== null && m >= 1 && m <= 180;
+  var comp = cfg.competition_name || '', u1 = cfg.umpire1_name || '', u2 = cfg.umpire2_name || '';
+  var scorer = cfg.scorer1_name || '';
+  if (!soon && !comp && !u1) return false;
+  var parts = comp.split(' — ');
+  el('countdown-comp').innerHTML = comp
+    ? esc(parts[0]) + (parts.length > 1 ? ' <span class="eb-label-sub">' + esc(parts.slice(1).join(' — ')) + '</span>' : '')
+    : 'Today';
+  el('countdown-teams').innerHTML = esc(cfg.home_team || 'Home') + ' <i>v</i> ' + esc(cfg.away_team || 'Away');
+  var who = [];
+  if (u1) who.push(u2 ? 'Umpires ' + fmtSurname(u1) + ' & ' + fmtSurname(u2) : 'Umpire ' + fmtSurname(u1));
+  if (scorer) who.push('Scorer ' + scorer);
+  el('countdown-officials').textContent = who.join('  \u00b7  ');
+  var t = String(cfg.match_time || '').match(/^(\d{1,2})[:.](\d{2})/);
+  var time = el('countdown-time');
+  el('countdown-label').textContent = t ? 'Starts' : 'Match';
+  time.textContent = t ? ('0' + t[1]).slice(-2) + ':' + t[2] : 'Day';
+  time.className = t ? '' : 'eb-tile-word';
+  el('countdown-left').textContent = soon ? (m < 60 ? String(m) : Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2)) : '';
+  el('countdown-unit').textContent = !soon ? '' : m < 60 ? (m === 1 ? 'Minute' : 'Minutes') : 'To go';
+  el('countdown-side').classList[soon ? 'remove' : 'add']('off');
+  return true;
+}
+
+// The versus card: the two clubs in their own colours, and what and when underneath. It
+// opens each round of the pre-match show.
+function fillVsCard() {
+  var home = cfg.home_team || '', away = cfg.away_team || '';
+  if (!home || !away) return false;
+  teamPaint(el('vs-home'), cfg.home_colour || '#1a3a5c');
+  teamPaint(el('vs-away'), cfg.away_colour || '#7b2d2d');
+  el('vs-home-abbr').textContent = (cfg.home_abbrev || home).toUpperCase().slice(0, 6);
+  el('vs-away-abbr').textContent = (cfg.away_abbrev || away).toUpperCase().slice(0, 6);
+  [['vs-home-name', home], ['vs-away-name', away]].forEach(function (x) {
+    var n = el(x[0]);
+    n.textContent = x[1];
+    // Two lines at most: a long club name comes down a size at a time.
+    n.style.fontSize = '';
+    for (var px = 92; px > 48 && n.offsetHeight > px * 2.05; px -= 4) n.style.fontSize = (px - 4) + 'px';
+  });
+  var bits = [], comp = cfg.competition_name || '', t = String(cfg.match_time || '').match(/^(\d{1,2})[:.](\d{2})/);
+  if (comp) bits.push(esc(comp.split(' — ').join(' ')));
+  var m = minutesToStart();
+  if (t && m !== null && m >= 1) bits.push('<b>Play starts ' + ('0' + t[1]).slice(-2) + ':' + t[2] + '</b>');
+  el('vs-foot').innerHTML = bits.join(' &nbsp;\u00b7&nbsp; ');
+  el('vs-foot').parentNode.style.display = bits.length ? '' : 'none';
+  return true;
+}
+
+// Today's two XIs side by side (GET /lineups), each under its club's badge. The names come
+// as the server sends them: in junior mode it has already relabelled them.
+function fillXICard() {
+  if (!cfg.graphics_lineup || !_lineups) return false;
+  var names = [];
+  var cols = ['home', 'away'].map(function (side) {
+    var t = _lineups[side];
+    if (!t || !t.players || !t.players.length) return '';
+    var name = t.team || (side === 'home' ? cfg.home_team : cfg.away_team) || '';
+    var abbr = ((side === 'home' ? cfg.home_abbrev : cfg.away_abbrev) || name).toUpperCase().slice(0, 6);
+    var colour = side === 'home' ? cfg.home_colour : cfg.away_colour;
+    var paint = _sbRgb(colour) ? '--badge:' + colour + ';--badge-ink:' + teamInk(colour) : '';
+    names.push(name);
+    return '<div class="bc-col" style="' + paint + '"><div class="xi-head"><span class="bc-badge"><img class="club-mark" data-side="'
+      + (side === 'home' ? 'us' : 'them') + '" alt="" style="display:none"><span>' + esc(abbr) + '</span></span><span>' + esc(name) + '</span></div>'
+      + t.players.slice(0, 11).map(function (p, i) {
+        var tag = p.captain && p.keeper ? 'c, wk' : p.captain ? 'c' : p.keeper ? 'wk' : '';
+        return '<div class="xi-row" style="animation-delay:' + (0.35 + i * 0.05).toFixed(2) + 's"><i>' + (i + 1) + '</i><span>'
+          + esc(p.name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '<b></b>') + '</div>';
+      }).join('') + '</div>';
+  }).filter(Boolean);
+  if (!cols.length) return false;
+  el('xi-body').innerHTML = cols.join('');
+  el('xi-card').classList[cols.length === 1 ? 'add' : 'remove']('one');
+  el('xi-title').textContent = names.join(' v ');
+  syncClubMarks();
   return true;
 }
 var _lineups = null, _lineupsAt = 0;
@@ -5991,6 +6152,55 @@ var PREVIEW_GRAPHICS = {
     el('over-moment').innerHTML = 'Need 38 off 30 balls &nbsp;·&nbsp; 100 up in 15 overs';
     el('over-moment').className = 'over-moment on';
     el('oc-text').textContent = 'Ewen goes for thirteen as Hatton clears the rope at midwicket, but the required rate is still under eight with six wickets in hand.';
+  },
+  // The pre-match show, one round of it: the versus card, when and what, the league table,
+  // the last meeting, each side's form, our leaders and the two XIs. Made-up figures; the
+  // loaders are marked done so nothing is asked for.
+  prematch: function() {
+    // The preview calls this every 11s: a new round only once the last has played out.
+    if (graphicActive || queue.length) return;
+    var t = new Date(Date.now() + 25 * 60000);
+    Object.assign(cfg, { competition_name: 'Devon League — B Division', umpire1_name: 'Robert Smale', umpire2_name: 'Ian Daw',
+      scorer1_name: 'Sue Ewen', match_time: ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2),
+      graphics_lineup: true, graphics_season_leaders: true, graphics_league_table: true, graphics_h2h: true });
+    renderPreMatch(cfg.home_team, cfg.away_team);
+    el('seg-target').style.display = 'none';
+    el('seg-over-balls').querySelectorAll('.seg-ball').forEach(function (b) { b.className = 'seg-ball empty'; b.textContent = ''; });
+    var me = cfg.home_team, them = cfg.away_team;
+    _pregameForm.home = { scorer: { name: 'Tom Hatton', runs: 412, avg: '41.2', inn: 11 }, bowler: { name: 'Dan Ewen', wkts: 23, avg: '12.4' } };
+    _pregameForm.away = { scorer: { name: 'Jack Gostling', runs: 377, avg: '34.3', inn: 12 }, bowler: { name: 'Will Pengelly', wkts: 19, avg: '15.1' } };
+    _seasonLeaders = { runs: [{ name: 'Tom Hatton', runs: 412, inn: 11, avg: '41.2' }, { name: 'Sam Wonnacott', runs: 356, inn: 12, avg: '32.4' },
+      { name: 'Ben Hext', runs: 298, inn: 12, avg: '27.1' }],
+      wkts: [{ name: 'Dan Ewen', wkts: 23, avg: '12.4' }, { name: 'Josh Cole', wkts: 17, avg: '16.0' }, { name: 'Mark Rice', wkts: 12, avg: '21.5' }] };
+    _pregameFormRequested = true;
+    _h2h = { record: { played: 5, won: 3, lost: 2 }, meetings: [{ outcome: 'W' }, { outcome: 'L' }, { outcome: 'W' }, { outcome: 'W' }, { outcome: 'L' }],
+      last: { date: '14 Jun 2026', result: me + ' won by 4 wickets', our: { team: me, total: '156/6', overs: '38.2' }, their: { team: them, total: '152', overs: '44.1' } } };
+    _h2hRequested = true;
+    _leagueTable = { usable: true, name: 'B Division', total_teams: 10, row: { position: 3, team: me, played: 12, points: 187 },
+      row_above: { position: 2, team: 'Lewdown', played: 12, points: 192 } };
+    _leagueTableRequested = true;
+    var xi = function (names, c, k) { return names.map(function (n, i) { return { name: n, captain: i === c, keeper: i === k }; }); };
+    _lineups = { ok: true, home: { team: me, players: xi(['Tom Hatton', 'Sam Wonnacott', 'Ben Hext', 'Patrick Rowe', 'Dan Ewen', 'Josh Cole',
+      'Mark Rice', 'Harry Daw', 'Ollie Smale', 'Luke Medland', 'Fred Pearce'], 1, 4) },
+      away: { team: them, players: xi(['Jack Gostling', 'Will Pengelly', 'Adam Northcott', 'Rob Featherstone', 'Chris Wolstenholme',
+      'Ian Higginbottom', 'Tim Lang', 'Ed Bolt', 'Ryan Sleep', 'Matt Kerswell', 'Joe Doidge'], 0, 3) } };
+    _lineupsAt = Date.now();
+    if (fillVsCard()) queueGraphic('vs-card', 7000);
+    if (fillCountdownPanel()) queueGraphic('countdown-panel', 9000);
+    if (fillLeagueTablePanel()) queueGraphic('league-table-panel', 9000);
+    if (fillH2HPanel()) queueGraphic('h2h-panel', 9000);
+    if (fillPregameForm('home', cfg.home_team, cfg.home_abbrev, cfg.home_colour)) queueGraphic('pregame-form-home', 8000);
+    if (fillPregameForm('away', cfg.away_team, cfg.away_abbrev, cfg.away_colour)) queueGraphic('pregame-form-away', 8000);
+    if (fillLeadersPanel()) queueGraphic('leaders-panel', 10000);
+    if (fillXICard()) queueGraphic('xi-card', 14000);
+  },
+  drinks: function() {
+    if (graphicActive || queue.length) return;
+    _break = { kind: 'drinks', innings: 1, balls: 120 };
+    _breakAt = { state: { battingTeamName: cfg.home_team, score: 98, wickets: 3, overs: 20, innings: 1,
+      batter1: { name: 'Tom Hatton', runs: 48 }, batter2: { name: 'Jack Gostling', runs: 23 } } };
+    MAX_OVERS = 40;
+    if (fillBreakPanel()) queueGraphic('break-panel', 12000);
   },
   openers: function() {
     previewPlayerCard('', 'J Hatton');

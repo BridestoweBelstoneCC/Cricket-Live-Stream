@@ -172,16 +172,20 @@ func TestPreviewShowsTheClubAsBeingEdited(t *testing.T) {
 func TestPreviewDemoGraphicsMakeNoRequests(t *testing.T) {
 	// Element contents, which only the demo graphic fills in. (Whether the panel is
 	// mid-animation when the page is captured depends on the browser's frame timing.)
+	// Never a figure that counts up: the demo plays again every 11s from 0, and a slow
+	// Mac caught the over's runs part way (2026-12-21).
 	for g, want := range map[string]string{
 		"wicket":      `id="fow-batter">Hatton`,
-		"over":        `id="over-runs">13<`,
+		"over":        `id="over-bowler">S Ewen 2-41<`,
 		"fifty":       `id="milestone-sub">50 off 33 balls`,
 		"partnership": `id="partner-runs">50`,
 		"six":         `id="flash-word">SIX<`,
 		"four":        `id="flash-word">FOUR<`,
 		"player":      `id="pc-name">J Hatton<`,
 		"openers":     `id="pc-name-right">T Gostling<`,
-		"endofover":   `id="pship-runs">71<`,
+		"endofover":   `<span class="eb-who">Hatton <em>48</em>`,
+		"prematch":    `id="h2h-record">3–2<`,
+		"drinks":      `id="break-side-word">Projected<`,
 	} {
 		t.Run(g, func(t *testing.T) {
 			dom, reqs := renderInBrowser(t, "/overlay?preview=1&graphic="+g, 15*time.Second)

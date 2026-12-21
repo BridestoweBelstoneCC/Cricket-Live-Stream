@@ -2179,6 +2179,9 @@ function showTab(name) {
      instead of a silent hang. Run scripts/check_panel_js.py after editing either script. -->
 <script>
 window.onerror = function (message, source, lineno, colno) {
+  // Chrome's notice that a resize watcher's change resized something again. Nothing's broken
+  // (the rest is delivered next frame), and the banner said the panel hadn't loaded.
+  if (/ResizeObserver loop/.test(String(message))) return true;
   var el = document.getElementById("panel-fatal-error");
   if (!el) {
     el = document.createElement("div");
@@ -5524,10 +5527,14 @@ function packTiles() {
   function all() { grids.forEach(pack); }
   // A tile changes height as its content does (a status line, a fold opened, a tab shown).
   if (window.ResizeObserver) {
+    // Packed on the next frame, not in the callback: packing changes a tile's width and so
+    // its height, which inside the callback is a loop Chrome reports as an error.
+    var due = new Set(), queued = false;
     var ro = new ResizeObserver(function (es) {
-      var gs = new Set();
-      es.forEach(function (e) { if (e.target.parentNode) gs.add(e.target.parentNode); });
-      gs.forEach(pack);
+      es.forEach(function (e) { if (e.target.parentNode) due.add(e.target.parentNode); });
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; var gs = due; due = new Set(); gs.forEach(pack); });
     });
     grids.forEach(function (g) { Array.prototype.forEach.call(g.children, function (c) { ro.observe(c); }); });
   }
