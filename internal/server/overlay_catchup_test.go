@@ -29,6 +29,8 @@ function triggerMilestone() {} function triggerPartnership() {} function showLin
 function eventCardsOn() { return false; } function queueMilestoneCard() {} var _wicketsFallen = 0;
 function triggerInningsSummary() {} function showScorecard() {} function updateBreak() {}
 function walkOutBall() {} function updateSpell() {} function updateTicker() {}
+var _lastResult = '';
+function keepFirstInnings() {} function newBowlerCard() {}
 function checkBowlerFiveFor() {} function updatePartnership() {} function rrRecordOver() {}
 function updateRunRateTrend() {} function fmtSurname(s) { return s; }
 function bId(b) { return b.name; } function isRealBatter() { return false; }

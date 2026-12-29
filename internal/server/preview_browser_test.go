@@ -186,6 +186,12 @@ func TestPreviewDemoGraphicsMakeNoRequests(t *testing.T) {
 		"endofover":   `<span class="eb-who">Hatton <em>48</em>`,
 		"prematch":    `id="h2h-record">3–2<`,
 		"drinks":      `id="break-side-word">Projected<`,
+		"result":      `id="rc-margin">Won by 6 wickets<`,
+		"closing":     `id="cs-next-who">1st XI v Rival CC<`,
+		"qr":          `id="qr-label">Help us buy new covers<`,
+		"potm":        `id="potm-name">T Hatton<`,
+		"bowler":      `id="nb-name">W Pengelly<`,
+		"bars":        `id="bars-total">154-7<`,
 	} {
 		t.Run(g, func(t *testing.T) {
 			dom, reqs := renderInBrowser(t, "/overlay?preview=1&graphic="+g, 15*time.Second)

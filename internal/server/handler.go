@@ -345,7 +345,11 @@ func (c *ctx) checkToken() bool {
 		return true
 	}
 	ip := c.clientIP()
-	say("  ✗  Auth: 401 %s [%s]", c.r.RequestURI, ip)
+	if auth != "" {
+		// Only a login that was refused. A page that hasn't logged in yet is every phone's
+		// first visit, and printed as a row of red crosses it read as something broken.
+		say("  ✗  Auth: 401 %s [%s]", c.r.RequestURI, ip)
+	}
 	authLogAdd("401", ip)
 	c.json(M{"ok": false, "error": "Unauthorized"}, 401)
 	return false
@@ -604,6 +608,9 @@ func (c *ctx) doGET() {
 	case path == "/commands":
 		if !c.overlayCaller() {
 			return
+		}
+		if c.query.Has("on") {
+			noteOnScreen(c.q("on"))
 		}
 		c.json(popCommands())
 
@@ -1118,6 +1125,41 @@ func (c *ctx) doGET() {
 		}
 		scene, ok := ProgramScene()
 		c.json(M{"ok": ok, "scene": scene})
+
+	case path == "/screen/now":
+		// What's on screen, by the overlay's own word (screen.go), and any break.
+		if !c.checkToken() {
+			return
+		}
+		out := OnScreenNow()
+		out["break"] = BreakStatus()
+		c.json(out)
+
+	case path == "/match/players":
+		// Today's players and what they did, for the panel's player of the match.
+		if !c.checkToken() {
+			return
+		}
+		c.json(M{"ok": true, "junior": juniorMode(LoadState()), "players": MatchPlayers()})
+
+	case path == "/fixture/next":
+		// The closing slate's next home game. Open like /lineups: PlayCricket's public list.
+		c.json(NextFixture())
+
+	case path == "/overlay/qr.png":
+		// The club's own QR code (qr_link), and only that: it's shown on the stream anyway.
+		link := qrLink(LoadState())
+		var png []byte
+		if link != "" {
+			png = qrPNG(link)
+		}
+		if png == nil {
+			c.json(M{"ok": false, "error": "No QR code link set"}, 404)
+			return
+		}
+		c.w.Header().Set("Content-Type", "image/png")
+		c.w.Header().Set("Cache-Control", "no-store")
+		c.w.Write(png)
 
 	case path == "/break":
 		// The break show (breakshow.go), for the panel.

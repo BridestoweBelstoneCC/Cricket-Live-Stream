@@ -58,6 +58,12 @@ func DefaultState() M {
 		"graphics_rain_radar":          true, // the rain radar in rain delays, and a warning before rain (radar.go)
 		"graphics_club_milestones":     true, // "passes 1,000 runs for the club" (career.go)
 		"graphics_season_leaders":      true, // the club's top run-scorers and wicket-takers, pre-match and at breaks
+		"graphics_result":              true, // the full-screen result at the end (screen.go for the rest)
+		"graphics_closing":             true, // thanks for watching, after the result
+		"graphics_new_bowler":          true, // a card for a bowler's first over
+		"graphics_over_bars":           true, // runs in each over, at the innings break
+		"qr_link":                      "",   // a QR code at breaks and on the closing slate; "" = none
+		"qr_label":                     "",
 		"break_reel":                   true, // replays in breaks (breakshow.go)
 		"graphics_player_card":         false,
 		"graphics_player_card_events":  true,

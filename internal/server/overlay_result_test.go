@@ -138,6 +138,7 @@ func TestBreakEndsWhenTheReplysOpenersAreNamed(t *testing.T) {
 var SHOW_PANELS = [], queue = [], MAX_OVERS = 40, SERVER = '', cfg = {};
 var _break = { kind: 'innings', innings: 1, balls: 240 }, _breakAt = null, _breakTimer = 0, _breakLoop = 0, _weatherBreak = false;
 var ended = 0;
+function closingOverAtABall() {}
 function fetch() { ended++; return { catch: function () {} }; }
 function el() { return { classList: { remove: function () {} }, style: {} }; }
 clearTimeout = clearInterval = function () {};
