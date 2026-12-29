@@ -54,7 +54,7 @@ var (
 		if resp.StatusCode >= 400 {
 			return nil, &httpError{Code: resp.StatusCode}
 		}
-		return io.ReadAll(resp.Body)
+		return io.ReadAll(io.LimitReader(resp.Body, maxFetchBytes))
 	}
 )
 

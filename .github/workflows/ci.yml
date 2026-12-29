@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run before it. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Known vulnerabilities in the Go modules and the Go toolchain, for the code paths
   # this binary actually reaches.
@@ -68,12 +73,24 @@ jobs:
         # GitHub's macOS runners are slow: the server package alone can pass 10 minutes.
         run: go test -timeout 20m ./...
 
-      - name: Tests under the race detector
-        if: runner.os == 'Linux'
-        run: go test -race ./...
-
       - name: Build the app
         run: go build -o dist/ ./cmd/cricketstream
+
+  # A job of its own beside the tests: one after the other they were the longest of all.
+  race:
+    runs-on: ubuntu-latest
+    env:
+      CRICKETSTREAM_NO_PAUSE: '1'
+      CRICKETSTREAM_NO_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Tests under the race detector
+        run: go test -timeout 20m -race ./...
 
   # The parity tests run the original Python next to the Go port on the same input and
   # compare the output byte for byte (scoring frames, INI files, result cards, match
