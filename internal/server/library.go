@@ -288,7 +288,25 @@ func LibraryRename(kind, file, name string) (string, error) {
 	if err := os.Rename(p, filepath.Join(dir, to)); err != nil {
 		return "", err
 	}
+	if kind == "sponsors" {
+		renameSponsorLogo(strings.TrimSuffix(file, filepath.Ext(file)), stem)
+	}
 	return to, nil
+}
+
+// renameSponsorLogo keeps a renamed logo in use: the weekend sponsor's and any player's
+// sponsor are kept by the logo's name.
+func renameSponsorLogo(from, to string) {
+	UpdateState(func(s M) {
+		if trim(gs(s, "sponsor_id", "")) == from {
+			s["sponsor_id"] = to
+		}
+		for _, v := range gm(s, "player_sponsors") {
+			if rec, ok := v.(map[string]any); ok && trim(gs(rec, "logo", "")) == from {
+				rec["logo"] = to
+			}
+		}
+	})
 }
 
 // LibraryOpen is one picture's bytes, for the panel's thumbnails.
