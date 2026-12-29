@@ -209,7 +209,7 @@ when something needs changing, and OBS can only have its settings changed while 
 
    > Want to change the setup answers later — a new club password, say, or a different
    > scorebar style? Press **Settings** on the match-day screen, or once match day is
-   > running, the control panel's **Setup** tab → **Open settings**: the same page, with
+   > running, the control panel's **This laptop** page → **Open settings**: the same page, with
    > your answers filled in, and the changes show on the stream straight away.
 
 2. You should see your club name, today's opposition, and the umpires' names appear in
@@ -237,7 +237,7 @@ when something needs changing, and OBS can only have its settings changed while 
 
 9. In the control panel, click **Compile highlights reel** — this automatically stitches all the replay clips into one video
 10. Click **Stop Streaming** in OBS
-11. In the control panel's **YouTube & after** tab you can make a written match report, a social post, and an Instagram result picture — all from the scorer's figures, ready to copy
+11. In the control panel's **After the match** page you can make a written match report, a social post, and an Instagram result picture — all from the scorer's figures, ready to copy
 12. Still in **After the match**: **Make social clips** turns each wicket, four, six and
     milestone into a short upright video for Instagram, TikTok or YouTube Shorts, with a
     caption to copy. Each one has a Download button, which works from your phone too.
@@ -265,15 +265,15 @@ When the software is running, open **http://127.0.0.1:5000/control** in your bro
 - Update the YouTube stream title
 - Manually change the opposition name or kit colour
 - After the match: compile highlights, make social clips, open the match page, and make a match report, social post and Instagram result picture
-- A few days before a match: **Match day → Ready for the match?** (or the pre-match check on the match-day screen, before you start) tries every login and
+- A few days before a match: **Before the match → Ready for the match?** (or the pre-match check on the match-day screen, before you start) tries every login and
   connection and tells you in plain words what (if anything) needs fixing
-- The night before: **Match day → Practice match** plays a made-up match through your
+- The night before: **Before the match → Practice match** plays a made-up match through your
   stream, so you can see every graphic and replay working in OBS without a scorer. It
   puts everything back afterwards
 - Optional extras, all off until you switch them on: the **AI camera spotter** (warns you
   if a camera lens fogs up or gets knocked — costs a few pence a match), and **spoken
   commentary** (a computer voice reads out the end-of-over line)
-- **A junior match:** Match day → **Junior match** shows every player by first name and
+- **A junior match:** Before the match → **Junior match** shows every player by first name and
   the first letter of their surname (**Patrick E**) and switches off player cards, photos
   and AI commentary. It switches on by itself for an age-group fixture; check it before
   going live
@@ -290,13 +290,13 @@ You don't need to use this every match — once you've answered the setup questi
 
 The scorebar can show a small circular badge next to each team name — like the
 ones you see on professional cricket broadcasts. You add them in the control panel's
-**Pictures** tab, which also holds player photos, sponsor logos and match photos. No
+**Pictures** page, which also holds player photos, sponsor logos and match photos. No
 folders, no renaming files — and it works from a phone too.
 
 **Adding your own club badge:** Pictures → Club badges → **Our badge** → **Upload…**, and
 choose the picture (from your club website or play-cricket.com). Once is enough.
 
-**Adding opposition badges:** after **Fetch today's match** (Match day tab), Pictures →
+**Adding opposition badges:** after **Fetch today's match** (Before the match), Pictures →
 Club badges → **Today's opposition** → **Upload…**. It's on the scorebar straight away.
 
 **Player photos:** Pictures → Player photos. If you've entered the squad roster (Setup),

@@ -114,7 +114,7 @@ brew install ffmpeg
 
 The setup page wrote `config.ini` for you — you can skip straight to Step 4.
 
-To change the setup answers later: control panel → **Setup** tab → **Open settings**. It's
+To change the setup answers later: control panel → **This laptop** page → **Open settings**. It's
 the same page with your answers filled in, and saved changes reach the overlay straight
 away (only "what this computer is for" and phone/tablet access wait for a restart).
 Secret fields (API keys, passwords) show blank with "Saved" beside them; leave them blank
@@ -286,7 +286,7 @@ scored. Press **Start match day** and the steps tick off as they happen, somethi
 The control panel then opens in a new browser tab, with today's match already filled in.
 (Double-clicking CricketStream again while it's open just brings its page back up.)
 
-> **Rehearse first.** Control panel → **Match day** → **Practice match** plays a made-up
+> **Rehearse first.** Control panel → **Before the match** → **Practice match** plays a made-up
 > match through the real overlay — scorebar, wicket cards, boundaries, replays, the
 > end-of-over graphics — so you can watch everything in OBS without a scorer. Pick a whole
 > match, a tense chase, a century or a collapse, and 2, 5 or 10 overs. When it ends (or you
@@ -311,19 +311,18 @@ the difference is the styling.
 | **Scoreboard** | The old ground scoreboard: green boards, cream lettering, the numbers on black tiles, a lamp by the striker | A traditional look; club and village cricket |
 | **TV** | A two-row broadcast bar: big orange score, the batters stacked, this over's balls under the bowler | The look of cricket on television |
 
-Open the control panel (`http://localhost:5000/control`), find the **Graphics** card, and
+Open the control panel (`http://localhost:5000/control`), go to the **Graphics** page, and
 use **Scorebar style**. It shows a **live preview** right there using your own team names
-and colours, so you can see each one before committing. Click **Save** when you're happy.
+and colours. It saves as you choose, so there's nothing else to press.
 
-You can change it whenever you like — even mid-match. The overlay picks it up on its next
+You can change it even mid-match. The overlay picks it up on its next
 poll, a few seconds later, with no restart.
 
 The setup page also asks which one you want, so this is only if you skipped it or changed
 your mind.
 
 **Size.** Under the style there's **Scorebar size** (small, medium or large: the whole bar
-grows or shrinks, and the graphics that sit on it move with it), shown in the same preview
-before you save.
+grows or shrinks, and the graphics that sit on it move with it), shown in the same preview.
 
 **Colours.** The scorebar's colours are set on the laptop: **Settings** in CricketStream's
 window (the setup page), under the styles. Pick the bar's colour and its highlight (the
@@ -342,7 +341,7 @@ season stats. To add photos: control panel → **Pictures** → Player photos �
 and give each the player's name ("John Walker"). Square images around 400×400 pixels look
 best; JPG, PNG and WebP all work, and it works from a phone too.
 
-If you've entered the squad roster (Players & sponsors tab), the Pictures tab lists who still needs a
+If you've entered the squad roster (Players & sponsors page), the Pictures page lists who still needs a
 photo, with an **Add photo…** button beside each name.
 
 Because NV Play only gives surnames, names are matched loosely — "John Walker", "J Walker"
@@ -378,7 +377,7 @@ still works; the AI features simply stay off.
 
 ### A few days before
 
-Start CricketStream, open the control panel → **Match day** → **Ready for the match?** → **Check everything now** (or press **Run the pre-match check** on the match-day screen before starting). It tries
+Start CricketStream, open the control panel → **Before the match** → **Ready for the match?** → **Check everything now** (or press **Run the pre-match check** on the match-day screen before starting). It tries
 every login and connection for real — YouTube, PlayCricket, the AI key, OBS, the scorer
 feed, disk space — and says what to fix. ⚠ on OBS and the scorer feed is normal days
 before; anything marked ✗ needs fixing before the match. A YouTube login that has expired
@@ -396,7 +395,7 @@ shows up here, not on the day.
 
 ### A junior match
 
-For an age-group fixture, the control panel's **Match day → Junior match** is switched
+For an age-group fixture, the control panel's **Before the match → Junior match** is switched
 on by itself when today's match is fetched. Every player is then shown by first name and
 the first letter of their surname (**Patrick E**), and player cards, photos, club records
 and AI commentary are off. Check the switch before going live: a junior fixture whose name
@@ -414,7 +413,7 @@ be on with CricketStream open.
 
 5. Scorer opens NV Play and starts the match
 6. Scorer selects opening batsmen and opening bowler
-7. First ball is bowled — the **Live data feed** card (Scoring tab) goes green
+7. First ball is bowled — the **Live data feed** card (Scoring page) goes green
 8. Batter names, bowler figures, and score appear on the scorebar
 
 ### Going live
@@ -425,12 +424,12 @@ be on with CricketStream open.
 ### After the match
 
 11. Click **Stop Streaming** in OBS
-12. In the control panel's **YouTube & after** tab → **Match Report & Social Posts**:
+12. In the control panel's **After the match** page → **Match Report & Social Posts**:
     - Click **Generate match report** for a full written report (edit it, then copy)
     - Click **Generate social post** for a ready-to-paste social media summary
     - The match figures are saved as the match goes, so this still works if the server
       was restarted during the match
-13. Same tab → **Instagram result graphic** → **Generate Instagram graphic** for the
+13. Same page → **Instagram result graphic** → **Generate Instagram graphic** for the
     result card (pick a backdrop photo first if you like), then copy the caption
 14. Click **Compile highlights reel** to create the post-match video (needs
     [FFmpeg](https://ffmpeg.org/download.html) installed)
@@ -532,7 +531,7 @@ and reopens it.
   CricketStream restarts the stream within a few seconds; the window says when the
   internet dropped and when it's back. (With OBS signed in to YouTube, "Connect account",
   OBS is left to reconnect by itself: restarting there would end the broadcast.)
-- Nothing is lost: the **backup recording** (on by default, **Match day → Stream quality**)
+- Nothing is lost: the **backup recording** (on by default, **This laptop → Stream quality**)
   records the whole match on the laptop, into the `match-recordings` folder inside the
   replay folder. Upload the missing part to YouTube afterwards. It needs 1-3 GB an hour;
   the pre-match check says how many hours there's room for.
@@ -634,9 +633,9 @@ See [CLUB_LOGOS.md](CLUB_LOGOS.md) for full instructions and tips on finding clu
 | `config.ini` | Your club settings | ✅ Created by setup; edit any time |
 | `match_state.json` | Control-panel settings | Through the control panel |
 | `match_data.db` | Ball-by-ball database | Never |
-| `headshots/` | Player photos | Through the Pictures tab |
-| `socials/` | Match photos for social posts | Through the Pictures tab |
-| `logos/` | Club badges (named by club ID) | Through the Pictures tab |
+| `headshots/` | Player photos | Through the Pictures page |
+| `socials/` | Match photos for social posts | Through the Pictures page |
+| `logos/` | Club badges (named by club ID) | Through the Pictures page |
 | `sponsors/` | Sponsor logos | Through the control panel |
 | `diagnostics/` | Match-day telemetry | Read with `./CricketStream telemetry --summary` |
 | `overlay.html`, `control.html` | *Not there by default* — put an edited copy here and it's used instead of the built-in one | For tinkerers |
