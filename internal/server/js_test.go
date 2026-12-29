@@ -534,17 +534,23 @@ func TestPlayerCardAccentsAreTeamColoured(t *testing.T) {
 	for _, id := range []string{"player-card", "player-card-right"} {
 		contains(t, overlay, `id="`+id+`"`, "'"+id+"'")
 	}
-	contains(t, overlay, "e.style.setProperty('--pc-bat', bat)", "e.style.setProperty('--pc-bat-lift', wormColour(bat))")
+	contains(t, overlay, "e.style.setProperty('--pc-bat', bat)")
 }
 
-// The card takes the look of whichever style's chosen. (Classic is the card's base CSS.)
+// The card takes the band colours (.ebc) of whichever style's chosen, as every graphic does.
 func TestEveryStyleHasItsOwnPlayerCard(t *testing.T) {
-	overlay, _, js, _ := scorebarStyles(t)
-	for _, s := range js {
-		if s == "classic" {
-			continue
+	overlay := page(t, "overlay.html")
+	for _, id := range []string{"player-card", "player-card-right"} {
+		contains(t, overlay, `<div id="`+id+`" class="graphic-panel ebc">`)
+	}
+	for _, id := range []string{"club-strap", "weather-widget"} {
+		contains(t, overlay, `<div id="`+id+`" class="ebc">`)
+	}
+	// Modern, Impact and Minimal use the bands' base colours.
+	for _, s := range []string{"style-franchise", "style-neon", "style-block", "style-scoreboard", "style-tv", "sb-classic", "sb-custom", "sb-bg"} {
+		if !regexp.MustCompile(`body\.` + s + ` \.ebc \{\s*--eb-`).MatchString(overlay) {
+			t.Errorf("%s gives .ebc no colours", s)
 		}
-		contains(t, overlay, "body.style-"+s+" #player-card, body.style-"+s+" #player-card-right {\n  --pc-bg:")
 	}
 }
 
@@ -857,8 +863,8 @@ console.log(JSON.stringify(out));
 func TestClubMilestoneStraps(t *testing.T) {
 	src := overlayFunctions(t, "showClubMilestone", "showStrap", "nextClubStrap") + `
 var _clubStraps = [], _clubStrapOn = false, cfg = { home_colour: '#123456' };
-var els = {}, shown = [], timers = [];
-function el(id) { return els[id] || (els[id] = { style: {}, textContent: '', classList: {
+var els = {}, shown = [], timers = [], colour = '';
+function el(id) { return els[id] || (els[id] = { style: { setProperty: function (k, v) { if (k === '--bat') colour = v; } }, textContent: '', classList: {
   add: function () { shown.push(els['club-strap-text'].textContent + ' / ' + els['club-strap-sub'].textContent); },
   remove: function () {} } }); }
 setTimeout = function (f) { timers.push(f); };
@@ -871,7 +877,7 @@ run();
 cfg.graphics_club_milestones = false;
 showClubMilestone({ text: 'off' });
 run();
-console.log(JSON.stringify({ shown: shown, oneTimer: before === 1, colour: els['club-strap'].style.borderLeftColor }));
+console.log(JSON.stringify({ shown: shown, oneTimer: before === 1, colour: colour }));
 `
 	var got struct {
 		Shown    []string

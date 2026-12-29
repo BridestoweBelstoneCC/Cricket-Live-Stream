@@ -70,7 +70,10 @@ Go is at `C:\Users\Boreas\sdk\go\bin` on the maintainer's machine (not on PATH).
 ```bash
 gofmt -l cmd internal scripts      # nothing printed = formatted
 go vet ./...
-go test ./...                      # ~1 min; the JS tests need node (they skip without it)
+go test -count=1 ./...             # ~3 min; the JS tests need node (they skip without it)
+                                   # -count=1: without it, go sat 6+ min after the tests had
+                                   # finished (2026-12-29), it's thought fingerprinting the
+                                   # big untracked folders (dist, old-streams) for its cache
 go build -o dist/ ./cmd/cricketstream
 # release-style Windows build (no console window): add -ldflags "-H windowsgui"
 ```
