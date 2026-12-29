@@ -23,6 +23,9 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   tick themselves; going live moves the panel to On air.
 - **On air** is one desk: the picture going out (`/preview.jpg`, only while it's open),
   the two cameras, Play it again, what to put on screen, and the breaks.
+- **The panel fits its window**, laptop or phone: On air's buttons ran off the right at
+  1280 px and below. `TestPanelFitsItsWindow` opens every page at four widths. On a phone
+  the strip of pages scrolls to the one that's open.
 - **Simple or Everything** (This laptop, `panel_view`): Simple hides what a club sets
   once (which graphics show, the AI, the encoder, accounts and keys), so a volunteer sees
   only what running a match needs. Everything is the default. Help text and the server's
