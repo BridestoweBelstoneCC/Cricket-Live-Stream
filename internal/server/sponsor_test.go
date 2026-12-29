@@ -6,6 +6,7 @@ package server
 import (
 	"bytes"
 	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -256,4 +257,38 @@ func TestSimultaneousUploadsGetTheirOwnIDs(t *testing.T) {
 	sort.Ints(ids)
 	eqv(t, ids, []int{1, 2, 3, 4, 5, 6, 7, 8})
 	mustEq(t, len(sponsorFiles()), 8)
+}
+
+// Everything that uses a logo keeps it by name, so renaming one mustn't take it off the
+// strap or a player's card.
+func TestRenamedSponsorLogoStaysInUse(t *testing.T) {
+	s := newUploadServer(t) // logo 2 is this weekend's
+	setState(t, M{"player_sponsors": M{
+		"Peter Smith": M{"sponsor": "Acme Builders", "logo": "2"},
+		"Karl Jones":  M{"sponsor": "The Plough", "logo": "1"},
+	}})
+	file := filepath.Base(findSponsorImage("2"))
+	r := s.post("/library/rename", M{"kind": "sponsors", "file": file, "name": "Acme Builders"})
+	mustEq(t, r.status, 200)
+	st := LoadState()
+	mustEq(t, st["sponsor_id"], any("Acme Builders"))
+	ps := gm(st, "player_sponsors")
+	mustEq(t, gs(gm(ps, "Peter Smith"), "logo", ""), "Acme Builders")
+	mustEq(t, gs(gm(ps, "Karl Jones"), "logo", ""), "1")
+}
+
+// A logo is named after its sponsor, so its address has spaces and accents in it; and what
+// unescaping lets through still can't leave the folder.
+func TestSponsorLogoServedByName(t *testing.T) {
+	s := newUploadServer(t)
+	for _, n := range []string{"Acme Builders", "Café Zoë", "Smith's Farm"} {
+		os.WriteFile(filepath.Join(SponsorDir, n+".png"), pngData, 0o644)
+		mustEq(t, s.get("/sponsor/"+url.PathEscape(n)).status, 200)
+	}
+	os.WriteFile(filepath.Join(filepath.Dir(SponsorDir), "secret.png"), pngData, 0o644)
+	for _, bad := range []string{"..%2Fsecret", "..%5Csecret", "%2E%2E/secret", "%2e%2e%2fsecret.png", "%zz"} {
+		if st := s.get("/sponsor/" + bad).status; st == 200 {
+			t.Errorf("%s was served", bad)
+		}
+	}
 }

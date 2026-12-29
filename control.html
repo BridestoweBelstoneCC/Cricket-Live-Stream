@@ -1139,16 +1139,6 @@ ol.steps li{margin-bottom:6px}
         <span style="color:var(--muted);margin-left:auto;font-size:12px;overflow:hidden;
                      text-overflow:ellipsis;max-width:180px;" id="clip-folder-display"></span>
       </div>
-      <div class="toggle-row">
-        <div><div class="toggle-label">Keep every replay</div>
-             <div class="toggle-desc">Keeps every replay for good, in the replay folder's <code>match-replays</code> folder, named by the time and what happened (&ldquo;14-03-22 SIX - Smith 45&rdquo;), with camera 2's view beside it. About 30 MB each; stops below 10 GB free.</div></div>
-        <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
-      </div>
-      <div class="field">
-        <label>Max clips to keep (rolling buffer)</label>
-        <input type="number" aria-label="Clips to keep" id="max_clips" min="10" max="500" style="width:90px">
-        <p class="hint">Oldest deleted automatically once limit reached. Default: 100.</p>
-      </div>
       <button class="btn btn-test" onclick="compileHighlights()" style="margin-top:4px;">
         &#127916; Compile highlights reel
       </button>
@@ -1349,6 +1339,16 @@ ol.steps li{margin-bottom:6px}
       <div><div class="toggle-label">Replays in breaks</div>
            <div class="toggle-desc">Plays the match's best saved replays (wickets, fifties, sixes, fours) through the Replay scene between the break graphics. Needs replays switched on.</div></div>
       <label class="toggle"><input type="checkbox" id="break_reel"><span class="track"></span></label>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Keep every replay</div>
+           <div class="toggle-desc">Keeps every replay for good, in the replay folder's <code>match-replays</code> folder, named by the time and what happened (&ldquo;14-03-22 SIX - Smith 45&rdquo;), with camera 2's view beside it. About 30 MB each; stops below 10 GB free.</div></div>
+      <label class="toggle"><input type="checkbox" id="replay_archive"><span class="track"></span></label>
+    </div>
+    <div class="field">
+      <label>Max clips to keep (rolling buffer)</label>
+      <input type="number" aria-label="Clips to keep" id="max_clips" min="10" max="500" style="width:90px">
+      <p class="hint">Oldest deleted automatically once the limit is reached. Default: 500.</p>
     </div>
   </div>
 <div class="adv card">
@@ -1719,41 +1719,12 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">Shown after the over summary/partnership/AI commentary sequence at the end of each over (not with the run rate chart). Blank = off.</p>
     </div>
     <div class="field" style="margin-top:8px;">
-      <label>Weekend sponsor image ID</label>
-      <input type="text" id="sponsor_id" placeholder="e.g. 3 — matches sponsors/3.png"
-             oninput="showSponsorPreview()">
-      <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
-        <img id="sponsor-preview" alt="" style="max-height:48px;max-width:160px;display:none;
-             background:var(--line);border-radius:4px;padding:4px;flex:0 0 auto;">
-        <label class="btn" style="background:var(--accent-strong);cursor:pointer;margin:0;flex:1 1 auto;
-               text-align:center;">
-          Upload logo…
-          <input type="file" id="sponsor-file" accept="image/png,image/jpeg,image/webp,image/gif"
-                 style="display:none;" onchange="uploadSponsorLogo(this)">
-        </label>
-      </div>
-      <div id="sponsor-upload-msg" style="font-size:12px;color:var(--text-2);margin-top:5px;"></div>
-      <button type="button" class="btn" style="background:#2b3d57;margin-top:8px;font-size:12px;padding:8px;"
-              onclick="openBgChooser(false)">Make background transparent…</button>
-      <div id="sponsor-bg-chooser" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);
-           border-radius:6px;background:var(--surface-2);">
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
-          Shown as it will look on the stream's dark strap. Pick the one that looks right:</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="bg-choice" onclick="pickBg('outside')">
-            <span class="bg-stage"><img id="bg-prev-outside" alt=""></span>
-            <strong>Around the logo</strong><small>Best for badges and round logos — keeps any white inside them</small>
-          </button>
-          <button type="button" class="bg-choice" onclick="pickBg('everywhere')">
-            <span class="bg-stage"><img id="bg-prev-everywhere" alt=""></span>
-            <strong>Everywhere</strong><small>Best for words and lettering — clears the insides of letters too</small>
-          </button>
-        </div>
-        <button type="button" onclick="closeBgChooser()" style="margin-top:8px;background:none;border:none;
-                color:var(--accent);font-size:12px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
-      </div>
-      <div id="sponsor-bg-msg" style="font-size:12px;color:var(--text-2);margin-top:5px;"></div>
-      <p class="hint">A PNG, JPEG, WebP or GIF up to 8 MB. Optional: without one, the name shows on its own.</p>
+      <label for="sponsor_id">Weekend sponsor logo</label>
+      <select id="sponsor_id" onchange="showSponsorPreview()"><option value="">No logo: just the name</option></select>
+      <img id="sponsor-preview" alt="" style="max-height:48px;max-width:160px;display:none;margin-top:8px;
+           background:var(--line);border-radius:4px;padding:4px;">
+      <p class="hint">Add a logo, or make its background see-through, on the
+        <a href="#" onclick="showTab('pictures');return false" style="color:var(--accent)">Pictures</a> page.</p>
     </div>
     <div class="field" style="margin-top:8px;">
       <label>Sponsor airtime today</label>
@@ -1808,11 +1779,30 @@ ol.steps li{margin-bottom:6px}
   </div>
 <div class="card">
     <h2>Sponsor logos</h2>
-    <p class="hint">Every sponsor's logo, kept from week to week. <b>Use this weekend</b> puts one on the
-      sponsor strap (the name and transparent-background tools are in Players &amp; sponsors &rarr; Weekend sponsor).</p>
+    <p class="hint">Every sponsor's logo, kept from week to week. A new one goes on this
+      weekend's sponsor strap; <b>Use this weekend</b> changes it. For a player's sponsor, <b>Rename</b> it to the
+      sponsor's name. A PNG, JPEG, WebP or GIF up to 8 MB.</p>
     <div class="pic-grid" id="pics-sponsors-grid"></div>
     <label class="btn btn-test pic-add">Add a sponsor logo…<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="addSponsorPicture(this)"></label>
     <div class="pic-msg" id="pics-sponsors-msg"></div>
+      <div id="sponsor-bg-chooser" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--line);
+         border-radius:6px;background:var(--surface-2);">
+      <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">
+        Shown as it will look on the stream's dark strap. Pick the one that looks right:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="bg-choice" onclick="pickBg('outside')">
+          <span class="bg-stage"><img id="bg-prev-outside" alt=""></span>
+          <strong>Around the logo</strong><small>Best for badges and round logos — keeps any white inside them</small>
+        </button>
+        <button type="button" class="bg-choice" onclick="pickBg('everywhere')">
+          <span class="bg-stage"><img id="bg-prev-everywhere" alt=""></span>
+          <strong>Everywhere</strong><small>Best for words and lettering — clears the insides of letters too</small>
+        </button>
+      </div>
+      <button type="button" onclick="closeBgChooser()" style="margin-top:8px;background:none;border:none;
+              color:var(--accent);font-size:12px;cursor:pointer;padding:0;">Cancel — keep it as it is</button>
+    </div>
+    <div id="sponsor-bg-msg" style="font-size:12px;color:var(--text-2);margin-top:5px;"></div>
   </div>
 <div class="card">
     <h2>Match photos</h2>
@@ -1979,7 +1969,7 @@ ol.steps li{margin-bottom:6px}
     <div class="field">
       <label>Replay folder path (leave blank to auto-detect)</label>
       <input type="text" id="replay_folder" placeholder="C:/Users/You/Videos/Replays">
-      <p class="hint">Where OBS saves replay buffer clips. How many are kept is on the After the match page.</p>
+      <p class="hint">Where OBS saves replay buffer clips. How many are kept is on the Cameras &amp; replays page.</p>
     </div>
   </div>
 <div class="adv card" id="stream-settings-card">
@@ -2145,7 +2135,8 @@ function renderPictures(kind) {
     var acts = document.createElement('div'); acts.className = 'acts';
     function act(label, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = function () { fn(b); }; acts.appendChild(b); return b; }
     if (kind === 'sponsors' && it.name !== d.current) act('Use this weekend', function () { useSponsor(it.name); });
-    if (kind !== 'sponsors') act('Rename', function () { startRename(kind, it, box, nm); });
+    if (kind === 'sponsors' && it.name === d.current) act('See-through background…', function () { openBgChooser(false); });
+    act('Rename', function () { startRename(kind, it, box, nm); });
     act('Remove', function (b) {
       if (!b.classList.contains('sure')) {   // a second press to remove, without a pop-up
         b.classList.add('sure'); b.textContent = 'Sure?';
@@ -2163,6 +2154,7 @@ function renderPictures(kind) {
   }
   if (kind === 'badges') renderBadgeQuick(d);
   if (kind === 'headshots') renderSquad(d);
+  if (kind === 'sponsors') listSponsorLogos(d.items || []);
 }
 
 function startRename(kind, it, box, nm) {
@@ -2173,6 +2165,8 @@ function startRename(kind, it, box, nm) {
     var r = await apiFetch('/library/rename', {method: 'POST', body: JSON.stringify({kind: kp(kind), file: it.file, name: input.value})});
     var d = {}; try { d = await r.json(); } catch (e) {}
     picMsg(kind, d.ok ? 'Renamed to ' + cleanName(d.file) + '.' : (d.error || 'Could not rename it.'), !d.ok);
+    // The server moves the weekend sponsor to the new name; so does the picker.
+    if (d.ok && kind === 'sponsors' && document.getElementById('sponsor_id').value === it.name) setSponsorLogo(d.file.replace(/\.[^.]+$/, ''));
     loadPictures(kind);
   }
   input.onkeydown = function (e) { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
@@ -2225,6 +2219,51 @@ function addBadgeLook(box, it) {
 }
 
 // Every club in this season's fixtures with no badge yet, from PlayCricket (badgefetch.go).
+// The weekend sponsor's logo (Players & sponsors) is picked from the logos added here.
+// setSponsorLogo is for a logo the server already has as this weekend's: it's noted as
+// saved, or picking the one before it again would look like no change and not be sent.
+function setSponsorLogo(id) {
+  var sel = document.getElementById('sponsor_id');
+  id = id || '';
+  if (![].some.call(sel.options, function (o) { return o.value === id; })) sel.add(new Option(id, id));
+  sel.value = id;
+  if (_savedState) _savedState.sponsor_id = id;
+  showSponsorPreview();
+}
+function listSponsorLogos(items) {
+  var sel = document.getElementById('sponsor_id'), now = sel.value;
+  sel.length = 1;
+  items.forEach(function (it) { sel.add(new Option(it.name, it.name)); });
+  // Never drop the one in use because its file's gone: the page would then save "no logo".
+  if (now && !items.some(function (it) { return it.name === now || it.file === now; })) sel.add(new Option(now + ' (picture missing)', now));
+  if (now && ![].some.call(sel.options, function (o) { return o.value === now; })) sel.add(new Option(now, now));
+  sel.value = now;
+}
+async function addSponsorPicture(input) {
+  var file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { picMsg('sponsors', 'That image is over 8 MB.', true); return; }
+  picMsg('sponsors', 'Uploading…');
+  try {
+    // The image itself is the body (no form encoding); the server checks what it really is.
+    var r = await apiFetch('/sponsor/upload', {method: 'POST',
+      headers: {'Content-Type': file.type || 'application/octet-stream'}, body: file});
+    var d = await r.json().catch(function () { return {}; });
+    if (!d.ok) throw new Error(d.error || 'Upload failed (' + r.status + ').');
+    setSponsorLogo(d.sponsor_id);
+    picMsg('sponsors', 'Saved as ' + d.sponsor_id + ': it\'s this weekend\'s logo now.' +
+      (d.plain_background ? ' It has a plain background: pick a see-through version below, or keep it.' : ''));
+    if (d.plain_background) openBgChooser(true);
+  } catch (e) { picMsg('sponsors', e.message, true); }
+  loadPictures('sponsors');
+}
+async function useSponsor(id) {
+  var r = await apiFetch('/state', {method: 'POST', body: JSON.stringify({sponsor_id: id})});
+  picMsg('sponsors', r.ok ? 'Logo ' + id + ' is on the sponsor strap this weekend.' : 'Could not change it.', !r.ok);
+  if (r.ok) { closeBgChooser(); setSponsorLogo(id); }
+  loadPictures('sponsors');
+}
 async function fetchSeasonBadges() {
   var btn = document.getElementById('badges-fetch-btn');
   btn.disabled = true;
@@ -2399,26 +2438,6 @@ function stagePictures(kind, input) {
   bar.appendChild(save); bar.appendChild(cancel); box.appendChild(bar);
 }
 
-async function addSponsorPicture(input) {
-  var file = input.files && input.files[0];
-  input.value = '';
-  if (!file) return;
-  picMsg('sponsors', 'Uploading…');
-  try {
-    var d = await uploadPicture('sponsors', file, '');
-    picMsg('sponsors', 'Saved — it\'s this weekend\'s logo now.');
-    var f = document.getElementById('sponsor_id');
-    if (f) { f.value = cleanName(d.file); if (typeof showSponsorPreview === 'function') showSponsorPreview(); }
-  } catch (e) { picMsg('sponsors', e.message, true); }
-  loadPictures('sponsors');
-}
-async function useSponsor(id) {
-  var r = await apiFetch('/state', {method: 'POST', body: JSON.stringify({sponsor_id: id})});
-  picMsg('sponsors', r.ok ? 'Logo ' + id + ' is on the sponsor strap this weekend.' : 'Could not change it.', !r.ok);
-  var f = document.getElementById('sponsor_id');
-  if (f && r.ok) { f.value = id; if (typeof showSponsorPreview === 'function') showSponsorPreview(); }
-  loadPictures('sponsors');
-}
 </script>
 
 
@@ -2450,7 +2469,7 @@ function showTab(name) {
   if (name === 'graphics' && typeof scaleScorebarPreview === 'function') scaleScorebarPreview();
   // On page load this runs before the main script (apiFetch) exists: wait for it.
   // Logos added in Pictures since, and the roster's names for the suggestions.
-  if (name === 'players' && typeof loadPlayerSponsors === 'function') loadPlayerSponsors();
+  if (name === 'players' && typeof loadPlayerSponsors === 'function') { loadPlayerSponsors(); loadPictures('sponsors'); }
   if (name === 'setup' && typeof loadStreamUsual === 'function') loadStreamUsual();
   if (name === 'pictures') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { loadAllPictures(); }, {once: true});
@@ -2792,32 +2811,6 @@ function showSponsorPreview() {
   img.src = '/sponsor/' + encodeURIComponent(id) + '?t=' + Date.now();
 }
 
-async function uploadSponsorLogo(input) {
-  const file = input.files && input.files[0];
-  const msg = document.getElementById('sponsor-upload-msg');
-  if (!file) return;
-  if (file.size > 8 * 1024 * 1024) { msg.textContent = 'That image is over 8 MB.'; input.value = ''; return; }
-  msg.textContent = 'Uploading…';
-  try {
-    // The image itself is the body (no form encoding); the server checks what it really is.
-    const res = await apiFetch('/sponsor/upload', { method: 'POST',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
-    const d = await res.json().catch(function () { return {}; });
-    if (d.ok) {
-      document.getElementById('sponsor_id').value = d.sponsor_id;
-      showSponsorPreview();
-      msg.textContent = 'Saved as image ' + d.sponsor_id + ' — on screen from the next sponsor slot.';
-      if (d.plain_background) {
-        msg.textContent += ' It has a plain background: pick a transparent version below, or keep it.';
-        openBgChooser(true);
-      }
-    } else {
-      msg.textContent = d.error || ('Upload failed (' + res.status + ').');
-    }
-  } catch (e) { msg.textContent = 'Could not reach the server.'; }
-  input.value = '';
-}
-
 // ── Sponsor logo: transparent background ──
 // The server can't tell a badge's white middle from a letter's white hole, so it renders
 // both versions and the operator picks by eye. Nothing is saved until they click one, and
@@ -2833,7 +2826,7 @@ async function openBgChooser(fromUpload) {
   const id = (document.getElementById('sponsor_id').value || '').trim();
   const msg = document.getElementById('sponsor-bg-msg');
   closeBgChooser();
-  if (!id) { msg.textContent = 'Set or upload a logo first.'; return; }
+  if (!id) { msg.textContent = 'Add a logo first.'; return; }
   msg.textContent = 'Working…';
   for (const mode of ['outside', 'everywhere']) {
     const res = await apiFetch('/sponsor/bg_preview?id=' + encodeURIComponent(id) + '&mode=' + mode,
@@ -2868,18 +2861,16 @@ async function pickBg(mode) {
     const d = await res.json().catch(function () { return {}; });
     if (!d.ok) { msg.textContent = d.error || 'Couldn\'t save it.'; return; }
     closeBgChooser();
-    field.value = d.sponsor_id;
-    showSponsorPreview();
-    msg.textContent = 'Saved as image ' + d.sponsor_id + ' and now in use. ';
+    setSponsorLogo(d.sponsor_id);
+    loadPictures('sponsors');
+    msg.textContent = 'Saved as ' + d.sponsor_id + ' and now in use. ';
     const undo = document.createElement('a');
     undo.href = '#'; undo.textContent = 'Undo';
     undo.style.color = 'var(--accent)';
     undo.onclick = function (e) {
       e.preventDefault();
-      field.value = d.previous_id;
-      showSponsorPreview();
-      saveState();
-      msg.textContent = 'Back to image ' + d.previous_id + '.';
+      useSponsor(d.previous_id);
+      msg.textContent = '';
     };
     msg.appendChild(undo);
   } catch (e) { msg.textContent = 'Could not reach the server.'; }
@@ -3933,6 +3924,7 @@ function showScorebarColours(s) {
 async function loadState() {
   const s = await (await apiFetch('/state')).json();
   clearTimeout(_saveTimer);
+  setSponsorLogo(s.sponsor_id);   // a picker shows only what it lists
   FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
   showScorebarColours(s);
   NUM_FIELDS.forEach(id => { const el=document.getElementById(id); if(el) el.value=s[id]||''; });
@@ -3972,6 +3964,11 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.29', items: [
+    {text: 'Sponsor logos are added on the Pictures page and can be renamed there. The weekend sponsor picks one by name.', tab: 'players', field: 'sponsor_id'},
+    {text: 'A sponsor logo with a space in its name now shows on the stream, on a player’s card too.', tab: 'pictures'},
+    {text: 'Keep every replay, and how many clips to keep, are with the other replay settings.', tab: 'cameras', field: 'replay_archive'},
+  ]},
   {version: '3.0.0-beta.28', items: [
     {text: 'If something goes wrong while you’re live, a line across the top now says what and what to do, on every page and on a phone: no internet, OBS closed, a camera stopped, the score not changing.', tab: 'onair'},
     {text: 'The On air buttons light up while their graphic or break is on.', tab: 'onair'},

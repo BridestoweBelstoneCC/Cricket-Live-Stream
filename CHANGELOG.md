@@ -4,6 +4,20 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.29 — sponsor logos fixed, and added in one place (2026-12-29)
+
+- **Sponsor logos are added in one place**, the Pictures page (Players & sponsors had a
+  second upload). The weekend sponsor picks from them by name, instead of typing a number;
+  the see-through background tool is on Pictures too.
+- **A sponsor logo can be renamed**, and the weekend sponsor and players' sponsors that use
+  it follow the new name.
+- **Fixed: a sponsor logo with a space in its name never showed** (`/sponsor/Acme%20Builders`
+  was a 404), so a player's sponsor logo named after the sponsor, as the panel asks, was
+  missing from their card.
+- **Undo after making a logo see-through** is saved: it changed the page only.
+- **Keep every replay** and how many clips to keep are with the other replay settings
+  (Cameras & replays).
+
 ## v3.0.0-beta.28 — a panel that says when something's wrong, and an ending for the match (2026-12-29)
 
 From a human factors test of beta 27: the real app live on a portable OBS, with the

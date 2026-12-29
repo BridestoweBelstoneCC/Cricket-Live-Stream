@@ -1003,7 +1003,13 @@ func (c *ctx) doGET() {
 	case strings.HasPrefix(path, "/sponsor/"):
 		// The weekend sponsor image, named by ID (sponsor_id "3" -> sponsors/3.png), so the
 		// same set of images can be reused week to week just by changing the ID.
-		c.serveNamedImage(SponsorDir, bareName(strings.Trim(path[9:], "/")))
+		// The path arrives as it was sent, so "Acme%20Builders" is unescaped here: a logo with
+		// a space in its name was a 404, on the players' cards and the strap both.
+		raw, err := url.PathUnescape(strings.Trim(path[9:], "/"))
+		if err != nil {
+			raw = ""
+		}
+		c.serveNamedImage(SponsorDir, bareName(raw))
 
 	case path == "/player/stats":
 		c.playerStats()
