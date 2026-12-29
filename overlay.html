@@ -1332,7 +1332,8 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-
 .bc-lead.top .v { font-size: 110px; color: var(--eb-accent); }
 .bc.show .bc-lead { animation: ebWord .34s cubic-bezier(.2,.9,.3,1) both; }
 /* Today's XIs: a column a side under the club's badge, in its colour. */
-.xi-head { display: flex; align-items: center; gap: 18px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 3px solid var(--badge, var(--eb-accent)); }
+#xi-card .bc-col { padding: 18px 50px 22px; gap: 2px; }   /* eleven names, clear of the weather card */
+.xi-head { display: flex; align-items: center; gap: 18px; padding-bottom: 10px; margin-bottom: 0; border-bottom: 3px solid var(--badge, var(--eb-accent)); }
 .xi-head .bc-badge { width: 64px; height: 64px; font-size: 15px; border-width: 3px; }
 .xi-head > span:last-child { font-size: 38px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xi-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: baseline; font-size: 31px; font-weight: 700; line-height: 1.32; }
@@ -1343,7 +1344,7 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-
 #xi-card.one { width: 860px; margin-left: -430px; }
 /* The rain radar: the map, and when it should stop or start beside it. */
 .bc-radar { align-items: center; padding: 30px 40px 36px; gap: 10px; }
-.bc-radar img { width: 768px; height: 576px; display: block; background: #1e222a; flex-shrink: 0; }
+.bc-radar img { width: 688px; height: 516px; /* clear of the weather card */ display: block; background: #1e222a; flex-shrink: 0; }
 .bc-radar .bc-col { justify-content: center; gap: 18px; }
 .radar-outlook { font-size: 52px; font-weight: 800; line-height: 1.1; }
 .radar-credit { font-size: 16px; color: rgba(255,255,255,.45); }

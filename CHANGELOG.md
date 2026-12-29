@@ -16,7 +16,7 @@ From a five-over practice match on beta 29, in a portable OBS:
   a wide earlier in the over is worth what it was (a single showed as a 2), and "This
   spell" no longer charges the bowler for byes.
 - **A long club name on the result** goes onto two lines instead of being cut short.
-- **Runs in each over** sits clear of the weather card.
+- **Runs in each over, the rain radar and the two XIs** sit clear of the weather card.
 - **No win predictor once the match is won** ("Need 7 off 0 balls").
 - **The window keeps asking about a new version until it gets an answer.** It asked once, as
   it opened: a mini PC whose wifi joined 14 minutes later was never offered the update.
