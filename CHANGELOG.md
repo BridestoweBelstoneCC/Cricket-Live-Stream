@@ -26,6 +26,10 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 - **The panel fits its window**, laptop or phone: On air's buttons ran off the right at
   1280 px and below. `TestPanelFitsItsWindow` opens every page at four widths. On a phone
   the strip of pages scrolls to the one that's open.
+- **Security: the team photos list stays in its folder** (`/social/photos`). Its `team`
+  was joined onto the path as it came, with no login, so another folder's picture names
+  could be listed (names only, never the pictures). It takes only a team's own folder now
+  and needs the login. Found by CodeQL's first run.
 - **Simple or Everything** (This laptop, `panel_view`): Simple hides what a club sets
   once (which graphics show, the AI, the encoder, accounts and keys), so a volunteer sees
   only what running a match needs. Everything is the default. Help text and the server's
