@@ -56,7 +56,14 @@ func (s *Screen) fetchStats() {
 		return
 	}
 	var st map[string]any
-	if json.Unmarshal(b, &st) != nil || st["ready"] != true || st["error"] != nil && st["error"] != "" {
+	if json.Unmarshal(b, &st) != nil {
+		return
+	}
+	why, _ := st["error"].(string)
+	s.mu.Lock()
+	s.statsWhy = why
+	s.mu.Unlock()
+	if st["ready"] != true || why != "" {
 		return // still being added up, or PlayCricket wasn't reachable: keep what there is
 	}
 	if ps, _ := st["players"].([]any); len(ps) == 0 {
@@ -78,9 +85,9 @@ func (s *Screen) serveStats(w http.ResponseWriter) {
 	b, err := os.ReadFile(statsFile())
 	if err != nil {
 		s.mu.Lock()
-		busy := s.statsBusy || !s.statsTried.IsZero()
+		busy, why := s.statsBusy || !s.statsTried.IsZero(), s.statsWhy
 		s.mu.Unlock()
-		writeJSON(w, map[string]any{"ok": false, "none": true, "asked": busy}, 200)
+		writeJSON(w, map[string]any{"ok": false, "none": true, "asked": busy, "why": why}, 200)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

@@ -1019,6 +1019,7 @@ function showScorecard() {}
 var walkOuts = [];
 function walkOutCut(ms, reason) { walkOuts.push(reason + '@' + ms); }
 function wicketReplayMs() { return 31000; }
+function closingOverAtABall() {} function showQR() {} function fillBarsPanel() { return false; }
 function loadPregameForm() {}
 function fillLeadersPanel() { return false; }
 var radarLoads = 0;
@@ -1140,7 +1141,8 @@ console.log(JSON.stringify(out));
 func TestLeagueTableAtTheInningsBreak(t *testing.T) {
 	src := overlayFunctions(t, "breakGraphics") + `
 var _break = null, graphicActive = false, queue = [], _lastCard = null, _leagueTableShownInnings = 1;
-var cfg = { graphics_league_table: true }, queued = [], loads = 0;
+var cfg = { graphics_league_table: true }, queued = [], loads = 0, _breakAt = null;
+function showQR() {}
 function loadPregameForm() {} function fillBreakPanel() { return true; } function fillLeadersPanel() { return false; }
 function rainAbout() { return false; } function loadLeagueTable() { loads++; } function fillLeagueTablePanel() { return true; }
 function queueGraphic(id) { queued.push(id); }

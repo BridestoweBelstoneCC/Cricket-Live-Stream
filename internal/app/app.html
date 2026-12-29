@@ -778,6 +778,11 @@ function stepLines(from) {
         !/Ctrl\+C|Keep this window open/.test(t);
     });
 }
+// The match itself: every ball, replay and login. It's all in the activity log; here it
+// pushed the start-up steps (and any real warning) off the page.
+function matchChatter(t) {
+  return /^\s*(PCS:|▶|◀|🏷|☕|⏺\s+Replay|✓\s+(Clip found|OBS WebSocket authenticated|Login:)|✗\s+Auth: 401)/.test(t);
+}
 function renderStarting() {
   var running = S.phase === 'running';
   var gone = running && S.server_gone;
@@ -797,7 +802,7 @@ function renderStarting() {
     var from = -1;
     lines.forEach(function (t, i) { if (from < 0 && /Server stopped unexpectedly/.test(t)) from = i; });
     if (from > 0) lines = lines.slice(from);
-  }
+  } else lines = lines.filter(function (t) { return !matchChatter(t); });
   lines = lines.slice(-60);
   ul.textContent = '';
   lines.forEach(function (t) {
@@ -819,7 +824,18 @@ function renderStopped() {
   txt('end_stream', live ? 'End the stream now' : 'Stop the recording');
   var ul = $('saved_list');
   ul.textContent = '';
-  var saved = stepLines(S.start_line || 0).filter(function (t) { return /Saved to:|Saved .* —|airtime/i.test(t); });
+  var all = stepLines(S.start_line || 0);
+  var saved = all.filter(function (t) { return /Saved to:|Saved .* —|airtime/i.test(t); });
+  // The backup recording and the replays are files too: a match that had both used to end
+  // on "Nothing was saved".
+  var recs = {}, clips = 0;
+  all.forEach(function (t) {
+    var m = t.match(/Backup recording of the match started, in (.+)$/);
+    if (m) recs[m[1].trim()] = 1;
+    if (/^\s*✓\s+Clip found:/.test(t)) clips++;
+  });
+  Object.keys(recs).forEach(function (d) { saved.push('Backup recording of the match, in ' + d); });
+  if (clips) saved.push(clips + (clips === 1 ? ' replay clip' : ' replay clips') + ', in the replay folder');
   var none = !saved.length;
   if (none) saved = ['Nothing was saved this time.'];
   saved.forEach(function (t) { var li = document.createElement('li'); li.className = none ? 'plain' : 'ok'; li.textContent = t.trim(); ul.appendChild(li); });

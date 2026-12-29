@@ -594,10 +594,10 @@ PlayCricket club ID — which CricketStream already knows, so there's nothing to
 
 Badges you add stay, so over a season most opponents' badges are already there.
 
-**Badge status:** Graphics & sponsor → Team colours & badges shows both teams' badges, with
-a green tick or an amber warning, so you can see what's ready before going live. Its
-**Home badge** / **Away badge** pickers choose any badge you've added when the fixture
-doesn't carry a club ID (cups, friendlies).
+**Badge status:** Pictures → Club badges shows your badge and today's opposition's, and
+whether each is there, so you can see what's ready before going live. **Or use one you've
+added** picks any badge for the opposition when the fixture doesn't carry a club ID
+(cups, friendlies).
 
 PNG with a transparent background looks best; WebP and JPG work too.
 

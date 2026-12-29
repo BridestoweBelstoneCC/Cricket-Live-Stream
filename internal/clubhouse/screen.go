@@ -195,6 +195,7 @@ type Screen struct {
 	askRunning  bool
 	statsBusy   bool      // asking the laptop for the club stats (stats.go)
 	statsTried  time.Time // when it last did
+	statsWhy    string    // why there are none, by the laptop's word
 	started     time.Time
 	lastTouch   time.Time    // from the page's status polls (noteIdle)
 	upd         screenUpdate // screenupdate.go

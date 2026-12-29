@@ -1716,7 +1716,10 @@ function renderStats() {
     txt('st_asof', '');
     ['st_club', 'st_side', 'st_sort'].forEach(function (id) { $(id).textContent = ''; });
     show('st_find', false);
-    txt('st_msg', d.asked ? 'The streaming laptop is still adding them up from PlayCricket. They\'ll be here in a few minutes.'
+    // No key means there'll never be any: "a few minutes" would be a promise it can't keep.
+    txt('st_msg', /no PlayCricket key/i.test(d.why || '') ? 'The club\'s stats need a PlayCricket key, and the streaming laptop hasn\'t got one. Add it on that laptop: control panel, This laptop, Accounts & keys.'
+      : d.why ? 'The streaming laptop couldn\'t get the club\'s stats from PlayCricket. It tries again by itself.'
+      : d.asked ? 'The streaming laptop is still adding them up from PlayCricket. They\'ll be here in a few minutes.'
       : 'The club\'s stats come from the streaming laptop. They appear here the first time it\'s on with match day running, and stay here after.');
     return;
   }

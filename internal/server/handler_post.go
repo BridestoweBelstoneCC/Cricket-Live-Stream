@@ -638,6 +638,10 @@ func (c *ctx) doPOST() {
 		setCommand("break", gs(BreakStatus(), "kind", "break"))
 		c.json(BreakStatus())
 
+	case path == "/screen/show":
+		// Closing slate, QR code, player of the match (screen.go).
+		c.json(screenShow(jsonObject(body)))
+
 	case path == "/break/end":
 		EndBreak()
 		setCommand("break_end", true)

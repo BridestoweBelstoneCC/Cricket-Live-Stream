@@ -1378,6 +1378,58 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-
 .vs-foot > span { display: inline-block; transform: skewX(calc(var(--eb-skew) * -1)); }
 .vs-foot b { color: var(--eb-accent); }
 .vs-card.show .vs-foot { animation: vsFoot .4s .7s both; }
+/* The result (showMatchResult): the winners' colour down the left with the margin, both
+   innings beside it with who stood out. Over the picture, like the versus card. */
+.rc, .cs { background: var(--eb-band); }
+.rc-win { position: absolute; left: -4%; top: 0; bottom: 0; width: 54%; box-sizing: border-box; padding: 0 9% 0 9%;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 22px;
+  background: var(--badge, #2a6496); color: var(--badge-ink, #fff); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.rc-win .bc-badge { width: 190px; height: 190px; font-size: 36px; border-width: 6px; background: rgba(0,0,0,.18); color: inherit; border-color: currentColor; }
+.rc-word { font-size: 26px; font-weight: 800; letter-spacing: 8px; text-transform: uppercase; opacity: .85; }
+.rc-name { font-size: 78px; font-weight: 900; line-height: .98; text-transform: uppercase; overflow-wrap: anywhere; max-width: 760px; }
+.rc-margin { font-size: 50px; font-weight: 800; line-height: 1.1; padding: 12px 26px; background: rgba(0,0,0,.28); color: #fff; }
+.rc-inns { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; box-sizing: border-box; padding: 0 80px 0 70px;
+  display: flex; flex-direction: column; justify-content: center; gap: 46px; }
+.rc-inn { border-left: 8px solid var(--badge, var(--eb-accent)); padding-left: 28px; }
+.rc-inn-top { display: flex; align-items: baseline; gap: 20px; }
+.rc-inn-top b { flex: 1; min-width: 0; font-size: 44px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-inn-top i { font-style: normal; font-size: 88px; font-weight: 900; line-height: 1; }
+.rc-inn-top em { font-style: normal; font-size: 24px; font-weight: 600; color: rgba(255,255,255,.65); white-space: nowrap; }
+.rc-star { display: flex; justify-content: space-between; gap: 20px; font-size: 37px; font-weight: 700; line-height: 1.4; }
+#potm-panel .eb-tile b, #bowler-panel .eb-tile b { font-size: 46px; }
+.rc-star span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-star b { font-weight: 900; color: var(--eb-accent); white-space: nowrap; }
+.rc.show .rc-win { animation: vsL .8s cubic-bezier(.33,.9,.35,1) both; }
+.rc.show .rc-inn { animation: ebWord .4s .7s cubic-bezier(.2,.9,.3,1) both; }
+.rc.show .rc-inn + .rc-inn { animation-delay: .9s; }
+/* The closing slate (setClosing): it stays till it's taken down, so it's outside the queue. */
+.cs { z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; pointer-events: none; }
+.cs-word { font-size: 104px; font-weight: 900; line-height: 1; text-transform: uppercase; }
+.cs-teams { font-size: 38px; font-weight: 700; color: rgba(255,255,255,.8); }
+.cs-result { font-size: 46px; font-weight: 800; color: var(--eb-accent); }
+.cs-row { display: flex; gap: 40px; align-items: stretch; justify-content: center; margin-top: 26px; max-width: 1700px; }
+.cs-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 380px; max-width: 620px;
+  box-sizing: border-box; padding: 28px 40px; background: rgba(255,255,255,.07); border-top: 5px solid var(--eb-accent); }
+.cs-box small { font-size: 20px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: var(--eb-accent); }
+.cs-box b { font-size: 38px; font-weight: 800; line-height: 1.15; }
+.cs-box span { font-size: 28px; font-weight: 600; color: rgba(255,255,255,.8); }
+.cs-box img { max-width: 300px; max-height: 190px; object-fit: contain; }
+.qr-img { background: #fff; image-rendering: pixelated; box-sizing: border-box; }
+.cs-box .qr-img { width: 270px; height: 270px; max-width: none; max-height: none; }
+#qr-panel { width: 1160px; margin-left: -580px; }
+#qr-panel .bc-body { align-items: center; gap: 50px; padding: 36px 60px 40px; }
+#qr-panel .qr-img { width: 420px; height: 420px; flex-shrink: 0; }
+.qr-words b { display: block; font-size: 58px; font-weight: 900; line-height: 1.08; }
+.qr-words span { display: block; margin-top: 18px; font-size: 28px; color: rgba(255,255,255,.7); overflow-wrap: anywhere; }
+/* The innings over by over: bars in the band's own accent, wickets as marked dots above. */
+#bars-svg { display: block; width: 100%; height: 520px; }
+#bars-svg text { font-family: var(--eb-font); font-weight: 700; fill: rgba(255,255,255,.7); }
+#bars-svg .bar { fill: var(--eb-accent); }
+#bars-svg .best { font-weight: 900; fill: #fff; }
+#bars-svg .wkt { fill: #e5383b; stroke: var(--eb-band); stroke-width: 2; }
+#bars-svg .wkt-n { font-weight: 900; fill: #fff; }
+.bars-key { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: rgba(255,255,255,.75); }
+.bars-key i { width: 24px; height: 24px; border-radius: 50%; background: #e5383b; }
 @keyframes vsFoot { 0% { opacity: 0; transform: translateX(-50%) translateY(24px) skewX(var(--eb-skew)); } 100% { opacity: 1; transform: translateX(-50%) skewX(var(--eb-skew)); } }
 
 /* The innings' scorecard: a card (.bc), those still in picked out like the league table's own row. */
@@ -2041,6 +2093,70 @@ body.style-neon #sb-marks, body.style-scoreboard #sb-marks {
     <i class="eb-shine"></i>
   </div>
   <i class="eb-rope"></i>
+</div>
+
+<!-- The end of the match: who won and by how much, both innings, who stood out. -->
+<div class="graphic-panel vs-card rc" id="result-card">
+  <div class="rc-win" id="rc-win">
+    <div class="rc-word" id="rc-word">Result</div>
+    <span class="bc-badge" id="rc-badge"><img class="club-mark" data-side="us" data-big="1" alt="" style="display:none"><span id="rc-abbr"></span></span>
+    <div class="rc-name" id="rc-name"></div>
+    <div class="rc-margin" id="rc-margin"></div>
+  </div>
+  <div class="rc-inns" id="rc-inns"></div>
+</div>
+
+<!-- Thanks for watching: after the result, or from the panel till it's taken down. -->
+<div class="vs-card cs" id="closing-card">
+  <div class="cs-word">Thanks for watching</div>
+  <div class="cs-teams" id="cs-teams"></div>
+  <div class="cs-result" id="cs-result"></div>
+  <div class="cs-row">
+    <div class="cs-box" id="cs-next" style="display:none"><small>Next home game</small><b id="cs-next-who"></b><span id="cs-next-when"></span></div>
+    <div class="cs-box" id="cs-sponsor" style="display:none"><small>With thanks to</small><img id="cs-sponsor-logo" alt="" style="display:none"><b id="cs-sponsor-name"></b></div>
+    <div class="cs-box" id="cs-qr" style="display:none"><img class="qr-img" id="cs-qr-img" alt=""><span id="cs-qr-label"></span></div>
+  </div>
+</div>
+
+<!-- The club's QR code (Graphics page: qr_link), at breaks and from the panel. -->
+<div class="graphic-panel bc" id="qr-panel">
+  <div class="bc-body"><img class="qr-img" id="qr-img" alt=""><div class="qr-words"><b id="qr-label"></b><span id="qr-text"></span></div></div>
+</div>
+
+<!-- Player of the match: picked in the panel, the figures from the scorer (screen.go). -->
+<div class="graphic-panel eb" id="potm-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>Player</small><small>of the</small><b class="eb-tile-word">Match</b></div>
+    <div class="eb-mid">
+      <div class="eb-label" id="potm-team">Player of the match</div>
+      <div class="eb-big" id="potm-name">—</div>
+      <div class="eb-line" id="potm-figs"></div>
+    </div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
+</div>
+
+<!-- A bowler's first over: between the overs, in the run-rate worm's place. -->
+<div class="graphic-panel eb" id="bowler-panel">
+  <div class="eb-band">
+    <div class="eb-tile"><small>New</small><b class="eb-tile-word">Bowler</b></div>
+    <div class="eb-mid">
+      <div class="eb-label" id="nb-team"></div>
+      <div class="eb-big" id="nb-name">—</div>
+      <div class="eb-line" id="nb-line"></div>
+    </div>
+    <i class="eb-shine"></i>
+  </div>
+  <i class="eb-rope"></i>
+</div>
+
+<!-- The first innings over by over, once at the innings break. -->
+<div class="graphic-panel bc" id="bars-panel">
+  <div class="bc-head-row"><div class="eb-tile"><b id="bars-total">0-0</b></div>
+    <div class="bc-title"><div class="eb-label">Runs in each over</div><div id="bars-team">—</div></div></div>
+  <div class="bc-body"><div class="bc-col"><svg id="bars-svg" viewBox="0 0 1460 520" role="img" aria-label="Runs in each over"></svg>
+    <div class="bars-key"><i></i>Wickets in the over</div></div></div>
 </div>
 
 <!-- Player card (new batter) -->
@@ -3032,18 +3148,235 @@ function matchResult(state) {
   return bowl ? bowl + ' won by ' + by(target - 1 - score, 'run') : '';
 }
 
-// The end of the match: the result on the break card's panel, then the innings summary and
-// the final scorecard. The winning runs may have a replay to play out first.
+// The end of the match: the result, then the innings summary and the final scorecard, then
+// the closing slate for a while. The winning runs may have a replay to play out first.
 function showMatchResult(state, result) {
-  var ov = parseFloat(state.overs) || 0;
-  el('break-label').textContent = 'Result';
-  el('break-overs').textContent = ov === Math.floor(ov) ? String(ov) : oversDisplay(ov);
-  el('break-teams').textContent = (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
-  el('break-score').innerHTML = esc(state.battingTeamName ? state.battingTeamName + ' ' : '') + (parseInt(state.score, 10) || 0)
-    + '<i>/</i>' + (parseInt(state.wickets, 10) || 0);
-  el('break-sub').textContent = result;
-  el('break-side').classList.add('off');
-  queueGraphic('break-panel', 14000);
+  _lastResult = result;
+  _pendingCards = [];
+  hidePlayerCards();     // the last batter's, waiting for a ball that won't come
+  if (cfg.graphics_result !== false) {
+    fillResultCard(state, result);
+    queueGraphic('result-card', 16000);
+  }
+  if (cfg.graphics_closing !== false) {
+    clearTimeout(_closingTimer);
+    // After the last of the result's graphics, however long the queue took.
+    _closingTimer = setTimeout(function wait() {
+      if (graphicActive || queue.length) { _closingTimer = setTimeout(wait, 1000); return; }
+      setClosing(true, 45000);
+    }, 20000);
+  }
+}
+var _lastResult = '', _closing = false, _closingTimer = null, _closingBalls = -1;
+
+// The finished first innings, for the result: its card goes when the second starts. Kept in
+// the browser too, so an overlay reloaded mid-chase still has it. Only for this match.
+var _firstInnings = null;
+function matchKey() { return [new Date().toDateString(), cfg.home_team, cfg.away_team].join('|'); }
+function keepFirstInnings(card, meta) {
+  _firstInnings = { key: matchKey(), card: card, meta: meta };
+  if (!_preview) try { localStorage.setItem('cs_first_innings', JSON.stringify(_firstInnings)); } catch (e) {}
+}
+function firstInnings() {
+  if (!_firstInnings) try { _firstInnings = JSON.parse(localStorage.getItem('cs_first_innings') || 'null'); } catch (e) {}
+  return _firstInnings && _firstInnings.key === matchKey() ? _firstInnings : null;
+}
+
+// An innings' best: its top scorer, and the bowler who did most against it.
+function inningsStars(card) {
+  var bat = ((card && card.batters) || []).slice().sort(function (a, b) { return (b.runs || 0) - (a.runs || 0); })[0];
+  var bowl = ((card && card.bowlers) || []).slice().sort(function (a, b) { return (b.w || 0) - (a.w || 0) || (a.r || 0) - (b.r || 0); })[0];
+  var out = [];
+  if (bat && bat.runs > 0) out.push([bat.name, bat.runs + (/^\s*$|not out/i.test(bat.out || '') ? '*' : '') + (bat.balls ? ' (' + bat.balls + ')' : '')]);
+  if (bowl && bowl.w > 0) out.push([bowl.name, bowl.w + '-' + bowl.r]);
+  return out;
+}
+
+function fillResultCard(state, result) {
+  var bat = state.battingTeamName || '', bowl = state.bowlingTeamName || '';
+  var at = result.indexOf(' won by '), winner = at > 0 ? result.slice(0, at) : '';
+  // Which colours and badge are whose: "us" is the home club, as on the scorebar.
+  var batUs = homeIsBatting(bat, cfg.home_team), winUs = winner === bat ? batUs : !batUs;
+  function colour(us) { return us ? (cfg.home_colour || '#1a3a5c') : (cfg.away_colour || '#7b2d2d'); }
+  teamPaint(el('rc-win'), winner ? colour(winUs) : '#2b3648');
+  el('rc-badge').style.display = winner ? '' : 'none';
+  el('rc-badge').querySelector('.club-mark').dataset.side = winUs ? 'us' : 'them';
+  el('rc-abbr').textContent = String((winUs ? cfg.home_abbrev : cfg.away_abbrev) || winner).toUpperCase().slice(0, 6);
+  el('rc-name').textContent = winner || result;
+  el('rc-margin').textContent = winner ? 'Won by ' + result.slice(at + 8) : (cfg.home_team || '') + ' v ' + (cfg.away_team || '');
+  // Two lines at most for the name.
+  var n = el('rc-name');
+  n.style.fontSize = '';
+  for (var px = 78; px > 44 && n.offsetHeight > px * 2.1; px -= 4) n.style.fontSize = (px - 4) + 'px';
+  var first = firstInnings(), target = parseInt(state.targetRuns || 0, 10);
+  var inns = [{ team: bowl, us: !batUs, total: first ? first.meta.score + '-' + first.meta.wkts : target ? String(target - 1) : '',
+      overs: first ? oversWords(first.meta.overs) : '', card: first && first.card },
+    { team: bat, us: batUs, total: (parseInt(state.score, 10) || 0) + '-' + (parseInt(state.wickets, 10) || 0),
+      overs: oversWords(state.overs), card: state.card }];
+  el('rc-inns').innerHTML = '';
+  inns.forEach(function (i) {
+    var d = document.createElement('div');
+    d.className = 'rc-inn';
+    teamPaint(d, colour(i.us));
+    d.innerHTML = '<div class="rc-inn-top"><b>' + esc(i.team) + '</b><i>' + esc(i.total) + '</i><em>' + esc(i.overs) + '</em></div>'
+      + (cfg.junior_mode ? [] : inningsStars(i.card)).map(function (x) {
+        return '<div class="rc-star"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
+    el('rc-inns').appendChild(d);
+  });
+  try { syncClubMarks(); } catch (e) {}
+}
+
+// ── The closing slate ──
+// Up for ms, or till it's taken down (the panel's button, a ball bowled).
+function setClosing(on, ms) {
+  clearTimeout(_closingTimer);
+  _closing = on;
+  if (on) {
+    fillClosingCard();
+    _closingBalls = _breakAt ? _breakAt.innings * 1000 + _breakAt.balls : -1;
+    if (ms) _closingTimer = setTimeout(function () { setClosing(false); }, ms);
+  }
+  el('closing-card').classList.toggle('show', on);
+}
+function closingOverAtABall(innings, balls) {
+  if (_closing && _closingBalls >= 0 && innings * 1000 + balls !== _closingBalls) setClosing(false);
+}
+function qrOn() { return !!String((cfg && cfg.qr_link) || '').trim(); }
+function qrWords() { return String((cfg && cfg.qr_label) || '').trim() || 'Scan with your phone'; }
+function qrSrc() { return _preview ? previewQR() : '/overlay/qr.png?l=' + encodeURIComponent(cfg.qr_link); }
+function fillClosingCard() {
+  el('cs-teams').textContent = (cfg.home_team || 'Home') + ' v ' + (cfg.away_team || 'Away');
+  el('cs-result').textContent = _lastResult;
+  el('cs-sponsor').style.display = cfg.sponsor_name || cfg.sponsor_id ? '' : 'none';
+  el('cs-sponsor-name').textContent = cfg.sponsor_name || '';
+  var logo = el('cs-sponsor-logo');
+  logo.style.display = 'none';
+  if (cfg.sponsor_id && !_preview) {
+    logo.onload = function () { logo.style.display = ''; };
+    logo.src = '/sponsor/' + encodeURIComponent(cfg.sponsor_id);
+  }
+  el('cs-qr').style.display = 'none';
+  if (qrOn()) {
+    el('cs-qr-img').onload = function () { el('cs-qr').style.display = ''; };
+    el('cs-qr-img').src = qrSrc();
+    el('cs-qr-label').textContent = qrWords();
+  }
+  el('cs-next').style.display = 'none';
+  if (_preview) { fillNextGame({ usable: true, team: '1st XI', opposition: 'Rival CC', date: 'Sat 6 June', time: '13:00' }); return; }
+  var tries = 0;
+  (function ask() {
+    fetch(SERVER + '/fixture/next').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ready === false && tries++ < 8) { setTimeout(ask, 2000); return; }
+      fillNextGame(d);
+    }).catch(function () {});
+  })();
+}
+function fillNextGame(d) {
+  if (!d || !d.usable) return;
+  el('cs-next-who').textContent = (d.team ? d.team + ' ' : '') + 'v ' + d.opposition;
+  el('cs-next-when').textContent = d.date + (d.time ? ', ' + d.time : '');
+  el('cs-next').style.display = '';
+}
+
+// ── The QR code, the player of the match ──
+function showQR() {
+  if (!qrOn()) return;
+  var img = el('qr-img');
+  el('qr-label').textContent = qrWords();
+  el('qr-text').textContent = String(cfg.qr_link).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  // Only once the picture's here: a card asking people to scan nothing is worse than none.
+  img.onload = function () { img.onload = null; queueGraphic('qr-panel', 14000); };
+  img.src = qrSrc();
+}
+function showPOTM(p) {
+  if (!p || !p.name || (cfg && cfg.junior_mode)) return;
+  el('potm-name').textContent = p.name;
+  el('potm-team').textContent = p.team || 'Player of the match';
+  el('potm-figs').textContent = p.figures || '';
+  queueGraphic('potm-panel', 14000);
+}
+
+// ── A new bowler ──
+// Shown between the overs only: never over a ball. At the end of an over the feed already
+// has the next bowler (see the over-transition notes), so one with no figures yet is new.
+// The run-rate worm gives up its turn, or the over's graphics would run into the next over.
+var _bowlersSeen = {};
+function newBowlerCard(state, betweenOvers) {
+  var b = state.bowler || {}, inn = parseInt(state.innings || 1, 10);
+  var i = queue.findIndex(function (q) { return q.id === 'bowler-panel'; });
+  if (!betweenOvers && i >= 0) queue.splice(i, 1);
+  if (!b.name || b.name === '—') return;
+  var key = inn + '|' + (b.number || '') + '|' + b.name, seen = _bowlersSeen[key];
+  if (!betweenOvers) { _bowlersSeen[key] = true; return; }
+  var overs = Math.floor(parseFloat(state.overs) || 0);
+  if (seen || cfg.graphics_new_bowler === false || cfg.junior_mode || _catchingUp || parseFloat(b.overs) > 0 ||
+      _lastWicketOver === overs || replayOnAir() || (_break && _break.innings === inn)) return;
+  _bowlersSeen[key] = true;
+  fillBowlerCard(b, state);
+  var worm = queue.findIndex(function (q) { return q.id === 'runrate-display'; });
+  if (worm >= 0) queue.splice(worm, 1);
+  if (!graphicActive) { queueGraphic('bowler-panel', 6000); return; }
+  // Straight after the over's summary, ahead of the rest: it's the one that can't wait.
+  queue.splice(queue.findIndex(function (q) { return q.id === 'over-summary-panel'; }) + 1, 0, { id: 'bowler-panel', duration: 6000 });
+}
+function fillBowlerCard(b, state) {
+  var team = state.bowlingTeamName || '';
+  el('nb-team').textContent = team || 'Into the attack';
+  el('nb-name').textContent = b.name;
+  el('nb-line').textContent = 'First over today';
+  if (_preview) return;
+  // What they've done for the club: only our side, and only a player the record is sure of.
+  fetch('/club/career?name=' + encodeURIComponent(b.name) + (b.number ? '&num=' + encodeURIComponent(b.number) : '')
+      + '&team=' + encodeURIComponent(team)).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.apps || !d.record || el('nb-name').textContent !== b.name) return;
+    var w = parseInt(d.record.wkts, 10) || 0;
+    el('nb-line').textContent = (w ? w + (w === 1 ? ' wicket' : ' wickets') + ' for the club  ·  ' : '')
+      + d.apps + (d.apps === 1 ? ' appearance' : ' appearances');
+  }).catch(function () {});
+}
+
+// ── The innings over by over ──
+// One colour (one innings), wickets as numbered dots above their over. Nothing if any over's
+// runs aren't known: an overlay opened mid-innings, or a gap in the feed, would draw a lie.
+function fillBarsPanel(st) {
+  var overs = _rrData.inn1.slice(), total = parseInt(st.score || 0, 10), wk = parseInt(st.wickets || 0, 10);
+  if (parseInt(st.innings || 1, 10) !== 1 || overs.length < 5 || overs.some(function (o) { return o.miss; })) return false;
+  var got = overs.reduce(function (n, o) { return n + o.rr; }, 0), out = overs.reduce(function (n, o) { return n + (o.wkts || 0); }, 0);
+  if (ballsOf(st.overs) % 6 && (total > got || wk > out)) overs.push({ rr: total - got, wkts: wk - out });
+  else if (total !== got) return false;
+  el('bars-total').textContent = total + '-' + wk;
+  el('bars-team').textContent = st.battingTeamName || 'First innings';
+  var L = 60, R = 1450, T = 70, B = 470, max = Math.max.apply(null, overs.map(function (o) { return o.rr; }).concat([6]));
+  var step = (R - L) / overs.length, w = Math.min(46, Math.max(4, step - Math.max(3, step * .22)));
+  var y = function (r) { return B - (B - T) * r / max; }, h = '';
+  for (var g = max > 14 ? 5 : 2, r = 0; r <= max; r += g) {
+    h += '<line x1="' + L + '" x2="' + R + '" y1="' + y(r) + '" y2="' + y(r) + '" stroke="rgba(255,255,255,' + (r ? .1 : .4) + ')"/>'
+      + '<text x="' + (L - 14) + '" y="' + (y(r) + 7) + '" font-size="20" text-anchor="end">' + r + '</text>';
+  }
+  var best = overs.reduce(function (m, o, i) { return o.rr > overs[m].rr ? i : m; }, 0), every = overs.length > 25 ? 5 : overs.length > 12 ? 2 : 1;
+  overs.forEach(function (o, i) {
+    var x = L + step * i + (step - w) / 2, mid = x + w / 2, top = y(Math.max(0, o.rr)), c = Math.min(5, w / 3);
+    if (o.rr > 0) h += '<path class="bar" d="M' + x + ' ' + B + 'V' + (top + c) + 'q0 ' + -c + ' ' + c + ' ' + -c + 'h' + (w - 2 * c) + 'q' + c + ' 0 ' + c + ' ' + c + 'V' + B + 'Z"/>';
+    if ((i + 1) % every === 0 || i === 0 && every === 1) h += '<text x="' + mid + '" y="' + (B + 34) + '" font-size="20" text-anchor="middle">' + (i + 1) + '</text>';
+    var up = top - 8;
+    if (o.wkts > 0) {
+      h += '<circle class="wkt" cx="' + mid + '" cy="' + (top - 18) + '" r="14"/><text class="wkt-n" x="' + mid + '" y="' + (top - 11) + '" font-size="19" text-anchor="middle">' + o.wkts + '</text>';
+      up = top - 40;
+    }
+    if (i === best) h += '<text class="best" x="' + mid + '" y="' + up + '" font-size="28" text-anchor="middle">' + o.rr + '</text>';
+  });
+  el('bars-svg').innerHTML = h;
+  return true;
+}
+
+// What's up now, for the panel's buttons to light by (GET /screen/now on the server).
+var ON_SCREEN = { 'weather-widget': 'weather', 'closing-card': 'closing', 'scorecard-panel': 'scorecard', 'h2h-panel': 'h2h',
+  'player-card': 'cards', 'player-card-right': 'cards', 'potm-panel': 'potm', 'qr-panel': 'qr' };
+function onScreenNow() {
+  var on = {};
+  Object.keys(ON_SCREEN).forEach(function (id) { var p = el(id); if (p && p.classList.contains('show')) on[ON_SCREEN[id]] = 1; });
+  if (_break) on['break:' + _break.kind] = 1;
+  return Object.keys(on).join(',');
 }
 
 // ── Weather ───────────────────────────────────────────────
@@ -3135,7 +3468,7 @@ if (new URLSearchParams(location.search).get('preview') !== '1') {
 
 async function pollCommands() {
   try {
-    const cmds = await (await fetch(`${SERVER}/commands`)).json();
+    const cmds = await (await fetch(`${SERVER}/commands?on=${encodeURIComponent(onScreenNow())}`)).json();
     if (cmds.show_weather) el('weather-widget').classList.add('show');
     if (cmds.hide_weather) el('weather-widget').classList.remove('show');
     if (cmds.show_scorecard && _lastCard) showScorecard(_lastCard, _lastCardMeta);
@@ -3146,6 +3479,9 @@ async function pollCommands() {
     if (cmds.break_clip) showReplayBanner(cmds.break_clip, true);
     if (cmds.replay_caption) showReplayBanner(cmds.replay_caption, true, el('replay-label').textContent);
     if (cmds.sync_test) showSyncClock();
+    if (cmds.closing) setClosing(cmds.closing === 'on');
+    if (cmds.show_qr) showQR();
+    if (cmds.show_potm) showPOTM(cmds.show_potm);
     if (cmds.show_h2h) { _h2hRequested = false; loadH2H(function () { if (fillH2HPanel()) queueGraphic('h2h-panel', 12000); }); }
     // The panel's "Test replay now": exactly what a boundary's replay does, intro and all.
     if (cmds.test_replay) { _lastReplayTime = 0; triggerReplay('Test'); }
@@ -3438,8 +3774,10 @@ function rrRecordOver(state) {
     const runsThisOver = score - _rrData.prevScore;
     const wkt          = wickets > _rrData.prevWickets;
     const arr = _rrData.curInn === 1 ? _rrData.inn1 : _rrData.inn2;
-    while (arr.length < completed - 1) arr.push({rr:0, wkt:false, wkts:0});
+    const gap = arr.length < completed - 1;   // overs nobody saw: this one's runs are theirs too
+    while (arr.length < completed - 1) arr.push({rr:0, wkt:false, wkts:0, miss:true});
     arr.push({rr:runsThisOver, wkt:wkt, wkts: Math.max(0, wickets - _rrData.prevWickets)});
+    if (gap) arr[arr.length - 1].miss = true;
     _rrData.prevOvers   = completed;
     _rrData.prevScore   = score;
     _rrData.prevWickets = wickets;
@@ -4084,6 +4422,7 @@ function processPCSData(state) {
     _hatTrick = { bowler: '', count: 0 };   // v2.2: nor do wicket chains / five-fors
     _htPrevWickets = 0;
     _bowlerFived = {};
+    if (parseInt(state.innings || 1) === 2 && _lastCard) keepFirstInnings(_lastCard, _lastCardMeta);
     // v2.1: show the completed innings' full scorecard a moment after the break graphics.
     // _lastCard still holds the FINISHED innings here (it's refreshed at the end of this
     // function, after this block), so we capture and queue it before it's overwritten.
@@ -4224,6 +4563,7 @@ function processPCSData(state) {
   }
 
   updateTicker(_currentOverBalls);
+  try { newBowlerCard(state, _betweenOvers); } catch(e){ console.warn('new bowler error:', e); }
   // v2.2: five-wicket haul — cheap check every poll against the live bowler figures
   try { checkBowlerFiveFor(state); } catch(e){ console.warn('five-for error:', e); }
   // Monotonic legal-ball counter for the innings: O.B -> O*6 + B (e.g. 6.2 -> 38).
@@ -4394,6 +4734,8 @@ function detectEvents(state, allInnings) {
       }
     });
 
+    // The match is over: no cards after a wicket off its last ball, or they'd lie over the result.
+    if (_lastResult) { _pendingCards = []; _outCard = null; }
     // The dismissed batter's card first, once the replay's done; the new batter's replaces
     // it, OUT_CARD_MIN_MS later at the soonest.
     if (_outCard && !_outCard.shownAt && replayDone && !replayOnAir() && Date.now() >= (_outCard.notBefore || 0)) showOutCard(state);
@@ -4442,6 +4784,7 @@ function detectEvents(state, allInnings) {
   // Innings summary — fires 3s after end of innings. A chase can end with overs left, so the
   // result counts too: it used to get no graphics at all. Then it's the end of the match.
   const result = matchResult(state);
+  _lastResult = result;
   if (innings !== prev.summaryInnings && (wickets >= 10 || overs >= MAX_OVERS || result)) {
     prev.summaryInnings = innings;
     const after = result && cfg.replay_enabled && (dWickets > 0 || dScore >= 4) ? wicketReplayMs() : 3000;
@@ -5112,6 +5455,7 @@ function ballsOf(overs) {
 function updateBreak(state) {
   var inn = parseInt(state.innings || 1, 10), balls = ballsOf(state.overs), wk = parseInt(state.wickets || 0, 10);
   _breakAt = { innings: inn, balls: balls, state: state };
+  closingOverAtABall(inn, balls);
   if (_break) {
     // Play again: a ball bowled in the same innings, or the next innings under way. Naming
     // the openers is the scorer's last step before play, so the reply's break ends there: at
@@ -5171,7 +5515,7 @@ function endBreak(tell) {
 // dropped, or a show's whole round carried on over the cricket. Anything else in the queue
 // (the over's own graphics, a milestone) is about the game, and stays.
 var SHOW_PANELS = ['vs-card', 'pregame-form-home', 'pregame-form-away', 'leaders-panel', 'radar-panel',
-  'league-table-panel', 'countdown-panel', 'h2h-panel', 'xi-card', 'lineup-panel', 'break-panel', 'scorecard-panel'];
+  'league-table-panel', 'countdown-panel', 'h2h-panel', 'xi-card', 'lineup-panel', 'break-panel', 'scorecard-panel', 'bars-panel', 'qr-panel'];
 function clearShowGraphics() {
   for (var i = queue.length - 1; i >= 0; i--) {
     if (SHOW_PANELS.indexOf(queue[i].id) >= 0) queue.splice(i, 1);
@@ -5223,7 +5567,10 @@ function breakGraphics() {
   loadPregameForm();                        // the season leaders (once; cached after)
   if (!_break || graphicActive || queue.length) return;
   if (fillBreakPanel()) queueGraphic('break-panel', 12000);
+  _break.rounds = (_break.rounds || 0) + 1;
+  if (_break.kind === 'innings' && _break.rounds === 1 && cfg.graphics_over_bars !== false && _breakAt && fillBarsPanel(_breakAt.state)) queueGraphic('bars-panel', 12000);
   if (_lastCard) showScorecard(_lastCard, _lastCardMeta);
+  if (_break.rounds % 2 === 0) showQR();
   // The league table once at the innings break: the reply's first over then has nothing
   // to wait behind (showOverSummary shows it there only when no break did).
   if (cfg.graphics_league_table && _break.kind === 'innings' && _leagueTableShownInnings < 2) {
@@ -5856,12 +6203,56 @@ var PREVIEW_GRAPHICS = {
     triggerInningsSummary({ score: 168, wickets: 7, overs: 20, battingTeamName: cfg.home_team, card: card });
     showScorecard(card, { team: cfg.home_team, score: 168, wkts: 7, overs: 20 });
   },
+  // The end of the match, then the closing slate.
+  result: function() {
+    if (graphicActive || queue.length) return;
+    var a = { batters: [{ name: 'J Gostling', runs: 71, balls: 58, out: 'b Ewen' }], bowlers: [{ name: 'S Ewen', w: 4, r: 31 }] };
+    var b = { batters: [{ name: 'T Hatton', runs: 64, balls: 49, out: '' }], bowlers: [{ name: 'W Pengelly', w: 3, r: 28 }] };
+    _firstInnings = { key: matchKey(), card: a, meta: { score: 167, wkts: 8, overs: 20 } };
+    _lastResult = cfg.home_team + ' won by 6 wickets';
+    fillResultCard({ battingTeamName: cfg.home_team, bowlingTeamName: cfg.away_team, score: 168, wickets: 4, overs: 19.2, targetRuns: 168, card: b }, _lastResult);
+    queueGraphic('result-card', 14000);
+  },
+  closing: function() {
+    Object.assign(cfg, { sponsor_name: 'The Plough Inn', sponsor_id: '', qr_link: 'https://example.com', qr_label: 'Help us buy new covers' });
+    if (!_lastResult) _lastResult = cfg.home_team + ' won by 6 wickets';
+    if (!_closing) setClosing(true);
+  },
+  qr: function() {
+    Object.assign(cfg, { qr_link: 'https://example.com/covers', qr_label: 'Help us buy new covers' });
+    if (!graphicActive) showQR();
+  },
+  potm: function() { if (!graphicActive) showPOTM({ name: 'T Hatton', team: cfg.home_team, figures: '64* (49) · 2-18 (4 ov)' }); },
+  bowler: function() {
+    if (graphicActive) return;
+    fillBowlerCard({ name: 'W Pengelly' }, { bowlingTeamName: cfg.away_team });
+    queueGraphic('bowler-panel', 9000);
+  },
+  bars: function() {
+    if (graphicActive) return;
+    var r = [4, 7, 2, 9, 5, 11, 3, 8, 6, 1, 10, 7, 4, 12, 6, 9, 14, 8, 11, 17], k = [0,0,1,0,0,0,2,0,0,1,0,0,0,0,1,0,0,0,1,1];
+    _rrData.inn1 = r.map(function (x, i) { return { rr: x, wkts: k[i] }; });
+    if (fillBarsPanel({ innings: 1, score: r.reduce(function (a, b) { return a + b; }), wickets: 7, overs: 20, battingTeamName: cfg.home_team })) queueGraphic('bars-panel', 9000);
+  },
   openers: function() {
     previewPlayerCard('', 'J Hatton');
     previewPlayerCard('-right', 'T Gostling');
     el('player-card').classList.add('split');
   },
 };
+
+// A stand-in for the QR code: the preview asks the server for nothing but the club's badge.
+function previewQR() {
+  var h = '', on = function (x, y) {
+    var eye = [[0, 0], [18, 0], [0, 18]].find(function (e) { return x >= e[0] - 1 && x < e[0] + 8 && y >= e[1] - 1 && y < e[1] + 8; });
+    if (!eye) return (x * 7 + y * 13 + x * y) % 5 < 2;
+    var a = x - eye[0], b = y - eye[1];
+    if (a < 0 || b < 0 || a > 6 || b > 6) return false;
+    return a === 0 || b === 0 || a === 6 || b === 6 || (a > 1 && a < 5 && b > 1 && b < 5);
+  };
+  for (var y = 0; y < 25; y++) for (var x = 0; x < 25; x++) if (on(x, y)) h += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="-4 -4 33 33">' + h + '</svg>');
+}
 
 // Fills the card by hand: _showCard asks the server for the player's figures and photo.
 function previewPlayerCard(sfx, name) {

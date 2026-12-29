@@ -141,6 +141,17 @@ problem + what to do + pause) or print and `console.Pause()`.
   open mid-match would eat the overlay's events and commands. internal/server/js_test.go
   guards both short-circuits. It takes one `/state` read for the club's real colours and
   nothing else, ever (but pictures: the club's badge, `club=` from the setup page).
+- **What's on screen is the overlay's word** (`screen.go`, `GET /screen/now`): it lists what's
+  showing in `/commands?on=`, and the panel's buttons light by that, never by what was
+  pressed. A new graphic with a button needs a line in the overlay's `ON_SCREEN` and a
+  `data-up` on the button. `#closing-card` is deliberately not a `.graphic-panel`: it stays
+  until it's taken down, a ball is bowled, or its time's up. `#bars-panel` draws nothing if any over's runs
+  aren't known (`miss` in `_rrData`). The first innings' card is kept in the overlay's
+  localStorage for the result (`keepFirstInnings`).
+- **Trouble while live goes in the panel's `topProblems()`**, in plain words with what to do:
+  it's the only thing shown on every page and on a phone (Health is hidden there).
+- **Two servers on one portable OBS fight over it**: each one's OBS guard reopens it when it
+  closes. Give a second test server its own copy (`obs-portable-33`).
 - **OBS loads the overlay ONCE, and match day opens OBS before the server.** A browser
   source whose first load finds nothing listening shows an error page and never retries,
   so on a fresh start the scorebar was missing and nothing reached the ball DB, scorecard

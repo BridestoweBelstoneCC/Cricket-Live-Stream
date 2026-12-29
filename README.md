@@ -491,7 +491,7 @@ buttons and the match-day checklist:
 | **Match day** | Today's match, the live match controls, the camera buttons, "Show on screen now" (incl. **Test a replay**), breaks, stream quality, system health, the practice match |
 | **Scoring** | **Where the score comes from** — one choice: the scorer's laptop on the same wifi (the agent: numbered steps, **Find the scorer's laptop**, the pairing code), this laptop's own scoreboard folder, or the scorer's machine elsewhere (the bridge) — then the live data feed |
 | **Cameras & replays** | Connect the cameras, camera cuts, replays (and replays in breaks), the AI camera spotter and operator |
-| **Graphics** | Which graphics show, team colours & badges, AI commentary |
+| **Graphics** | Which graphics show, team colours, AI commentary |
 | **Players & sponsors** | The squad roster, **player sponsors** (a sponsor and its logo per player), the weekend sponsor |
 | **Pictures** | Badges, player photos, sponsor logos and match photos |
 | **YouTube & after** | The YouTube broadcast, then the match report, social posts, highlights and the match page |

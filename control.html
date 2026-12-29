@@ -464,6 +464,21 @@ ol.steps li{margin-bottom:6px}
         clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 18px}
   #save-btn{background:none;border:0;color:var(--ok);clip-path:none;padding:0 4px}
 
+  /* What needs someone now, in words, on every page and every size of screen (topAlert). */
+  #top-alert{flex:1 0 100%;display:flex;flex-direction:column;gap:4px;padding:11px 16px;background:#5a1420;border-left:8px solid var(--bad);
+        color:#fff;font-size:14.5px;line-height:1.4}
+  #top-alert.warn{background:#4a3405;border-left-color:var(--warn)}
+  #top-alert[hidden]{display:none}
+  #top-alert b{font-size:16px}
+  #top-alert div+div{border-top:1px solid rgba(255,255,255,.2);padding-top:5px}
+  body.line-down #onair-pill{background:var(--warn);color:#3a2600}
+  #hb-health-s{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:1500px){body.on-air #hb-health-s{max-width:130px} body.on-air .find{flex-basis:130px}}
+  .mb.up .tl{background:var(--hi);color:var(--on-hi)} .mb.up .tl small{color:inherit}
+  .mb.up .bd{background:linear-gradient(100deg,var(--hi) 0 13px,#3a3312 13px)} .mb.up .bd small{color:var(--hi)}
+  #potm-pick{display:flex;gap:8px;margin:-4px 0 12px} #potm-pick[hidden]{display:none}
+  #potm-pick input{flex:1;min-width:0;height:44px} #potm-pick button{width:auto;flex:none}
+
   /* Pages */
   .page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:22px 0 16px}
   .page-head h1{font:900 42px/1 var(--cond);text-transform:uppercase;letter-spacing:.01em;color:var(--text);margin:0}
@@ -613,8 +628,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <h2 style="font-size:15px;color:var(--text);margin-bottom:6px;">Enter club password</h2>
     <p style="font-size:12px;color:var(--accent);margin-bottom:20px;">
-      The password chosen at setup (changeable in Settings; forgotten, type a new one as
-      <code style="background:var(--bg);padding:1px 5px;border-radius:3px;">club_password</code> in config.ini and restart)
+      It was chosen when CricketStream was set up on the streaming laptop. Whoever set it up can tell you it, or change it there.
     </p>
     <input type="password" id="auth-input" placeholder="Club password"
            style="width:100%;background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;
@@ -630,7 +644,7 @@ ol.steps li{margin-bottom:6px}
     <button onclick="doSkip()"
             style="background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;
                    text-decoration:underline;">
-      No token configured? Click to continue
+      The club has no password? Carry on
     </button>
   </div>
 </div>
@@ -781,6 +795,7 @@ ol.steps li{margin-bottom:6px}
     <div class="find-list" id="find-list" hidden></div>
   </div>
   <button class="btn" id="save-btn" data-state="saved" onclick="saveState()" title="Every change saves itself as you make it.">✓ Saved</button>
+  <div id="top-alert" role="alert" hidden></div>
 </div>
 <div class="status" id="status"></div>
 
@@ -866,7 +881,7 @@ ol.steps li{margin-bottom:6px}
     <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">
       <div class="field" style="margin-bottom:0">
         <label>Home team name</label>
-        <input type="text" id="home_team">
+        <input type="text" aria-label="Home team" id="home_team">
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Scorebar abbrev.</label>
@@ -893,7 +908,7 @@ ol.steps li{margin-bottom:6px}
     </p>
     <div class="field">
       <label>Max overs per innings</label>
-      <input type="number" id="max_overs" min="1" max="100" style="width:90px">
+      <input type="number" aria-label="Overs a side" id="max_overs" min="1" max="100" style="width:90px">
     </div>
     <div class="field">
       <label>Toss / match notes</label>
@@ -956,19 +971,26 @@ ol.steps li{margin-bottom:6px}
       <button type="button" class="mb big" onclick="testReplay()"><span class="tl">Replay<small>Now</small></span><span class="bd"><b>Play it again</b><small>With the REPLAY screen, then back to live</small></span></button>
       <div class="lbl"><span>Put on screen</span></div>
       <div class="mbs two">
-        <button type="button" class="mb" onclick="showScorecard()"><span class="tl">&#9783;</span><span class="bd"><b>Scorecard</b><small>The batting side's</small></span></button>
-        <button type="button" class="mb" onclick="showPlayerCards()"><span class="tl">&#9786;</span><span class="bd"><b>Player cards</b><small>The two batters</small></span></button>
-        <button type="button" class="mb" onclick="showH2H()"><span class="tl">&#8644;</span><span class="bd"><b>Head to head</b><small>Against today's side</small></span></button>
-        <button type="button" class="mb" onclick="showWeather()"><span class="tl">&#9728;</span><span class="bd"><b>Weather</b><small>In the top corner</small></span></button>
-        <button type="button" class="mb quiet" onclick="hideWeather()"><span class="tl">&#10005;</span><span class="bd"><b>Weather off</b><small>Take it down</small></span></button>
+        <button type="button" class="mb" data-up="scorecard" onclick="showScorecard()"><span class="tl">&#9783;</span><span class="bd"><b>Scorecard</b><small>The batting side's</small></span></button>
+        <button type="button" class="mb" data-up="cards" onclick="showPlayerCards()"><span class="tl">&#9786;</span><span class="bd"><b>Player cards</b><small>The two batters</small></span></button>
+        <button type="button" class="mb" data-up="h2h" onclick="showH2H()"><span class="tl">&#8644;</span><span class="bd"><b>Head to head</b><small>Against today's side</small></span></button>
+        <button type="button" class="mb" data-up="weather" onclick="isUp('weather') ? hideWeather() : showWeather()"><span class="tl">&#9728;</span><span class="bd"><b>Weather</b><small>In the top corner</small></span></button>
+        <button type="button" class="mb" data-up="qr" onclick="showOnScreen('qr')"><span class="tl">&#9641;</span><span class="bd"><b>QR code</b><small>The club's link</small></span></button>
+        <button type="button" class="mb" data-up="potm" onclick="pickPOTM()"><span class="tl">&#9733;</span><span class="bd"><b>Player of the match</b><small>Pick the player</small></span></button>
+        <button type="button" class="mb" data-up="closing" onclick="showOnScreen('closing', !isUp('closing'))"><span class="tl">&#9829;</span><span class="bd"><b>Thanks for watching</b><small>Stays till you press it again</small></span></button>
         <button type="button" class="mb quiet" onclick="backToNormal()"><span class="tl">&#10226;</span><span class="bd"><b>Back to normal</b><small>Camera 1, nothing on top</small></span></button>
+      </div>
+      <div id="potm-pick" hidden>
+        <input type="text" id="potm-name-in" list="potm-list" maxlength="40" placeholder="Player's name" aria-label="Player of the match" autocomplete="off" onkeydown="if(event.key==='Enter')showPOTM()">
+        <datalist id="potm-list"></datalist>
+        <button type="button" class="btn btn-test" onclick="showPOTM()">Show</button>
       </div>
       <div id="weather-preview" class="hint"></div>
       <div class="lbl"><span>Breaks</span><span>Drinks and the innings break start by themselves</span></div>
       <div class="mbs four">
-        <button type="button" class="mb" onclick="startBreak('drinks')"><span class="tl">&#9749;</span><span class="bd"><b>Drinks</b></span></button>
-        <button type="button" class="mb" onclick="startBreak('rain')"><span class="tl">&#9730;</span><span class="bd"><b>Rain</b></span></button>
-        <button type="button" class="mb" onclick="startBreak('break')"><span class="tl">&#9208;</span><span class="bd"><b>Break</b></span></button>
+        <button type="button" class="mb" data-up="break:drinks" onclick="startBreak('drinks')"><span class="tl">&#9749;</span><span class="bd"><b>Drinks</b><small></small></span></button>
+        <button type="button" class="mb" data-up="break:rain" onclick="startBreak('rain')"><span class="tl">&#9730;</span><span class="bd"><b>Rain</b><small></small></span></button>
+        <button type="button" class="mb" data-up="break:break" onclick="startBreak('break')"><span class="tl">&#9208;</span><span class="bd"><b>Break</b><small></small></span></button>
         <button type="button" class="mb quiet" onclick="endBreak()"><span class="tl">&#9654;</span><span class="bd"><b>Play on</b></span></button>
       </div>
       <div id="break-status" class="hint">No break on.</div>
@@ -978,7 +1000,7 @@ ol.steps li{margin-bottom:6px}
 </div>
 <div class="grid">
 <div class="card during-match">
-    <h2>Stream quality</h2>
+    <h2>Stream quality now</h2>
   <p class="section-note">What's reaching YouTube now. For a line that stays bad, step the quality down (the stream restarts for about 2 seconds).</p>
   <div id="stream-monitor-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
        background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:32px;">
@@ -1124,7 +1146,7 @@ ol.steps li{margin-bottom:6px}
       </div>
       <div class="field">
         <label>Max clips to keep (rolling buffer)</label>
-        <input type="number" id="max_clips" min="10" max="500" style="width:90px">
+        <input type="number" aria-label="Clips to keep" id="max_clips" min="10" max="500" style="width:90px">
         <p class="hint">Oldest deleted automatically once limit reached. Default: 100.</p>
       </div>
       <button class="btn btn-test" onclick="compileHighlights()" style="margin-top:4px;">
@@ -1320,7 +1342,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="field">
       <label>Replay scene duration (seconds)</label>
-      <input type="number" id="replay_duration" min="5" max="60" style="width:90px">
+      <input type="number" aria-label="Replay length in seconds" id="replay_duration" min="5" max="60" style="width:90px">
       <p class="hint">How long to stay on the Replay scene before returning. <b>Play it again</b> is on the On air page.</p>
     </div>
     <div class="toggle-row" style="margin-top:10px">
@@ -1340,7 +1362,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="field" style="margin-top:6px">
       <label>Seconds on camera 2 at the over change</label>
-      <input type="number" id="camera_over_hold" min="3" max="120" style="width:90px">
+      <input type="number" aria-label="Seconds on camera 2 at the over change" id="camera_over_hold" min="3" max="120" style="width:90px">
     </div>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Walking out and off on camera 2</div>
@@ -1349,7 +1371,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="field" style="margin-top:6px">
       <label>Seconds on camera 2 for a walk-out</label>
-      <input type="number" id="camera_walkout_hold" min="10" max="180" style="width:90px">
+      <input type="number" aria-label="Seconds on camera 2 for the walk-out" id="camera_walkout_hold" min="10" max="180" style="width:90px">
     </div>
     <div class="toggle-row" style="margin-top:10px">
       <div><div class="toggle-label">Hold the graphics back to match the camera</div>
@@ -1358,7 +1380,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="field" style="margin-top:6px">
       <label>Seconds to hold the graphics back (0.5 to 10)</label>
-      <input type="number" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
+      <input type="number" aria-label="Seconds to hold the graphics back" id="graphics_delay_seconds" min="0.5" max="10" step="0.5" style="width:90px">
       <button class="btn btn-test" style="margin-top:6px" onclick="showSyncClock()">&#9201; Measure the camera's delay</button>
     </div>
     <p class="hint" style="margin-top:4px;">Press it, and hold a phone showing a clock with seconds up to the camera: in OBS, the phone's clock is behind the one on screen by the camera's delay.</p>
@@ -1384,7 +1406,7 @@ ol.steps li{margin-bottom:6px}
     </div>
     <div class="field" style="margin-top:6px">
       <label>Check every (minutes)</label>
-      <input type="number" id="camera_spotter_minutes" min="1" max="30" style="width:80px">
+      <input type="number" aria-label="Minutes between camera checks" id="camera_spotter_minutes" min="1" max="30" style="width:80px">
     </div>
     <p class="hint" style="margin-top:6px">What it finds shows on <b>Match day</b> &rarr; Cameras, with a <b>Check cameras now</b> button.</p>
   </div>
@@ -1554,6 +1576,33 @@ ol.steps li{margin-bottom:6px}
       <label class="toggle"><input type="checkbox" id="graphics_h2h"><span class="track"></span></label>
     </div>
     <div class="adv toggle-row">
+      <div><div class="toggle-label">The result</div>
+           <div class="toggle-desc">At the end of the match, full screen: who won and by how much, both scores and who stood out (no names in junior mode).</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_result"><span class="track"></span></label>
+    </div>
+    <div class="adv toggle-row">
+      <div><div class="toggle-label">Thanks for watching</div>
+           <div class="toggle-desc">After the result and the final scorecard: your next home game (from PlayCricket), the weekend sponsor and your QR code. On air has a button for it too.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_closing"><span class="track"></span></label>
+    </div>
+    <div class="adv toggle-row">
+      <div><div class="toggle-label">New bowler</div>
+           <div class="toggle-desc">Between overs, when someone comes on for their first over: their name and what they've done for the club. It takes the run-rate chart's turn. Never in junior mode.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_new_bowler"><span class="track"></span></label>
+    </div>
+    <div class="adv toggle-row">
+      <div><div class="toggle-label">Runs in each over</div>
+           <div class="toggle-desc">At the innings break, the first innings as a bar for each over, with the wickets marked.</div></div>
+      <label class="toggle"><input type="checkbox" id="graphics_over_bars"><span class="track"></span></label>
+    </div>
+    <div class="field" style="margin:14px 0">
+      <label for="qr_link">QR code: the web address it opens</label>
+      <input type="text" id="qr_link" maxlength="300" placeholder="e.g. your club's website or donation page" autocomplete="off">
+      <label for="qr_label" style="margin-top:8px">What to say beside it</label>
+      <input type="text" id="qr_label" maxlength="60" placeholder="Scan with your phone">
+      <div class="hint">Shown at breaks and on Thanks for watching. Leave the address empty for no QR code. Scan it off the stream once yourself before a match.</div>
+    </div>
+    <div class="adv toggle-row">
       <div><div class="toggle-label">Rain radar</div>
            <div class="toggle-desc">In a rain delay, the last hour's rain around the ground and when it should stop; while play's on, a strap half an hour before rain is due.</div></div>
       <label class="toggle"><input type="checkbox" id="graphics_rain_radar"><span class="track"></span></label>
@@ -1576,12 +1625,12 @@ ol.steps li{margin-bottom:6px}
     <p class="hint simple-only">Which graphics go up is set in the Everything view (This laptop &rarr; How much the panel shows).</p>
 </div>
 <div class="card">
-    <h2>Team colours &amp; badges</h2>
+    <h2>Team colours</h2>
     <div class="field">
       <label>Home kit</label>
       <div class="colour-row">
         <div class="colour-swatch" id="home-swatch"></div>
-        <input type="text" class="colour-hex" id="home_colour" maxlength="7">
+        <input type="text" class="colour-hex" aria-label="Home colour" id="home_colour" maxlength="7">
       </div>
       <div class="presets" id="home-presets"></div>
     </div>
@@ -1589,7 +1638,7 @@ ol.steps li{margin-bottom:6px}
       <label>Away kit</label>
       <div class="colour-row">
         <div class="colour-swatch" id="away-swatch"></div>
-        <input type="text" class="colour-hex" id="away_colour" maxlength="7">
+        <input type="text" class="colour-hex" aria-label="Away colour" id="away_colour" maxlength="7">
       </div>
       <div class="presets" id="away-presets"></div>
     </div>
@@ -1599,56 +1648,7 @@ ol.steps li{margin-bottom:6px}
       <div class="preview-away" id="prev-away">OPP</div>
       <div class="preview-bowler" id="prev-bowler">Harrison 1-34</div>
     </div>
-    <!-- Club Badge Status -->
-    <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.07);padding-top:16px;">
-      <label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:12px;">Club Badges</label>
-      <div class="half-grid" style="gap:12px;">
-
-        <!-- Home badge -->
-        <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
-          <div id="badge-home-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-home-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
-            <span id="badge-home-icon" style="font-size:18px;color:var(--muted);">⚪</span>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-home-label">Home badge</div>
-            <div style="font-size:12px;margin-top:2px;" id="badge-home-status">Checking...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-home-id"></div>
-          </div>
-        </div>
-
-        <!-- Away badge -->
-        <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
-          <div id="badge-away-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-away-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
-            <span id="badge-away-icon" style="font-size:18px;color:var(--muted);">⚪</span>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-away-label">Away badge</div>
-            <div style="font-size:12px;margin-top:2px;" id="badge-away-status">Checking...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-away-id"></div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Manual badge picker -->
-      <div class="half-grid" style="margin-top:12px;gap:12px;">
-        <div>
-          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Home badge file</label>
-          <select id="home-logo-pick" onchange="applyBadgePick('home')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
-            <option value="">— pick a logo —</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Away badge file</label>
-          <select id="away-logo-pick" onchange="applyBadgePick('away')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
-            <option value="">— pick a logo —</option>
-          </select>
-        </div>
-      </div>
-      <p class="hint" style="margin-top:8px;">Pick each side's badge from the ones you've added in the <b>Pictures</b> tab — handy when PlayCricket didn't supply the opposition's club ID. Picking one sets that side's badge immediately.</p>
-    </div>
+    <p class="hint" style="margin-top:12px;">Badges are on the <b>Pictures</b> page.</p>
   </div>
 <div class="adv card highlight">
   <h2>AI commentary <span class="beta-sticker">Beta</span></h2>
@@ -1979,7 +1979,7 @@ ol.steps li{margin-bottom:6px}
     <div class="field">
       <label>Replay folder path (leave blank to auto-detect)</label>
       <input type="text" id="replay_folder" placeholder="C:/Users/You/Videos/Replays">
-      <p class="hint">Where OBS saves replay buffer clips. Max 100 clips — oldest deleted automatically.</p>
+      <p class="hint">Where OBS saves replay buffer clips. How many are kept is on the After the match page.</p>
     </div>
   </div>
 <div class="adv card" id="stream-settings-card">
@@ -2116,14 +2116,6 @@ async function loadPictures(kind) {
     renderPictures(kind);
   } catch (e) { picMsg(kind, 'Could not reach the server.', true); }
 }
-// The Team colours card's badge status, after a badge was added, renamed or removed here.
-async function refreshBadgeStatus() {
-  if (typeof checkBadges !== 'function') return;
-  try {
-    var st = await (await apiFetch('/state')).json();
-    checkBadges(st.home_club_id || '', st.away_club_id || '', st.home_abbrev || 'Home', st.away_abbrev || 'Away');
-  } catch (e) {}
-}
 function loadAllPictures() { ['badges', 'headshots', 'sponsors', 'photos'].forEach(loadPictures); }
 
 async function uploadPicture(kind, file, name) {
@@ -2182,7 +2174,6 @@ function startRename(kind, it, box, nm) {
     var d = {}; try { d = await r.json(); } catch (e) {}
     picMsg(kind, d.ok ? 'Renamed to ' + cleanName(d.file) + '.' : (d.error || 'Could not rename it.'), !d.ok);
     loadPictures(kind);
-    if (kind === 'badges') refreshBadgeStatus();
   }
   input.onkeydown = function (e) { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
   input.onblur = function () { done(true); };
@@ -2192,7 +2183,6 @@ async function removePicture(kind, it) {
   var d = {}; try { d = await r.json(); } catch (e) {}
   picMsg(kind, d.ok ? 'Removed ' + it.name + '.' : (d.error || 'Could not remove it.'), !d.ok);
   loadPictures(kind);
-  if (kind === 'badges') refreshBadgeStatus();
 }
 
 // How a badge will look on the stream: the server's cut-out copy, judged by the same
@@ -2276,7 +2266,7 @@ function renderBadgeQuick(d) {
     var s = document.createElement('div'); s.className = 'hint';
     box.appendChild(t); box.appendChild(s);
     if (!side.key) {
-      s.textContent = pair[0] === 'home' ? 'Set the club\'s name or PlayCricket ID in Setup first.' : 'No opposition yet — Fetch today\'s match (Match day) or type their name there, then upload their badge here.';
+      s.textContent = pair[0] === 'home' ? 'Set the club\'s name or PlayCricket ID in This laptop → Settings first.' : 'No opposition yet — Fetch today\'s match (Before the match) or type their name there, then upload their badge here.';
     } else {
       s.textContent = (side.team ? side.team + ' · ' : '') + (side.id ? 'club ID ' + side.id : 'by name — no club ID') + (side.has ? ' · ✓ uploaded' : ' · no badge yet');
       var lab = document.createElement('label'); lab.style.display = 'inline-block'; lab.style.marginTop = '6px';
@@ -2286,8 +2276,32 @@ function renderBadgeQuick(d) {
       f.onchange = function () { addBadge(f, side.key); };
       lab.appendChild(b); lab.appendChild(f); box.appendChild(lab);
     }
+    if (pair[0] === 'away' && (d.items || []).length) box.appendChild(badgePicker(d.items, side.id));
     q.appendChild(box);
   });
+}
+// For a cup match or a friendly, where the fixture has no club ID to find the badge by. Not
+// for our side: our ID is also how PlayCricket's fixtures and stats are found.
+function badgePicker(items, now) {
+  var sel = document.createElement('select');
+  sel.id = 'away-badge-pick'; sel.style.cssText = 'width:100%;margin-top:6px';
+  sel.setAttribute('aria-label', "Use a badge you've added for today's opposition");
+  sel.add(new Option("Or use one you've added\u2026", ''));
+  items.forEach(function (it) {
+    var id = it.file.replace(/\.[^.]+$/, '');
+    if (id !== String(now || '')) sel.add(new Option(it.name, id));
+  });
+  sel.onchange = async function () {
+    if (!sel.value) return;
+    try {
+      var r = await apiFetch('/state', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({away_club_id: sel.value})});
+      if (!r.ok) throw new Error('Could not set the badge.');
+      picMsg('badges', "Today's opposition now has this badge.");
+    } catch (e) { picMsg('badges', e.message, true); }
+    loadPictures('badges');
+  };
+  return sel;
 }
 async function addBadge(input, id) {
   var file = input.files && input.files[0];
@@ -2300,7 +2314,6 @@ async function addBadge(input, id) {
       (up.advice ? ' One thing: ' + up.advice : ''));
   } catch (e) { picMsg('badges', e.message, true); }
   loadPictures('badges');
-  refreshBadgeStatus();
 }
 // Ask for the ID before the file, not after the picker has been and gone.
 function pickBadgeFile(btn) {
@@ -2509,7 +2522,7 @@ async function apiFetch(url, opts) {
   if (r.status === 401) {
     _sessionRefused = true;
     sessionStorage.removeItem('cricketstream_token');
-    showLoginOverlay('Session expired — log in again');
+    showLoginOverlay(t ? 'You\u2019ve been logged out. Enter the password again.' : '');
   }
   return r;
 }
@@ -2677,6 +2690,9 @@ async function pollStreamMonitor() {
   if (!body) return;
   try {
     const d = await (await apiFetch('/stream/monitor')).json();
+    _stream = d;
+    if (d.streaming && !(d.dropout || {}).reconnecting && Date.now() - _endedAt > 15000) _streamSeenLive = Date.now();
+    topAlert();
     if (d.reachable === false) {
       body.innerHTML = '<span style="color:var(--text-2);">OBS not reachable — monitor idle.</span>';
       return;
@@ -2764,7 +2780,7 @@ async function enableDynamicBitrate() {
   }
 }
 pollStreamMonitor();
-setInterval(pollStreamMonitor, 10000);
+setInterval(pollStreamMonitor, 5000);
 
 // ── Sponsor logo: preview + upload from this device ──
 function showSponsorPreview() {
@@ -3722,7 +3738,7 @@ function updatePreview() {
   document.getElementById('prev-away').textContent = an;
 }
 
-const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbrev','home_colour','away_colour',
+const FIELDS = ['qr_link','qr_label','social_handle','home_team','away_team','home_abbrev','away_abbrev','home_colour','away_colour',
   'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene','autocam_stumps','autocam_zoom',
@@ -3730,46 +3746,9 @@ const FIELDS = ['social_handle','home_team','away_team','home_abbrev','away_abbr
 const NUM_FIELDS = ['camera_spotter_minutes','max_overs','poll_interval','obs_port','replay_duration','max_clips',
   'camera_over_hold','camera_walkout_hold'];
 const DECIMAL_FIELDS = ['graphics_delay_seconds','autocam_delay'];   // numbers that may have a decimal point
-const BOOL_FIELDS = ['demo_mode','junior_mode','graphics_fow','graphics_partnership',
+const BOOL_FIELDS = ['graphics_result','graphics_closing','graphics_new_bowler','graphics_over_bars','demo_mode','junior_mode','graphics_fow','graphics_partnership',
   'graphics_lineup','graphics_boundary_flash','graphics_milestones',
   'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_player_card_events','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','raw_footage','replay_archive','autocam_enabled','autocam_replay_timing'];
-
-function badgeError(side) {
-  document.getElementById('badge-'+side+'-img').style.display = 'none';
-  document.getElementById('badge-'+side+'-icon').textContent = '—';
-  document.getElementById('badge-'+side+'-icon').style.color = 'var(--muted)';
-  document.getElementById('badge-'+side+'-status').textContent = 'No badge file found';
-  document.getElementById('badge-'+side+'-status').style.color = '#c87800';
-  document.getElementById('badge-'+side+'-circle').style.borderColor = '#4a3800';
-}
-
-function checkBadges(homeId, awayId, homeAbbrev, awayAbbrev) {
-  function check(side, id, abbrev) {
-    if (!id) {
-      document.getElementById('badge-'+side+'-status').textContent = 'No club ID set';
-      document.getElementById('badge-'+side+'-status').style.color = 'var(--muted)';
-      document.getElementById('badge-'+side+'-icon').textContent = '?';
-      return;
-    }
-    document.getElementById('badge-'+side+'-label').textContent = abbrev || (side === 'home' ? 'Home' : 'Away');
-    document.getElementById('badge-'+side+'-id').textContent = 'ID: ' + id;
-    document.getElementById('badge-'+side+'-status').textContent = 'Checking...';
-    document.getElementById('badge-'+side+'-status').style.color = 'var(--muted)';
-
-    const img = document.getElementById('badge-'+side+'-img');
-    img.onload = function() {
-      img.style.display = 'block';
-      document.getElementById('badge-'+side+'-icon').style.display = 'none';
-      document.getElementById('badge-'+side+'-status').textContent = '✓ Badge found';
-      document.getElementById('badge-'+side+'-status').style.color = 'var(--ok)';
-      document.getElementById('badge-'+side+'-circle').style.borderColor = '#2a5a2a';
-    };
-    img.onerror = function() { badgeError(side); };
-    img.src = '/logo/' + id + '?t=' + Date.now();
-  }
-  check('home', homeId, homeAbbrev);
-  check('away', awayId, awayAbbrev);
-}
 
 // A line with "?" (or nothing) for its number is a player from PlayCricket with no shirt
 // number yet: kept as "?" + name, which never matches a number in the scorer's feed.
@@ -3862,31 +3841,6 @@ async function saveRoster() {
     var n = Object.keys(roster).length;
     if (st){ st.textContent = '✓ Saved ' + n + ' players'; st.style.color = '#34c759'; }
   } catch(e){ if (st){ st.textContent = 'Error: ' + e.message; st.style.color = 'var(--bad)'; } }
-}
-
-async function loadLogoOptions() {  try {
-    const d = await (await apiFetch('/logos/list')).json();
-    const opts = '<option value="">— pick a logo —</option>'
-      + (d.logos||[]).map(function(l){ return '<option value="'+esc(l.id)+'">'+esc(l.file)+'</option>'; }).join('');
-    ['home','away'].forEach(function(side){
-      const sel = document.getElementById(side+'-logo-pick');
-      if (sel) { const cur = sel.value; sel.innerHTML = opts; sel.value = cur; }
-    });
-  } catch(e) {}
-}
-
-async function applyBadgePick(side) {
-  const sel = document.getElementById(side+'-logo-pick');
-  if (!sel || !sel.value) return;
-  const field = (side === 'home') ? 'home_club_id' : 'away_club_id';
-  try {
-    // Partial POST is safe now that /state merges. Preserves everything else.
-    await apiFetch('/state', {method:'POST', headers:{'Content-Type':'application/json'},
-                           body: JSON.stringify({[field]: sel.value})});
-    const s = await (await apiFetch('/state')).json();
-    checkBadges(s.home_club_id||'', s.away_club_id||'', s.home_abbrev||'Home', s.away_abbrev||'Away');
-    showStatus((side==='home'?'Home':'Away')+' badge set to '+sel.value, 'ok');
-  } catch(e) { showStatus('Could not set badge: '+e.message, 'err'); }
 }
 
 // ── Scorebar style preview ────────────────────────────────
@@ -3991,7 +3945,6 @@ async function loadState() {
   updatePreview();
   refreshScorebarPreview();
   updateDemoStyle(!!s.demo_mode);
-  checkBadges(s.home_club_id||'', s.away_club_id||'', s.home_abbrev||'Home', s.away_abbrev||'Away');
   setScoreFrom(scoreFromOf(s));
   showSponsorPreview();
   const cams = document.getElementById('topbar-cams');
@@ -4019,6 +3972,14 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.28', items: [
+    {text: 'If something goes wrong while you’re live, a line across the top now says what and what to do, on every page and on a phone: no internet, OBS closed, a camera stopped, the score not changing.', tab: 'onair'},
+    {text: 'The On air buttons light up while their graphic or break is on.', tab: 'onair'},
+    {text: 'The end of the match has its own graphics: the result full screen, then Thanks for watching with your next home game and sponsor.', tab: 'graphics', field: 'graphics_result'},
+    {text: 'Player of the match: pick the player on the On air page and their figures come from the scorer.', tab: 'onair'},
+    {text: 'A QR code for your club’s link, at breaks and at the end. Add the address to switch it on.', tab: 'graphics', field: 'qr_link'},
+    {text: 'A card for a new bowler, and the first innings over by over at the innings break.', tab: 'graphics', field: 'graphics_new_bowler'},
+  ]},
   {version: '3.0.0-beta.27', items: [
     {text: 'A new look for the panel, in the graphics’ style. Down the left: today’s match in three steps (Before the match, On air, After the match), then the club’s set-up. The steps tick themselves, and going live takes you to On air.', tab: 'before'},
     {text: 'On air has the picture going out, the two cameras, Play it again, what to put on screen and the breaks, all on one page.', tab: 'onair'},
@@ -4683,6 +4644,7 @@ async function showWeather() {
       prev.textContent = `${data.icon} ${data.temp}°C · ${data.description} · Wind ${data.wind} · Humidity ${data.humidity}%`;
       prev.style.color = 'var(--ok)';
       await apiFetch('/weather/show', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      askedFor('weather', true);
     } else {
       prev.textContent = 'Error: ' + (data.error||'unknown');
       prev.style.color = 'var(--bad)';
@@ -4692,6 +4654,7 @@ async function showWeather() {
 
 async function showScorecard() {
   try {
+    askedFor('scorecard', true);
     await apiFetch('/scorecard/show', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     showStatus('Scorecard showing on overlay','ok');
   } catch(e) { showStatus('Could not reach server','err'); }
@@ -4711,18 +4674,82 @@ async function endBreak() {
     refreshBreak();
   } catch(e) { showStatus('Could not reach server','err'); }
 }
+// ── What's on screen ──
+// The buttons light by what the overlay says is up (GET /screen/now), not by what was
+// pressed: it puts graphics up and takes them down by itself too.
+let _up = [], _upAsked = {};
+function isUp(what) { return _up.indexOf(what) >= 0; }
+async function showOnScreen(what, on, extra) {
+  try {
+    const d = await (await apiFetch('/screen/show', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(Object.assign({what: what, on: on !== false}, extra || {}))})).json();
+    if (!d.ok) { showStatus(d.error || 'That didn\u2019t work', 'err'); return false; }
+    showStatus(on === false ? 'Taken down' : 'Going on screen now', 'ok');
+    askedFor(what, on !== false);
+    setTimeout(refreshBreak, 3500);
+    return true;
+  } catch (e) { showStatus('Could not reach CricketStream', 'err'); return false; }
+}
+// Pressed, and the overlay hasn't said yet (it can take a few seconds): the button says so.
+function askedFor(what, on) {
+  _upAsked[what] = {on: on, at: Date.now()};
+  const m = document.querySelector('.mb[data-up="' + what + '"]'), s = m && m.querySelector('.bd small');
+  if (!s) return;
+  if (s.dataset.was === undefined) s.dataset.was = s.textContent;
+  s.textContent = on ? 'Going up\u2026' : 'Coming down\u2026';
+}
+async function pickPOTM() {
+  const box = document.getElementById('potm-pick'), list = document.getElementById('potm-list');
+  box.hidden = !box.hidden;
+  if (box.hidden) return;
+  document.getElementById('potm-name-in').focus();
+  try {
+    const d = await (await apiFetch('/match/players')).json();
+    list.textContent = '';
+    (d.players || []).forEach(function (p) {
+      const o = document.createElement('option');
+      o.value = p.name; o.label = p.name + ' \u2014 ' + p.figures + (p.team ? ' (' + p.team + ')' : '');
+      list.appendChild(o);
+    });
+  } catch (e) {}
+}
+async function showPOTM() {
+  const i = document.getElementById('potm-name-in');
+  if (await showOnScreen('potm', true, {name: i.value.trim()})) { document.getElementById('potm-pick').hidden = true; i.value = ''; }
+}
+function lightButtons(d) {
+  const b = d.break || {};
+  _breakOn = !!b.active;
+  _up = (d.on || []).filter(function (x) { return x.indexOf('break:') !== 0; });
+  if (b.active) _up.push('break:' + b.kind);
+  document.querySelectorAll('.mb[data-up]').forEach(function (m) {
+    const on = isUp(m.dataset.up), s = m.querySelector('.bd small');
+    m.classList.toggle('up', on);
+    m.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!s) return;
+    if (s.dataset.was === undefined) s.dataset.was = s.textContent;
+    const asked = _upAsked[m.dataset.up];
+    if (asked && asked.on !== on && Date.now() - asked.at < 9000) return;
+    delete _upAsked[m.dataset.up];
+    s.textContent = on ? (/^(weather|closing)$/.test(m.dataset.up) ? 'On screen: press to take down' : 'On now') : s.dataset.was;
+  });
+}
+
 async function refreshBreak() {
   const out = document.getElementById('break-status');
-  if (!out) return;
+  if (!out || getToken() === null) return;
   try {
-    const d = await (await apiFetch('/break')).json();
+    const now = await (await apiFetch('/screen/now')).json();
+    if (!now.break) return;
+    lightButtons(now);
+    const d = now.break;
     if (!d.active) { out.textContent = 'No break on.'; out.style.color = 'var(--muted)'; return; }
     const mins = Math.floor((d.since || 0) / 60);
-    out.textContent = '☕ ' + d.label + ' — ' + (mins ? mins + ' min' : 'just started') + (d.clip ? ' · replaying: ' + d.clip : '');
+    out.textContent = d.label + ' — ' + (mins ? mins + ' min' : 'just started') + (d.clip ? ' · replaying: ' + d.clip : '');
     out.style.color = 'var(--accent)';
   } catch(e) {}
 }
-setInterval(refreshBreak, 10000);
+setInterval(function () { if (!document.hidden) refreshBreak(); }, 4000);
 
 async function showH2H() {
   try {
@@ -4730,6 +4757,7 @@ async function showH2H() {
     if (d.ready === false) { showStatus('Looking up past meetings on PlayCricket — try again in a few seconds', 'ok'); return; }
     if (!d.usable) { showStatus(d.reason || 'No head-to-head to show', 'err'); return; }
     await apiFetch('/h2h/show', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    askedFor('h2h', true);
     showStatus('Head-to-head showing on overlay','ok');
   } catch(e) { showStatus('Could not reach server','err'); }
 }
@@ -4900,6 +4928,7 @@ async function backToNormal() {
     const b = await (await apiFetch('/break')).json().catch(function () { return {}; });
     if (b && b.active) await endBreak();
     await hideWeather();
+    if (isUp('closing')) await showOnScreen('closing', false);
     const cut = await cutToCameraScene('main');
     if (cut) showStatus('Back to normal: camera 1, the weather card down' + (b && b.active ? ', the break ended' : ''), 'ok');
     else showStatus('Couldn\u2019t cut to camera 1: OBS didn\u2019t answer. The weather card is down' + (b && b.active ? ' and the break ended' : '') + '.', 'err');
@@ -4910,7 +4939,7 @@ function showChecklistSteps() { showTab('before'); }
 async function hideWeather() {
   await apiFetch('/weather/hide', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   const prev = document.getElementById('weather-preview');
-  prev.textContent = 'Weather widget hidden'; prev.style.color='var(--muted)';
+  prev.textContent = '';
 }
 
 let _hlPollTimer = null;
@@ -5342,7 +5371,6 @@ async function fetchTodaysMatch() {
 
     // Reload state so fields update
     await loadState();
-    checkBadges('', '', r.home_team, r.away_team);  // badges re-check after loadState
 
     if (r.all_today > 1) {
       result_el.textContent += ` (${r.all_today} matches today — loaded first home match)`;
@@ -5361,7 +5389,6 @@ document.getElementById('away_team').addEventListener('input',updatePreview);
 document.getElementById('home_abbrev')?.addEventListener('input',updatePreview);
 document.getElementById('away_abbrev')?.addEventListener('input',updatePreview);
 loadState().then(function () { refreshSideOn(); refreshRawFootage(); });
-loadLogoOptions();
 loadRoster();
 loadPlayerSponsors();
 loadStreamUsual();
@@ -5401,7 +5428,12 @@ async function runChecklistAction(action, btn) {
     const d = await res.json().catch(function () { return {}; });
     if (!d.ok && (d.error || d.message)) alertBanner(d.error || d.message);
     else if (d.waiting && d.message) alertBanner(d.message);   // live once the internet's back
-    else if (action === 'stop_stream') showStatus('The stream has ended.', 'ok');
+    else if (action === 'stop_stream') {
+      _endedAt = Date.now(); _streamSeenLive = 0;
+      document.body.classList.remove('on-air', 'line-down');
+      showTab('after');
+      showStatus('The stream has ended. The report and highlights are here.', 'ok');
+    }
     else if (action === 'cancel_go_live') showStatus(d.message || 'It won\u2019t go live.', 'ok');
   } catch (e) { alertBanner('Could not reach the server.'); }
   if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = was; }
@@ -5445,7 +5477,8 @@ async function _renderChecklist() {
   // The pre-match check is the first step, so there's one list to follow: its details are
   // the Ready for the match? card.
   d.items = [precheckStep()].concat(d.items);
-  const live = d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
+  // OBS takes a few seconds to finish: once it's been ended here, it isn't put back up.
+  const live = Date.now() - _endedAt > 15000 && d.items.some(function (i) { return i.id === 'live' && i.state === 'done'; });
   if (document.body.classList.contains('on-air') !== live) {
     document.body.classList.toggle('on-air', live);
     // Going live takes the panel to On air (once, from Before: someone elsewhere is left be).
@@ -5495,6 +5528,9 @@ const line1 = document.getElementById('status-line1');
 const line2 = document.getElementById('status-line2');
 const src   = document.getElementById('status-source');
 
+// The score comes first: when there isn't room, it's the end that's cut off.
+function scoreLine(st) { return `${st.score}-${st.wickets} (${st.overs} ov) ${st.battingTeamName || 'Batting'}`; }
+
 async function checkLiveStatus() {
   console.log('[CP] checkLiveStatus called at', new Date().toLocaleTimeString());
   const s = await (await apiFetch('/state').catch(()=>null))?.json().catch(()=>null);
@@ -5518,12 +5554,15 @@ async function checkLiveStatus() {
       dot.style.background = manualFeed ? '#c87800' : 'var(--ok)';
       const practice = document.body.classList.contains('practice');
       if (practice) dot.style.background = '#c87800';
-      line1.textContent=`${manualFeed ? 'Scored by hand' : practice ? 'Practice' : 'Score'}: ${data.state.battingTeamName} ${data.state.score}-${data.state.wickets} (${data.state.overs} ov)`;
+      line1.textContent = scoreLine(data.state);
+      const quiet = !manualFeed && !practice && _feedQuiet > 0 && !_breakOn;
+      if (quiet) dot.style.background = 'var(--warn)';
       line2.textContent = manualFeed
         ? `Scored by hand on a phone — this replaces the scorer\u2019s software · ${new Date().toLocaleTimeString()}`
         : practice ? `A made-up match, so you can check everything works. Nothing is kept · ${new Date().toLocaleTimeString()}`
-        : `From the scorer\u2019s software, ball by ball · ${new Date().toLocaleTimeString()}`;
-      src.textContent = manualFeed ? 'By hand' : practice ? 'Practice' : 'Scorer';
+        : quiet ? `No change for ${_feedQuiet} minute${_feedQuiet === 1 ? '' : 's'}`
+        : `From the scorer\u2019s software · ${new Date().toLocaleTimeString()}`;
+      src.textContent = manualFeed ? 'By hand' : '';   // the pill says Practice
       src.style.background = manualFeed || practice ? '#2a1a00' : '#0d3a1a';
       src.style.color = manualFeed || practice ? '#c87800' : 'var(--ok)';
     } else if (data.source === 'widget') {
@@ -5532,7 +5571,7 @@ async function checkLiveStatus() {
         const st = data.state;
         dot.style.background = 'var(--ok)';
         dot.style.animation  = 'livePulse 1.5s infinite';
-        line1.textContent    = `Score: ${st.battingTeamName || 'Batting'} ${st.score}-${st.wickets} (${st.overs} ov)`;
+        line1.textContent    = scoreLine(st);
         line2.textContent    = `From PlayCricket\u2019s live score · ${new Date().toLocaleTimeString()}`;
         src.textContent      = 'PlayCricket';
         src.style.background = '#0d3a1a';
@@ -5619,8 +5658,10 @@ async function pollHealth() {
     else if (h.pcs.fresh) { hlSet('hl-feed','hl-ok', h.pcs.age_sec + 's ago'); }
     else {
       var m = Math.floor(h.pcs.age_sec / 60);
-      hlSet('hl-feed','hl-warn','stale (' + (m > 99 ? '99+' : m) + 'm)');
+      hlSet('hl-feed','hl-warn','no change for ' + (m > 99 ? '99+' : m) + ' min');
     }
+    _feedQuiet = h.pcs.file_found && !h.pcs.fresh && !h.demo_mode ? Math.max(1, Math.floor(h.pcs.age_sec / 60)) : 0;
+    _feedLost = !h.demo_mode && !h.pcs.file_found;
     // Season stats
     if (h.stats.building) hlSet('hl-stats','hl-warn','building…');
     else if (h.stats.built) hlSet('hl-stats','hl-ok', h.stats.players + ' players');
@@ -5651,7 +5692,8 @@ async function pollHealth() {
       brItem.style.display = '';
       brItem.title = br.note || '';
       if (br.suspicious) {
-        hlSet('hl-bitrate','hl-bad', br.configured_kbps + ' kbps (expected ~' + br.recommended_kbps + ')');
+        // Not an emergency: the stream's fine, only less sharp than it could be.
+        hlSet('hl-bitrate','hl-warn', 'set low, ' + br.configured_kbps + ' of about ' + br.recommended_kbps + ' kbps');
       } else if (br.recommended_kbps) {
         hlSet('hl-bitrate','hl-ok', br.configured_kbps + ' kbps');
       } else {
@@ -5896,8 +5938,9 @@ document.addEventListener('visibilitychange', function () {
 function healthBand() {
   const band = document.getElementById('hb-health');
   if (!band) return;
-  const names = {'hl-feed': 'Scorer', 'hl-stats': 'Stats', 'hl-photos': 'Photos', 'hl-badges': 'Badges', 'hl-ai': 'AI',
-    'hl-thermal': 'Laptop', 'hl-bitrate': 'Bitrate', 'hl-sound': 'Sound', 'hl-picture': 'Picture'};
+  // In the order they matter: only the first has room to be named.
+  const names = {'hl-picture': 'Picture', 'hl-sound': 'Sound', 'hl-feed': 'Scorer', 'hl-thermal': 'Laptop',
+    'hl-bitrate': 'Picture quality', 'hl-stats': 'Stats', 'hl-photos': 'Photos', 'hl-badges': 'Badges', 'hl-ai': 'AI'};
   let bad = [], warn = [];
   Object.keys(names).forEach(function (id) {
     const d = document.getElementById(id);
@@ -5913,9 +5956,65 @@ function healthBand() {
   const t = document.getElementById('hb-health-t'), s = document.getElementById('hb-health-s');
   band.className = 'hb ' + (bad.length ? 'bad' : warn.length ? 'warn' : 'ok');
   if (t) t.textContent = bad.length ? '!' : warn.length ? '!' : '\u2713';
-  if (s) s.textContent = bad.length ? bad[0] : warn.length ? warn[0] : 'All well';
+  const all = bad.concat(warn);
+  if (s) s.textContent = !all.length ? 'All well' : (all.length > 1 ? all.length + ' things: ' : '') + all[0];
   band.title = bad.concat(warn).join('\n') || 'Everything the panel watches is fine.';
 }
+
+// ── What needs someone now ──
+// The line across the top bar, on every page and on a phone: the stream not getting out, OBS
+// gone, the score stopped, the sound or a camera dead. Each says what's happening and what to
+// do. Everything else is Health's business. (In the 2026-12-29 test the panel said ON AIR in
+// red with a green light all through an outage.)
+var _stream = null, _streamSeenLive = 0, _feedQuiet = 0, _feedLost = false, _breakOn = false, _endedAt = 0;
+function topProblems() {
+  const out = [], d = _stream || {}, dr = d.dropout || {}, live = document.body.classList.contains('on-air');
+  const rec = dr.recording ? ' The backup recording carries on.' : '';
+  if (dr.reconnecting) out.push(['bad', 'No internet: viewers aren\u2019t getting the stream.',
+    'It comes back by itself when the line does. Nothing to press.' + rec]);
+  else if (dr.bringing_back) out.push(['bad', 'The stream is off, waiting for the internet.', dr.bring_back_note || 'It starts again by itself.']);
+  else if (d.reachable === false && _streamSeenLive && Date.now() - _streamSeenLive < 180000) out.push(['bad', 'OBS has closed, so the stream has stopped.',
+    'CricketStream opens it again and restarts the stream. If it isn\u2019t back in a minute, look at the laptop.']);
+  // Off air a moment after being on, and not ended on this panel: said, or a stream that
+  // didn't come back looks just like one that was never started.
+  else if (d.streaming === false && _streamSeenLive && Date.now() - _streamSeenLive < 180000) out.push(['bad', 'The stream has stopped.',
+    'If nobody ended it, go live again on the Before the match page.']);
+  if (!live && !out.length) return out;
+  const light = function (id) { const e = document.getElementById(id), i = e && e.closest('.hl-item');
+    return e && e.classList.contains('hl-bad') && !(i && i.style.display === 'none') ? document.getElementById(id + '-t').textContent : ''; };
+  if (light('hl-picture')) out.push(['bad', 'A camera\u2019s picture has stopped: ' + light('hl-picture') + '.', 'Cut to the other camera, and check its power and cable.']);
+  if (light('hl-sound')) out.push(['warn', 'No sound: ' + light('hl-sound') + '.', '']);
+  if (document.body.classList.contains('practice')) return out;
+  if (_feedLost) out.push(['bad', 'The score isn\u2019t reaching the stream.', 'Check the scorer\u2019s laptop is on, and NV Play is open.']);
+  else if (_feedQuiet && !_breakOn) out.push(['warn', 'The score hasn\u2019t changed for ' + _feedQuiet + ' minute' + (_feedQuiet === 1 ? '' : 's') + '.',
+    'Fine at a break. Otherwise ask the scorer to check NV Play.']);
+  return out;
+}
+function topAlert() {
+  const box = document.getElementById('top-alert');
+  if (!box) return;
+  const down = !!(_stream && _stream.dropout && _stream.dropout.reconnecting);
+  document.body.classList.toggle('line-down', down);
+  const pill = document.getElementById('onair-pill');
+  if (pill) pill.textContent = down ? '\u26A0 NO INTERNET' : '\u25CF ON AIR';
+  const os = document.getElementById('rail-onair-s');
+  if (os && document.body.classList.contains('on-air')) os.textContent = down ? 'No internet' : 'Streaming now';
+  const all = topProblems(), key = JSON.stringify(all);
+  if (box.dataset.key === key) return;    // a screen reader would say it again
+  box.dataset.key = key;
+  box.textContent = '';
+  all.forEach(function (p) {
+    const row = document.createElement('div'), b = document.createElement('b');
+    b.textContent = p[1];
+    row.appendChild(b);
+    if (p[2]) row.appendChild(document.createTextNode(' ' + p[2]));
+    box.appendChild(row);
+  });
+  box.className = all.some(function (p) { return p[0] === 'bad'; }) ? '' : 'warn';
+  box.hidden = !all.length;
+}
+setInterval(topAlert, 2000);
+
 setTimeout(healthBand, 1500);
 setInterval(healthBand, 10000);
 

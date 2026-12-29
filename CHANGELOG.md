@@ -4,6 +4,38 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.28 — a panel that says when something's wrong, and an ending for the match (2026-12-29)
+
+From a human factors test of beta 27: the real app live on a portable OBS, with the
+scorer stopped, the line cut and OBS killed while the panel was watched.
+
+- **A line across the top says what needs someone** (`topAlert` in control.html), on every
+  page and on a phone: no internet, OBS closed, the stream stopped, a camera's picture
+  stopped, no sound, the score missing or not changing (never at a break). The ON AIR pill
+  becomes NO INTERNET. Before, an outage was told only on a card below the fold, the pill
+  stayed red and the light green.
+- **Health names what matters most first** and says how many things there are; a bitrate
+  left low is a warning in plain words, not a red that hid the rest.
+- **The score is never cut off**: it comes first in the top bar, which stays on one row.
+- **On air's buttons light by what's really up.** The overlay names what's showing each
+  time it asks for its commands (`/commands?on=`), and `GET /screen/now` hands it to the
+  panel. Weather and Thanks for watching come down with a second press.
+- **Ending the stream opens After the match** at once.
+- **Logging in**: no more "Session expired" or config.ini on a first visit, and a page that
+  hasn't logged in yet isn't a red cross in the log.
+- **The window's match-day page** leaves out the ball-by-ball lines (the activity log has
+  them), and its end page lists the backup recording and the replays.
+- **Badges are in one place**, the Pictures page (Graphics had a second picker). A badge
+  you've added can be used for today's opposition there. On air's quality card is now
+  **Stream quality now**, so it isn't taken for This laptop's settings.
+- **The clubhouse Stats tab** says so when the laptop has no PlayCricket key.
+- **New graphics**, each with a preview in Settings and a switch in Graphics: the result
+  full screen (`#result-card`), Thanks for watching (`#closing-card`: next home game,
+  sponsor, QR code), a new bowler between overs (`#bowler-panel`), the first innings over
+  by over (`#bars-panel`), player of the match (`#potm-panel`, figures from the scorer's
+  own: `GET /match/players`) and the club's QR code (`#qr-panel`, `qr_link`). No named
+  player in junior mode. The last batter's card no longer stays up over the result.
+
 ## v3.0.0-beta.27 — one look for every graphic, and a new control panel (2026-12-29)
 
 - **The rest of the graphics in the bands' look.** Fall of wicket, batting and bowling
