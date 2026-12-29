@@ -3964,6 +3964,11 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.29', items: [
+    {text: 'Sponsor logos are added on the Pictures page and can be renamed there. The weekend sponsor picks one by name.', tab: 'players', field: 'sponsor_id'},
+    {text: 'A sponsor logo with a space in its name now shows on the stream, on a player’s card too.', tab: 'pictures'},
+    {text: 'Keep every replay, and how many clips to keep, are with the other replay settings.', tab: 'cameras', field: 'replay_archive'},
+  ]},
   {version: '3.0.0-beta.28', items: [
     {text: 'If something goes wrong while you’re live, a line across the top now says what and what to do, on every page and on a phone: no internet, OBS closed, a camera stopped, the score not changing.', tab: 'onair'},
     {text: 'The On air buttons light up while their graphic or break is on.', tab: 'onair'},

@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.29 — sponsor logos fixed, and added in one place (2026-12-29)
 
 - **Sponsor logos are added in one place**, the Pictures page (Players & sponsors had a
   second upload). The weekend sponsor picks from them by name, instead of typing a number;
