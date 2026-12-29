@@ -186,7 +186,8 @@ var panelShots = map[string]string{
 		p.style.display = ''; p.style.transition = 'none'; p.classList.add('show');`,
 	"scorecard": `var p = document.getElementById('scorecard-panel');
 		document.getElementById('sc-team').textContent = 'Rival CC';
-		document.getElementById('sc-total').textContent = '137-4 (15.3)';
+		document.getElementById('sc-total').textContent = '137-4';
+		document.getElementById('sc-overs').textContent = '15.3 overs';
 		var bat = [['J Hatton','not out','48','31',1],['R Gostling','not out','23','19',1],
 			['T Marsh','c Clarke b Ewen','31','22',0],['P Kerr','b Ewen','14','9',0],
 			['D Laine','lbw b Price','9','8',0],['A Yeo','run out','4','5',0]];

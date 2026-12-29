@@ -4,8 +4,17 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.27 — one look for every graphic, and a new control panel (2026-12-29)
 
+- **The rest of the graphics in the bands' look.** Fall of wicket, batting and bowling
+  milestones and the partnership milestone (`.eb`, red or gold whatever the style); the
+  player card, club milestone strap and weather (`.ebc`, which only takes the band
+  colours); the innings summary and batting order (`.eb`); the scorecard (`.bc`, with
+  `shortHowOut`: "c Smith b Ewen"). Each style's own rules for them are gone, about 340
+  lines: a style sets the `--eb-*` colours and that's all. The cards take the batting
+  side's colour too (`applyColours` missed `.bc` and `.vs-card`, so they were a stock
+  blue under Modern, Impact and Minimal). Settings' preview has **End of innings**
+  (`graphic=innings`).
 - **The control panel, rebuilt in the graphics' style.** A rail down the left: today's
   match as three steps (Before the match, On air, After the match, each with its state),
   then the club's set-up (Scoring, Cameras & replays, Graphics, Players & sponsors,
@@ -14,6 +23,9 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
   tick themselves; going live moves the panel to On air.
 - **On air** is one desk: the picture going out (`/preview.jpg`, only while it's open),
   the two cameras, Play it again, what to put on screen, and the breaks.
+- **The panel fits its window**, laptop or phone: On air's buttons ran off the right at
+  1280 px and below. `TestPanelFitsItsWindow` opens every page at four widths. On a phone
+  the strip of pages scrolls to the one that's open.
 - **Simple or Everything** (This laptop, `panel_view`): Simple hides what a club sets
   once (which graphics show, the AI, the encoder, accounts and keys), so a volunteer sees
   only what running a match needs. Everything is the default. Help text and the server's

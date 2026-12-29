@@ -451,7 +451,7 @@ ol.steps li{margin-bottom:6px}
         clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 20px}
   #onair-pill{background:var(--bad)}
   .find{position:relative;flex:0 1 230px}
-  .find input{height:40px;border-radius:0;background:var(--bg);font-size:14px}
+  .find input{width:100%;height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:0;color:var(--text);background:var(--bg);font-size:14px}
   .find-list{position:absolute;right:0;top:44px;width:min(380px,80vw);background:var(--surface);border:1px solid var(--line-strong);
         box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:80;max-height:60vh;overflow:auto}
   .find-list button{display:flex;flex-direction:column;gap:1px;width:100%;text-align:left;padding:9px 13px;border:0;
@@ -529,7 +529,7 @@ ol.steps li{margin-bottom:6px}
   .lbl span+span{color:var(--muted);letter-spacing:.06em;text-align:right}
   .desk-right .mbs{margin-bottom:12px}
   .mbs{display:grid;gap:9px 12px}
-  .mbs.two{grid-template-columns:1fr 1fr} .mbs.four{grid-template-columns:1fr 1fr}
+  .mbs.two,.mbs.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}  /* not 1fr: a long label pushed the buttons off a laptop's page */
   .mb{display:flex;height:60px;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:var(--text);font:inherit;width:100%}
   .mb>*+*{margin-left:-3px}
   .mb .tl{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#22324d;
@@ -558,7 +558,7 @@ ol.steps li{margin-bottom:6px}
   .desk-end .btn{width:auto;display:inline-block;margin:0}
 
   /* How much the panel shows */
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
   .seg button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 18px;border:0;cursor:pointer;color:var(--text);
         background:var(--surface-2);font:inherit;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
   .seg button b{font:900 22px var(--cond);text-transform:uppercase;letter-spacing:.04em}
@@ -569,9 +569,14 @@ ol.steps li{margin-bottom:6px}
   .simple-only{display:none}
   body.view-simple .simple-only{display:block}
 
-  @media(max-width:900px){
+  @media(max-width:1450px){
+    #topbar #live-status{flex-basis:200px} .find{flex-basis:160px}
+    .desk-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .desk-right .mbs .mb .tl{width:42px;font-size:20px} .desk-right .mbs .mb .bd{padding:0 6px 0 20px}
+    .desk-right .mbs .mb .bd b{font-size:18px}
+  }
+  @media(max-width:1150px){
     .desk-grid{grid-template-columns:minmax(0,1fr)}
-    .mbs.two,.mbs.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   }
   /* Phones and narrow windows: the rail becomes a strip across the top. */
   @media(max-width:768px){
@@ -2421,6 +2426,9 @@ function showTab(name) {
   });
   try { localStorage.setItem('cs_panel_tab', name); } catch (e) {}
   document.body.dataset.page = name;
+  // On a phone the rail is a strip that scrolls sideways: bring the page's button into it.
+  const rail = document.getElementById('rail'), here = rail && rail.querySelector('[data-tab].active');
+  if (here && rail.scrollWidth > rail.clientWidth) rail.scrollLeft = here.offsetLeft - (rail.clientWidth - here.offsetWidth) / 2;
   window.scrollTo(0, 0);
   if (typeof deskPreview === 'function') deskPreview(name === 'onair');
   // The scorebar preview sizes itself from its box's width, which is 0 while its tab is
@@ -4016,6 +4024,7 @@ const WHATS_NEW = [
     {text: 'On air has the picture going out, the two cameras, Play it again, what to put on screen and the breaks, all on one page.', tab: 'onair'},
     {text: 'Simple or Everything: Simple shows only what running a match needs, for a volunteer who isn’t technical. Nothing is switched off, only out of sight.', tab: 'setup', field: 'panel_view'},
     {text: 'Find a setting, at the top (Ctrl K): type a word and go straight to it.'},
+    {text: 'Every graphic now matches the end-of-over bands, in your scorebar’s colours: before the match, wickets, fifties, the player card, drinks and a much bigger scorecard.', tab: 'graphics'},
   ]},
   {version: '3.0.0-beta.26', items: [
     {text: 'The end of the over has new graphics: bands above the scorebar that slide in, in your scorebar’s colours, with the weekend sponsor’s logo on them. The run-rate worm still has the whole screen.', tab: 'graphics'},
