@@ -30,7 +30,7 @@ func isPhoto(name string) bool {
 // socials/2nd) when it exists AND has photos, otherwise the root socials folder.
 func socialsDir(teamKey string) string {
 	root := socialsRoot()
-	if teamKey != "" {
+	if photoTeam.MatchString(teamKey) { // it comes from the address bar: never a path
 		sub := filepath.Join(root, teamKey)
 		if entries, err := os.ReadDir(sub); err == nil {
 			for _, e := range entries {

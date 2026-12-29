@@ -68,7 +68,7 @@ var routes = []route{
 	{"GET", "/settings", false, accOpen},
 	{"GET", "/social/clips/file/", true, accOpen},
 	{"GET", "/social/image/latest", false, accOpen},
-	{"GET", "/social/photos", false, accOpen},
+	{"GET", "/social/photos", false, accSession},
 	{"GET", "/sponsor/", true, accOpen},
 	{"GET", "/sponsor/airtime", false, accOpen},
 	{"GET", "/state", false, accOpen},

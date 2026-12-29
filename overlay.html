@@ -2622,7 +2622,7 @@ function shadeColour(hex, amt) {
 function wormColour(c) {
   // Lighten very dark team colours (e.g. navy) so the worm line is visible on the dark chart.
   var m = /^#?([0-9a-fA-F]{6})$/.exec((c||'').trim());
-  if (!m) return c || '#4a9eff';
+  if (!m) return '#4a9eff';
   var n = parseInt(m[1],16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
   var lum = 0.299*r + 0.587*g + 0.114*b;     // perceived brightness 0–255
   return lum < 95 ? shadeColour(c, 95) : c;
