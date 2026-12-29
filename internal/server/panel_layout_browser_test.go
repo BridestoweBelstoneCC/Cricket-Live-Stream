@@ -36,6 +36,10 @@ for (const w of [390, 1024, 1280, 1600]) {
           (wide ? ' (' + (wide.id || wide.textContent.trim().slice(0, 40)) + ')' : '') + '; ';
       }
     }
+    f.contentWindow.showTab('onair');   // the name box was 20px wide, its button took the row
+    f.contentDocument.getElementById('potm-pick').hidden = false;
+    const box = f.contentDocument.getElementById('potm-name-in').offsetWidth;
+    if (box < 150) bad += 'player of the match box is ' + box + 'px wide at ' + w + '; ';
     if (!--left) document.getElementById('out').textContent = 'RESULT[' + bad + ']';
   }, 500);
   f.src = '/control';
