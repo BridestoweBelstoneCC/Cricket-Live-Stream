@@ -40,6 +40,11 @@ for (const w of [390, 1024, 1280, 1600]) {
     f.contentDocument.getElementById('potm-pick').hidden = false;
     const box = f.contentDocument.getElementById('potm-name-in').offsetWidth;
     if (box < 150) bad += 'player of the match box is ' + box + 'px wide at ' + w + '; ';
+    // A badge for a side with no club ID: today's opposition only, and not the one it has.
+    f.contentWindow.renderBadgeQuick({home: {key: '1', id: '1'}, away: {key: '2', id: '2', has: true},
+      items: [{file: '2.png', name: 'Rival CC'}, {file: '3.png', name: 'Third CC'}]});
+    const picks = [...f.contentDocument.querySelectorAll('#pics-badges-quick select')].map(s => [...s.options].map(o => o.value).join());
+    if (picks.join('|') !== ',3') bad += 'badge pickers offer ' + picks.join('|') + ' at ' + w + '; ';
     if (!--left) document.getElementById('out').textContent = 'RESULT[' + bad + ']';
   }, 500);
   f.src = '/control';

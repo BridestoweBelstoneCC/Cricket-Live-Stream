@@ -307,8 +307,8 @@ they will always have their badge shown whenever you play them again.
 
 **Checking badge status:**
 
-The control panel → Graphics → Team colours & badges shows both teams' badges.
-A green tick means the badge file was found. An amber warning means it is missing.
+The control panel → Pictures → Club badges shows your badge and today's opposition's.
+Each says "uploaded" or "no badge yet".
 You can see this before you go live so you know exactly what will appear on stream.
 
 For full details including where to find club badge images, see **`CLUB_LOGOS.md`**.

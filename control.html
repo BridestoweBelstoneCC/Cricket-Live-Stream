@@ -1000,7 +1000,7 @@ ol.steps li{margin-bottom:6px}
 </div>
 <div class="grid">
 <div class="card during-match">
-    <h2>Stream quality</h2>
+    <h2>Stream quality now</h2>
   <p class="section-note">What's reaching YouTube now. For a line that stays bad, step the quality down (the stream restarts for about 2 seconds).</p>
   <div id="stream-monitor-body" style="font-size:12px;color:var(--muted);padding:10px 12px;
        background:var(--surface-2);border-radius:5px;border:1px solid var(--line);min-height:32px;">
@@ -1625,7 +1625,7 @@ ol.steps li{margin-bottom:6px}
     <p class="hint simple-only">Which graphics go up is set in the Everything view (This laptop &rarr; How much the panel shows).</p>
 </div>
 <div class="card">
-    <h2>Team colours &amp; badges</h2>
+    <h2>Team colours</h2>
     <div class="field">
       <label>Home kit</label>
       <div class="colour-row">
@@ -1648,56 +1648,7 @@ ol.steps li{margin-bottom:6px}
       <div class="preview-away" id="prev-away">OPP</div>
       <div class="preview-bowler" id="prev-bowler">Harrison 1-34</div>
     </div>
-    <!-- Club Badge Status -->
-    <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.07);padding-top:16px;">
-      <label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;display:block;margin-bottom:12px;">Club Badges</label>
-      <div class="half-grid" style="gap:12px;">
-
-        <!-- Home badge -->
-        <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
-          <div id="badge-home-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-home-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('home')">
-            <span id="badge-home-icon" style="font-size:18px;color:var(--muted);">⚪</span>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-home-label">Home badge</div>
-            <div style="font-size:12px;margin-top:2px;" id="badge-home-status">Checking...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-home-id"></div>
-          </div>
-        </div>
-
-        <!-- Away badge -->
-        <div style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:10px 12px;border:1px solid rgba(255,255,255,0.07);">
-          <div id="badge-away-circle" style="width:44px;height:44px;border-radius:50%;background:#1a2a3a;border:2px solid #2a3a4a;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-            <img id="badge-away-img" style="width:100%;height:100%;object-fit:contain;display:none" onerror="badgeError('away')">
-            <span id="badge-away-icon" style="font-size:18px;color:var(--muted);">⚪</span>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="badge-away-label">Away badge</div>
-            <div style="font-size:12px;margin-top:2px;" id="badge-away-status">Checking...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="badge-away-id"></div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Manual badge picker -->
-      <div class="half-grid" style="margin-top:12px;gap:12px;">
-        <div>
-          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Home badge file</label>
-          <select id="home-logo-pick" onchange="applyBadgePick('home')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
-            <option value="">— pick a logo —</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Away badge file</label>
-          <select id="away-logo-pick" onchange="applyBadgePick('away')" style="width:100%;background:var(--surface-2);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:var(--text);padding:7px;font-size:12px;box-sizing:border-box;">
-            <option value="">— pick a logo —</option>
-          </select>
-        </div>
-      </div>
-      <p class="hint" style="margin-top:8px;">Pick each side's badge from the ones you've added in the <b>Pictures</b> tab — handy when PlayCricket didn't supply the opposition's club ID. Picking one sets that side's badge immediately.</p>
-    </div>
+    <p class="hint" style="margin-top:12px;">Badges are on the <b>Pictures</b> page.</p>
   </div>
 <div class="adv card highlight">
   <h2>AI commentary <span class="beta-sticker">Beta</span></h2>
@@ -2028,7 +1979,7 @@ ol.steps li{margin-bottom:6px}
     <div class="field">
       <label>Replay folder path (leave blank to auto-detect)</label>
       <input type="text" id="replay_folder" placeholder="C:/Users/You/Videos/Replays">
-      <p class="hint">Where OBS saves replay buffer clips. Max 100 clips — oldest deleted automatically.</p>
+      <p class="hint">Where OBS saves replay buffer clips. How many are kept is on the After the match page.</p>
     </div>
   </div>
 <div class="adv card" id="stream-settings-card">
@@ -2165,14 +2116,6 @@ async function loadPictures(kind) {
     renderPictures(kind);
   } catch (e) { picMsg(kind, 'Could not reach the server.', true); }
 }
-// The Team colours card's badge status, after a badge was added, renamed or removed here.
-async function refreshBadgeStatus() {
-  if (typeof checkBadges !== 'function') return;
-  try {
-    var st = await (await apiFetch('/state')).json();
-    checkBadges(st.home_club_id || '', st.away_club_id || '', st.home_abbrev || 'Home', st.away_abbrev || 'Away');
-  } catch (e) {}
-}
 function loadAllPictures() { ['badges', 'headshots', 'sponsors', 'photos'].forEach(loadPictures); }
 
 async function uploadPicture(kind, file, name) {
@@ -2231,7 +2174,6 @@ function startRename(kind, it, box, nm) {
     var d = {}; try { d = await r.json(); } catch (e) {}
     picMsg(kind, d.ok ? 'Renamed to ' + cleanName(d.file) + '.' : (d.error || 'Could not rename it.'), !d.ok);
     loadPictures(kind);
-    if (kind === 'badges') refreshBadgeStatus();
   }
   input.onkeydown = function (e) { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); };
   input.onblur = function () { done(true); };
@@ -2241,7 +2183,6 @@ async function removePicture(kind, it) {
   var d = {}; try { d = await r.json(); } catch (e) {}
   picMsg(kind, d.ok ? 'Removed ' + it.name + '.' : (d.error || 'Could not remove it.'), !d.ok);
   loadPictures(kind);
-  if (kind === 'badges') refreshBadgeStatus();
 }
 
 // How a badge will look on the stream: the server's cut-out copy, judged by the same
@@ -2325,7 +2266,7 @@ function renderBadgeQuick(d) {
     var s = document.createElement('div'); s.className = 'hint';
     box.appendChild(t); box.appendChild(s);
     if (!side.key) {
-      s.textContent = pair[0] === 'home' ? 'Set the club\'s name or PlayCricket ID in Setup first.' : 'No opposition yet — Fetch today\'s match (Match day) or type their name there, then upload their badge here.';
+      s.textContent = pair[0] === 'home' ? 'Set the club\'s name or PlayCricket ID in This laptop → Settings first.' : 'No opposition yet — Fetch today\'s match (Before the match) or type their name there, then upload their badge here.';
     } else {
       s.textContent = (side.team ? side.team + ' · ' : '') + (side.id ? 'club ID ' + side.id : 'by name — no club ID') + (side.has ? ' · ✓ uploaded' : ' · no badge yet');
       var lab = document.createElement('label'); lab.style.display = 'inline-block'; lab.style.marginTop = '6px';
@@ -2335,8 +2276,32 @@ function renderBadgeQuick(d) {
       f.onchange = function () { addBadge(f, side.key); };
       lab.appendChild(b); lab.appendChild(f); box.appendChild(lab);
     }
+    if (pair[0] === 'away' && (d.items || []).length) box.appendChild(badgePicker(d.items, side.id));
     q.appendChild(box);
   });
+}
+// For a cup match or a friendly, where the fixture has no club ID to find the badge by. Not
+// for our side: our ID is also how PlayCricket's fixtures and stats are found.
+function badgePicker(items, now) {
+  var sel = document.createElement('select');
+  sel.id = 'away-badge-pick'; sel.style.cssText = 'width:100%;margin-top:6px';
+  sel.setAttribute('aria-label', "Use a badge you've added for today's opposition");
+  sel.add(new Option("Or use one you've added\u2026", ''));
+  items.forEach(function (it) {
+    var id = it.file.replace(/\.[^.]+$/, '');
+    if (id !== String(now || '')) sel.add(new Option(it.name, id));
+  });
+  sel.onchange = async function () {
+    if (!sel.value) return;
+    try {
+      var r = await apiFetch('/state', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({away_club_id: sel.value})});
+      if (!r.ok) throw new Error('Could not set the badge.');
+      picMsg('badges', "Today's opposition now has this badge.");
+    } catch (e) { picMsg('badges', e.message, true); }
+    loadPictures('badges');
+  };
+  return sel;
 }
 async function addBadge(input, id) {
   var file = input.files && input.files[0];
@@ -2349,7 +2314,6 @@ async function addBadge(input, id) {
       (up.advice ? ' One thing: ' + up.advice : ''));
   } catch (e) { picMsg('badges', e.message, true); }
   loadPictures('badges');
-  refreshBadgeStatus();
 }
 // Ask for the ID before the file, not after the picker has been and gone.
 function pickBadgeFile(btn) {
@@ -3786,43 +3750,6 @@ const BOOL_FIELDS = ['graphics_result','graphics_closing','graphics_new_bowler',
   'graphics_lineup','graphics_boundary_flash','graphics_milestones',
   'graphics_innings_summary','graphics_commentary_over','graphics_over_summary','graphics_partnership_display','graphics_runrate_trend','graphics_league_table','graphics_win_predictor','graphics_player_card','graphics_player_card_events','graphics_voice_commentary','graphics_camera_auto_cut','graphics_delay','graphics_h2h','graphics_club_milestones','break_reel','youtube_chapters','youtube_thumbnail','youtube_highlights','graphics_season_leaders','graphics_rain_radar','camera_spotter','replay_enabled','replay_on_fifty','use_widget','stream_auto_downshift','backup_recording','stream_av_watch','camera_walkout','replay_side_on','raw_footage','replay_archive','autocam_enabled','autocam_replay_timing'];
 
-function badgeError(side) {
-  document.getElementById('badge-'+side+'-img').style.display = 'none';
-  document.getElementById('badge-'+side+'-icon').textContent = '—';
-  document.getElementById('badge-'+side+'-icon').style.color = 'var(--muted)';
-  document.getElementById('badge-'+side+'-status').textContent = 'No badge file found';
-  document.getElementById('badge-'+side+'-status').style.color = '#c87800';
-  document.getElementById('badge-'+side+'-circle').style.borderColor = '#4a3800';
-}
-
-function checkBadges(homeId, awayId, homeAbbrev, awayAbbrev) {
-  function check(side, id, abbrev) {
-    if (!id) {
-      document.getElementById('badge-'+side+'-status').textContent = 'No club ID set';
-      document.getElementById('badge-'+side+'-status').style.color = 'var(--muted)';
-      document.getElementById('badge-'+side+'-icon').textContent = '?';
-      return;
-    }
-    document.getElementById('badge-'+side+'-label').textContent = abbrev || (side === 'home' ? 'Home' : 'Away');
-    document.getElementById('badge-'+side+'-id').textContent = 'ID: ' + id;
-    document.getElementById('badge-'+side+'-status').textContent = 'Checking...';
-    document.getElementById('badge-'+side+'-status').style.color = 'var(--muted)';
-
-    const img = document.getElementById('badge-'+side+'-img');
-    img.onload = function() {
-      img.style.display = 'block';
-      document.getElementById('badge-'+side+'-icon').style.display = 'none';
-      document.getElementById('badge-'+side+'-status').textContent = '✓ Badge found';
-      document.getElementById('badge-'+side+'-status').style.color = 'var(--ok)';
-      document.getElementById('badge-'+side+'-circle').style.borderColor = '#2a5a2a';
-    };
-    img.onerror = function() { badgeError(side); };
-    img.src = '/logo/' + id + '?t=' + Date.now();
-  }
-  check('home', homeId, homeAbbrev);
-  check('away', awayId, awayAbbrev);
-}
-
 // A line with "?" (or nothing) for its number is a player from PlayCricket with no shirt
 // number yet: kept as "?" + name, which never matches a number in the scorer's feed.
 function parseRosterText(t) {
@@ -3914,31 +3841,6 @@ async function saveRoster() {
     var n = Object.keys(roster).length;
     if (st){ st.textContent = '✓ Saved ' + n + ' players'; st.style.color = '#34c759'; }
   } catch(e){ if (st){ st.textContent = 'Error: ' + e.message; st.style.color = 'var(--bad)'; } }
-}
-
-async function loadLogoOptions() {  try {
-    const d = await (await apiFetch('/logos/list')).json();
-    const opts = '<option value="">— pick a logo —</option>'
-      + (d.logos||[]).map(function(l){ return '<option value="'+esc(l.id)+'">'+esc(l.file)+'</option>'; }).join('');
-    ['home','away'].forEach(function(side){
-      const sel = document.getElementById(side+'-logo-pick');
-      if (sel) { const cur = sel.value; sel.innerHTML = opts; sel.value = cur; }
-    });
-  } catch(e) {}
-}
-
-async function applyBadgePick(side) {
-  const sel = document.getElementById(side+'-logo-pick');
-  if (!sel || !sel.value) return;
-  const field = (side === 'home') ? 'home_club_id' : 'away_club_id';
-  try {
-    // Partial POST is safe now that /state merges. Preserves everything else.
-    await apiFetch('/state', {method:'POST', headers:{'Content-Type':'application/json'},
-                           body: JSON.stringify({[field]: sel.value})});
-    const s = await (await apiFetch('/state')).json();
-    checkBadges(s.home_club_id||'', s.away_club_id||'', s.home_abbrev||'Home', s.away_abbrev||'Away');
-    showStatus((side==='home'?'Home':'Away')+' badge set to '+sel.value, 'ok');
-  } catch(e) { showStatus('Could not set badge: '+e.message, 'err'); }
 }
 
 // ── Scorebar style preview ────────────────────────────────
@@ -4043,7 +3945,6 @@ async function loadState() {
   updatePreview();
   refreshScorebarPreview();
   updateDemoStyle(!!s.demo_mode);
-  checkBadges(s.home_club_id||'', s.away_club_id||'', s.home_abbrev||'Home', s.away_abbrev||'Away');
   setScoreFrom(scoreFromOf(s));
   showSponsorPreview();
   const cams = document.getElementById('topbar-cams');
@@ -5470,7 +5371,6 @@ async function fetchTodaysMatch() {
 
     // Reload state so fields update
     await loadState();
-    checkBadges('', '', r.home_team, r.away_team);  // badges re-check after loadState
 
     if (r.all_today > 1) {
       result_el.textContent += ` (${r.all_today} matches today — loaded first home match)`;
@@ -5489,7 +5389,6 @@ document.getElementById('away_team').addEventListener('input',updatePreview);
 document.getElementById('home_abbrev')?.addEventListener('input',updatePreview);
 document.getElementById('away_abbrev')?.addEventListener('input',updatePreview);
 loadState().then(function () { refreshSideOn(); refreshRawFootage(); });
-loadLogoOptions();
 loadRoster();
 loadPlayerSponsors();
 loadStreamUsual();

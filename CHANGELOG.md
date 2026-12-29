@@ -25,6 +25,9 @@ scorer stopped, the line cut and OBS killed while the panel was watched.
   hasn't logged in yet isn't a red cross in the log.
 - **The window's match-day page** leaves out the ball-by-ball lines (the activity log has
   them), and its end page lists the backup recording and the replays.
+- **Badges are in one place**, the Pictures page (Graphics had a second picker). A badge
+  you've added can be used for today's opposition there. On air's quality card is now
+  **Stream quality now**, so it isn't taken for This laptop's settings.
 - **The clubhouse Stats tab** says so when the laptop has no PlayCricket key.
 - **New graphics**, each with a preview in Settings and a switch in Graphics: the result
   full screen (`#result-card`), Thanks for watching (`#closing-card`: next home game,
