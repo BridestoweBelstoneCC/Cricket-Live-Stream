@@ -44,6 +44,8 @@ var _latestWinPrediction = null, _lastPCSinnings = 1, _lastPCSovers = -1, _curre
 var _spells = {}, _hatTrick = { bowler: '', count: 0 }, _htPrevWickets = 0, _bowlerFived = {};
 var _lastCard = null, _lastCardMeta = null, _rrData = { prevScore: 0, prevWickets: 0 }, _inningsBreakDone = false;
 function matchResult() { return ''; } function showMatchResult() {}
+var _lastPollScore = null, _bowlerFigs = {};
+function finishedFigures(b) { return b; } function overConceded() { return null; }
 var _lastPolledBowler = null, _lastWicketOver = -1, _overRunHistory = [];
 var _lastBallSig = null, _lastBallCount = 0, _lastBallOver = -1;
 var _playerCardVisible = false, _cardShownAtBall = -1, _pendingFOW = null;

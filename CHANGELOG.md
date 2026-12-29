@@ -4,6 +4,23 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+From a five-over practice match on beta 29, in a portable OBS:
+
+- **Fixed: the result credited each side with the other's best bowler** (betas 28 and 29).
+  A scorecard's bowlers are the fielding side's; each side's now comes from the other
+  innings (`sideStars`).
+- **Fixed: the end of an over was a ball behind.** The bowler's figures are taken from the
+  scorecard once the over's done (they read "2.5-0-24-1"), a last ball after a leg bye or
+  a wide earlier in the over is worth what it was (a single showed as a 2), and "This
+  spell" no longer charges the bowler for byes.
+- **A long club name on the result** goes onto two lines instead of being cut short.
+- **Runs in each over** sits clear of the weather card.
+- **No win predictor once the match is won** ("Need 7 off 0 balls").
+- **The window keeps asking about a new version until it gets an answer.** It asked once, as
+  it opened: a mini PC whose wifi joined 14 minutes later was never offered the update.
+
 ## v3.0.0-beta.29 — sponsor logos fixed, and added in one place (2026-12-29)
 
 - **Sponsor logos are added in one place**, the Pictures page (Players & sponsors had a

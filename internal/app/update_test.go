@@ -274,3 +274,33 @@ func TestBetaIsOfferedTheNextBeta(t *testing.T) {
 		t.Errorf("the newest beta was offered %v", st)
 	}
 }
+
+// Opened as Windows starts, the app can be up before the wifi: it asks again until answered.
+func TestUpdateCheckAsksAgainUntilAnswered(t *testing.T) {
+	newFakeRelease(t, "v3.1.0", "x")
+	good := updateHTTP
+	var tries atomic.Int32
+	updateHTTP = roundTrip(func(r *http.Request) (*http.Response, error) {
+		if tries.Add(1) < 3 {
+			return nil, errors.New("no internet")
+		}
+		return good.RoundTrip(r)
+	})
+	saved := updateRetry
+	updateRetry = time.Millisecond
+	t.Cleanup(func() { updateRetry = saved })
+	var u updateInfo
+	u.checkUntilAnswered("3.0.0")
+	if st := u.status(); st == nil || st["latest"] != "3.1.0" || tries.Load() != 3 {
+		t.Errorf("after %d tries: %v", tries.Load(), st)
+	}
+	var same updateInfo
+	same.checkUntilAnswered("3.1.0") // answered with nothing newer: it stops there
+	if same.status() != nil {
+		t.Errorf("offered %v", same.status())
+	}
+}
+
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }

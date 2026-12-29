@@ -1393,6 +1393,7 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-
 .rc-inn { border-left: 8px solid var(--badge, var(--eb-accent)); padding-left: 28px; }
 .rc-inn-top { display: flex; align-items: baseline; gap: 20px; }
 .rc-inn-top b { flex: 1; min-width: 0; font-size: 44px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-inn-top b.two { font-size: 34px; line-height: 1.05; white-space: normal; text-wrap: balance; align-self: center; }
 .rc-inn-top i { font-style: normal; font-size: 88px; font-weight: 900; line-height: 1; }
 .rc-inn-top em { font-style: normal; font-size: 24px; font-weight: 600; color: rgba(255,255,255,.65); white-space: nowrap; }
 .rc-star { display: flex; justify-content: space-between; gap: 20px; font-size: 37px; font-weight: 700; line-height: 1.4; }
@@ -1422,7 +1423,7 @@ body.sb-bg .eb, body.sb-bg #sponsor-strap, body.sb-bg #runrate-display, body.sb-
 .qr-words b { display: block; font-size: 58px; font-weight: 900; line-height: 1.08; }
 .qr-words span { display: block; margin-top: 18px; font-size: 28px; color: rgba(255,255,255,.7); overflow-wrap: anywhere; }
 /* The innings over by over: bars in the band's own accent, wickets as marked dots above. */
-#bars-svg { display: block; width: 100%; height: 520px; }
+#bars-svg { display: block; width: 100%; height: 480px; } /* clear of the weather card above it */
 #bars-svg text { font-family: var(--eb-font); font-weight: 700; fill: rgba(255,255,255,.7); }
 #bars-svg .bar { fill: var(--eb-accent); }
 #bars-svg .best { font-weight: 900; fill: #fff; }
@@ -3182,10 +3183,11 @@ function firstInnings() {
   return _firstInnings && _firstInnings.key === matchKey() ? _firstInnings : null;
 }
 
-// An innings' best: its top scorer, and the bowler who did most against it.
-function inningsStars(card) {
+// A side's best: the top scorer from its own innings' card, and its best bowler, who is on the
+// OTHER innings' card (a card's bowlers are the fielding side's).
+function sideStars(card, otherCard) {
   var bat = ((card && card.batters) || []).slice().sort(function (a, b) { return (b.runs || 0) - (a.runs || 0); })[0];
-  var bowl = ((card && card.bowlers) || []).slice().sort(function (a, b) { return (b.w || 0) - (a.w || 0) || (a.r || 0) - (b.r || 0); })[0];
+  var bowl = ((otherCard && otherCard.bowlers) || []).slice().sort(function (a, b) { return (b.w || 0) - (a.w || 0) || (a.r || 0) - (b.r || 0); })[0];
   var out = [];
   if (bat && bat.runs > 0) out.push([bat.name, bat.runs + (/^\s*$|not out/i.test(bat.out || '') ? '*' : '') + (bat.balls ? ' (' + bat.balls + ')' : '')]);
   if (bowl && bowl.w > 0) out.push([bowl.name, bowl.w + '-' + bowl.r]);
@@ -3214,14 +3216,17 @@ function fillResultCard(state, result) {
     { team: bat, us: batUs, total: (parseInt(state.score, 10) || 0) + '-' + (parseInt(state.wickets, 10) || 0),
       overs: oversWords(state.overs), card: state.card }];
   el('rc-inns').innerHTML = '';
-  inns.forEach(function (i) {
+  inns.forEach(function (i, at) {
     var d = document.createElement('div');
     d.className = 'rc-inn';
     teamPaint(d, colour(i.us));
     d.innerHTML = '<div class="rc-inn-top"><b>' + esc(i.team) + '</b><i>' + esc(i.total) + '</i><em>' + esc(i.overs) + '</em></div>'
-      + (cfg.junior_mode ? [] : inningsStars(i.card)).map(function (x) {
+      + (cfg.junior_mode ? [] : sideStars(i.card, inns[1 - at].card)).map(function (x) {
         return '<div class="rc-star"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
     el('rc-inns').appendChild(d);
+    // A long name goes onto two lines rather than being cut.
+    var b = d.querySelector('.rc-inn-top b');
+    if (b.scrollWidth > b.clientWidth) b.classList.add('two');
   });
   try { syncClubMarks(); } catch (e) {}
 }
@@ -4239,6 +4244,27 @@ function checkBowlerFiveFor(state) {
 // A "spell" = consecutive overs from the same end (every 2nd over). Continue when the
 // bowler's previous over was exactly two ago; anything else starts a fresh spell.
 let _spells = {};
+let _bowlerFigs = {};   // each bowler's runs and wickets at the end of their last over
+
+// The bowler with their figures at the end of the over, from the scorecard's row for them
+// (fromCard says so); as they came when the card hasn't got them or is behind.
+function finishedFigures(b, card) {
+  var rows = (card && card.bowlers) || [], row = rows.find(function (x) { return x.name === b.name; });
+  if (!row) {   // the feed can give a surname where the card has the whole name; only if it's one person
+    var same = rows.filter(function (x) { return fmtSurname(x.name) === fmtSurname(b.name || ''); });
+    if (same.length === 1) row = same[0];
+  }
+  if (!row || !(parseFloat(row.o) >= parseFloat(b.overs || 0))) return b;
+  return Object.assign({}, b, { overs: row.o, maidens: row.m, runs: row.r, wickets: row.w, fromCard: true });
+}
+// What the over cost the bowler: byes and run outs aren't theirs. null when it can't be told.
+function overConceded(b) {
+  if (!b.fromCard) return null;
+  var was = _bowlerFigs[b.name], r = parseInt(b.runs || 0, 10), w = parseInt(b.wickets || 0, 10);
+  _bowlerFigs[b.name] = { r: r, w: w };
+  if (!was) return parseFloat(b.overs) <= 1 ? { r: r, w: w } : null;
+  return { r: Math.max(0, r - was.r), w: Math.max(0, w - was.w) };
+}
 function updateSpell(bowler, overNum, overRuns, wkts) {
   if (!bowler || bowler === '—') return;
   let s = _spells[bowler];
@@ -4398,7 +4424,7 @@ let _lastOverShown  = -1;
 var _latestWinPrediction = null;   // from the last /live state, for the end-of-over panel
 function processPCSData(state) {
   _lastBattingTeam = state.battingTeamName || _lastBattingTeam;
-  _latestWinPrediction = state.winPredictor || null;
+  _latestWinPrediction = matchResult(state) ? null : state.winPredictor || null;   // it's over: nothing to predict
   const overs   = parseFloat(state.pcs_overs || state.overs || 0);
   const runs    = parseInt(state.score || 0);
   const lastBall= state.last_ball || '';
@@ -4419,6 +4445,7 @@ function processPCSData(state) {
     _lastWicketOver = -1;
     _currentOverBalls = [];
     _spells = {};                       // v2.1: spells don't span innings
+    _bowlerFigs = {};
     _hatTrick = { bowler: '', count: 0 };   // v2.2: nor do wicket chains / five-fors
     _htPrevWickets = 0;
     _bowlerFived = {};
@@ -4462,11 +4489,16 @@ function processPCSData(state) {
     const overRuns = Math.max(tickerRuns, runs - _rrData.prevScore);
     // Recover a missed run-scoring last ball into the sequence so the count is right too
     var overBalls = _currentOverBalls.slice();
-    if (overRuns > tickerRuns) overBalls.push(classifyBall(String(overRuns - tickerRuns)));
+    // -- by what the score has gone up since the last poll, whose ticker this is. Never by
+    // overRuns - tickerRuns: tickerRuns leaves out extras ("lb1"), so a leg bye earlier in the
+    // over turned a last-ball single into a 2.
+    const lastBallRuns = _lastPollScore === null ? overRuns - tickerRuns : runs - _lastPollScore;
+    if (lastBallRuns > 0) overBalls.push(classifyBall(String(lastBallRuns)));
     // state.bowler already reflects whoever PCS Pro has rotated to for the NEXT over by the
     // time this fires -- _lastPolledBowler (captured at the end of the previous poll, before
     // that rotation) is the one who actually bowled the over that just finished.
-    const finishedBowler = _lastPolledBowler || state.bowler || {};
+    // Their figures there are a ball short, so they come from this write's scorecard.
+    const finishedBowler = finishedFigures(_lastPolledBowler || state.bowler || {}, state.card);
     const bowlerName = fmtSurname(finishedBowler.name || '—');
     const figs = finishedBowler.overs
       ? `${finishedBowler.overs}-${finishedBowler.maidens||0}-${finishedBowler.runs||0}-${finishedBowler.wickets||0}`
@@ -4485,7 +4517,8 @@ function processPCSData(state) {
     // v2.1: bowler spell, "at this stage" comparison, auto-detected moments.
     // _rrData.prevWickets still holds the start-of-over value here (rrRecordOver runs later).
     const wktsThisOver = Math.max(0, parseInt(state.wickets||0) - (_rrData.prevWickets||0));
-    try { updateSpell(bowlerName, _lastPCSovers + 1, overRuns, wktsThisOver); }
+    const theirs = overConceded(finishedBowler) || { r: overRuns, w: wktsThisOver };
+    try { updateSpell(bowlerName, _lastPCSovers + 1, theirs.r, theirs.w); }
     catch(e){ console.warn('spell error:', e); }
     if (!_catchingUp) {
       try { overExtras(state, _lastPCSovers + 1, overRuns); }
@@ -4516,6 +4549,7 @@ function processPCSData(state) {
   // runs later in this same poll and needs the bowler who actually finished the over.
   const _preRotationBowler = _lastPolledBowler;
   _lastPolledBowler = state.bowler || _lastPolledBowler;
+  _lastPollScore = runs;
 
   // ── Ball-based boundary detection — runs EVERY poll (parsed is [] when ticker empty) ──
   // Reads the actual ball code ('4'/'6') from the ticker, so it correctly ignores 4 byes,
@@ -5030,6 +5064,7 @@ var _bowlerFived        = {};  // five-for panels already shown (bowler+innings+
 // by the time an over transition is detected, state.bowler already reflects the NEXT bowler, so
 // the outgoing bowler's figures have to be captured from the previous tick instead.
 var _lastPolledBowler   = null;
+var _lastPollScore      = null;
 var _lastBattingTeam    = ''; // whose batter a card is showing: club appearances are ours only
 
 function _showCard(suffix, name, number) {
