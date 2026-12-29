@@ -6,7 +6,7 @@ out), which is usually far lower than the download speed a provider advertises. 
 says what CricketStream does about a slow line by itself, and what a club can do, cheapest
 first.
 
-**Ready for the match?** at the top of the control panel's **Match day** tab (and the
+**Ready for the match?** at the top of the control panel's **Before the match** page (and the
 pre-match check on the match-day screen) tells you how your line looks: the **Upload
 speed** and **Wifi or cable** rows, with what to do. Each has a **Go there** button.
 
@@ -26,7 +26,7 @@ line to dip:
 | 6 Mbps and over | 1080p, up to 6,000 kbps | As good as YouTube shows it |
 
 Measure it at the ground, on the streaming laptop, **at about the time of a match**:
-**Setup → Stream quality → Test the upload now**. A mobile line is busiest (slowest) at
+**This laptop → Stream quality → Test the upload now**. A mobile line is busiest (slowest) at
 weekends and in the evening, so a test on a Tuesday morning flatters it, and a test taken
 at home says nothing about the ground (the pre-match check says when it was taken on a
 different network).
@@ -40,7 +40,7 @@ bitrate every match starts at.
 
 - **OBS's Dynamic Bitrate** (switched on by OBS setup) lowers the bitrate for a few
   seconds when the line can't keep up, with no gap in the stream.
-- **Auto quality** (Setup → Stream quality, off by default) steps the bitrate down when
+- **Auto quality** (This laptop → Stream quality, off by default) steps the bitrate down when
   the line keeps struggling and back up after 10 clean minutes, at a break in play. It
   keeps the picture size (720p or 1080p): it changes only the bitrate. Each step is a gap
   of about 5-10 seconds, so it's worth having on a tight line and not needed on a good one.

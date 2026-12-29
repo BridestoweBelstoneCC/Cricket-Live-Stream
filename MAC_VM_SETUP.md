@@ -188,7 +188,7 @@ Follow the standard OBS setup from the main Mac setup guide. Key points:
 4. **Open the control panel** at `http://localhost:5000/control`
    - Set opposition name and abbreviation
    - Make sure demo mode is **OFF**
-   - Click Save
+   - The top bar says **Saved** when it has it
 5. **Open OBS** on your Mac and click **Start Replay Buffer**
 
 ### First ball

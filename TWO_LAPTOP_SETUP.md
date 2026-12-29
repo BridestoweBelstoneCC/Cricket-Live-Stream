@@ -61,7 +61,7 @@ no address to type, no token to copy.
    red **NV Play isn't using CricketStream's template** means this step's still to do,
    and **NV Play is using CricketStream's template ✓** means it's done. (The template
    only decides how NV Play writes the score into its file; season figures and photos
-   come from PlayCricket and the Pictures tab, not from it.) (CricketStream carries the template inside it — there's
+   come from PlayCricket and the Pictures page, not from it.) (CricketStream carries the template inside it — there's
    no separate file to copy.)
 
    The first time, Windows asks whether to allow **CricketStream** through the
@@ -76,7 +76,7 @@ no address to type, no token to copy.
 ### On the streaming laptop
 
 1. Start CricketStream as usual and open the control panel.
-2. Go to the **Scoring** tab. The first card, **Where the score comes from**, asks
+2. Go to the **Scoring** page. The first card, **Where the score comes from**, asks
    one question: choose **The scorer's laptop, over the club wifi**. The steps for both
    laptops are listed underneath, in order.
 3. Press **Find the scorer's laptop**. (It can't find it? Open **Type its address
@@ -86,7 +86,7 @@ no address to type, no token to copy.
    > ● Connected to **SCORER-PC** (192.168.1.40:8788)
    > Reading `nvplay-scoreboard1.xml` — updating live
 
-5. Press **Save**. That's the setup done — it's remembered for next week.
+That's the setup done: it saves itself, and it's remembered for next week.
 
 Everything else — graphics, replays, OBS, AI commentary, the match report —
 works exactly as before. Only where the score comes from has changed.
@@ -102,7 +102,7 @@ bowler's figures, the last wicket and the full scorecard. With NV Play's own tem
 stream shows dashes, or no score at all.
 
 The template only lays out what NV Play already knows. The season figures and photos on
-the player cards come from PlayCricket and the Pictures tab, on the streaming laptop.
+the player cards come from PlayCricket and the Pictures page, on the streaming laptop.
 
 **Choosing it is once per scorer's laptop**, and it's the one step CricketStream can't do
 for you (it's a setting inside NV Play). The CricketStream window on the scorer's
@@ -113,7 +113,7 @@ Browse…** → `scoreboard.template` in NV Play's Templates folder → **OK**.
 
 **How to tell it's right:** at the next ball the window says **NV Play is using
 CricketStream's template ✓**. If it says **NV Play isn't using CricketStream's template**
-(in red), the step above is still to do. The streaming laptop's **Scoring** tab says the
+(in red), the step above is still to do. The streaming laptop's **Scoring** page says the
 same.
 
 A new version of CricketStream updates the template file itself (the old one is kept

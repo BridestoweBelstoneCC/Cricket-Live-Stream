@@ -10,7 +10,7 @@ middle of the bar. You add them in the control panel — no folders, no renaming
 
 ## Adding badges
 
-Most badges arrive by themselves: when today's match is fetched (Match day → **Fetch today's
+Most badges arrive by themselves: when today's match is fetched (Before the match → **Fetch today's
 match**), a club with no badge yet gets the one from its own PlayCricket site. To get every
 club you'll play this season in one go, press **Get this season's badges from PlayCricket**
 in Pictures → Club badges. A badge you've added yourself is never replaced, and a club that
@@ -23,7 +23,7 @@ Control panel → **Pictures** → **Club badges**:
 
 - **Our badge** — press **Upload…** and choose the image. Once is enough; it's used every
   match from then on.
-- **Today's opposition** — once today's match is fetched (Match day → **Fetch today's
+- **Today's opposition** — once today's match is fetched (Before the match → **Fetch today's
   match**), the opposition's club is shown here with an **Upload…** button. Choose their
   badge and it's on the scorebar straight away.
 - **Any other club** — type its PlayCricket club ID (the number in its play-cricket.com
@@ -74,5 +74,5 @@ image), the club's website or social pages, or ask the club for its badge file.
 
 The badges are kept in the `logos` folder beside CricketStream, named by club ID
 (`29434.png`). If your club already keeps badges somewhere else (a shared drive), point
-CricketStream at it in Setup → **Where pictures are kept**. Export/import of the club's
+CricketStream at it in This laptop → **Where pictures are kept**. Export/import of the club's
 settings (Settings) carries the badges to another laptop.

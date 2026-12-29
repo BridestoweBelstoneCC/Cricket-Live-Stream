@@ -7,7 +7,7 @@
 
 # CricketStream Overlay
 
-<img width="1889" height="1080" alt="Screenshot_20260622-154222~2" src="https://github.com/user-attachments/assets/9477ebc9-37aa-4f9f-ac28-f6baab3fd130" />
+<img width="1889" height="1080" alt="A club match streamed with CricketStream: the scorebar along the bottom, with the score, both batters, the bowler and this over's balls" src="https://github.com/user-attachments/assets/9477ebc9-37aa-4f9f-ac28-f6baab3fd130" />
 
 **Professional live stream overlays for grassroots cricket clubs — free, open source, and built for volunteers.**
 
@@ -17,233 +17,187 @@
 [![Platform: Windows & Mac](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-lightgrey?logo=windows&logoColor=white)](README.md)
 [![Version](https://img.shields.io/github/v/release/BridestoweBelstoneCC/Cricket-Live-Stream?include_prereleases&label=Version&color=orange)](CHANGELOG.md)
 [![OBS Studio](https://img.shields.io/badge/Works%20with-OBS%20Studio-purple?logo=obs-studio&logoColor=white)](https://obsproject.com)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/2nuBPj9rH7)
 
-**[Download →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/#download)** &nbsp;·&nbsp; **[Project website →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/)**
+**[Download →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/#download)** &nbsp;·&nbsp; **[Project website →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/)** &nbsp;·&nbsp; **[Join the Discord →](https://discord.gg/2nuBPj9rH7)**
 
-## 🎉 CricketStream 3.0 is here
+CricketStream puts a proper broadcast on your club's YouTube stream: a live scorebar, wicket
+cards, replays, breaks, a result and a match report, all driven by the scoring software your
+scorer already uses. **All you need is a camera, a laptop and an internet connection.**
 
-**The biggest update yet — rewritten from the ground up as a single app.** No Python, no
-installer, no command windows: download one file, double-click it, and it sets itself up.
+It's one file. Double-click it and it sets itself up: no installer, no Python, no command
+windows.
 
-- **One file, its own window** — asks which computer it's on, sets up with a live preview of
-  your stream, then runs match day and the control panel in the same window.
-- **Nine scorebar styles** — *Franchise*, *Neon* and *Block* looks inspired by the big T20
-  leagues, the old ground *Scoreboard* and a two-row *TV* bar, in your club's colours, with
-  matching wicket cards, over summaries and scorecards.
-- **Pictures, built in** — badges, player photos, sponsor logos and match photos added from the
-  control panel, even from a phone. No folders, no renaming files.
-- **Finds your kit** — discovers the club's IP cameras, installs OBS if it's missing, and pairs
-  the scorer's laptop with a short code.
-- **Keeps an eye out** — a pre-match check of every login and connection, and alerts if
-  the scorer's feed goes quiet, OBS crashes or the stream stops mid-match: a Windows
-  notification, and a message in the club's Discord channel if you want one. When the
-  internet drops out, the stream is back within seconds of the line, and a backup recording
-  on the laptop means nothing is lost.
-- **Updates itself** — one click to install a new version; one exported file to move to a new laptop.
+| | |
+|---|---|
+| ![The two clubs, full screen before the match](docs/images/readme/versus.jpg) | ![A wicket: who's out, how, and the score](docs/images/readme/wicket.jpg) |
+| ![Thanks for watching: the result, a sponsor and a QR code](docs/images/readme/thanks-for-watching.jpg) | ![The control panel's On air page, with the picture going out and what to put on screen](docs/images/readme/on-air.jpg) |
 
-**[Download CricketStream 3.0 →](https://bridestowebelstonecc.github.io/Cricket-Live-Stream/#download)** ·
-[Everything that's new](CHANGELOG.md)
+> **CricketStream 3.0 is in beta** while it gets its first real matches. The older Python
+> edition (v2.12) stays on the [`python` branch](../../tree/python).
 
-> 3.0 is released as a **beta** while it gets its first real matches. The proven Python
-> edition (v2.12) stays available on the [`python` branch](../../tree/python).
+## Get help / chat
 
----
+Questions, match-day problems, or just want to show off your club's stream? **[Join the
+CricketStream Discord](https://discord.gg/2nuBPj9rH7)**: it's the quickest way to reach the
+maintainer and other clubs using it. Bugs are best raised as a [GitHub issue](../../issues),
+so they don't get lost in the chat.
 
 ## Contents
 
-- [The problem](#the-problem)
+- [What's new](#whats-new)
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
 - [No scoring software? Manual scoring](#no-scoring-software-manual-scoring)
+- [NV Play on separate hardware](#nv-play-on-separate-hardware)
+- [Running the stream on a second laptop](#running-the-stream-on-a-second-laptop)
 - [A touch screen in the clubhouse](#a-touch-screen-in-the-clubhouse-optional)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [Control panel](#control-panel)
-- [Features at a glance](#features-at-a-glance)
-- [Player photos](#player-photos-new-in-v2)
-- [Squad roster](#squad-roster-new-in-v2)
-- [Club badges](#club-badges)
+- [What each feature needs](#what-each-feature-needs)
+- [Player photos](#player-photos), [squad roster](#squad-roster), [player sponsors](#player-sponsors) and [club badges](#club-badges)
 - [Platform support](#platform-support)
 - [File structure](#file-structure)
 - [Cost comparison](#cost-comparison)
 - [Version history](#version-history)
 - [Contributing](#contributing)
-- [Get help / chat](#get-help--chat)
 - [Code signing policy](#code-signing-policy)
 - [Privacy](#privacy)
 - [What CricketStream changes on your computer](#what-cricketstream-changes-on-your-computer)
 
 ---
 
-## The problem
+## What's new
 
-Professional cricket broadcast graphics cost thousands of pounds a season. Smaller clubs either go without, or settle for a static scoreboard that tells viewers nothing about what's actually happening on the pitch.
+The latest betas, newest first. [`CHANGELOG.md`](CHANGELOG.md) has everything.
 
-CricketStream Overlay changes that. It gives any club — regardless of budget — the same quality of live graphics you see on broadcast cricket, driven by the scoring software your scorer already uses — or, if your club doesn't use scoring software, by a [free manual scoring page](#no-scoring-software-manual-scoring) on any phone.
-
-**All you need is a camera, a laptop and an internet connection.**
+- **An ending for the match**: the result full screen, player of the match, and Thanks for
+  watching with your next home game, your sponsor and a QR code.
+- **One look for every graphic**, in your club's colours, from the versus card before play
+  to the scorecard after it.
+- **A new control panel** that follows the day (*Before the match*, *On air*, *After the
+  match*), saves each setting as you change it, and has a **Simple** view for volunteers.
+- **It says what's wrong, in plain words**: no internet, OBS closed, a frozen camera, no
+  sound or a missing score comes up across the top of every page, on a phone too.
+- **It copes with a bad line**: the stream is back within seconds of the internet, Go live
+  waits for a line that's down, and the match is recorded on the laptop as well.
+- **Badges and squad from PlayCricket**, and a sponsor for each player.
 
 ---
 
 ## What it does
 
-CricketStream Overlay runs alongside OBS Studio (free streaming software) and your scoring laptop, adding a professional broadcast layer to your YouTube live stream.
+### The scorebar
 
-### Live graphics
+Always on: the score, overs, both batters, the bowler's figures, the run rate or what's
+needed, and each ball of the over, with both clubs' badges.
 
-- **Scorebar** — always-on bottom bar showing score, overs, both batters with runs and balls faced, bowler with figures, run rate, and a live ball-by-ball ticker for the current over. Club badges appear next to team names automatically. **Nine styles** — *Classic* (light grey panels), *Modern* (dark broadcast slab), *Impact* (bold angled cuts, easiest to read on a phone), *Minimal* (clean white, best under a bright daytime picture), *Franchise* (royal purple and gold in condensed capitals, the big-league T20 look), *Neon* (a black bar with a glowing score, for evening matches), *Block* (flat colour blocks and heavy type) *Scoreboard* (the old ground scoreboard: green boards and number tiles) and *TV* (a two-row broadcast bar with the batters stacked) — all using your club colours. Pick one in the control panel under Graphics, which shows a **live preview** of each, along with the bar's **size** (small, medium or large); changing it takes effect on the overlay's next poll, mid-match if you like. The bar's **colours** (the bar and its highlight, over any style, with the text kept readable) are set in **Settings** on the laptop, beside the setup page's full-size preview.
-- **Fall of wicket card** — slides up automatically when a wicket falls, showing the dismissed batter's name, runs, balls faced, and the dismissal **spelled out in full** (e.g. *Caught Jones Bowled Smith*, *LBW Bowled Patel*, *Run Out*, *Stumped Wood Bowled Khan*). The detail fills in automatically as soon as the scorer enters how the batter was out.
-- **Player card** *(new in v2)* — when a new batter comes to the crease, a card slides in with their **photo and season batting average** (innings, average, high score). Stats are aggregated live from PlayCricket for **both your club and the opposition**. When two openers start an innings, **both** cards appear — one on the left, one on the right. The card clears automatically when the batter faces their first ball.
-- **Boundary flash** — FOUR! or SIX! graphic fires on every boundary.
-- **Ball-by-ball colour coding** — wides (amber +), no balls (teal nb), byes (green b), leg byes (olive lb), wickets (red W), fours (blue 4), sixes (purple 6).
-- **Over summary** — end-of-over card with runs scored and the bowler's figures. Automatically suppressed when a wicket falls on the last ball, so it never collides with the wicket sequence.
-- **Auto-detected moments** *(new in v2.1)* — the over summary spots the storylines by itself: a gold strap fires for season-best scores (*"Smith 67\* — best score of the season!"*) and team milestones (*"100 up in 14 overs"*), and the same facts are fed to the AI commentator so the spoken line builds around them.
-- **"At this stage"** *(new in v2.1)* — in the second innings, each over summary compares the chase with the first innings at the same point (*"Heathcoat were 67-2 at this stage"*).
-- **Bowler spell tracker** *(new in v2.1)* — once a bowler has bowled consecutive overs from the same end, the over card adds *"This spell: 5-1-18-2"*.
-- **Full innings scorecard** *(new in v2.1)* — a broadcast-style card at the innings break: all eleven batters with dismissals spelled out, not-out batters highlighted, and bowling figures alongside. Also available on demand from the control panel. Requires the v2.1 scoreboard template.
-- **DLS par score** *(new in v2.1)* — when rain is forecast at the ground, a small pill above the scorebar shows the Duckworth-Lewis par score and whether the chasing side is ahead (green) or behind (red). Standard Edition approximation — a guide, not an official calculation.
-- **Partnership display** — live partnership runs and balls.
-- **Worm chart** — two-innings cumulative run chart ("the worm"), each innings drawn as a climbing line in its team's colours with red wicket markers and the running total labelled at the head of each worm.
-- **Player milestones** — automatic graphics for 50s and 100s.
-- **Bowler milestones** *(new)* — five-wicket hauls get their own graphic in bowling red
-  (updating again for the 6th and 7th), and hat-tricks are detected automatically —
-  including across the bowler's consecutive overs, with run outs correctly not counting.
-- **Innings summary** — top scorers and bowler figures at the end of each innings.
-- **Batting lineup** — starting XI graphic at the beginning of an innings.
-- **Win predictor** *(new)* — after each over, both teams' chances of winning ("Need 26
-  off 24 balls" in a chase, the projected total in the first innings). Built from how this
-  season's matches in your league have actually gone (the PlayCricket scorecards the season
-  stats already download) and a DLS-style model of the batting left. Backtested on a real
-  season of 64 matches: the favourite at the start of the chase won 66% of the time.
-- **AI over commentary** *(new in v2)* — an optional Sky Sports-style line of analysis appears as an end-of-over panel (after the over summary, partnership, run rate and win predictor), generated live by Claude AI from the actual match situation.
-- **Spoken commentary** *(new, optional)* — the end-of-over line read aloud on the stream in
-  the computer's own voice (British English where available). Free and offline; off by
-  default, because these voices are serviceable rather than broadcast quality.
-- **Drinks-break weather** *(new in v2)* — at a configurable over (default 25), the weather widget automatically appears during the drinks interval, then clears on the next ball.
-- **Pre-match show** *(new in 3.0)* — go live before play and the stream has something on
-  it: a countdown to the start, the head to head with today's opposition, both XIs as
-  entered on PlayCricket, the league table and the ground's weather.
-- **Break show** *(new in 3.0)* — at drinks, the innings break or a rain delay: a break
-  card, the scorecard, the weather (and a rain radar when it's raining), and the match's
-  best moments so far replayed with captions. It ends at the first ball after.
-- **Club milestones** *(new in 3.0)* — a strap when a home player passes 500, 1,000…
-  runs, 50, 100… wickets or 50 catches for the club, added up from every past PlayCricket
-  scorecard of the club's sides. The player card shows club appearances too.
-- **The chase at the end of each over** *(new in 3.0)* — in a chase the over summary leads
-  with "Need 48 from 36 balls · 8.00 an over".
-- **Junior match mode** *(new in 3.0)* — one switch (on by itself for an age-group
-  fixture): every player is shown by first name and the first letter of their surname
-  (**Patrick E**) on the stream, the scorecard, the match page, the report and the video's
-  chapters. Player cards and headshots, club records, AI and spoken commentary and the
-  automatic highlights upload are off while it's on. Replays stay on.
-- **Hold the graphics back** *(new in 3.0, optional)* — delays the scorebar and every
-  graphic by a time you set, for a camera whose picture arrives late, so the score never
-  changes before the ball's been seen. The panel can put a clock on the stream to measure
-  the camera's delay.
+**Nine styles**: *Classic*, *Modern*, *Impact* and *Franchise* (the easiest to read on a
+phone), *Minimal* and *Block* (best in bright sun), *Neon* (for evenings), *Scoreboard* (the
+old ground scoreboard) and *TV* (two rows, like a broadcaster's). Three sizes. The bar,
+highlight and text colours are yours to choose in **Settings** on the laptop, beside a
+full-size preview.
 
-### After the match *(new in v2)*
+| | |
+|---|---|
+| Classic | ![Classic scorebar](examples/scorebar-classic.png) |
+| Franchise | ![Franchise scorebar](examples/scorebar-franchise.png) |
+| Scoreboard | ![Scoreboard scorebar](examples/scorebar-scoreboard.png) |
+| TV | ![TV scorebar](examples/scorebar-tv.png) |
 
-- **AI match report** — generates a full written match report in seconds from the scorer's own figures (innings totals, top scorers, who fell when), powered by Claude. The figures are saved as the match goes, so a server restart loses nothing; with no match data it says so rather than writing anything. Editable in the control panel and saved to a dated text file.
-- **AI social posts** — generates ready-to-paste social media posts (result, top performers, key moments). Optionally bundles them with match photos from a folder you choose.
-- **Social clips** *(new)* — every wicket, six, four and milestone replay becomes a vertical
-  video for YouTube Shorts, Instagram Reels and TikTok: the replay in the middle, a big
-  headline ("SIX!"), a line about the moment, the club badge and your handle, plus a
-  caption ready to paste. Download them from the panel on your phone.
-- **Match page** *(new)* — about a minute after the stream ends, a one-page match report is
-  built automatically: result, result card, AI report, runs-by-over chart, both scorecards,
-  a link to the full stream on YouTube, and your sponsors. With YouTube signed in, every
-  wicket and milestone links straight to that moment in the video, so the scorecard is
-  something you can watch. One self-contained file, ready for the club website or the
-  WhatsApp group.
-- **Sponsor airtime** — how long the weekend sponsor was on screen while live, and an
-  estimate of viewer-minutes from YouTube's live viewer count, ready to send to the sponsor.
+### Before the match
 
-### Replay system
+- **Pre-match show**: go live before play and there's something to watch. The two clubs, a
+  countdown, the league table, the head to head, each side's form, the season's leaders,
+  both XIs as entered on PlayCricket, and the weather.
 
-- **Instant replay** — automatically saves and replays wickets, boundaries, and milestones via the OBS replay buffer.
-- **Replay transition** — full-screen animated transition before each replay.
-- **Highlights compiler** — stitches all replay clips into a post-match highlights reel automatically with FFmpeg.
-- **Chapters on the match video** — after the stream, the YouTube video gets a timestamp for each innings, wicket, fifty, hundred and five-for, so anyone watching later can jump straight to them.
-- **A second camera** *(new in 3.0, optional)* — an automatic cut at the over change,
-  the new batter walking out and the teams walking off, and **side-on wicket replays**: a
-  wicket replays twice, camera 1 and then camera 2's view of the same moment (needs FFmpeg).
-- **Auto-tagged highlights** *(new)* — every replay clip is tagged with why it fired and the
-  match situation at that moment ("WICKET · WALKER 22 · C JONES B HARRISON · 84-3"). The
-  reel gets those captions burned in as lower-thirds, test clips are skipped, and a
-  YouTube-ready description with chapter timestamps is written alongside the video.
+### During play
 
-### Match data & social posts *(expanded in v2.1)*
+- **Fall of wicket**, with how they were out spelled out (*Caught Jones Bowled Smith*).
+- **Player cards** for each new batter: photo, season figures and appearances for the club;
+  and again at a wicket, a fifty or a hundred. Each player can have a sponsor.
+- **Fours and sixes, fifties and hundreds, five-fors and hat-tricks**, each with its own
+  graphic.
+- **The end of the over**: the runs, the bowler's figures and spell, the partnership, what's
+  needed in a chase, how the other side stood at this stage, and the moments worth a
+  mention (*"Smith 67\* — best score of the season!"*).
+- **A new bowler's** card before their first over.
+- **Win predictor**, built from how this season's matches in your league have gone. Tested on
+  a real season of 64 matches: the favourite at the start of the chase won 66% of them.
+- **Worm chart**, **innings summary** and a **DLS par score** when rain is about (Standard
+  Edition: a guide, not an official calculation).
+- **Club milestones** when a home player passes 1,000 runs, 100 wickets or 50 catches for the
+  club, from every past PlayCricket scorecard.
+- **AI over commentary** *(optional)*: a line of analysis at the end of the over, written by
+  Claude from the match itself, and read aloud in the computer's own voice if you like.
+- **The weekend sponsor** on the end-of-over graphics, with its time on screen added up.
 
-- **Ball-by-ball database** *(new in v2.1)* — every delivery is logged to a local SQLite file (`match_data.db`) as you stream: over, ball, batter, bowler, outcome, extras, and running score. The current over is rewritten live so a scorer's edits and deletions are captured, and completed overs freeze. A **Reconcile** button then pulls PlayCricket's published scorecard as the authoritative record, and any match can be **exported to CSV** for analysis. Your own season-long dataset, ready for spreadsheets or a notebook.
-- **Instagram result card** *(rebuilt in v2.9)* — a 1080×1350 card in the style of county result graphics: your photo in full colour, a big WIN / DEFEAT with the margin, both clubs' badges and scores, and your top batter and bowler. Built for the match you've just streamed, or for any recent PlayCricket result via the "Load results" picker (home or away, streamed or not). The result is PlayCricket's own, so DLS, conceded, tied, drawn, abandoned and softball matches come out right, and the numbers are never AI-generated. Optional AI caption (template fallback when offline).
-- **Per-team and youth photo folders** *(new in v2.1)* — backdrops are pulled from `socials/1st`, `socials/2nd`, `socials/3rd` per team, falling back to the main folder. All age-group sides route to `socials/youth`, which uses club stock photos and a discreet first-name + initial for player names — a safeguarding-conscious default for juniors.
-- **Match-day sponsors** *(new in v2.1)* — every logo in `sponsors/` appears on result posts, scaled to share the width, so adding a one-off match-day sponsor is just dropping in a file.
+### Breaks
 
-### Automation
+- **Drinks, the innings break and rain** start and end by themselves, or from the panel: the
+  score, the scorecard, the runs in each over, the league table, your QR code and the best
+  moments so far replayed. In a rain delay there's a rain radar.
 
-- **PlayCricket integration** — fetches today's fixture automatically, filling in opposition name, competition, umpires, and ground.
-- **NV Play / PCS Pro integration** — reads the scorer's output file directly, giving ball-by-ball data with batter names, bowler figures, run rate, and dismissal details.
-- **OBS auto-setup** — configures scenes, sources, and the replay buffer automatically on first run.
-- **One-click camera** *(new in v2.1)* — enter your camera's RTSP URL in the control panel and the overlay adds it to OBS as a media source for you, with auto-reconnect if the feed drops.
-- **YouTube broadcast manager** — sets the stream's title, description, privacy and
-  category through YouTube's API (needed with stream-key streaming, where OBS's own panel
-  disappears).
-- **Match-day checklist** — the panel shows what's ready and what isn't (OBS, camera, replay
-  buffer, today's match, scorer feed, live) and has a button for each step: Start OBS, Add
-  camera, Start replay buffer, Go live. Nothing is ticked by hand; every item is detected.
-- **Pre-match check** — one button, days before a match, tries every login and connection
-  for real (YouTube and which channel, PlayCricket, the AI key, OBS, the scorer, cameras,
-  disk space, a leftover quality downshift, upload speed, today's fixture, a newer version)
-  and says ✓ / ⚠ / ✗ with what to do. It also runs by itself every 6 hours.
-- **OBS crash recovery** — if OBS crashes or freezes mid-match, the server reopens it past
-  the "Safe Mode?" prompt, puts the main scene back, and restarts the stream if it was
-  live. Closing OBS normally after the match leaves it closed.
-  If OBS's scorebar page didn't load (OBS opened before the server was ready), the server
-  notices it isn't asking for the score and reloads it. If the server itself crashes or
-  stops answering, it's restarted within a couple of minutes, picking up where it
-  was.
-- **Commentary from a phone** *(new in 3.0)* — turn it on, a QR code comes up, and whoever
-  scans it can ask to commentate from their phone, with nothing to install. You choose who
-  goes on air; viewers see their name, and the ground's sound dips under their voice by
-  itself. See [`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md).
-- **A warning when the stream goes silent or a camera freezes** *(new in 3.0)* — while on
-  air, no sound for 45 seconds or a picture that's stopped changing shows in the panel's
-  health strip and comes as a notification. It only warns.
-- **Alerts on Discord** *(new in 3.0, optional)* — the same alerts (the scorer's feed gone
-  quiet, OBS crashed, the stream stopped, the server restarting) in a channel of the
-  club's Discord, so they reach a phone.
-- **Start match day by itself** *(new in 3.0, optional)* — so many minutes before today's
-  fixture on PlayCricket, OBS opens and the pre-match show goes up. Nothing goes live on
-  YouTube until someone presses Go live. The laptop has to be on with CricketStream open.
-- **AI camera spotter** *(new, optional)* — while live, Claude looks at each camera every
-  few minutes and warns about a fogged or wet lens, a knocked camera, glare or a blocked
-  view; a frozen picture is caught without AI. About 10–15p for a long match.
-- **Weather widget** — current conditions at the ground on demand or at the drinks break.
-- **Adaptive stream quality** *(new)* — built for grounds where the internet is the weak
-  link. OBS's dynamic bitrate is enabled automatically (the connection is managed
-  seamlessly, with no disconnects), and a live congestion monitor in the control panel can
-  step the stream quality down a ladder when the line is genuinely struggling — manually,
-  or automatically with safeguards against flapping. Automatic mode climbs back up one
-  step at a time once the line has been clean for 10 minutes, at the end of an over or a
-  pause in play, so one bad patch doesn't leave the whole match at low quality. The
-  lowest step drops to 480p, which stays a clean picture at a low bitrate; the panel
-  shows the rate OBS is really sending next to the setting; and if CricketStream restarts
-  itself mid-match, the ladder carries on from where it was. Stepping down also reduces
-  CPU load on older laptops. Auto mode is off by default: switch it on in the panel's
-  **Stream quality** card if your ground's internet is unreliable (stream with a stream
-  key, not OBS's "Connect account", where a step would end the broadcast).
-- **When the internet drops out** *(new in 3.0)* — OBS waits longer and longer between
-  reconnect tries (up to 15 minutes), so CricketStream watches the line itself and restarts
-  the stream within seconds of it coming back, never before (a restart into a dead line
-  makes OBS give up). And a **backup recording** of the whole match, on by default, is kept
-  on the laptop in `match-recordings` inside the replay folder, so the part that missed
-  YouTube can be uploaded afterwards. Switch it off in **Match day → Stream quality**.
-- **Practice match** *(new)* — one button in the control panel (Match day → Practice
-  match) rehearses the entire broadcast without a scorer: a realistic simulated match (full
-  game, tense chase, century chase, or batting collapse) drives every graphic and replay
-  exactly as a real feed would, then puts everything back and keeps nothing. Perfect for
-  testing your setup the night before a stream. (`CricketStream simulate` does the same
-  from the command line.)
+### Replays and cameras
+
+- **Instant replay** of wickets, boundaries and milestones, by itself or on a button.
+- **A second camera** *(optional)*: cuts at the change of over, the new batter walking out,
+  and a side-on view of each wicket.
+- **Every replay is kept**, named by what happened, from both cameras.
+- **Finds the club's cameras** on the network, or [use a phone as the camera](#requirements).
+- **AI camera spotter** *(optional)*: warns about a wet lens, a knocked camera or glare. About
+  10–15p for a long match.
+- **AI camera operator** *(beta, off by default)*: follows the play by itself.
+- **Commentary from a phone**: scan a QR code and ask to go on air, with nothing to install.
+  You choose who's heard. See [`CLUBHOUSE_SCREEN.md`](CLUBHOUSE_SCREEN.md).
+
+### After the match
+
+- **The result**, player of the match, the scorecard, then **Thanks for watching**.
+- **Match page**: a one-page report with the scorecards, a runs chart and, with YouTube signed
+  in, a link from every wicket and milestone to that moment in the video. One file, ready for
+  the club website or the WhatsApp group.
+- **AI match report and social posts**, from the scorer's own figures.
+- **Result card** for Instagram, for today's match or any recent PlayCricket result.
+- **Highlights reel** with captions and chapters, and **vertical clips** for Shorts, Reels and
+  TikTok.
+- **Chapters and a thumbnail** on the YouTube video.
+- **Sponsor airtime**: how long each sponsor was on screen, and roughly how many saw it.
+- **Ball-by-ball database**, checked against PlayCricket's scorecard and exported to CSV.
+
+### Junior matches
+
+**Junior match mode** is on by itself for an age-group fixture. Players are shown by first
+name and initial (**Patrick E**) everywhere, and photos, player cards, club records, AI and
+the automatic highlights upload are off.
+
+### Running the day
+
+- **Match-day checklist**: every step is detected, none is ticked by hand, and each has a
+  button.
+- **Ready for the match?** tries every login and connection for real, days ahead, and says
+  what to do about anything wrong.
+- **Practice match**: a made-up match through every graphic and replay, with no scorer. Pick
+  five overs a side or more to see the runs-in-each-over chart. Nothing is kept.
+- **PlayCricket** fills in today's fixture, the opposition and their badge. **YouTube**'s
+  title, description and privacy are set from the panel.
+- **Start by itself** *(optional)*: OBS and the pre-match show come up before the fixture.
+  Nothing goes live until someone presses Go live.
+- **Hold the graphics back** *(optional)* to match a camera whose picture arrives late.
+
+### When things go wrong
+
+- **The internet drops**: the stream restarts within seconds of the line coming back, and a
+  backup recording on the laptop has the part YouTube missed. See
+  [`SLOW_INTERNET.md`](SLOW_INTERNET.md).
+- **The line is slow**: OBS eases the bitrate by itself, and **auto quality** *(off by
+  default)* steps it down and back up. Use it with a stream key, not OBS's "Connect account",
+  where a step would end the broadcast.
+- **OBS or CricketStream crashes**: it's reopened, and the stream and score carry on.
+- **The scorer's laptop drops off the wifi**: the last score stays up until it's back.
+- **You hear about it**: on every page of the panel, as a Windows notification, and in your
+  club's own Discord channel if you add one.
 
 ---
 
@@ -297,7 +251,7 @@ and start scoring.
   laptop streams. The page is protected by the same club password as the control panel.
 
 On match day, CricketStream asks how the game is being scored — choose **Manual
-scoring** and it prints the link to open. If your scorer does run NV Play, the file feed
+scoring** and it shows a QR code that opens the page on a phone. If your scorer does run NV Play, the file feed
 remains the better option (zero extra effort on your side) — but the manual page is also
 a ready-made **plan B if the scorer's feed drops out mid-match**.
 
@@ -455,112 +409,60 @@ CricketStream quality-test     drive the quality ladder down and back while live
 
 ## Control panel
 
-On the streaming laptop the control panel opens in CricketStream's own window when match
-day starts, already signed in. It's also at `http://localhost:5000/control` in any browser.
+On the streaming laptop the control panel opens in CricketStream's own window when match day
+starts, already signed in. It's also at `http://localhost:5000/control` in any browser.
 
-**Using it from your phone or tablet:** choose **Phones and tablets too** on the match-day
-screen (it needs a club password), then click **This machine** at the top of the panel for
-a QR code to scan. The panel is fully responsive and designed to work at phone-screen size.
+**From a phone or tablet:** choose **Phones and tablets too** on the match-day screen (it
+needs a club password), then click **This machine** in the panel for a QR code to scan.
 
-**API keys and settings load automatically from `config.ini`** — values you entered in
-`[API]`, `[OBS]`, `[Scoring]`, and `[Stream]` are seeded into the panel on first run.
-You do not need to re-enter them manually.
+The pages down the side follow the day, then the club's set-up:
 
-It lets you:
-- Set opposition name and kit colour
-- **Pick club badges** for either team from a dropdown (no need to name files perfectly)
-- **Edit the squad roster** — map shirt numbers to full player names so cards resolve correctly
-- Turn individual graphics on or off
-- Test and configure replays
-- Enter your Anthropic API key (powers commentary, player-card stats prose, match reports, and social posts)
-- Show/hide the weather widget and set the drinks-break over
-- Refresh season batting stats from PlayCricket
-- Update the YouTube stream title
-- Monitor live data from NV Play in real time
-- Generate the AI match report and social posts
-- Compile a post-match highlights reel, make social clips and build the match page
-- Get a recommended bitrate/resolution from a real upload-speed test
-- Cut between camera angles from the pinned bar (or press `C`)
-- Upload a sponsor logo from your phone and make its background transparent
-
-The panel has eight tabs, under a pinned bar with the live status, Save, the camera
-buttons and the match-day checklist:
-
-| Tab | What's there |
+| Page | What's there |
 |---|---|
-| **Match day** | Today's match, the live match controls, the camera buttons, "Show on screen now" (incl. **Test a replay**), breaks, stream quality, system health, the practice match |
-| **Scoring** | **Where the score comes from** — one choice: the scorer's laptop on the same wifi (the agent: numbered steps, **Find the scorer's laptop**, the pairing code), this laptop's own scoreboard folder, or the scorer's machine elsewhere (the bridge) — then the live data feed |
-| **Cameras & replays** | Connect the cameras, camera cuts, replays (and replays in breaks), the AI camera spotter and operator |
-| **Graphics** | Which graphics show, team colours, AI commentary |
-| **Players & sponsors** | The squad roster, **player sponsors** (a sponsor and its logo per player), the weekend sponsor |
-| **Pictures** | Badges, player photos, sponsor logos and match photos |
-| **YouTube & after** | The YouTube broadcast, then the match report, social posts, highlights and the match page |
-| **Setup** | Settings, the pre-match check, OBS, **stream quality** (the usual bitrate and picture size, the upload test, auto quality), accounts & keys, where pictures are kept |
+| **Before the match** | The match-day checklist, **Ready for the match?**, today's match, the practice match |
+| **On air** | What's going out, the cameras, **Play it again**, what to put on screen, breaks, the stream's quality now, ending the stream |
+| **After the match** | The match report and social posts, match page, social clips, highlights, match data |
+| **Scoring** | Where the score comes from: the scorer's laptop on the same wifi, this laptop's own folder, or the scorer's machine elsewhere |
+| **Cameras & replays** | Connecting and checking the cameras, replays, camera cuts, the AI camera spotter and operator |
+| **Graphics** | The scorebar's style and size, which graphics show, team colours, the QR code, AI commentary |
+| **Players & sponsors** | The squad roster, the weekend sponsor, each player's sponsor |
+| **Pictures** | Club badges, player photos, sponsor logos and match photos, from a phone too |
+| **YouTube & sharing** | The broadcast's title, description and privacy; the video's chapters and thumbnail |
+| **This laptop** | Settings, OBS, the stream's usual quality and the upload test, accounts and keys |
 
-**Ready for the match?** heads the Match day tab: the pre-match check, which tries every
-login and connection for real and lists anything wrong first, each with what to do and a
-**Go there** button to the setting. It runs by itself every six hours and on the
-match-day screen; run it again at the ground on the day.
-
-Drag a tile by the grip in its title to put each tab in your own order.
+- **Every setting saves itself.** The top bar says Saved, Saving or Not saved.
+- **Find a setting** (Ctrl K) looks across every page.
+- **Simple or Everything** (This laptop): Simple hides what a club sets once, so a volunteer
+  sees only what running a match needs.
+- **Back to normal** puts camera 1 on and takes down the weather and any break.
+- Keys from `config.ini` load by themselves; you don't type them again.
 
 ---
 
-## Features at a glance
+## What each feature needs
 
-| Feature | Requires |
+The scorebar and the graphics drawn from the score need only a score: NV Play, PCS Pro, or
+[a phone](#no-scoring-software-manual-scoring). The rest:
+
+| To get | You need |
 |---|---|
-| Manual ball-by-ball scoring from a phone | Nothing — just a browser at `/scoring` |
-| Scorebar with batter/bowler names | NV Play output file *(or manual scoring)* |
-| Ball-by-ball ticker | NV Play output file |
-| Fall-of-wicket card with dismissal detail | NV Play output file |
-| Player card with photo + season stats | NV Play output file + player photos (Pictures tab) + PlayCricket API key |
-| "Sponsored by" on a player's card (the sponsor's logo) | Players & sponsors → Player sponsors, logos in Pictures → Sponsors |
-| Player card at a wicket ("Caught by Y · bowled by X") and at 50/100 | The player card on (Graphics) |
-| Opposition player stats | PlayCricket API key |
-| Squad roster (resolves brothers / duplicate accounts) | Set in control panel |
-| Over summary / partnership / worm panels | NV Play output file |
-| Player milestones (50s/100s) | NV Play output file |
-| Boundary & six flashes | NV Play output file |
-| Drinks-break weather | Open-Meteo (free) |
-| Score only (no names) | PlayCricket widget (internet) |
-| Instant replay | OBS WebSocket + replay buffer |
-| Highlights compiler | FFmpeg (free) |
-| AI over commentary | Anthropic API key |
-| AI match report & social posts | Anthropic API key |
-| Ball-by-ball database + CSV export | NV Play output file (logs as you stream) |
-| Result post for any past match | PlayCricket API key |
-| Per-team / youth social photo folders | `socials/1st`, `socials/2nd`, `socials/3rd`, `socials/youth` |
-| One-click RTSP camera into OBS | OBS WebSocket |
-| Bowler milestones (five-fors, hat-tricks) | NV Play output file *(or manual scoring)* |
-| Auto-tagged, captioned highlights with chapters | FFmpeg + OBS WebSocket |
-| Adaptive stream quality / congestion monitor | OBS WebSocket |
-| Match simulator for rehearsals | Nothing — runs offline |
-| Auto match detection | PlayCricket API key |
-| YouTube broadcast manager + sponsor viewer-minutes | Google OAuth |
-| Win predictor | PlayCricket API key (this season's scorecards) |
-| Spoken commentary | Anthropic API key (for the line) — the voice itself is free and offline |
-| AI camera spotter | Anthropic API key + OBS WebSocket |
-| Social clips | FFmpeg + tagged replays (Anthropic key optional, for captions) |
-| Match page | Nothing extra (richer with Anthropic, PlayCricket and YouTube) |
-| Pre-match check, checklist, OBS crash recovery | Nothing extra |
-| Pre-match show, head to head, club milestones | PlayCricket API key |
-| Break show | OBS WebSocket + replay buffer (the replays); the cards need nothing |
-| Second camera cuts; side-on wicket replays | A second RTSP camera; FFmpeg for side-on |
-| Commentary from a phone | A phone on the club's wifi (or the Cloudflare tunnel) |
-| Sound and picture warning | OBS WebSocket |
-| Alerts on Discord | A Discord webhook link |
-| Junior match mode, graphics delay, scheduled start | Nothing extra (scheduled start: PlayCricket API key) |
-| Club badges in scorebar | Badges added in the control panel's Pictures tab |
+| Today's fixture, opposition, badges, XIs, head to head, league table, season figures, club milestones, win predictor, starting by itself | A PlayCricket API key (free) |
+| Instant replays, the replays in breaks, camera cuts, crash recovery | OBS on the streaming laptop (set up for you) |
+| Highlights, social clips, side-on wicket replays | [FFmpeg](https://ffmpeg.org/download.html) (free); side-on also needs a second camera |
+| AI commentary, match reports, social posts, the camera spotter | An Anthropic API key |
+| YouTube's title and settings, chapters, links into the video, viewer figures | Signing in to YouTube |
+| Commentary from a phone | A phone on the same wifi |
+| Alerts on Discord | A webhook link from your club's Discord |
+| Weather, manual scoring, practice matches, junior mode, the match page | Nothing extra |
 
 ---
 
-## Player photos (new in v2)
+## Player photos
 
 Player cards show a circular headshot next to the batter's name and season stats.
 
 **Setup:** control panel → **Pictures** → Player photos → **Add photos…**, naming each
-after the player. With the squad roster entered, the tab lists who still needs a photo,
+after the player. With the squad roster entered, the page lists who still needs a photo,
 with an **Add photo…** button beside each. Because NV Play provides surnames only, the
 overlay matches names loosely, so you don't have to be exact — any of these names will
 match a batter shown as "Smith":
@@ -577,7 +479,7 @@ needed — add a photo and it appears the next time that batter comes in. If no 
 found, the card simply shows initials instead.
 
 The photos are kept in `headshots/` beside CricketStream; a club that keeps them elsewhere
-can point Setup → **Where pictures are kept** at that folder.
+can point This laptop → **Where pictures are kept** at that folder.
 
 For players who share a surname (brothers are common at club level), you can also name a
 photo by **shirt number** — `21.png`, `28.jpg` — and the squad roster (below) will pin it
@@ -585,13 +487,15 @@ to the right player.
 
 ---
 
-## Squad roster (new in v2)
+## Squad roster
 
 NV Play only sends surnames, so two brothers both show as "Smith", and a player with two
 PlayCricket accounts can appear twice in the stats. The squad roster solves both.
 
-In the control panel, open **Squad Roster** and enter one player per line, mapping their
-**shirt number** to their **full name**:
+In the control panel, **Players & sponsors → Squad roster → Fill from PlayCricket** lists
+everyone who's played for the club in the last year: tick who to add. PlayCricket has no
+shirt numbers, so they go in as `? = Name`; put a number to anyone who shares a surname.
+Or type them in, one player per line, **shirt number** to **full name**:
 
 ```
 21 = Steve Smith
@@ -606,8 +510,8 @@ PlayCricket account the stats use their most-played (regular) account automatica
 
 You only need to do this once per season, and only for players whose surname is shared or
 ambiguous. Everyone else resolves fine by surname alone. For this to work, the scorer's
-NV Play / PCS Pro squad must have shirt numbers assigned, and you must deploy the v2
-`scoreboard.template` (see the upgrade notes in `CHANGELOG.md`).
+NV Play / PCS Pro squad must have shirt numbers assigned, and NV Play has to be using CricketStream's
+`scoreboard.template` (the scorer's laptop's window says whether it is, and how to choose it).
 
 **Checking a player's stats match.** If a card shows a photo but no stats (or you suspect
 the wrong record), open this in a browser while the server is running:
@@ -630,7 +534,8 @@ sponsor's logo at the foot of that player's card.
 1. Put the sponsors' logos in **Pictures → Sponsor logos** (or straight into the
    `sponsors/` folder beside the app). A PNG with a transparent or white background looks
    best: it sits on a small white plate. Name each file after the sponsor
-   (`Acme Builders.png`) and it's found by itself.
+   (`Acme Builders.png`) and it's found by itself; **Rename** there changes a logo's name
+   everywhere it's used.
 2. In **Players & sponsors → Player sponsors**, add a row per player: their full name
    (the squad roster's names are offered), the sponsor's name, and the logo if it wasn't
    found by name. Each row saves itself.
@@ -641,29 +546,15 @@ be two players (two Smiths, one sponsored): add shirt numbers to the squad roste
 it's settled. Every second on screen goes into the sponsor airtime report as
 "Acme Builders (Peter Smith's player card)".
 
-## The player card at a wicket, a fifty or a hundred
-
-With the player card on (Graphics), it also comes up:
-
-- **At a wicket**, for the batter who's out, once the wicket's replay is over (after the
-  fall-of-wicket card when there's no replay): **OUT · 34 (41) · Caught by Jones · bowled
-  by Patel**. The new batter's card replaces it when they're in, after 8 seconds at least.
-  Not for the innings' last wicket (the innings summary is next).
-- **At 50 and 100**, after the milestone graphic and its replay: **FIFTY · 50 off 33 balls**.
-
-**Player card at a wicket, a fifty or a hundred** (Graphics) switches these off on their
-own. Never in a junior match.
-
 ---
 
 ## Club badges
 
-Small circular club badges appear next to team names in the scorebar automatically,
-matched by PlayCricket club ID. Add them in the control panel's **Pictures** tab: ours
-once, and the opposition's from the **Today's opposition** button — the club ID and a short
-abbreviation come from the day's fixture, so there's nothing to name or look up. If a badge doesn't match, you can also
-pick either team's badge from a dropdown in the control panel. See [`CLUB_LOGOS.md`](CLUB_LOGOS.md)
-for full instructions, including how to find opposition club IDs.
+Club badges appear beside the team names, matched by PlayCricket club ID. **Most arrive by
+themselves**: fetching today's match brings in the badge of a club that hasn't got one yet,
+from its public PlayCricket page, and **Pictures → Get this season's badges from PlayCricket**
+does the whole season at once. Add or change any badge on the **Pictures** page, which shows
+how each will look on the stream. See [`CLUB_LOGOS.md`](CLUB_LOGOS.md).
 
 ---
 
@@ -695,12 +586,12 @@ CricketStream/
 │                              password as a hash, never the password itself (written by setup)
 ├── match_state.json           Control-panel settings (made on first run)
 ├── match_data.db              Ball-by-ball database
-├── logos/                     Club badges (added in the Pictures tab)
-├── headshots/                 Player photos (added in the Pictures tab)
-├── socials/                   Match photos for social posts (Pictures tab)
+├── logos/                     Club badges (Pictures page)
+├── headshots/                 Player photos (Pictures page)
+├── socials/                   Match photos for social posts (Pictures page)
 │   ├── 1st/ 2nd/ 3rd/         Optional per-team photo folders
 │   └── youth/                 Stock photos for youth posts (safeguarding)
-├── sponsors/                  Sponsor logos (Pictures tab)
+├── sponsors/                  Sponsor logos (Pictures page)
 ├── logs/                      The activity log, one file a day
 └── diagnostics/               Match-day telemetry CSVs
 ```
@@ -765,123 +656,22 @@ The only costs are what you're likely already paying: a camera, a laptop, and a 
 
 ## Version history
 
-**v3.0.0 (beta)** — the whole app rewritten in Go as a single download (not yet code signed: see [Code signing policy](#code-signing-policy)): no Python,
-no installer, no project folder, and the same file on every machine. It opens in its own
-window: which computer is this, setup with a live preview of your stream, then a match-day
-screen with the control panel in the same window. Behaviour, the overlay and the control
-panel are unchanged; the tests were ported alongside, and parity with the Python original
-is checked in CI. Released as betas until it has been through real matches — the proven
-Python edition stays on the [`python` branch](../../tree/python) and its v2.12 release.
-See [`CHANGELOG.md`](CHANGELOG.md) and [`PORTING.md`](PORTING.md).
+**v3.0.0 (beta)** — the whole app rewritten in Go as one download, then built on: see
+[What's new](#whats-new). It stays in beta until it has been through real matches.
 
-**v2.12** — Social clips, an AI camera spotter, a live win predictor, optional spoken
-commentary and an automatic match page, plus fixes from a full code review (a final-ball
-boundary could replay twice, and a last-ball wicket could be credited to the next bowler).
-See [`CHANGELOG.md`](CHANGELOG.md).
+**v2.x** — the Python edition, on the [`python` branch](../../tree/python). It brought
+player cards, the ball-by-ball database, manual scoring, social clips and the win predictor.
 
-**v2.11** — A pre-match check that tries every login and connection for real days before a
-match, and re-runs itself every 6 hours; camera buttons in the panel's pinned bar.
+**v1.0** — the first release: a live scorebar, wicket cards, replays and highlights.
 
-**v2.10** — An expired YouTube login now says so; sponsor viewer-minutes from YouTube's live
-viewer count; one logo per sponsor on the result card; the old per-ball AI lower third
-removed.
-
-**v2.9** — A rebuilt Instagram result card in the style of county result graphics; the
-simulator now behaves like real NV Play at the end of an over; the ball database no longer
-misses the last ball of most overs; a match keeps its data when its id changes mid-innings.
-
-**v2.8** — Camera cuts about 3.6x quicker over a held-open OBS socket (press `C` to flick),
-one launcher (`CricketStream.exe`) for the streaming laptop, and OBS set up end to end
-before it opens: WebSocket, replay buffer, video, encoder, Safe Mode prompt cleared.
-
-**v2.7.3** — Fixed the one-click "add camera" OBS setup, found while wiring up a real new
-camera: re-running it could silently drop the camera from the Replay scene, or fail outright,
-because of a real OBS-websocket quirk around removing a source referenced by more than one
-scene. It now updates the camera in place and keeps it in every scene that needs it. Full
-detail in [`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.7.2** — Fixed a Windows-console encoding bug that could silently kill an in-flight
-request the moment the server printed one of its own checkmarks or arrows. Full detail in
-[`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.7.1** — A thin launcher exe for match day, an auto-restart loop when the server crashes
-unexpectedly, automated stream-quality-ladder testing, CI compile-checking across all 13
-top-level scripts, and `scorer_agent.py` now asks for the scoreboard folder right in its
-console window if it can't find it automatically, instead of exiting and asking you to
-re-run it from the command line. Full detail in [`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.7** — Two independent ways to run NV Play on a separate machine from the one doing OBS
-and the stream, both verified on real two-machine hardware: `nvplay_bridge.py` (Tailscale,
-token-gated, for machines that aren't on the same network) and `scorer_agent.py` (UDP
-auto-discovery, for two laptops on the same club wifi). A Mac thermal early-warning check,
-match-day diagnostic/camera tooling, and a pre-flight OBS bitrate sanity check round out a
-run of fixes driven by real match-day failures. Full detail in [`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.6.1** — Ten bugs found by a deep code review of everything shipped between v2.4 and
-v2.6, all fixed with regression tests (suite now 211): over-final wickets are credited to
-the right bowler everywhere (hat-trick chain, five-for graphic, ball database), manual
-scoring's edit/undo/restart recovery no longer wedges, and a live manual session now counts
-as a healthy feed in the AI commentary, `/health`, and the watchdog. Full detail in
-[`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.6** — Manual scoring gains an end-of-over recap, edit-any-ball, and a plain-text
-scorecard for Play-Cricket entry. The YouTube "title" updater becomes a full broadcast
-manager (title, description, privacy, category) over the API, for stream-key streaming
-where OBS's Manage Broadcast panel disappears — with hardened credential handling. Plus
-fixes from live testing (see [`CHANGELOG.md`](CHANGELOG.md)).
-
-**v2.5** — Manual scoring page (`/scoring`) for clubs without scoring software; adaptive
-stream quality (auto dynamic bitrate + congestion monitor with a quality ladder); match
-simulator for full broadcast rehearsals; auto-tagged, captioned highlights with YouTube
-chapters; bowler milestone graphics (five-fors, hat-tricks); a 169-test automated suite
-wired into CI; and a batch of match-day fixes — including the ball-by-ball database no
-longer losing the final delivery of every over. Full detail in
-[`CHANGELOG.md`](CHANGELOG.md).
-
-**v2.4** — Weekend sponsor strap, over-transition timing fix, startup update check, and
-pre-match/crediting fixes (see changelog).
-
-**v2.1.1** — **Responsive control panel** (stacks to a single column with touch-friendly buttons at phone width, so a Wi-Fi phone operator can run the stream comfortably). **config.ini auto-seeding** — `server.py` now reads all `config.ini` sections on startup and pre-populates any fields still at their defaults, so API keys, club name, kit colour, and folder paths load automatically without needing to re-enter them in the control panel.
-
-**v2.1** — Broadcast intelligence & your own data. A local **ball-by-ball database**
-(SQLite) that logs every delivery as you stream, survives scorer edits, reconciles against
-PlayCricket's published scorecard, and exports to CSV. **Standalone result posts** for any
-match — home or away, streamed or not — with top batter/bowler worked out from the
-scorecard, per-team and youth photo folders (safeguarding defaults for juniors), and an
-all-sponsors strip. **One-click RTSP camera** setup into OBS. Auto-detected moments
-(season-best scores, team milestones) on the over summary and woven into the AI commentary;
-second-innings "at this stage" comparison; full innings scorecard at the break (requires the
-v2.1 scoreboard template); bowler spell tracker; DLS par score pill when rain is forecast;
-broadcast animation polish (spring entries, sweeping boundary banners, milestone count-ups);
-a control-panel health strip and a quickstart pre-flight check; threaded server; hardened
-security (secrets no longer readable from the browser, atomic state writes, escaped names).
-
-**v2.0** — Broadcast layer release. Player cards with photos and live PlayCricket season
-stats for both sides; squad roster (shirt numbers) to resolve brothers, shared surnames,
-and duplicate PlayCricket accounts; cumulative worm chart in team colours; full-word
-dismissals on the wicket card; AI over commentary, match reports, and social posts (Claude);
-automatic club-badge matching by PlayCricket club ID with a manual picker; drinks-break
-weather; kit colours that follow the batting team; score-delta over runs and isolated
-graphics updates for a more robust match-day loop; and a player-stats diagnostic endpoint.
-
-**v1.0** — Initial release: live scorebar, ball-by-ball ticker, fall-of-wicket card,
-boundary flashes, over summaries, partnerships, milestones, innings summaries, instant
-replay via OBS, highlights compiler, PlayCricket fixture detection, and YouTube title updates.
+Every version in full: [`CHANGELOG.md`](CHANGELOG.md). How the Go edition was ported:
+[`PORTING.md`](PORTING.md).
 
 ---
 
 ## Contributing
 
 Contributions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to get started. If you add support for additional scoring software, fix bugs, or improve the overlay design, please open a pull request. If your club uses this and improves it for your own needs, please share the changes so other clubs can benefit.
-
----
-
-## Get help / chat
-
-Questions, match-day problems, or just want to show off your club's stream? Join the
-**[CricketStream Discord](https://discord.gg/2nuBPj9rH7)** — the quickest way to reach the maintainer and other
-clubs using it. Bugs that need fixing are still best raised as a
-[GitHub issue](../../issues), so they don't get lost in the chat.
 
 ---
 

@@ -91,13 +91,13 @@ anyway if you're also using remote access for the control panel or scoring page.
 
 ### 3. On the streaming machine
 
-1. Open the control panel → the **Scoring** tab → the **Where the score comes from** card.
+1. Open the control panel → the **Scoring** page → the **Where the score comes from** card.
 2. Choose **The scorer's computer somewhere else**.
 3. Fill in:
    - **URL**: `http://<the Tailscale IP from step 2>:5050` — the bridge machine's window shows
      it as **Bridge address**, with a Copy button
    - **Token**: the **Bridge token** from the same window
-4. Save.
+4. Wait for the top bar to say **Saved**.
 
 ### 4. Verify it's working
 
