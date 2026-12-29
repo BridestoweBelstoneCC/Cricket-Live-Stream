@@ -22,9 +22,9 @@ import (
 )
 
 // A newer release: a banner on every screen of the window, and on Windows an Update now
-// that replaces CricketStream.exe in place and restarts it. Asked once a run, in the
-// background; any failure to ask — no internet, a development build, GitHub's rate
-// limit — is silent.
+// that replaces CricketStream.exe in place and restarts it. Asked in the background until
+// it's answered once: opened as Windows starts, the wifi may not have joined yet (the mini
+// PC's took 14 minutes, 2026-12-29). Any failure to ask is silent.
 //
 // The new file is trusted only after three checks: its SHA-256 matches the one GitHub
 // publishes for the release asset; Windows accepts its signature AND it's signed by the
@@ -122,21 +122,33 @@ func getRelease(u string, v any) bool {
 	return resp.StatusCode == 200 && json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(v) == nil
 }
 
-func (u *updateInfo) check(have string) {
+// updateRetry is how long to wait before asking again when GitHub didn't answer.
+var updateRetry = 3 * time.Minute
+
+func (u *updateInfo) checkUntilAnswered(have string) {
+	for !u.check(have) {
+		time.Sleep(updateRetry)
+	}
+}
+
+// check asks once; false when there was no answer.
+func (u *updateInfo) check(have string) bool {
 	have = strings.TrimPrefix(have, "v")
 	if have == "" {
-		return
+		return true // a development build
 	}
 	// releases/latest is never a pre-release, so a beta asks the recent list too: someone
 	// on beta.1 is offered beta.2 (and then the release). A release is only ever offered
 	// releases.
 	var rels []ghRelease
+	answered := false
 	if strings.Contains(have, "-") {
-		getRelease(strings.TrimSuffix(releasesAPI, "/latest")+"?per_page=20", &rels)
+		answered = getRelease(strings.TrimSuffix(releasesAPI, "/latest")+"?per_page=20", &rels)
 	}
 	var latest ghRelease
 	if getRelease(releasesAPI, &latest) {
 		rels = append(rels, latest)
+		answered = true
 	}
 	var best *ghRelease
 	bestV := have
@@ -147,7 +159,7 @@ func (u *updateInfo) check(have string) {
 		}
 	}
 	if best == nil {
-		return
+		return answered
 	}
 	u.mu.Lock()
 	defer u.mu.Unlock()
@@ -157,6 +169,7 @@ func (u *updateInfo) check(have string) {
 			u.asset = &a
 		}
 	}
+	return true
 }
 
 // status is nil, or the newer version, where to get it, and how an update is going.

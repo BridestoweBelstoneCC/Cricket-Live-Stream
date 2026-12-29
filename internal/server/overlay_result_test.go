@@ -253,3 +253,52 @@ func TestPracticeLeavesTheOldScorerFileOld(t *testing.T) {
 		t.Error("after the practice the old file passes for a new one")
 	}
 }
+
+// Each side's bowler on the result is its own: a card's bowlers are the fielding side's, and
+// the result once credited each side with the other's (practice match, 2026-12-29).
+func TestOverlayResultCreditsEachSidesOwnBowler(t *testing.T) {
+	src := overlayFunctions(t, "sideStars") + `
+var first = { batters: [{ name: 'Peter Smith', runs: 28, balls: 18, out: '' }], bowlers: [{ name: 'Ian Frost', w: 1, r: 19 }] };
+var second = { batters: [{ name: 'Max Reed', runs: 15, balls: 17, out: 'b Baker' }], bowlers: [{ name: 'Tom Baker', w: 1, r: 25 }] };
+console.log(JSON.stringify({ batFirst: sideStars(first, second), batSecond: sideStars(second, first), noFirst: sideStars(null, second) }));`
+	var got map[string][][]string
+	runJS(t, src, &got)
+	eqv(t, got["batFirst"], [][]string{{"Peter Smith", "28* (18)"}, {"Tom Baker", "1-25"}})
+	eqv(t, got["batSecond"], [][]string{{"Max Reed", "15 (17)"}, {"Ian Frost", "1-19"}})
+	eqv(t, got["noFirst"], [][]string{{"Tom Baker", "1-25"}})
+	contains(t, page(t, "overlay.html"), "sideStars(i.card, inns[1 - at].card)")
+}
+
+// The end of an over: the bowler's figures with the last ball in them, the last ball worth
+// what it was, and a spell that doesn't charge the bowler for leg byes. On the practice
+// match a last-ball single after a leg bye showed as a 2, beside "2.5-0-24-1".
+func TestOverlayOverSummaryHasTheLastBall(t *testing.T) {
+	src := catchupStubs + topLevelFunction(t, "processPCSData") + topLevelFunction(t, "parseOverString") +
+		overlayFunctions(t, "classifyBall", "tickerOverOf", "newTickerBalls", "finishedFigures", "overConceded") + `
+var got = [], spells = [];
+fmtSurname = function (s) { return s.split(' ').pop(); };
+rrRecordOver = function (st) { if (/\.0$/.test(String(st.overs))) _rrData.prevScore = st.score; };
+showOverSummary = function (n, runs, name, figs, balls) { got.push([n, runs, name, figs, balls.map(function (b) { return b.label; }).join(' ')].join('|')); };
+updateSpell = function (name, over, r, w) { spells.push([name, over, r, w].join('|')); };
+function ball(overs, ticker, score, bowler, figs, card) {
+  processPCSData({ overs: overs, last_ball: ticker, score: score, wickets: 0, innings: 1,
+    batter1: { name: 'A' }, batter2: { name: 'B' }, bowler: { name: bowler, overs: figs[0], maidens: 0, runs: figs[1], wickets: 0 },
+    card: { batters: [], bowlers: card.map(function (c) { return { name: c[0], o: c[1], m: 0, r: c[2], w: 0 }; }) } });
+}
+ball(0, '', 0, 'Baker', ['0', 0], []);
+ball(0.5, '0 0 0 0 0', 0, 'Baker', ['0.5', 0], [['Tom Baker', '0.5', 0]]);
+ball('1.0', '0 0 0 0 0', 1, 'Cole', ['0', 0], [['Tom Baker', '1', 1]]);
+ball(1.5, '0 4 1lb 4 0', 10, 'Baker', ['1.5', 9], [['Tom Baker', '1.5', 9]]);
+ball('2.0', '0 4 1lb 4 0', 11, 'Cole', ['0', 0], [['Tom Baker', '2', 10]]);
+ball(2.5, '0 0 1lb 0 0', 12, 'Dean', ['0.5', 0], []);
+ball('3.0', '0 0 1lb 0 0', 12, 'Cole', ['0', 0], []);
+process.stdout.write(JSON.stringify({ got: got, spells: spells }));`
+	var got map[string][]string
+	runJS(t, src, &got)
+	eqv(t, got["got"], []string{
+		"1|1|Baker|1-0-1-0|\u00b7 \u00b7 \u00b7 \u00b7 \u00b7 1",
+		"2|10|Baker|2-0-10-0|\u00b7 4 lb1 4 \u00b7 1",
+		"3|1|Dean|0.5-0-0-0|\u00b7 \u00b7 lb1 \u00b7 \u00b7", // no card: as the feed had it, and no made-up ball
+	})
+	eqv(t, got["spells"], []string{"Baker|1|1|0", "Baker|2|9|0", "Dean|3|1|0"})
+}
