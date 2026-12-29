@@ -11,6 +11,17 @@ through the website linked on the repository.
 We'll acknowledge your report as soon as we can and work with you on a fix before any public
 disclosure.
 
+## Checking a download
+
+Each release has a `SHA256SUMS.txt`, and GitHub's signed record of the commit and workflow
+that built its files (from beta 27). With the [GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify CricketStream.exe --repo BridestoweBelstoneCC/Cricket-Live-Stream
+```
+
+The app checks its own updates against the release's checksum before installing them.
+
 ## How this project handles secrets
 
 - API keys (Anthropic, PlayCricket), your OBS WebSocket password and a Discord alerts

@@ -310,7 +310,7 @@ func (y *YTClient) Put(resource, part string, body M) (M, error) {
 
 func ytDecode(resp *http.Response) (M, error) {
 	defer resp.Body.Close()
-	raw, _ := io.ReadAll(resp.Body)
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, maxFetchBytes))
 	var out M
 	json.Unmarshal(raw, &out)
 	if resp.StatusCode >= 400 {
