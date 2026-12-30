@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.30 — the result names the right bowlers (2026-12-30)
 
 From a five-over practice match on beta 29, in a portable OBS:
 
@@ -20,6 +20,10 @@ From a five-over practice match on beta 29, in a portable OBS:
 - **No win predictor once the match is won** ("Need 7 off 0 balls").
 - **The window keeps asking about a new version until it gets an answer.** It asked once, as
   it opened: a mini PC whose wifi joined 14 minutes later was never offered the update.
+- **The panel's top bar stays on one row** on a laptop while on air or in a practice match,
+  with two cameras. It wrapped onto a second, pushing the page down.
+- **Messages name the panel's pages as they are now** (Scoring, This laptop, Players &
+  sponsors), not the old tabs.
 
 ## v3.0.0-beta.29 — sponsor logos fixed, and added in one place (2026-12-29)
 

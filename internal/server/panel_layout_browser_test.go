@@ -45,6 +45,19 @@ for (const w of [390, 1024, 1280, 1600]) {
       items: [{file: '2.png', name: 'Rival CC'}, {file: '3.png', name: 'Third CC'}]});
     const picks = [...f.contentDocument.querySelectorAll('#pics-badges-quick select')].map(s => [...s.options].map(o => o.value).join());
     if (picks.join('|') !== ',3') bad += 'badge pickers offer ' + picks.join('|') + ' at ' + w + '; ';
+    // The top bar is one row on a laptop with everything on it: two rows push the page down
+    // whenever a match (or a practice one) starts (2026-12-30).
+    if (w >= 1280) for (const mode of ['on-air', 'practice']) {
+      const b = f.contentDocument.body, bar = f.contentDocument.getElementById('topbar');
+      b.classList.add(mode);
+      f.contentDocument.getElementById('topbar-cams').style.display = 'flex';
+      f.contentDocument.getElementById('hb-health-s').textContent = '2 things to look at: no sound';
+      f.contentDocument.getElementById('status-line1').textContent = 'Home CC 123-4 (17.3) v Away CC';
+      if (bar.offsetHeight > 70) bad += 'top bar is ' + bar.offsetHeight + 'px high at ' + w + ' (' + mode + '); ';
+      const line = f.contentDocument.getElementById('status-line1');
+      if (line.clientWidth < 150) bad += 'the score has ' + line.clientWidth + 'px at ' + w + ' (' + mode + '); ';
+      b.classList.remove(mode);
+    }
     if (!--left) document.getElementById('out').textContent = 'RESULT[' + bad + ']';
   }, 500);
   f.src = '/control';

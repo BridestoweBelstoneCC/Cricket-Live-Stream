@@ -473,7 +473,21 @@ ol.steps li{margin-bottom:6px}
   #top-alert div+div{border-top:1px solid rgba(255,255,255,.2);padding-top:5px}
   body.line-down #onair-pill{background:var(--warn);color:#3a2600}
   #hb-health-s{max-width:210px;overflow:hidden;text-overflow:ellipsis}
-  @media (max-width:1500px){body.on-air #hb-health-s{max-width:130px} body.on-air .find{flex-basis:130px}}
+  /* With a match on (or a practice one), the pill and the camera buttons join the bar: the
+     rest gives way so it stays one row (TestPanelFitsItsWindow). */
+  @media (max-width:1750px){
+    :is(body.on-air,body.practice) #topbar{gap:8px}
+    :is(body.on-air,body.practice) #topbar #live-status{flex-basis:200px}
+    :is(body.on-air,body.practice) #hb-health-s{max-width:110px}
+    :is(body.on-air,body.practice) .find{flex-basis:130px}
+    :is(body.on-air,body.practice) #topbar :is(#normal-btn,.cam-btn){padding:0 12px}
+  }
+  @media (min-width:769px) and (max-width:1450px){
+    :is(body.on-air,body.practice) :is(#hb-health-s,#topbar .cam-btn .ic,#normal-btn .ic){display:none}
+    :is(body.on-air,body.practice) .find{flex-basis:90px}
+    :is(body.on-air,body.practice) #topbar :is(#normal-btn,.cam-btn){padding:0 10px;font-size:14px;letter-spacing:.03em}
+    :is(body.on-air,body.practice) #topbar :is(#onair-pill,#practice-pill){padding:0 13px;font-size:15px;letter-spacing:.06em}
+  }
   .mb.up .tl{background:var(--hi);color:var(--on-hi)} .mb.up .tl small{color:inherit}
   .mb.up .bd{background:linear-gradient(100deg,var(--hi) 0 13px,#3a3312 13px)} .mb.up .bd small{color:var(--hi)}
   #potm-pick{display:flex;gap:8px;margin:-4px 0 12px} #potm-pick[hidden]{display:none}
@@ -782,12 +796,12 @@ ol.steps li{margin-bottom:6px}
           title="The AI camera spotter found a problem — see the Cameras card"></button>
   <div id="topbar-cams" style="display:none">
     <button class="btn btn-test cam-btn" data-cam="main" onclick="cutToCameraScene('main')"
-            title="Cut to camera 1 (or press C)">&#127909;<span class="long"> Camera 1</span></button>
+            title="Cut to camera 1 (or press C)"><span class="ic">&#127909;</span><span class="long"> Camera 1</span></button>
     <button class="btn btn-test cam-btn" data-cam="bowler" onclick="cutToCameraScene('bowler')"
-            title="Cut to camera 2 (or press C)">&#127909;<span class="long"> Camera 2</span></button>
+            title="Cut to camera 2 (or press C)"><span class="ic">&#127909;</span><span class="long"> Camera 2</span></button>
   </div>
   <button class="btn btn-test" id="normal-btn" onclick="backToNormal()"
-          title="Cut to camera 1, take the weather card down and end any break">&#10226;<span class="long"> Back to normal</span></button>
+          title="Cut to camera 1, take the weather card down and end any break"><span class="ic">&#10226;</span><span class="long"> Back to normal</span></button>
   <div class="hb" id="hb-health" title="System health: sound, picture, the scorer's feed, the laptop"><i id="hb-health-t">&ndash;</i><div>Health <small id="hb-health-s">Checking&hellip;</small></div></div>
   <div class="find" id="find-box">
     <input type="search" id="find-setting" placeholder="Find a setting&hellip;" autocomplete="off" aria-label="Find a setting"
@@ -3964,6 +3978,10 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.30', items: [
+    {text: 'The result now names each side’s own best bowler. Since beta 28 they were swapped over.', tab: 'graphics', field: 'graphics_result'},
+    {text: 'The end of the over shows the bowler’s finished figures, and the right runs for the last ball.', tab: 'graphics'},
+  ]},
   {version: '3.0.0-beta.29', items: [
     {text: 'Sponsor logos are added on the Pictures page and can be renamed there. The weekend sponsor picks one by name.', tab: 'players', field: 'sponsor_id'},
     {text: 'A sponsor logo with a space in its name now shows on the stream, on a player’s card too.', tab: 'pictures'},

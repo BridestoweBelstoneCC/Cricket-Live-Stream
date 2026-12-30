@@ -213,7 +213,7 @@ func Run() int {
 	}
 	fmt.Printf("NV Play bridge — serving '%s' on port %d\n", c.Folder, c.Port)
 	fmt.Printf("Token: %s\n", c.Token)
-	fmt.Println("On the streaming machine's control panel (Match Setup), set:")
+	fmt.Println("On the streaming machine's control panel (Scoring), set:")
 	fmt.Printf("  NV Play Bridge URL:   http://<this machine's Tailscale IP>:%d\n", c.Port)
 	fmt.Printf("  NV Play Bridge Token: %s\n", c.Token)
 	fmt.Println("\nWindows may prompt to allow network access the first time — allow it.")

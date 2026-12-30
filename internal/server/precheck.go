@@ -114,10 +114,10 @@ func pcPlayCricket(st M) CheckResult {
 	key := trim(gs(st, "playcricket_api_key", ""))
 	site := trim(gsOr(st, "home_club_id", ""))
 	if key == "" {
-		return extra("No PlayCricket API key.", "Fetch today's match, season stats and result cards need one (Setup).")
+		return extra("No PlayCricket API key.", "Fetch today's match, season stats and result cards need one (This laptop).")
 	}
 	if !isDigits(site) {
-		return chk("warn", "Key set, but no club ID.", "Enter the club's PlayCricket ID (Setup).")
+		return chk("warn", "Key set, but no club ID.", "Enter the club's PlayCricket ID (This laptop).")
 	}
 	d, err := pcGetJSON(fmt.Sprintf("https://play-cricket.com/api/v2/matches.json?api_token=%s&site_id=%s&season=%d", key, site, time.Now().Year()), 15*time.Second)
 	var he *httpError
@@ -139,7 +139,7 @@ func pcPlayCricket(st M) CheckResult {
 func pcAnthropic(st M) CheckResult {
 	key := anthropicKey(st)
 	if key == "" {
-		return extra("No Anthropic API key.", "Optional: AI commentary, match reports and captions need one (Setup).")
+		return extra("No Anthropic API key.", "Optional: AI commentary, match reports and captions need one (This laptop).")
 	}
 	err := ai.CheckKey(context.Background(), key) // free: no tokens used
 	switch ai.StatusCode(err) {
@@ -187,7 +187,7 @@ func pcScorer(st M) CheckResult {
 	if strings.Contains(detail, "No scoreboard folder set") {
 		// Not a ✗: setup says to leave it blank when the scorer's on another laptop (set up
 		// later in the panel), and a match scored by hand or a practice needs none.
-		return chk("warn", detail, "Set where the scorer's file comes from (the Scoring tab) — or ignore this if today's match is scored by hand.")
+		return chk("warn", detail, "Set where the scorer's file comes from (the Scoring page) — or ignore this if today's match is scored by hand.")
 	}
 	return atGround(detail, "Expected before the match — the scorer's software writes it once they start.")
 }
@@ -407,7 +407,7 @@ func pcSurnames(st M) CheckResult {
 	}
 	return chk("warn", "Players sharing a surname: "+strings.Join(shown, "; ")+more+".",
 		"Their season stats won't show on player cards until each is in the Squad "+
-			"Roster (Players & sponsors tab) with a shirt number. Only matters for your own players.")
+			"Roster (Players & sponsors page) with a shirt number. Only matters for your own players.")
 }
 
 func pcFixture(st M) CheckResult {

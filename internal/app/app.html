@@ -691,13 +691,13 @@ function renderOBS() {
 // folded away. It runs by itself once when this screen first shows with no result.
 var pcShown = '', pcAuto = false;
 // windowWords: the check's advice names the control panel's tabs, which this screen doesn't
-// have before match day starts. Settings here holds the same things as Setup there.
+// have before match day starts. Settings here holds the same things as This laptop there.
 function windowPlaces(t) {
-  return String(t || '').replace(/\(Setup\)/g, '(Settings)').replace(/\(the Scoring tab\)/g, '(Settings → Scoring software)');
+  return String(t || '').replace(/\(This laptop\)/g, '(Settings)').replace(/\(the Scoring page\)/g, '(Settings → Scoring software)');
 }
 function windowWords(t) {
   t = windowPlaces(t);
-  if (/\b(Match day|Scoring|Cameras|Graphics|Players|Pictures|Setup|YouTube)( &)?[^.]*(→| tab\b)/.test(t))
+  if (/\b(Match day|Scoring|Cameras|Graphics|Players|Pictures|This laptop|YouTube)( &)?[^.]*(→| page\b)/.test(t))
     t += ' (In the control panel, once match day has started.)';
   return t;
 }
