@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.30 — the result names the right bowlers (2026-12-30)
 
 From a five-over practice match on beta 29, in a portable OBS:
 
@@ -15,11 +15,17 @@ From a five-over practice match on beta 29, in a portable OBS:
   scorecard once the over's done (they read "2.5-0-24-1"), a last ball after a leg bye or
   a wide earlier in the over is worth what it was (a single showed as a 2), and "This
   spell" no longer charges the bowler for byes.
+- **An over ending in a dot shows all its balls**: the last one was left out of the row
+  (a second practice match, on beta 30).
 - **A long club name on the result** goes onto two lines instead of being cut short.
 - **Runs in each over, the rain radar and the two XIs** sit clear of the weather card.
 - **No win predictor once the match is won** ("Need 7 off 0 balls").
 - **The window keeps asking about a new version until it gets an answer.** It asked once, as
   it opened: a mini PC whose wifi joined 14 minutes later was never offered the update.
+- **The panel's top bar stays on one row** on a laptop while on air or in a practice match,
+  with two cameras. It wrapped onto a second, pushing the page down.
+- **Messages name the panel's pages as they are now** (Scoring, This laptop, Players &
+  sponsors), not the old tabs.
 
 ## v3.0.0-beta.29 — sponsor logos fixed, and added in one place (2026-12-29)
 

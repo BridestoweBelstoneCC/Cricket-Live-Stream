@@ -491,7 +491,7 @@ func checkScoreSource(state M, manual bool) {
 		folder := str(state, "pcs_output_folder")
 		switch {
 		case folder == "":
-			log("No scorer's folder set — set it in the control panel (Scoring tab)", "warn")
+			log("No scorer's folder set — set it in the control panel (the Scoring page)", "warn")
 		case isDir(folder):
 			log("PCS folder found: "+folder, "ok")
 		default:
@@ -934,7 +934,7 @@ func SelfTest(scoring string) {
 	case scoring == "manual":
 		ok("Scorer feed: not needed — scored by hand at /scoring today")
 	case pcs["folder_set"] != true:
-		warn("Scorer's folder not set (control panel → Scoring tab)")
+		warn("Scorer's folder not set (control panel → Scoring)")
 	case pcs["file_found"] != true:
 		warn("PCS scoreboard file not found — is PCS Pro running and outputting?")
 	case pcs["fresh"] != true:
@@ -1069,7 +1069,7 @@ func OfferMatchReport(token string) {
 	d, err := postJSON("/report/generate", token, 60*time.Second)
 	if err != nil {
 		fmt.Printf("  Report generation failed: %v\n", err)
-		fmt.Println("  Tip: you can still generate it from the control panel (After the match tab) while the server is running.")
+		fmt.Println("  Tip: you can still generate it from the control panel (After the match) while the server is running.")
 		return
 	}
 	if d["ok"] != true {

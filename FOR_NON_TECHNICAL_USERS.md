@@ -299,7 +299,7 @@ choose the picture (from your club website or play-cricket.com). Once is enough.
 **Adding opposition badges:** after **Fetch today's match** (Before the match), Pictures →
 Club badges → **Today's opposition** → **Upload…**. It's on the scorebar straight away.
 
-**Player photos:** Pictures → Player photos. If you've entered the squad roster (Setup),
+**Player photos:** Pictures → Player photos. If you've entered the squad roster (Players & sponsors),
 it lists who still needs a photo, with an **Add photo…** button beside each name.
 
 Over a season your badge library builds up automatically — once you have added a club

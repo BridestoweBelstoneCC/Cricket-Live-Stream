@@ -40,7 +40,7 @@ func RosterFromPlayCricket(st M) (M, error) {
 	key := trim(gs(st, "playcricket_api_key", ""))
 	site := trim(gs(st, "home_club_id", ""))
 	if key == "" || !isDigits(site) {
-		return nil, fmt.Errorf("add the PlayCricket key and your club's id first (Setup)")
+		return nil, fmt.Errorf("add the PlayCricket key and your club's id first (This laptop)")
 	}
 	today := careerNow()
 	start := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.Local)

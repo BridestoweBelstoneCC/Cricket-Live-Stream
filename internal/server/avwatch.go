@@ -167,7 +167,7 @@ func avWatchTick() {
 			if isPhoneCamera(c[1]) {
 				say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (if it's a phone: has it gone to sleep, taken a call or lost the wifi?)", name, int(t-cam.since))
 			} else {
-				say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (Cameras → reload it)", name, int(t-cam.since))
+				say("  ⚠  Picture: %s hasn't changed for %ds — the camera may have dropped out (Cameras & replays → reload it)", name, int(t-cam.since))
 			}
 		}
 	}
