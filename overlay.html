@@ -4495,6 +4495,11 @@ function processPCSData(state) {
     // over turned a last-ball single into a 2.
     const lastBallRuns = _lastPollScore === null ? overRuns - tickerRuns : runs - _lastPollScore;
     if (lastBallRuns > 0) overBalls.push(classifyBall(String(lastBallRuns)));
+    // A dot to finish is missing from the ticker the same way: five balls that counted, and
+    // neither the score nor the wickets moved.
+    else if (lastBallRuns === 0 && parseInt(state.wickets || 0) === _htPrevWickets &&
+             overBalls.filter(function(b) { return !/wide|noball/.test(b.cls); }).length === 5)
+      overBalls.push(classifyBall('.'));
     // state.bowler already reflects whoever PCS Pro has rotated to for the NEXT over by the
     // time this fires -- _lastPolledBowler (captured at the end of the previous poll, before
     // that rotation) is the one who actually bowled the over that just finished.

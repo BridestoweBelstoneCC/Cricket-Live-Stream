@@ -15,6 +15,8 @@ From a five-over practice match on beta 29, in a portable OBS:
   scorecard once the over's done (they read "2.5-0-24-1"), a last ball after a leg bye or
   a wide earlier in the over is worth what it was (a single showed as a 2), and "This
   spell" no longer charges the bowler for byes.
+- **An over ending in a dot shows all its balls**: the last one was left out of the row
+  (a second practice match, on beta 30).
 - **A long club name on the result** goes onto two lines instead of being cut short.
 - **Runs in each over, the rain radar and the two XIs** sit clear of the weather card.
 - **No win predictor once the match is won** ("Need 7 off 0 balls").
