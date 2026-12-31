@@ -198,6 +198,9 @@ func TestNewestPanelLoginWins(t *testing.T) {
 	js := `var location = {origin: 'http://127.0.0.1:5000'}, kv = {};
 var sessionStorage = {getItem: k => k in kv ? kv[k] : null, setItem: (k, v) => { kv[k] = String(v); }};
 const got = () => kv.cricketstream_token;
+location.origin = 'http://elsewhere';
+` + a + `if (got() !== undefined) throw new Error('logged in to another site');
+location.origin = 'http://127.0.0.1:5000';
 ` + a + `if (got() !== 'settings') throw new Error('first ' + got());
 ` + a + b + `if (got() !== 'matchday') throw new Error('second ' + got());
 kv.cricketstream_token = 'typed';

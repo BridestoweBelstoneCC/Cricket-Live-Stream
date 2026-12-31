@@ -794,6 +794,10 @@ func (a *App) showPanel() {
 	w.Navigate(url)
 }
 
+// panelLoginJS is the script's body; a is [the panel's origin, the login, its number].
+const panelLoginJS = `try{if(location.origin===a[0]&&Number(sessionStorage.getItem('cricketstream_login')||0)<a[2]){` +
+	`sessionStorage.setItem('cricketstream_token',a[1]);sessionStorage.setItem('cricketstream_login',String(a[2]));}}catch(e){}`
+
 // panelLogins numbers them, from the clock so that a later run's are higher too.
 var panelLogins = func() *atomic.Int64 { n := new(atomic.Int64); n.Store(time.Now().UnixMilli()); return n }()
 
@@ -805,14 +809,11 @@ func panelLoginScript(panelURL, token string) string {
 	if i := strings.Index(origin[len("http://"):], "/"); i >= 0 {
 		origin = origin[:len("http://")+i]
 	}
-	o, _ := json.Marshal(origin)
-	t, _ := json.Marshal(token)
 	// Once for each server: the window keeps every script it's given, and match day's server
 	// knows nothing of the login the panel had before it (setuppanel.go), so a newer one has
 	// to replace it, and an older one never may.
-	n := panelLogins.Add(1)
-	return `(function(){try{if(location.origin===` + string(o) + `&&Number(sessionStorage.getItem('cricketstream_login')||0)<` + fmt.Sprint(n) + `){` +
-		`sessionStorage.setItem('cricketstream_token',` + string(t) + `);sessionStorage.setItem('cricketstream_login','` + fmt.Sprint(n) + `');}}catch(e){}})();`
+	args, _ := json.Marshal([]any{origin, token, panelLogins.Add(1)})
+	return `(function(){var a=` + string(args) + `;` + panelLoginJS + `})();`
 }
 
 // ── The pre-match check, from the home screen ──
