@@ -2178,6 +2178,11 @@ func (c *ctx) live(mutate bool) {
 			if gap := takeScoreGap(); gap > 0 {
 				out["resumed_after"] = int(gap)
 			}
+		} else if mutate {
+			// The same for a phone's taps that waited for the wifi.
+			if late := takeManualLate(); late > 0 {
+				out["resumed_after"] = int(late)
+			}
 		}
 		c.json(out)
 	case configured:

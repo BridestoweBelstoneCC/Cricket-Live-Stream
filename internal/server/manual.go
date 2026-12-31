@@ -19,7 +19,22 @@ var (
 	manualMu          sync.Mutex
 	manualSession     *scoring.Session
 	manualLoadAttempt bool
+	// manualLate is how long the latest taps had waited on the phone (seconds), until the
+	// overlay's poll takes it: balls from minutes ago must not flash and ask for replays.
+	manualLate float64
 )
+
+// takeManualLate is manualLate once it's long enough for the overlay to catch up instead.
+func takeManualLate() float64 {
+	manualMu.Lock()
+	defer manualMu.Unlock()
+	late := manualLate
+	manualLate = 0
+	if late < scoreGapCatchUp {
+		return 0
+	}
+	return late
+}
 
 // ResetManual drops the in-memory session (tests). loadAttempted true means a saved file
 // won't be restored.
@@ -47,6 +62,29 @@ func manualSessionLocked() *scoring.Session {
 		}
 	}
 	return manualSession
+}
+
+// manualID tells one scored match from the next ("" for one set up before beta 34).
+func manualID(s *scoring.Session) string { return gs(M(s.Config), "id", "") }
+
+// checkPhoneAction is what's checked before a phone's tap is done. Taps wait on the phone
+// while the wifi's down, so one can come twice (the answer was lost), or after the match was
+// reset, or after somebody else has scored the same balls. done: it's already counted.
+// Caller holds manualMu.
+func checkPhoneAction(s *scoring.Session, d M) (done bool, refused M) {
+	sess, given := d["session"].(string)
+	switch {
+	case !given:
+		return false, nil
+	case s == nil || sess != manualID(s):
+		return false, M{"ok": false, "gone": true, "error": "that was for another match"}
+	case s.Seen(gs(d, "id", "")):
+		return true, nil
+	}
+	if _, late := d["rev"]; late && gi(d, "rev", 0) != s.Rev {
+		return false, M{"ok": false, "moved": true, "error": "someone else has scored since"}
+	}
+	return false, nil
 }
 
 // ManualTodayEnv: the launcher sets it on the server it starts when match day was told
@@ -142,5 +180,8 @@ func ManualUIState() M {
 		"bowling_xi":  append([]string{}, inn.Fielders...),
 		"last_wicket": inn.LastWicket.HowOut,
 		"events":      len(s.Events),
+		// Which match this is, and how many changes it's had: what a phone sends late is
+		// checked against both (scoringAction).
+		"session": manualID(s), "rev": s.Rev,
 	}
 }

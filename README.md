@@ -248,6 +248,9 @@ and start scoring.
   differs on the day.
 - **Restart-safe** — the session saves after every ball. If the laptop restarts or the
   phone battery dies, reopen the page and carry on from the same delivery.
+- **Bad wifi** — taps made with no signal wait on the phone and go in order when it's back.
+  The page shows how many are waiting. Keep it open until they've gone: a page refreshed
+  with no signal can't load again until the signal's back, though the taps are kept.
 - **Score from the boundary** — with remote access enabled (Tailscale, or
   `bind_host = 0.0.0.0` on club Wi-Fi), a volunteer can score from a deckchair while the
   laptop streams. The page is protected by the same club password as the control panel.

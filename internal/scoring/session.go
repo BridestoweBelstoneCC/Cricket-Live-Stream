@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -52,7 +53,22 @@ type Session struct {
 	Innings []*Innings
 	// File is where the event log persists; "" disables saving (used for scratch replays).
 	File string
+	// Rev counts the changes, and seen is the page's number for each of the latest: a tap sent
+	// again because its answer was lost on the wifi must never count twice. Both are saved, so
+	// it holds through a restart too.
+	Rev   int
+	seen  []string
+	doing string
 }
+
+// maxSeen is far more than any phone can have waiting.
+const maxSeen = 400
+
+// Seen says whether the action numbered id has been done.
+func (s *Session) Seen(id string) bool { return id != "" && slices.Contains(s.seen, id) }
+
+// Doing numbers the action about to be done; it's kept with it, in the same save. "" ends it.
+func (s *Session) Doing(id string) { s.doing = id }
 
 func NewSession(config Config, file string) *Session {
 	cfg := Config{}
@@ -428,13 +444,23 @@ func (s *Session) ScorecardText() string {
 // ── Persistence ──────────────────────────────────────────
 
 type saved struct {
-	Config Config  `json:"config"`
-	Events []Event `json:"events"`
+	Config Config   `json:"config"`
+	Events []Event  `json:"events"`
+	Rev    int      `json:"rev,omitempty"`
+	Seen   []string `json:"seen,omitempty"`
 }
 
 // Save writes the log atomically. Scoring continues in memory on failure — losing
 // restart-resilience beats losing the ball.
 func (s *Session) Save() {
+	s.Rev++
+	if s.doing != "" {
+		s.seen = append(s.seen, s.doing)
+		if n := len(s.seen); n > maxSeen {
+			s.seen = append([]string{}, s.seen[n-maxSeen:]...)
+		}
+		s.doing = ""
+	}
 	if s.File == "" {
 		return
 	}
@@ -442,7 +468,7 @@ func (s *Session) Save() {
 	if events == nil {
 		events = []Event{}
 	}
-	data, err := json.Marshal(saved{Config: s.Config, Events: events})
+	data, err := json.Marshal(saved{Config: s.Config, Events: events, Rev: s.Rev, Seen: s.seen})
 	if err == nil {
 		err = writeFileSync(s.File+".tmp", data)
 	}
@@ -475,14 +501,16 @@ func LoadSession(file string) (*Session, error) {
 		return nil, err
 	}
 	var d struct {
-		Config Config  `json:"config"`
-		Events []Event `json:"events"`
+		Config Config   `json:"config"`
+		Events []Event  `json:"events"`
+		Rev    int      `json:"rev"`
+		Seen   []string `json:"seen"`
 	}
 	if err := json.Unmarshal(raw, &d); err != nil {
 		return nil, err
 	}
 	s := NewSession(d.Config, file)
-	s.Events = d.Events
+	s.Events, s.Rev, s.seen = d.Events, d.Rev, d.Seen
 	// Lenient for the same reason as Undo(): a session saved after an EditBall() holds
 	// events that only replay leniently, and a strict replay here would make the whole
 	// saved match "unreadable" after a restart.
