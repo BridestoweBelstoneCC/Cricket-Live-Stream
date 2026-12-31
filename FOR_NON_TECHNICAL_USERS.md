@@ -202,7 +202,8 @@ when something needs changing, and OBS can only have its settings changed while 
      too* if volunteers will use it from their phones
    - **How is today's match being scored?** *NV Play*, or *By hand* on a phone or tablet
 
-   Press **Start match day**. CricketStream opens OBS, finds today's fixture and starts
+   Anything the check lists has a button beside it that puts it right (**Sign in to YouTube**,
+   **Fix this**), before you start. Then press **Start match day**. CricketStream opens OBS, finds today's fixture and starts
    the graphics, ticking each step off as it goes. It also starts a small logger that
    records how the stream is doing (useful if anyone needs to work out why it stuttered) —
    you don't need to do anything with it.

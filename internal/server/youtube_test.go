@@ -87,11 +87,11 @@ func TestYouTubeNonInteractiveFirstRunRefusesCleanly(t *testing.T) {
 	writeCreds(t, "http://127.0.0.1:1/token")
 	called := withInteractiveLogin(t)
 	yt, msg := ytService(false)
-	if yt != nil || !strings.Contains(msg, "STREAMING LAPTOP") {
+	if yt != nil || !strings.Contains(msg, "on the streaming laptop itself") {
 		t.Fatal(msg)
 	}
 	ok, msg := UpdateYouTubeBroadcast(sp("X"), nil, nil, nil, false)
-	if ok || !strings.Contains(strings.ToLower(msg), "authoris") {
+	if ok || !strings.Contains(msg, "Sign in to YouTube") {
 		t.Fatal(msg)
 	}
 	if *called {
@@ -136,7 +136,7 @@ func TestYouTubeExpiredLoginSaysReconnectOpensNoBrowser(t *testing.T) {
 	expiredLogin(t, rejectingTokenEndpoint(t))
 	called := withInteractiveLogin(t)
 	yt, msg := ytService(false)
-	if yt != nil || !strings.Contains(msg, "expired") || !strings.Contains(msg, "Update YouTube broadcast now") {
+	if yt != nil || !strings.Contains(msg, "expired") || !strings.Contains(msg, "Sign in to YouTube") {
 		t.Fatal(msg)
 	}
 	if *called {

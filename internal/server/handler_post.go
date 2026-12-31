@@ -322,6 +322,10 @@ func (c *ctx) doPOST() {
 		return
 	}
 
+	if settingUp() && matchDayOnly[path] {
+		c.json(M{"ok": false, "error": settingUpRefusal}, 409)
+		return
+	}
 	switch {
 	case path == "/settings/save":
 		c.settingsSave(body)
@@ -664,6 +668,18 @@ func (c *ctx) doPOST() {
 
 	case path == "/weather/hide":
 		setCommand("hide_weather", true)
+		c.json(M{"ok": true})
+
+	case path == "/youtube/signin":
+		// Google's login opens in a browser on this machine: no use to a phone or a tunnel.
+		if !c.trustedLoopback() {
+			c.json(M{"ok": false, "error": "Do this on the streaming laptop itself: Google's login opens in a browser there."}, 403)
+			return
+		}
+		if err := SignInYouTube(); err != nil {
+			c.json(M{"ok": false, "error": err.Error()})
+			return
+		}
 		c.json(M{"ok": true})
 
 	case path == "/youtube/update":

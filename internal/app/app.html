@@ -98,6 +98,7 @@ code,.mono{font-family:ui-monospace,Consolas,monospace}
 .steps li.ok,.steps li.plain{color:var(--text)}
 .steps li.warn{color:var(--warn)}
 .steps li.bad{color:var(--bad)}
+.steps .fix{display:block;margin:8px 0 4px;padding:6px 14px;font-size:14px}
 .steps li.head{font-weight:700;padding-left:4px;margin-top:6px}
 .steps li.head::before{content:""}
 .note{border-left:3px solid var(--warn);padding:8px 12px;background:var(--surface-2);border-radius:6px;font-size:14px;margin:10px 0}
@@ -211,8 +212,12 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
     <div class="actions">
       <button class="btn primary big" type="button" id="start">Start match day</button>
       <a class="btn" href="/setup?app=1" id="home_settings">Settings</a>
+      <button class="btn" type="button" id="open_early">Open the control panel</button>
       <button class="btn quiet" type="button" data-open="app">Open the CricketStream folder</button>
     </div>
+    <p class="hint" style="margin:8px 0 0">The control panel can be opened before match day to change anything in it: cameras, graphics, players, sponsors.
+      OBS and the graphics don't start until you press Start match day.</p>
+    <p class="note hidden" id="early_error"></p>
     <p class="hint" id="pc_mini" style="margin:8px 0 0;cursor:pointer"></p>
     <div id="as_card" class="hidden" style="margin-top:14px">
       <label class="tick"><input type="checkbox" id="as_on"><span>Start match day by itself
@@ -228,7 +233,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0" id="pc_verdict">Ready for the match?</h2></div>
       <p class="hint">The pre-match check tries every login and connection for real — PlayCricket, YouTube, the AI
         key, OBS, the cameras, the scorer's feed, the internet's upload speed — and says what to do about anything
-        wrong. It runs when this screen opens; run it again at the ground (the internet and cameras are only there).</p>
+        wrong. You can put things right from here, before match day starts. It runs when this screen opens; run it again
+        at the ground (the internet and cameras are only there).</p>
       <ul class="steps" id="pc_list"></ul>
       <details id="pc_ground" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_ground_sum" style="cursor:pointer"></summary>
         <ul class="steps" id="pc_ground_list"></ul></details>
@@ -277,6 +283,15 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       </div>
       <p class="note hidden" id="ch_error"></p>
     </section>
+  </div>
+
+  <!-- The control panel open before match day, where it's in the browser (in the window the
+       panel takes this page's place). -->
+  <div id="v-panel" class="view hidden">
+    <div class="status"><span class="light ok"></span><h1>The control panel is open</h1></div>
+    <p class="lead">Change what you need there: it saves as you go. Match day hasn't started. Come back here when you've finished.</p>
+    <div class="actions"><button class="btn primary" type="button" id="early_done">I've finished</button>
+      <button class="btn" type="button" id="early_again">Open it again</button></div>
   </div>
 
   <!-- Getting ready, and match day running. -->
@@ -477,10 +492,10 @@ function view() {
 function render() {
   var v = view();
   document.querySelectorAll('.view').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'v-' + v); });
-  var where = {welcome: 'First-time setup', home: 'Streaming laptop', starting: 'Streaming laptop — match day',
+  var where = {welcome: 'First-time setup', home: 'Streaming laptop', panel: 'Streaming laptop', starting: 'Streaming laptop — match day',
     running: 'Streaming laptop — match day', stopped: 'Streaming laptop', already: 'Streaming laptop',
     agent: "Scorer's laptop", bridge: 'NV Play bridge'}[S.phase] || '';
-  if (S.home && S.home.club && ['home', 'starting', 'running', 'stopped'].indexOf(S.phase) >= 0) where = S.home.club + ' · ' + where;
+  if (S.home && S.home.club && ['home', 'panel', 'starting', 'running', 'stopped'].indexOf(S.phase) >= 0) where = S.home.club + ' · ' + where;
   txt('where', where);
   $('to_panel').classList.toggle('hidden', !(S.phase === 'running' && S.panel_url));
   txt('foot', 'CricketStream ' + (S.version ? 'v' + S.version.replace(/^v/, '') : '(development build)'));
@@ -547,6 +562,10 @@ function renderHome() {
   txt('remote_why', h.password ? 'Volunteers on the club\'s wifi or Tailscale can open it. They\'ll need the club password.'
     : 'Needs a club password first — set one in Settings.');
   $('manual_note').classList.toggle('hidden', !h.manual_session);
+  $('open_early').disabled = !!S.panel_opening;
+  txt('open_early', S.panel_opening ? 'Opening the control panel…' : 'Open the control panel');
+  $('early_error').classList.toggle('hidden', !S.panel_error);
+  txt('early_error', S.panel_error);
   renderPrecheck();
   renderOBS();
   renderClubhouse();
@@ -690,16 +709,29 @@ function renderOBS() {
 // The pre-match check: problems first, each with what to do about it, and the fine ones
 // folded away. It runs by itself once when this screen first shows with no result.
 var pcShown = '', pcAuto = false;
-// windowWords: the check's advice names the control panel's tabs, which this screen doesn't
-// have before match day starts. Settings here holds the same things as This laptop there.
+// windowPlaces: the check's advice names the control panel's pages. Settings here holds the
+// keys that are on This laptop there.
 function windowPlaces(t) {
-  return String(t || '').replace(/\(This laptop\)/g, '(Settings)').replace(/\(the Scoring page\)/g, '(Settings → Scoring software)');
+  return String(t || '').replace(/\(This laptop\)/g, '(Settings)');
 }
-function windowWords(t) {
-  t = windowPlaces(t);
-  if (/\b(Match day|Scoring|Cameras|Graphics|Players|Pictures|This laptop|YouTube)( &)?[^.]*(→| page\b)/.test(t))
-    t += ' (In the control panel, once match day has started.)';
-  return t;
+// pcFix is the button that puts a check right, from here and before match day: Google's
+// login, the settings page at its box, or the control panel at its card (PRECHECK_GO in
+// control.html has the card for each of PC_PANEL). null for what no setting changes.
+var PC_SETTINGS = {playcricket: 'pc_key', anthropic: 'anthropic_key', discord: 'discord_webhook'};
+var PC_PANEL = ['youtube', 'obs', 'scorer', 'scorer_link', 'disk', 'obs_bitrate', 'upload', 'auto_quality',
+  'backup_recording', 'cameras', 'badge', 'surnames'];
+function pcFix(c) {
+  if (c.status !== 'bad' && c.status !== 'warn') return null;
+  if (c.id === 'youtube' && c.group !== 'extra') {
+    var w = (S.youtube || {}).waiting;
+    return {label: w ? 'Open Google\'s login again' : 'Sign in to YouTube', run: function () { return api('youtube_signin', {}); }};
+  }
+  if (c.id === 'obs' && c.group === 'ground') return null;   // only that it isn't open yet
+  if (PC_SETTINGS[c.id]) return {label: 'Open Settings', run: function () { location.href = '/setup?app=1#' + PC_SETTINGS[c.id]; }};
+  if (/^clubhouse/.test(c.id)) return {label: 'Show me', run: function () { $('ch_card').scrollIntoView({behavior: 'smooth', block: 'start'}); }};
+  if (PC_PANEL.indexOf(c.id) >= 0) return {label: c.group ? 'Open its settings' : 'Fix this', panel: true,
+    run: function () { return api('fix', {check: c.id}); }};
+  return null;
 }
 function pcItem(c) {
   var li = document.createElement('li');
@@ -710,13 +742,31 @@ function pcItem(c) {
   if (c.fix && c.status !== 'ok') {
     var f = document.createElement('div'); f.className = 'hint'; f.style.margin = '2px 0 0';
     // A web address reads as a link ("More about this"), not as forty characters of URL.
-    windowWords(c.fix).split(/(https?:\/\/\S+?)(?=[.,)]?(?:\s|$))/).forEach(function (part, i) {
+    windowPlaces(c.fix).split(/(https?:\/\/\S+?)(?=[.,)]?(?:\s|$))/).forEach(function (part, i) {
       if (i % 2) {
         var a = document.createElement('a'); a.href = part; a.target = '_blank'; a.rel = 'noopener';
         a.textContent = 'More about this'; f.appendChild(a);
       } else f.appendChild(document.createTextNode(part.replace(/More: ?$/, '')));
     });
     li.appendChild(f);
+  }
+  var fix = pcFix(c);
+  if (fix) {
+    var go = document.createElement('button');
+    go.type = 'button'; go.className = 'btn fix'; go.textContent = fix.label;
+    go.disabled = !!(fix.panel && S.panel_opening);
+    go.addEventListener('click', function () {
+      var p = fix.run();
+      if (p) { go.disabled = true; p.then(function (d) { if (!d.ok) alertNote(d.error); go.disabled = false; poll(); }); }
+    });
+    li.appendChild(go);
+  }
+  var yt = c.id === 'youtube' && S.youtube;
+  if (yt && fix && (yt.waiting || yt.error)) {
+    var y = document.createElement('div'); y.className = 'hint'; y.style.margin = '6px 0 0';
+    y.textContent = yt.waiting ? 'Google\'s login is open in your browser. Sign in with the club\'s account, then come back here.'
+      : 'That didn\'t work: ' + yt.error;
+    li.appendChild(y);
   }
   return li;
 }
@@ -751,7 +801,7 @@ function renderPrecheck() {
   mini.onclick = function () { $('pc_card').scrollIntoView({behavior: 'smooth', block: 'start'}); };
   $('pc_card').style.borderColor = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
   txt('pc_when', r && r.ran_at ? 'Last run ' + String(r.ran_at).replace('T', ' ').slice(0, 16) : '');
-  var key = JSON.stringify(r || null) + how;
+  var key = JSON.stringify([r || null, how, S.youtube, S.panel_opening]);
   if (key === pcShown) return;
   pcShown = key;
   var ul = $('pc_list'), fl = $('pc_fine_list');
@@ -1042,6 +1092,18 @@ $('start').addEventListener('click', function () {
   });
 });
 $('start_again').addEventListener('click', function () { homeAgain = true; homeSeen = false; render(); });
+$('open_early').addEventListener('click', function () {
+  this.disabled = true;
+  api('fix', {}).then(function (d) { if (!d.ok) alertNote(d.error); poll(); });
+});
+$('early_again').addEventListener('click', function () { api('fix', {}).then(poll); });
+$('early_done').addEventListener('click', earlyDone);
+// Back from the control panel before match day: its server stops, and the check runs again
+// to show what's been put right.
+function earlyDone() {
+  $('early_done').disabled = true;
+  return api('fix_done', {}).then(function () { return api('precheck', {}); }).then(function () { $('early_done').disabled = false; poll(); });
+}
 $('back_panel').addEventListener('click', function () { api('panel', {}); });
 $('import_btn').addEventListener('click', function () { $('import_file').click(); });
 $('import_file').addEventListener('change', function () {
@@ -1153,7 +1215,10 @@ function poll() {
   api('status?since=' + since).then(function (d) {
     polling = false;
     addLog(d.log); since = d.next;
+    var first = !S.phase;
     S = d;
+    // In the window, this page loading means the person has come back from the panel.
+    if (first && d.phase === 'panel' && d.window) { earlyDone(); return; }
     render();
     renderQuestion(d.question);
   }, function () { polling = false; });

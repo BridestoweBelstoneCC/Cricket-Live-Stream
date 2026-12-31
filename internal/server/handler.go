@@ -5,6 +5,7 @@ package server
 // paths before prefixes, so a prefix never swallows a more specific route.
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"encoding/json"
 	"errors"
@@ -522,6 +523,9 @@ func (c *ctx) doGET() {
 		if err != nil {
 			c.json(M{"ok": false, "error": fmt.Sprintf("control.html not found (%v) — reinstall CricketStream", err)}, 500)
 			return
+		}
+		if settingUp() {
+			body = bytes.Replace(body, []byte("<body>"), []byte(`<body class="setting-up">`), 1)
 		}
 		c.html(body)
 

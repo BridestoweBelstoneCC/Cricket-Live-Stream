@@ -803,6 +803,9 @@ function load() {
     showForRole();
     refreshPreview();
     scalePreview();
+    // setup?app=1#pc_key: straight to the box the pre-match check is about.
+    var at = location.hash && document.getElementById(location.hash.slice(1));
+    if (at && at.matches('input')) { at.scrollIntoView({block: 'center'}); at.focus({preventScroll: true}); }
   }).catch(function (e) {
     if (MODE === 'settings' && !$('login').classList.contains('hidden')) return;   // asking for the password
     $('form').classList.remove('hidden');
