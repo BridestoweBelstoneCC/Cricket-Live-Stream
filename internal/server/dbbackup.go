@@ -211,11 +211,19 @@ func backupDBQuietly(limit time.Duration) {
 // day. One already made today is left alone: the end of match day replaces it (Run).
 func StartDBBackup() {
 	go func() {
+		first := true
 		for {
+			made := first // the last match's copy may have been made as the computer went off
 			if days := backupDays("match_state", ".json"); len(days) == 0 ||
 				days[len(days)-1] != dbBackupNow().Format("2006-01-02") || !fileExists(dbBackupFile(dbBackupNow())) {
 				backupDBQuietly(time.Minute)
+				made = true
 			}
+			// Tried again each hour while it isn't working: Drive may only just have opened.
+			if made || readAwayStatus().Error != "" {
+				copyAwayQuietly()
+			}
+			first = false
 			time.Sleep(time.Hour)
 		}
 	}()

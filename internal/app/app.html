@@ -755,7 +755,7 @@ function windowPlaces(t) {
 // control.html has the card for each of PC_PANEL). null for what no setting changes.
 var PC_SETTINGS = {playcricket: 'pc_key', anthropic: 'anthropic_key', discord: 'discord_webhook'};
 var PC_PANEL = ['youtube', 'obs', 'scorer', 'scorer_link', 'disk', 'obs_bitrate', 'upload', 'auto_quality',
-  'backup_recording', 'cameras', 'badge', 'surnames'];
+  'backup_recording', 'cameras', 'badge', 'surnames', 'second_copy'];
 function pcFix(c) {
   if (c.status !== 'bad' && c.status !== 'warn') return null;
   if (c.id === 'youtube' && c.group !== 'extra') {

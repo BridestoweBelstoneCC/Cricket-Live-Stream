@@ -39,6 +39,7 @@ var routes = []route{
 	{"GET", "/commentary/over", false, accOpen},
 	{"GET", "/control", false, accOpen},
 	{"GET", "/data/status", false, accOpen},
+	{"GET", "/data/second_copy", false, accSession}, // it holds folder paths
 	{"GET", "/favicon.ico", false, accOpen},
 	{"GET", "/favicon.png", false, accOpen},
 	{"GET", "/fonts/", true, accOpen},
@@ -160,6 +161,7 @@ var routes = []route{
 	{"POST", "/checklist/action", false, accSession},
 	{"POST", "/commentary/test", false, accSession},
 	{"POST", "/data/reconcile", false, accSession},
+	{"POST", "/data/second_copy", false, accSession},
 	{"POST", "/h2h/show", false, accSession},
 	{"POST", "/highlights", false, accSession},
 	{"POST", "/library/delete", false, accSession},

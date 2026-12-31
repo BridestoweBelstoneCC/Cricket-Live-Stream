@@ -625,9 +625,19 @@ func (a *App) startMatchDay(remote, manual, practice bool) error {
 		a.phase, a.panelURL = phStopped, ""
 		a.mu.Unlock()
 		a.showOwnPage()
+		// The match just played, in the second copy too: the server had no time to on its way out.
+		// On its own: closing the window mustn't wait for a slow folder.
+		go func() {
+			if err := copyBackupsAway(); err != nil {
+				fmt.Println("  ⚠  The second copy of the backups wasn't made: " + err.Error())
+			}
+		}()
 	}()
 	return nil
 }
+
+// copyBackupsAway is swappable for tests.
+var copyBackupsAway = server.CopyBackupsAway
 
 // crashed turns a panic in match day into the window's explanation, as main's guard does
 // for its own goroutine (a goroutine's panic would otherwise end the app unexplained).

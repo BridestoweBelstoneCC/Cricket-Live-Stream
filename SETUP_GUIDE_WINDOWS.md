@@ -633,7 +633,7 @@ See [CLUB_LOGOS.md](CLUB_LOGOS.md) for full instructions and tips on finding clu
 | `config.ini` | Your club settings | ✅ Created by setup; edit any time |
 | `match_state.json` | Control-panel settings | Through the control panel |
 | `match_data.db` | Ball-by-ball database | Never |
-| `backups\` | A copy of `match_data.db` for each day it's used (the last 10). To put one back: close CricketStream, move `match_data.db` and any `match_data.db-wal` and `match_data.db-shm` somewhere safe, then copy the day's file here as `match_data.db`. The day's `config` and `match_state` are there too, put back the same way. They hold your keys, so keep the folder private | Never |
+| `backups\` | A copy of `match_data.db` for each day it's used (the last 10). To put one back: close CricketStream, move `match_data.db` and any `match_data.db-wal` and `match_data.db-shm` somewhere safe, then copy the day's file here as `match_data.db`. The day's `config` and `match_state` are there too, put back the same way. They hold your keys, so keep the folder private. For a second copy in Google Drive or on a USB stick: control panel → After the match → Match data | Never |
 | `headshots\` | Player photos | Add your players |
 | `socials\` | Match photos for social posts | Optional |
 | `logos\` | Club badges (named by club ID) | Add your badges |

@@ -346,6 +346,11 @@ problem + what to do + pause) or print and `console.Pause()`.
   `match_state.json` are copied with it, and a damaged `match_state.json` is read from the
   newest copy (`settingsFromBackup`, in `LoadState` AND `LoadExistingState`: the launcher
   rewrites the file from the second before the server starts).
+- **The second copy of the backups** (`awaybackup.go`, `backup_folder`) is a plain folder copy:
+  Google Drive's own app uploads it. The chosen folder is never created (with Drive signed out
+  or the stick out, one made in its place would sit on the same disk), and what goes there is
+  the club file WITHOUT secrets, so a new secret must be in clubpack's `configSecrets` or
+  `SecretKeys`. The window makes the copy after match day, not the server on its way out.
 - **A file that can't be made again is saved with `safefile.Write`** (tmp, fsync, rename): a
   power cut otherwise leaves a renamed file full of zeros. Settings, logins, pairings, pictures.
 - **The result goes by the scorer's target, never first innings + 1** (`toBeat`,

@@ -145,6 +145,7 @@ func DefaultState() M {
 		"camera_spotter":            false, // AI camera checks while live — spends AI credit
 		"camera_spotter_minutes":    5,
 		"replay_folder":             "",
+		"backup_folder":             "", // a second copy of the backups goes here (awaybackup.go)
 		"replay_duration":           18,
 		"max_clips":                 500,
 		"network_test_mbps":         nil,
