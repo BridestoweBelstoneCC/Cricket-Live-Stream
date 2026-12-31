@@ -39,6 +39,7 @@ import (
 	"cricketstream/internal/assets"
 	"cricketstream/internal/console"
 	"cricketstream/internal/ini"
+	"cricketstream/internal/safefile"
 )
 
 //go:embed clubhouse.html
@@ -152,11 +153,7 @@ func saveScreenConfig(c screenConfig) error {
 	}
 	data := append([]byte("# CricketStream clubhouse screen — paired with the streaming laptop.\n"+
 		"# Holds the pairing key: keep it private.\n\n"), f.Bytes()...)
-	tmp := ScreenFile() + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, ScreenFile())
+	return safefile.Write(ScreenFile(), data, 0o600)
 }
 
 func hashPIN(salt, pin string) string {

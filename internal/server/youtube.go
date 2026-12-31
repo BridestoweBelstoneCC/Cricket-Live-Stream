@@ -27,6 +27,7 @@ import (
 	"golang.org/x/oauth2"
 
 	"cricketstream/internal/browser"
+	"cricketstream/internal/safefile"
 )
 
 var ytScopes = []string{"https://www.googleapis.com/auth/youtube"}
@@ -144,7 +145,7 @@ func writeYTToken(cfg *oauth2.Config, t *oauth2.Token, prev *ytTokenFile) error 
 		f.Expiry = t.Expiry.UTC().Format("2006-01-02T15:04:05.000000Z")
 	}
 	b, _ := json.Marshal(f)
-	if err := os.WriteFile(YTTokenFile, b, 0o600); err != nil {
+	if err := safefile.Write(YTTokenFile, b, 0o600); err != nil {
 		return err
 	}
 	os.Chmod(YTTokenFile, 0o600) // tighten even if the file pre-existed at 0644

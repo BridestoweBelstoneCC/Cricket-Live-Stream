@@ -17,6 +17,7 @@ import (
 	"unicode"
 
 	"cricketstream/internal/logobg"
+	"cricketstream/internal/safefile"
 )
 
 type libraryKind struct {
@@ -200,14 +201,14 @@ func LibrarySave(kind, name string, data []byte) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	removeStem(dir, stem, k.exts) // replacing: the old one may be another format
 	file := stem + "." + ext
-	p := filepath.Join(dir, file)
-	if err := os.WriteFile(p+".tmp", data, 0o644); err != nil {
-		return "", err
+	if err := safefile.Write(filepath.Join(dir, file), data, 0o644); err != nil {
+		return "", err // the old one's still there
 	}
-	if err := os.Rename(p+".tmp", p); err != nil {
-		return "", err
+	for _, e := range k.exts { // replacing: the old one may be another format
+		if e != ext {
+			os.Remove(filepath.Join(dir, stem+"."+e))
+		}
 	}
 	return file, nil
 }

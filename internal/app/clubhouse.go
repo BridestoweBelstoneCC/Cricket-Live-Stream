@@ -9,13 +9,13 @@ package app
 import (
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 	"time"
 
 	"cricketstream/internal/agent"
 	"cricketstream/internal/clubhouse"
 	"cricketstream/internal/ini"
+	"cricketstream/internal/safefile"
 	"cricketstream/internal/server"
 	"cricketstream/internal/setup"
 )
@@ -62,11 +62,7 @@ func saveClubhouseSettings(s clubhouseSettings) error {
 
 var writeConfig = func(path string, f *ini.File) error {
 	data := append([]byte(setup.Header), f.Bytes()...)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return safefile.Write(path, data, 0o600)
 }
 
 // startClubhouse opens the link if setup turns it on (the streaming laptop only).

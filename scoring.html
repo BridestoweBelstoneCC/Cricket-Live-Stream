@@ -178,6 +178,7 @@
     </div>
     <div class="foot-row">
       <button onclick="endInnings()">End innings</button>
+      <button onclick="openRevise()">&#9730; Rain: overs / target</button>
       <button class="danger" onclick="resetMatch()">Reset match</button>
     </div>
   </div>
@@ -198,6 +199,22 @@
     <h2 id="sheet-title">—</h2>
     <div class="grid" id="sheet-grid"></div>
     <button class="cancel" onclick="cancelSheet()">Cancel</button>
+  </div>
+</div>
+
+<!-- Overs lost to rain: the new length of this innings, and the reply's new target -->
+<div class="overlay" id="revise-overlay" onclick="if(event.target===this)hideRevise()">
+  <div class="sheet" role="dialog" aria-labelledby="rv-title">
+    <h2 id="rv-title">Overs lost to rain</h2>
+    <label for="rv-overs">Overs in this innings now</label>
+    <input type="number" id="rv-overs" inputmode="numeric" min="1" max="120">
+    <div id="rv-target-box">
+      <label for="rv-target">Target: runs needed to win</label>
+      <input type="number" id="rv-target" inputmode="numeric" min="1" max="999">
+    </div>
+    <p class="hint" id="rv-hint" style="margin-top:8px;"></p>
+    <button class="big-cta" onclick="saveRevise()">Save</button>
+    <button class="cancel" onclick="hideRevise()">Cancel</button>
   </div>
 </div>
 
@@ -389,6 +406,29 @@ function openBatterSheet() {
   const opts = ((_state && _state.yet_to_bat) || []).map(n =>
       ({label: n, onpick: () => post('/scoring/batter', {name: n})}));
   openSheet('Next batter', opts);
+}
+
+// ── Rain: a shorter innings, a revised target ────────────────
+function openRevise() {
+  if (!_state) return;
+  const reply = _state.innings === 2;
+  document.getElementById('rv-overs').value = _state.max_overs;
+  document.getElementById('rv-target').value = reply ? _state.target : '';
+  document.getElementById('rv-target-box').style.display = reply ? '' : 'none';
+  document.getElementById('rv-hint').textContent = reply
+    ? 'Get the new target from the umpires. The graphics and the result follow it. If play is over, save the target, then press End innings.'
+    : 'The second innings starts with the same number of overs. Its target can be changed once it has started.';
+  document.getElementById('revise-overlay').classList.add('show');
+}
+function hideRevise() { document.getElementById('revise-overlay').classList.remove('show'); }
+async function saveRevise() {
+  const overs = parseInt(document.getElementById('rv-overs').value, 10) || 0;
+  const target = parseInt(document.getElementById('rv-target').value, 10) || 0;
+  const change = {};
+  if (overs !== _state.max_overs) change.overs = overs;
+  if (_state.innings === 2 && target !== _state.target) change.target = target;
+  if (!Object.keys(change).length) { hideRevise(); return; }
+  if (await post('/scoring/revise', change)) hideRevise();
 }
 
 // ── Edit any ball ────────────────────────────────────────────

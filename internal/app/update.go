@@ -135,6 +135,33 @@ func (u *updateInfo) checkUntilAnswered(have string) {
 	}
 }
 
+// updateEvery is how often a window left open looks again: a mini PC's is open for days,
+// and one opened before a release never offered it (2026-12-31).
+var updateEvery = 6 * time.Hour
+
+// watchForUpdates asks now, then every updateEvery for as long as the window's open. Not in
+// match day, nor over an update under way.
+func (a *App) watchForUpdates(have string) {
+	a.upd.checkUntilAnswered(have)
+	for {
+		select {
+		case <-a.done:
+			return
+		case <-time.After(updateEvery):
+		}
+		switch a.currentPhase() {
+		case phStarting, phRunning:
+			continue
+		}
+		a.upd.mu.Lock()
+		busy := a.upd.busy()
+		a.upd.mu.Unlock()
+		if !busy {
+			a.upd.check(have)
+		}
+	}
+}
+
 // check asks once; false when there was no answer.
 func (u *updateInfo) check(have string) bool {
 	have = strings.TrimPrefix(have, "v")

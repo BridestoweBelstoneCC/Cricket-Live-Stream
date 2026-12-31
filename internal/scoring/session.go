@@ -139,11 +139,55 @@ func (s *Session) startInnings() {
 	n := len(s.Innings) + 1
 	bat, bowl, batName, bowlName := s.sides(n)
 	var target *int
+	overs := s.MaxOvers()
 	if n == 2 {
 		t := s.Innings[0].Total + 1
 		target = &t
+		overs = s.Innings[0].MaxOvers // a first innings cut short by rain is the reply's length too
 	}
-	s.Innings = append(s.Innings, NewInnings(bat, bowl, batName, bowlName, s.MaxOvers(), target, true))
+	s.Innings = append(s.Innings, NewInnings(bat, bowl, batName, bowlName, overs, target, true))
+}
+
+// revise is rain's correction to the innings being played: its overs, and in the reply the
+// target to win. 0 leaves one as it is.
+func (s *Session) revise(ev Event) error {
+	overs, err := IntOf(ev["overs"])
+	if err != nil {
+		return errors.New("the overs must be a whole number")
+	}
+	target, err := IntOf(ev["target"])
+	if err != nil {
+		return errors.New("the target must be a whole number")
+	}
+	inn := s.Current()
+	switch {
+	case overs == 0 && target == 0:
+		return errors.New("nothing to change — give the new overs, the new target, or both")
+	case overs < 0 || overs > 120:
+		return errors.New("the overs must be from 1 to 120")
+	case target < 0 || target > 999:
+		return errors.New("the target must be from 1 to 999")
+	case target != 0 && s.InningsNo() != 2:
+		return errors.New("there's no target until the second innings")
+	case overs != 0 && overs*6 < inn.LegalBalls:
+		return fmt.Errorf("%s overs have already been bowled", inn.OversStr())
+	}
+	if overs != 0 {
+		inn.MaxOvers = overs
+	}
+	if target != 0 {
+		inn.Target = &target
+	}
+	return nil
+}
+
+// revisedTarget is the reply's target when it isn't one more than the first innings.
+func (s *Session) revisedTarget() (int, bool) {
+	if len(s.Innings) < 2 || s.Innings[1].Target == nil {
+		return 0, false
+	}
+	t := *s.Innings[1].Target
+	return t, t != s.Innings[0].Total+1
 }
 
 func (s *Session) Current() *Innings { return s.Innings[len(s.Innings)-1] }
@@ -159,7 +203,7 @@ func (s *Session) MatchOver() bool   { return s.InningsNo() == 2 && s.Current().
 func (s *Session) applyEvent(ev Event, lenient bool) error {
 	kind := ev.Str("event")
 	inn := s.Current()
-	if lenient && (kind == "batter" || kind == "bowler" || kind == "swap_strike") {
+	if lenient && (kind == "batter" || kind == "bowler" || kind == "swap_strike" || kind == "revise") {
 		_ = s.applyEvent(ev, false)
 		return nil
 	}
@@ -194,6 +238,8 @@ func (s *Session) applyEvent(ev Event, lenient bool) error {
 		return inn.ChooseNextBatter(strings.TrimSpace(ev.Str("name")))
 	case "swap_strike":
 		inn.SwapStrike()
+	case "revise":
+		return s.revise(ev)
 	case "end_innings":
 		inn.End()
 	case "start_innings":
@@ -353,6 +399,9 @@ func (s *Session) ScorecardText() string {
 		}
 		lines = append(lines, "")
 	}
+	if t, ok := s.revisedTarget(); ok {
+		lines = append(lines, fmt.Sprintf("Revised target: %d to win from %d overs", t, s.Innings[1].MaxOvers), "")
+	}
 	if s.MatchOver() {
 		inn1, inn2 := s.Innings[0], s.Innings[1]
 		target := 0
@@ -363,8 +412,8 @@ func (s *Session) ScorecardText() string {
 		case inn2.Total >= target:
 			margin := 10 - inn2.Wkts
 			lines = append(lines, fmt.Sprintf("RESULT: %s won by %d %s", inn2.BattingName, margin, plural(margin, "wicket")))
-		case inn1.Total > inn2.Total:
-			diff := inn1.Total - inn2.Total
+		case target-1 > inn2.Total: // the first innings' total, unless rain revised it
+			diff := target - 1 - inn2.Total
 			lines = append(lines, fmt.Sprintf("RESULT: %s won by %d %s", inn1.BattingName, diff, plural(diff, "run")))
 		default:
 			lines = append(lines, "RESULT: Match tied")

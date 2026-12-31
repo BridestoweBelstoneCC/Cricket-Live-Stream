@@ -17,6 +17,7 @@ import (
 	"cricketstream/internal/discord"
 	"cricketstream/internal/ini"
 	"cricketstream/internal/passhash"
+	"cricketstream/internal/safefile"
 	"cricketstream/internal/scorerfile"
 )
 
@@ -261,11 +262,7 @@ const Header = "# CricketStream Overlay — Club Configuration\n# Written by Cri
 // Save writes config.ini (owner-only: it holds keys and the club password).
 func (v Values) Save(path string) error {
 	data := append([]byte(Header), v.Config().Bytes()...)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return safefile.Write(path, data, 0o600)
 }
 
 // InstallNVPlayTemplate puts scoreboard.template into NV Play's Templates folder when NV

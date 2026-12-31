@@ -19,9 +19,9 @@ func seedScorecard(t *testing.T) {
 				t.Fatalf("%s: %v", q, err)
 			}
 		}
-		ex("INSERT INTO live_innings VALUES ('sc1',1,'Home CC',187,9,'40',240,'')")
-		ex("INSERT INTO live_innings VALUES ('sc1',2,'Away CC',142,4,'28.3',240,'')")
-		ex("INSERT INTO live_innings VALUES ('other',1,'Someone',5,0,'1',240,'')") // another match: never shown
+		ex("INSERT INTO live_innings VALUES ('sc1',1,'Home CC',187,9,'40',240,'',NULL)")
+		ex("INSERT INTO live_innings VALUES ('sc1',2,'Away CC',142,4,'28.3',240,'',NULL)")
+		ex("INSERT INTO live_innings VALUES ('other',1,'Someone',5,0,'1',240,'',NULL)") // another match: never shown
 		ex("INSERT INTO live_batting (match_id,innings,name,runs,balls,out) VALUES ('sc1',2,'J Cole',61,74,0)")
 		ex("INSERT INTO live_batting (match_id,innings,name,runs,balls,out) VALUES ('sc1',2,'P Hart',12,20,1)")
 		ex("INSERT INTO live_bowling VALUES ('sc1',2,'M Fry','6.3',31,2)")

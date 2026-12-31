@@ -181,7 +181,7 @@ func Run(o Options) int {
 	if v := os.Getenv(ReleasesEnv); v != "" {
 		releasesAPI = v
 	}
-	go a.upd.checkUntilAnswered(o.Version)
+	go a.watchForUpdates(o.Version)
 
 	// Ctrl+C at a terminal (a Mac's, where the pages are in the browser): the same clean
 	// stop as the window's Stop — the launcher's own shutdown, then close. A second Ctrl+C

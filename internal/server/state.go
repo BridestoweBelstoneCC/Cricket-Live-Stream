@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strconv"
@@ -338,12 +339,26 @@ func LoadState() M {
 		}
 	}
 	if err != nil {
-		say("  ⚠  state read failed (%v); using last-good", err)
 		stateCacheMu.Lock()
 		defer stateCacheMu.Unlock()
+		if lastGoodState == nil {
+			// Damaged before this server ever read it: the last day's copy, not the defaults,
+			// which the next save would put in its place for good.
+			if s, day := settingsFromBackup(); s != nil {
+				say("  ⚠  The panel's settings file is damaged (%v). Using the copy from %s; the damaged one is kept as %s",
+					err, day, filepath.Base(keepDamaged(StateFile, b)))
+				lastGoodState = DefaultState()
+				for k, v := range s {
+					lastGoodState[k] = v
+				}
+			}
+		} else {
+			say("  ⚠  state read failed (%v); using last-good", err)
+		}
 		if lastGoodState != nil {
 			return shallow(lastGoodState)
 		}
+		say("  ⚠  state read failed (%v); using the defaults", err)
 		return DefaultState()
 	}
 	state := DefaultState()
@@ -527,7 +542,7 @@ func ReplaceState(build func(existing M) M) error {
 }
 
 // LoadExistingState is match_state.json exactly as it is on disk — no defaults filled in
-// — or an empty object if it's missing, unreadable or not an object. The launcher merges
+// — or, damaged, the last day's copy; an empty object if it's missing. The launcher merges
 // over it, so keys the panel owns ride through untouched.
 func LoadExistingState() M {
 	b, err := os.ReadFile(StateFile)
@@ -536,6 +551,13 @@ func LoadExistingState() M {
 	}
 	var m M
 	if json.Unmarshal(b, &m) != nil || m == nil {
+		// Damaged: match day writes this file whole, so starting from nothing would lose
+		// everything set in the panel. The last day's copy, if there is one.
+		if s, day := settingsFromBackup(); s != nil {
+			say("  ⚠  The panel's settings file is damaged. Using the copy from %s", day)
+			keepDamaged(StateFile, b)
+			return s
+		}
 		return M{}
 	}
 	return m

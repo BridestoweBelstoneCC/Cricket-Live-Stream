@@ -21,6 +21,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	"cricketstream/internal/safefile"
 )
 
 type section struct {
@@ -213,9 +215,5 @@ func (f *File) Bytes() []byte {
 
 // Save writes the file atomically (temp file + rename).
 func (f *File) Save(path string) error {
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, f.Bytes(), 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return safefile.Write(path, f.Bytes(), 0o600)
 }

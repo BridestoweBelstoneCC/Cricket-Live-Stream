@@ -130,3 +130,45 @@ func TestBackupDBKeepsTheGoodCopyWhenTheDatabaseIsDamaged(t *testing.T) {
 		t.Errorf("left behind: %v", e)
 	}
 }
+
+// The settings file damaged with the laptop off (a power cut): the last copy's used, not
+// the defaults, and saving a change keeps the rest.
+func TestDamagedSettingsComeBackFromTheCopy(t *testing.T) {
+	backupSandbox(t)
+	UpdateState(func(s M) { s["home_team"], s["sponsor_name"] = "Bradfield CC", "The Mill" })
+	cfg := filepath.Join(appDir, "config.ini")
+	os.WriteFile(cfg, []byte("[Club]\nname = Bradfield CC\n"), 0o600)
+	if err := backupSettings(); err != nil {
+		t.Fatal(err)
+	}
+	restart := func() {
+		stateCacheMu.Lock()
+		lastGoodState, stateCache, stateCacheKey = nil, nil, stateKey{}
+		stateCacheMu.Unlock()
+	}
+	for _, bad := range []string{"", "\x00\x00\x00\x00", `{"home_team": "Brad`} {
+		os.WriteFile(StateFile, []byte(bad), 0o600)
+		os.WriteFile(cfg, []byte(bad), 0o600)
+		if err := backupSettings(); err != nil { // never over the good copies
+			t.Fatal(err)
+		}
+		if s := LoadExistingState(); s["home_team"] != "Bradfield CC" {
+			t.Errorf("match day would start from %v", s["home_team"])
+		}
+		restart()
+		if s := LoadState(); s["home_team"] != "Bradfield CC" || s["sponsor_name"] != "The Mill" {
+			t.Fatalf("%q: %v", bad, s["home_team"])
+		}
+		if b, _ := os.ReadFile(StateFile + ".damaged"); string(b) != bad {
+			t.Errorf("damaged file not kept: %q", b)
+		}
+		UpdateState(func(s M) { s["sponsor_name"] = "The Mill" })
+		restart()
+		if s := LoadState(); s["home_team"] != "Bradfield CC" {
+			t.Errorf("after a save: %v", s["home_team"])
+		}
+		if b, _ := os.ReadFile(filepath.Join(dbBackupDir(), "config-2026-06-06.ini")); len(b) < 20 {
+			t.Errorf("the config copy: %q", b)
+		}
+	}
+}
