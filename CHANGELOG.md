@@ -4,12 +4,18 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.32 — go back after an update (2026-12-31)
 
+- **Go back to the version before.** An update now keeps the copy it replaced, and the foot of
+  the window has **Go back to v...** (Windows). One press and a yes puts it back, with no
+  download. It isn't offered during match day.
+- **Fixed: an update could close CricketStream in the middle of match day**, if match day was
+  started while the update was still downloading. The update now leaves match day alone.
 - **The match data is copied every day it's used**, into `backups/` beside the app: when match
   day (or the control panel before it) starts, and again when match day stops, with the match
   in it. Each copy is checked before it's kept, and the last 10 days' are. After the match →
   Match data says when the last was made.
+- **Old activity logs are cleared out**: the last 60 days CricketStream was open are kept.
 
 ## v3.0.0-beta.31 — put problems right before match day (2026-12-31)
 

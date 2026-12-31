@@ -97,6 +97,7 @@ type App struct {
 	serverGone  bool // match day's restarts ran out; it's trying again every minute
 	interrupt   chan os.Signal
 	launcherOn  bool
+	swapping    bool // restarting as another version (update.go): match day can't start
 	launcherEnd chan struct{}
 	startLine   int  // the log line match day started after: the page lists what it did
 	abandoned   bool // closed while still getting ready: nothing to wait for
@@ -172,6 +173,7 @@ func Run(o Options) int {
 		os.Unsetenv(UpdatedEnv) // not passed on to match day's server
 	}
 	cleanUpAfterUpdate()
+	a.upd.findPrevious(o.Version)
 
 	a.enterRole(setup.Role())
 	go a.watch(10 * time.Second)
@@ -596,6 +598,10 @@ func (a *App) startMatchDay(remote, manual, practice bool) error {
 		a.mu.Unlock()
 		return errors.New("Match day has already started.")
 	}
+	if a.swapping {
+		a.mu.Unlock()
+		return errors.New("CricketStream is restarting as another version — start match day once it's back.")
+	}
 	if a.phase != phHome && a.phase != phStopped {
 		a.mu.Unlock()
 		return errors.New("Not now — this computer isn't the streaming laptop, or it's busy.")
@@ -862,7 +868,7 @@ func (a *App) status(since int) map[string]any {
 	out := map[string]any{"phase": a.phase, "role": setup.Role(), "version": a.opts.Version,
 		"os": goos(), "window": a.win != nil, "log": lines, "next": next, "panel_url": a.panelURL,
 		"log_file": LogFile(), "app_folder": assets.Dir(),
-		"start_line": a.startLine, "update": a.upd.status(), "server_gone": a.serverGone}
+		"start_line": a.startLine, "update": a.upd.status(), "go_back": a.upd.goBackTo(), "server_gone": a.serverGone}
 	phase := a.phase
 	agentRun, folder, how, agentErr := a.agentRun, a.agentFolder, a.agentHow, a.agentErr
 	bridgeRun, bridgeErr := a.bridgeRun, a.bridgeErr

@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -84,11 +85,32 @@ func LogFile() string {
 	return assets.Join("logs", "cricketstream-"+time.Now().Format("2006-01-02")+".log")
 }
 
+// logDays is how many days' logs are kept: days CricketStream was open.
+const logDays = 60
+
+var logName = regexp.MustCompile(`^cricketstream-\d{4}-\d{2}-\d{2}\.log$`)
+
+// pruneLogs removes the oldest days' logs past logDays, and nothing else in the folder.
+func pruneLogs() {
+	dir := filepath.Dir(LogFile())
+	entries, _ := os.ReadDir(dir) // in name order, so oldest first
+	var days []string
+	for _, e := range entries {
+		if !e.IsDir() && logName.MatchString(e.Name()) && e.Name() != filepath.Base(LogFile()) {
+			days = append(days, e.Name())
+		}
+	}
+	for ; len(days) >= logDays; days = days[1:] {
+		os.Remove(filepath.Join(dir, days[0]))
+	}
+}
+
 // capture points stdout and stderr (this process's, and every child process it starts)
 // into l. The original stdout still gets a copy when there is one — a terminal, or a
 // test reading the output. Returns the undo.
 func (l *Log) capture() (func(), error) {
 	if err := os.MkdirAll(filepath.Dir(LogFile()), 0o755); err == nil {
+		pruneLogs()
 		if f, err := os.OpenFile(LogFile(), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
 			l.file = f
 			if st, err := f.Stat(); err == nil && st.Size() == 0 {
