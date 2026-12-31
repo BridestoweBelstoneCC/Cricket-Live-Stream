@@ -147,6 +147,11 @@ func LogLiveFigures(state M) {
 	if rem := gi(state, "ballsRemaining", 0); rem > 0 {
 		limit = balls + rem
 	}
+	// The scorer's own target: after rain it isn't one more than the first innings.
+	var target any
+	if t := gi(state, "targetRuns", 0); t > 0 && innings >= 2 {
+		target = t
+	}
 	type batter struct {
 		name        string
 		runs, balls int
@@ -171,10 +176,11 @@ func LogLiveFigures(state M) {
 	}
 	err := withDB(func(tx *sql.Tx) error {
 		if _, err := tx.Exec("INSERT INTO live_innings(match_id,innings,batting_team,score,wickets,overs,"+
-			"limit_balls,ts) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(match_id,innings) DO UPDATE SET "+
+			"limit_balls,ts,target) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(match_id,innings) DO UPDATE SET "+
 			"batting_team=excluded.batting_team, score=excluded.score, wickets=excluded.wickets,"+
 			" overs=excluded.overs, limit_balls=COALESCE(excluded.limit_balls, limit_balls),"+
-			" ts=excluded.ts", mid, innings, gs(state, "battingTeamName", ""), score, wkts, ballsToOvers(balls), limit, t); err != nil {
+			" ts=excluded.ts, target=COALESCE(excluded.target, target)", mid, innings, gs(state, "battingTeamName", ""), score, wkts,
+			ballsToOvers(balls), limit, t, target); err != nil {
 			return err
 		}
 		for _, b := range pair {
@@ -264,6 +270,7 @@ func MatchFactsFromDB(matchID string) M {
 		n              int64
 		team, overs    sql.NullString
 		score, wk, lim sql.NullInt64
+		target         sql.NullInt64
 	}
 	var inns []inn
 	type bat struct {
@@ -287,13 +294,13 @@ func MatchFactsFromDB(matchID string) M {
 	}
 	var fows []fowT
 	err := withDB(func(tx *sql.Tx) error {
-		rows, err := tx.Query("SELECT innings,batting_team,score,wickets,overs,limit_balls FROM live_innings WHERE match_id=? ORDER BY innings", matchID)
+		rows, err := tx.Query("SELECT innings,batting_team,score,wickets,overs,limit_balls,target FROM live_innings WHERE match_id=? ORDER BY innings", matchID)
 		if err != nil {
 			return err
 		}
 		for rows.Next() {
 			var r inn
-			rows.Scan(&r.n, &r.team, &r.score, &r.wk, &r.overs, &r.lim)
+			rows.Scan(&r.n, &r.team, &r.score, &r.wk, &r.overs, &r.lim, &r.target)
 			inns = append(inns, r)
 		}
 		rows.Close()
@@ -337,7 +344,7 @@ func MatchFactsFromDB(matchID string) M {
 			lim = int(r.lim.Int64)
 		}
 		innM[strconv.FormatInt(r.n, 10)] = M{"batting_team": r.team.String, "score": int(r.score.Int64),
-			"wickets": int(r.wk.Int64), "overs": orStr(r.overs.String, "0"), "limit_balls": lim}
+			"wickets": int(r.wk.Int64), "overs": orStr(r.overs.String, "0"), "limit_balls": lim, "target": int(r.target.Int64)}
 	}
 	var batOrder []string
 	for _, r := range bats {
@@ -460,6 +467,14 @@ func buildMatchSummary(cfg M) (string, bool) {
 				s = append(s, fmt.Sprint(x))
 			}
 			lines = append(lines, "  Top scorers: "+strings.Join(s, "; "))
+		}
+	}
+	if first, ok := innings["1"].(M); ok {
+		if second, ok := innings["2"].(M); ok {
+			if t := gi(second, "target", 0); t > 0 && t != gi(first, "score", 0)+1 {
+				lines = append(lines, fmt.Sprintf("Rain-affected: the target was revised, so %s needed %d to win (not %d). "+
+					"Judge the result by that target.", gs(second, "batting_team", "?"), t, gi(first, "score", 0)+1))
+			}
 		}
 	}
 	if len(fow) > 0 {

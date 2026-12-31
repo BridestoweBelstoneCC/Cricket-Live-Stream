@@ -27,6 +27,7 @@ import (
 	"golang.org/x/oauth2"
 
 	"cricketstream/internal/browser"
+	"cricketstream/internal/safefile"
 )
 
 var ytScopes = []string{"https://www.googleapis.com/auth/youtube"}
@@ -74,6 +75,9 @@ type ytTokenFile struct {
 	UniverseDomain string   `json:"universe_domain,omitempty"`
 	Account        string   `json:"account"`
 	Expiry         string   `json:"expiry,omitempty"`
+	// When someone last signed in. Kept here, not in the state: the window signs in while a
+	// server may be saving the state, and two programs writing one file lose changes.
+	SignedInAt float64 `json:"signed_in_at,omitempty"`
 }
 
 type ytClientSecrets struct {
@@ -137,14 +141,17 @@ func readYTToken() (*oauth2.Token, *ytTokenFile) {
 func writeYTToken(cfg *oauth2.Config, t *oauth2.Token, prev *ytTokenFile) error {
 	f := ytTokenFile{Token: t.AccessToken, RefreshToken: t.RefreshToken, TokenURI: cfg.Endpoint.TokenURL,
 		ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, Scopes: ytScopes, UniverseDomain: "googleapis.com"}
-	if f.RefreshToken == "" && prev != nil {
-		f.RefreshToken = prev.RefreshToken
+	if prev != nil {
+		if f.RefreshToken == "" {
+			f.RefreshToken = prev.RefreshToken
+		}
+		f.SignedInAt = prev.SignedInAt
 	}
 	if !t.Expiry.IsZero() {
 		f.Expiry = t.Expiry.UTC().Format("2006-01-02T15:04:05.000000Z")
 	}
 	b, _ := json.Marshal(f)
-	if err := os.WriteFile(YTTokenFile, b, 0o600); err != nil {
+	if err := safefile.Write(YTTokenFile, b, 0o600); err != nil {
 		return err
 	}
 	os.Chmod(YTTokenFile, 0o600) // tighten even if the file pre-existed at 0644
@@ -261,11 +268,7 @@ func SignInYouTube() error {
 		return err
 	}
 	// Nothing kept from the old login: it may have been another account's.
-	if err := writeYTToken(cfg, tok, nil); err != nil {
-		return err
-	}
-	UpdateState(func(st M) { st["youtube_signed_in_at"] = now() })
-	return nil
+	return writeYTToken(cfg, tok, &ytTokenFile{SignedInAt: now()})
 }
 
 // ytService authorises and returns the client, or "" plus an error message.
@@ -312,11 +315,14 @@ func ytService(allowInteractive bool) (*YTClient, string) {
 				if err != nil {
 					return nil, err.Error()
 				}
-				writeYTToken(cfg, nt, prev)
-				tok = nt
 				// When it was signed in: an app in Google's "Testing" mode gets logins that
 				// last 7 days, and the pre-match check warns before that runs out.
-				UpdateState(func(st M) { st["youtube_signed_in_at"] = now() })
+				if prev == nil {
+					prev = &ytTokenFile{}
+				}
+				prev.SignedInAt = now()
+				writeYTToken(cfg, nt, prev)
+				tok = nt
 			case tok != nil:
 				return nil, "YouTube's login has expired. Press Sign in to YouTube on the " +
 					"streaming laptop: it's on the match-day screen, and on the control " +

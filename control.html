@@ -481,6 +481,7 @@ ol.steps li{margin-bottom:6px}
         color:#fff;font-size:14.5px;line-height:1.4}
   #top-alert.warn{background:#4a3405;border-left-color:var(--warn)}
   #top-alert[hidden]{display:none}
+  .top-alert-off{margin-left:10px;padding:5px 12px;font-size:13px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;cursor:pointer}
   #top-alert b{font-size:16px}
   #top-alert div+div{border-top:1px solid rgba(255,255,255,.2);padding-top:5px}
   body.line-down #onair-pill{background:var(--warn);color:#3a2600}
@@ -4015,6 +4016,11 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.33', items: [
+    {text: 'A target revised for rain is now followed by the result card and the match report. Scoring by hand, press Rain: overs / target on the scoring page.', tab: 'scoring'},
+    {text: 'If the stream stops, the warning stays until it’s back, and a scorer’s laptop that drops off the wifi is named.'},
+    {text: 'Your settings are now in the daily backup, and come back from it by themselves if they’re ever damaged.'},
+  ]},
   {version: '3.0.0-beta.32', items: [
     {text: 'If an update goes wrong, Go back at the foot of the CricketStream window puts the version before it back.'},
     {text: 'The match data is copied every day it’s used, and the last 10 days’ copies are kept.', tab: 'after'},
@@ -5619,6 +5625,7 @@ async function checkLiveStatus() {
     clearTimeout(tout);
     const data = await res.json();
     console.log('checkLiveStatus: /live source =', data.source, 'state =', !!data.state);
+    _widgetScore = data.source === 'widget' && !!data.state;
 
     if (data.source === 'pcs') {
       if (!data.state) { line1.textContent='Scorer\u2019s software found — no score yet'; return; }
@@ -5630,11 +5637,12 @@ async function checkLiveStatus() {
       const practice = document.body.classList.contains('practice');
       if (practice) dot.style.background = '#c87800';
       line1.textContent = scoreLine(data.state);
-      const quiet = !manualFeed && !practice && _feedQuiet > 0 && !_breakOn;
+      const quiet = !manualFeed && !practice && (_agentGone || (_feedQuiet > 0 && !_breakOn));
       if (quiet) dot.style.background = 'var(--warn)';
       line2.textContent = manualFeed
         ? `Scored by hand on a phone — this replaces the scorer\u2019s software · ${new Date().toLocaleTimeString()}`
         : practice ? `A made-up match, so you can check everything works. Nothing is kept · ${new Date().toLocaleTimeString()}`
+        : quiet && _agentGone ? 'Can\u2019t reach the scorer\u2019s laptop: this is the last score it sent'
         : quiet ? `No change for ${_feedQuiet} minute${_feedQuiet === 1 ? '' : 's'}`
         : `From the scorer\u2019s software · ${new Date().toLocaleTimeString()}`;
       src.textContent = manualFeed ? 'By hand' : '';   // the pill says Practice
@@ -5724,19 +5732,28 @@ async function pollHealth() {
   try {
     var h = await (await apiFetch('/health')).json();
     // Feed: green = fresh file, amber = found but stale (or demo), red = missing
+    // Scored by hand, or from PlayCricket: the scorer's laptop isn't in it.
+    const ag = h.pcs.agent && h.pcs.agent.enabled !== false ? h.pcs.agent : null;
+    const agAgo = ag && ag.last_ok_seconds_ago != null ? Math.round(ag.last_ok_seconds_ago) : null;
+    _agentGone = ag && h.pcs.file_found && !h.pcs.fresh && !h.pcs.manual_scoring && !h.demo_mode
+      ? (agAgo == null ? -1 : Math.max(1, Math.floor(agAgo / 60))) : 0;
     if (h.demo_mode) { hlSet('hl-feed','hl-warn','demo mode'); }
+    else if (h.pcs.manual_scoring) { hlSet('hl-feed','hl-ok','by hand'); }
+    else if (_widgetScore) { hlSet('hl-feed','hl-ok','PlayCricket'); }
+    else if (_agentGone) { hlSet('hl-feed','hl-bad','can\u2019t reach the scorer\u2019s laptop'); }
+    else if (ag && h.pcs.fresh) { hlSet('hl-feed','hl-ok', 'laptop answered ' + agAgo + 's ago'); }
     else if (h.pcs.bridge && h.pcs.bridge.enabled && !h.pcs.bridge.connected) {
       hlSet('hl-feed','hl-bad','bridge unreachable');
     }
-    else if (!h.pcs.folder_set) { hlSet('hl-feed','hl-bad','no folder set'); }
+    else if (!ag && !h.pcs.folder_set) { hlSet('hl-feed','hl-bad','no folder set'); }
     else if (!h.pcs.file_found) { hlSet('hl-feed','hl-bad','file not found'); }
     else if (h.pcs.fresh) { hlSet('hl-feed','hl-ok', h.pcs.age_sec + 's ago'); }
     else {
       var m = Math.floor(h.pcs.age_sec / 60);
       hlSet('hl-feed','hl-warn','no change for ' + (m > 99 ? '99+' : m) + ' min');
     }
-    _feedQuiet = h.pcs.file_found && !h.pcs.fresh && !h.demo_mode ? Math.max(1, Math.floor(h.pcs.age_sec / 60)) : 0;
-    _feedLost = !h.demo_mode && !h.pcs.file_found;
+    _feedQuiet = !ag && h.pcs.file_found && !h.pcs.fresh && !h.demo_mode ? Math.max(1, Math.floor(h.pcs.age_sec / 60)) : 0;
+    _feedLost = !h.demo_mode && !h.pcs.file_found && !h.pcs.manual_scoring && !_widgetScore;
     // Season stats
     if (h.stats.building) hlSet('hl-stats','hl-warn','building…');
     else if (h.stats.built) hlSet('hl-stats','hl-ok', h.stats.players + ' players');
@@ -6042,28 +6059,42 @@ function healthBand() {
 // do. Everything else is Health's business. (In the 2026-12-29 test the panel said ON AIR in
 // red with a green light all through an outage.)
 var _stream = null, _streamSeenLive = 0, _feedQuiet = 0, _feedLost = false, _breakOn = false, _endedAt = 0;
+var _agentGone = 0, _widgetScore = false;   // minutes without the scorer's laptop (-1: not known); PlayCricket's score in use
 function topProblems() {
   const out = [], d = _stream || {}, dr = d.dropout || {}, live = document.body.classList.contains('on-air');
+  // Off with nobody ending it: the server's word, which lasts until it's back or someone says
+  // it's over. This page's own memory covers a server that's just restarted.
+  const off = d.off_for_sec != null || (!d.ended && _streamSeenLive && Date.now() - _streamSeenLive < 180000);
   const rec = dr.recording ? ' The backup recording carries on.' : '';
   if (dr.reconnecting) out.push(['bad', 'No internet: viewers aren\u2019t getting the stream.',
     'It comes back by itself when the line does. Nothing to press.' + rec]);
   else if (dr.bringing_back) out.push(['bad', 'The stream is off, waiting for the internet.', dr.bring_back_note || 'It starts again by itself.']);
-  else if (d.reachable === false && _streamSeenLive && Date.now() - _streamSeenLive < 180000) out.push(['bad', 'OBS has closed, so the stream has stopped.',
-    'CricketStream opens it again and restarts the stream. If it isn\u2019t back in a minute, look at the laptop.']);
+  else if (d.reachable === false && off) out.push(['bad', 'OBS has closed, so the stream has stopped.',
+    'CricketStream opens it again and restarts the stream. If it isn\u2019t back in a minute, look at the laptop.', 'It\u2019s meant to be off']);
   // Off air a moment after being on, and not ended on this panel: said, or a stream that
   // didn't come back looks just like one that was never started.
-  else if (d.streaming === false && _streamSeenLive && Date.now() - _streamSeenLive < 180000) out.push(['bad', 'The stream has stopped.',
-    'If nobody ended it, go live again on the Before the match page.']);
+  else if (d.streaming === false && off) out.push(['bad', 'The stream has stopped.',
+    'If nobody ended it, go live again on the Before the match page.', 'It\u2019s meant to be off']);
   if (!live && !out.length) return out;
   const light = function (id) { const e = document.getElementById(id), i = e && e.closest('.hl-item');
     return e && e.classList.contains('hl-bad') && !(i && i.style.display === 'none') ? document.getElementById(id + '-t').textContent : ''; };
   if (light('hl-picture')) out.push(['bad', 'A camera\u2019s picture has stopped: ' + light('hl-picture') + '.', 'Cut to the other camera, and check its power and cable.']);
   if (light('hl-sound')) out.push(['warn', 'No sound: ' + light('hl-sound') + '.', '']);
   if (document.body.classList.contains('practice')) return out;
-  if (_feedLost) out.push(['bad', 'The score isn\u2019t reaching the stream.', 'Check the scorer\u2019s laptop is on, and NV Play is open.']);
+  if (_agentGone) out.push(['bad', 'Can\u2019t reach the scorer\u2019s laptop' + (_agentGone > 0 ? ' (' + _agentGone + ' minute' + (_agentGone === 1 ? '' : 's') + ')' : '') + '.',
+    'The last score stays up. Check that laptop is on, on the wifi, and has CricketStream open.']);
+  else if (_feedLost) out.push(['bad', 'The score isn\u2019t reaching the stream.', 'Check the scorer\u2019s laptop is on, and NV Play is open.']);
   else if (_feedQuiet && !_breakOn) out.push(['warn', 'The score hasn\u2019t changed for ' + _feedQuiet + ' minute' + (_feedQuiet === 1 ? '' : 's') + '.',
     'Fine at a break. Otherwise ask the scorer to check NV Play.']);
   return out;
+}
+// "It's meant to be off": takes the stopped-stream warning down everywhere.
+async function streamIsOver() {
+  try {
+    await apiFetch('/checklist/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"stream_over"}' });
+    _endedAt = Date.now(); _streamSeenLive = 0;
+    pollStreamMonitor();
+  } catch (e) { alertBanner('Could not reach the server.'); }
 }
 function topAlert() {
   const box = document.getElementById('top-alert');
@@ -6083,6 +6114,12 @@ function topAlert() {
     b.textContent = p[1];
     row.appendChild(b);
     if (p[2]) row.appendChild(document.createTextNode(' ' + p[2]));
+    if (p[3]) {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'top-alert-off'; x.textContent = p[3];
+      x.addEventListener('click', streamIsOver);
+      row.appendChild(x);
+    }
     box.appendChild(row);
   });
   box.className = all.some(function (p) { return p[0] === 'bad'; }) ? '' : 'warn';

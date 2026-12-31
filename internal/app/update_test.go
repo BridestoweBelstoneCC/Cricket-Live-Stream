@@ -462,3 +462,44 @@ func TestOldLogsAreRemoved(t *testing.T) {
 	}
 	_ = ta
 }
+
+// A window left open for days offers a release that came out meanwhile, but doesn't look
+// during match day.
+func TestAWindowLeftOpenFindsALaterRelease(t *testing.T) {
+	f := newFakeRelease(t, "v3.0.0", "x")
+	good := updateHTTP
+	var asked atomic.Int32
+	var tag atomic.Value
+	tag.Store("v3.0.0")
+	updateHTTP = roundTrip(func(r *http.Request) (*http.Response, error) {
+		asked.Add(1)
+		return good.RoundTrip(r)
+	})
+	f.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"tag_name":%q,"assets":[]}`, tag.Load())
+	})
+	saved := updateEvery
+	updateEvery = 5 * time.Millisecond
+	ta := newTestApp(t)
+	ta.mu.Lock()
+	ta.phase = phRunning
+	ta.mu.Unlock()
+	ended := make(chan struct{})
+	go func() { ta.watchForUpdates("3.0.0"); close(ended) }()
+	t.Cleanup(func() { ta.quit(); <-ended; updateEvery = saved })
+	time.Sleep(200 * time.Millisecond)
+	tag.Store("v3.1.0")
+	time.Sleep(100 * time.Millisecond)
+	if n := asked.Load(); n != 1 || ta.upd.status() != nil {
+		t.Errorf("asked %d times in match day: %v", n, ta.upd.status())
+	}
+	ta.mu.Lock()
+	ta.phase = phHome
+	ta.mu.Unlock()
+	for i := 0; i < 200 && ta.upd.status() == nil; i++ {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if st := ta.upd.status(); st == nil || st["latest"] != "3.1.0" {
+		t.Errorf("offered %v", st)
+	}
+}

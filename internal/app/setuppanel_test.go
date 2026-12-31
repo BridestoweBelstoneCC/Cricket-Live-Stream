@@ -204,6 +204,7 @@ location.origin = 'http://127.0.0.1:5000';
 ` + a + `if (got() !== 'settings') throw new Error('first ' + got());
 ` + a + b + `if (got() !== 'matchday') throw new Error('second ' + got());
 kv.cricketstream_token = 'typed';
+` + panelLoginScript("http://127.0.0.1:5000/control", "matchday") + `if (got() !== 'typed') throw new Error('shown again ' + got());
 ` + a + b + `if (got() !== 'typed') throw new Error('reload ' + got());
 console.log('ok');`
 	f := filepath.Join(t.TempDir(), "l.js")

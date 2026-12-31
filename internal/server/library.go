@@ -17,6 +17,7 @@ import (
 	"unicode"
 
 	"cricketstream/internal/logobg"
+	"cricketstream/internal/safefile"
 )
 
 type libraryKind struct {
@@ -200,14 +201,14 @@ func LibrarySave(kind, name string, data []byte) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	removeStem(dir, stem, k.exts) // replacing: the old one may be another format
 	file := stem + "." + ext
-	p := filepath.Join(dir, file)
-	if err := os.WriteFile(p+".tmp", data, 0o644); err != nil {
-		return "", err
+	if err := safefile.Write(filepath.Join(dir, file), data, 0o644); err != nil {
+		return "", err // the old one's still there
 	}
-	if err := os.Rename(p+".tmp", p); err != nil {
-		return "", err
+	for _, e := range k.exts { // replacing: the old one may be another format
+		if e != ext {
+			os.Remove(filepath.Join(dir, stem+"."+e))
+		}
 	}
 	return file, nil
 }
@@ -226,13 +227,6 @@ func findSponsorFile(id string) string {
 		return filepath.Base(p)
 	}
 	return id
-}
-
-// removeStem deletes every picture called stem (whatever its format).
-func removeStem(dir, stem string, exts []string) {
-	for _, e := range exts {
-		os.Remove(filepath.Join(dir, stem+"."+e))
-	}
 }
 
 // libraryFile is one existing picture's path, refusing anything that isn't a plain file
@@ -261,7 +255,13 @@ func LibraryDelete(kind, file string) error {
 	if err != nil {
 		return err
 	}
-	return os.Remove(p)
+	if err := os.Remove(p); err != nil {
+		return err
+	}
+	if kind == "sponsors" {
+		moveSponsorVariant(strings.TrimSuffix(file, filepath.Ext(file)), "")
+	}
+	return nil
 }
 
 // LibraryRename gives a picture a new name (a different club ID, a corrected spelling).
@@ -297,6 +297,7 @@ func LibraryRename(kind, file, name string) (string, error) {
 // renameSponsorLogo keeps a renamed logo in use: the weekend sponsor's and any player's
 // sponsor are kept by the logo's name.
 func renameSponsorLogo(from, to string) {
+	moveSponsorVariant(from, to)
 	UpdateState(func(s M) {
 		if trim(gs(s, "sponsor_id", "")) == from {
 			s["sponsor_id"] = to

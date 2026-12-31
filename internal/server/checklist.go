@@ -262,6 +262,9 @@ func ChecklistAction(action string) (int, M) {
 		ok, msg := AddCameraFromState("1", "", "", "")
 		return 200, M{"ok": ok, "message": msg}
 	case "go_live":
+		streamMonMu.Lock()
+		streamMon["end_asked"] = 0.0
+		streamMonMu.Unlock()
 		// The other way round from StartRehearsal's rule: a practice match would go out.
 		if rehearsalMatchID() != "" {
 			return 200, M{"ok": false, "error": "A practice match is playing: viewers would see the made-up match. Stop it first (Before the match → Practice match)."}
@@ -299,12 +302,21 @@ func ChecklistAction(action string) (int, M) {
 		cancelStreamBack()
 		say("  ■  Not going live after all")
 		return 200, M{"ok": true, "message": "It won't go live when the internet's back."}
+	case "stream_over": // "it was ended on purpose": only takes the panel's warning down
+		streamMonMu.Lock()
+		live := gb(streamMon, "streaming", false)
+		streamMonMu.Unlock()
+		if !live {
+			noteStreamEnd()
+		}
+		return 200, M{"ok": true}
 	case "stop_stream":
 		// "End the stream": the panel's, the clubhouse screen's and the window's when match
 		// day is stopped while live. Only the stream: the replay buffer and
 		// recording stay as they are (closing OBS at the end of match day deals with them).
 		// A restart the dropout watch is waiting to make would undo this: off it goes.
 		cancelStreamBack()
+		noteStreamEnd()
 		r := obsCall(st, []obsws.Req{{Type: "GetStreamStatus"}}, 5*time.Second)
 		if r == nil {
 			return 200, M{"ok": false, "error": "Couldn't reach OBS."}

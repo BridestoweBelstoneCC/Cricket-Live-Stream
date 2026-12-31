@@ -127,9 +127,19 @@ func cardSide(club, team string, runs, wkts int, overs, clubID string, ours, pai
 		"runs": runs, "wkts": wkts, "overs_raw": overs, "score": score, "overs": ovText}
 }
 
-// marginFromScores is (winner index, margin) from the two innings, or (-1, "") for a tie.
-func marginFromScores(first, second M) (int, string) {
-	s, f := gi(second, "runs", 0), gi(first, "runs", 0)
+// toBeat is the score the side batting second has to pass: the first innings, unless rain
+// revised the target (0 = no target known).
+func toBeat(first M, target int) int {
+	if target > 0 {
+		return target - 1
+	}
+	return gi(first, "runs", 0)
+}
+
+// marginFromScores is (winner index, margin) from the two innings and the scorer's target
+// (0 = none known), or (-1, "") for a tie.
+func marginFromScores(first, second M, target int) (int, string) {
+	s, f := gi(second, "runs", 0), toBeat(first, target)
 	switch {
 	case s > f:
 		left := max(0, 10-gi(second, "wkts", 0))
@@ -289,6 +299,11 @@ var BuildMatchFactsFromPC = func(matchID, teamKeyArg string) M {
 			}
 		}
 	}
+	// The scorer's target, if this match was streamed here: PlayCricket has none.
+	target := 0
+	if second, ok := MatchFactsFromDB(matchID)["innings"].(M)["2"].(M); ok {
+		target = gi(second, "target", 0)
+	}
 	applied := gsOr(md, "result_applied_to", "")
 	winner, outcome, margin := -1, "", ""
 	sideIndex := func(tid string) int {
@@ -346,8 +361,8 @@ var BuildMatchFactsFromPC = func(matchID, teamKeyArg string) M {
 		if l := pcParseIntOr0(md["no_of_overs"]) * 6; l != 0 {
 			limit = l
 		}
-		if chaseFinished(sides[0], sides[1], M{"overs": sides[1]["overs_raw"], "limit_balls": limit}, M{"overs": sides[0]["overs_raw"]}, cfg) {
-			winner, _ = marginFromScores(sides[0], sides[1])
+		if chaseFinished(sides[0], sides[1], M{"overs": sides[1]["overs_raw"], "limit_balls": limit, "target": target}, M{"overs": sides[0]["overs_raw"]}, cfg) {
+			winner, _ = marginFromScores(sides[0], sides[1], target)
 			if winner < 0 {
 				outcome = "tie"
 			}
@@ -381,7 +396,7 @@ var BuildMatchFactsFromPC = func(matchID, teamKeyArg string) M {
 				margin = fmt.Sprintf("by %d %s", diff, plural(diff, "run"))
 			}
 		default:
-			if by, m := marginFromScores(sides[0], sides[1]); by == winner {
+			if by, m := marginFromScores(sides[0], sides[1], target); by == winner {
 				margin = m
 			}
 		}
@@ -560,7 +575,7 @@ var GenerateSocialGraphicFacts = func() M {
 	if len(sides) == 2 {
 		first, second := sides[0], sides[1]
 		if chaseFinished(first, second, innings[gs(second, "key", "")].(M), innings[gs(first, "key", "")].(M), cfg) {
-			w, m := marginFromScores(first, second)
+			w, m := marginFromScores(first, second, gi(innings[gs(second, "key", "")].(M), "target", 0))
 			margin = m
 			if w < 0 {
 				outcome = "tie"
@@ -642,13 +657,13 @@ func toMs(l []any) []M {
 	return out
 }
 
-// chaseFinished: is the second innings over? Passed the target, all out, or out of
+// chaseFinished: is the second innings over? Reached the target, all out, or out of
 // balls. The overs limit is the scorer's own (overs bowled + ballsRemaining, kept in
 // live_innings), not the panel's max_overs, which defaults to 50 and is often never
 // changed for a 40-over game. Without it: the first innings' overs if it wasn't all out
 // (it batted the full quota), else the panel setting.
 func chaseFinished(first, second, secondRec, firstRec, cfg M) bool {
-	if gi(second, "runs", 0) > gi(first, "runs", 0) || gi(second, "wkts", 0) >= 10 {
+	if gi(second, "runs", 0) > toBeat(first, gi(secondRec, "target", 0)) || gi(second, "wkts", 0) >= 10 {
 		return true
 	}
 	bowled := oversToBalls(valOr(secondRec, "overs", 0))

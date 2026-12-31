@@ -54,6 +54,9 @@ func Join(elem ...string) string { return filepath.Join(append([]string{Dir()}, 
 
 // Read returns an asset, preferring a copy on disk in the app folder.
 func Read(name string) ([]byte, error) {
+	if !filepath.IsLocal(filepath.FromSlash(name)) { // never outside the app folder, whoever asks
+		return nil, fs.ErrNotExist
+	}
 	if b, err := os.ReadFile(Join(filepath.FromSlash(name))); err == nil {
 		return b, nil
 	}

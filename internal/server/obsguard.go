@@ -462,7 +462,12 @@ func streamMonitorStatus() M {
 	if len(shifts) > 5 {
 		shifts = shifts[len(shifts)-5:]
 	}
-	return M{"ok": true, "reachable": streamMon["reachable"], "streaming": streamMon["streaming"],
+	var off any
+	if t := gf(streamMon, "off_since", 0); t != 0 {
+		off = int(now() - t)
+	}
+	return M{"ok": true, "off_for_sec": off, "ended": !gb(streamMon, "meant_on", false) && gf(streamMon, "end_asked", 0) != 0,
+		"reachable": streamMon["reachable"], "streaming": streamMon["streaming"],
 		"baseline_kbps": streamMon["baseline_kbps"], "current_kbps": streamMon["current_kbps"],
 		"step": streamMon["step"], "ladder_pct": ladder, "congestion": cong,
 		"verdict": streamMon["last_reason"], "shifts": append([]any{}, shifts...), "auto": auto,

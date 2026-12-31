@@ -96,7 +96,11 @@ func pcYouTube(st M) CheckResult {
 		return chk("warn", fmt.Sprintf("Signed in as the channel “%s”.", title),
 			"Is that the club's channel? If not, sign in again with the club's account.")
 	}
-	if signed := gf(st, "youtube_signed_in_at", 0); signed != 0 {
+	signed := gf(st, "youtube_signed_in_at", 0) // where it was kept up to beta 32
+	if _, f := readYTToken(); f != nil && f.SignedInAt != 0 {
+		signed = f.SignedInAt
+	}
+	if signed != 0 {
 		days := (now() - signed) / 86400
 		if days >= ytTestingWarnDays {
 			renew := time.Unix(int64(signed+7*86400), 0).Format("Mon 02 Jan")

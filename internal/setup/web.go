@@ -26,6 +26,7 @@ import (
 	"cricketstream/internal/ini"
 	"cricketstream/internal/logobg"
 	"cricketstream/internal/port"
+	"cricketstream/internal/safefile"
 )
 
 //go:embed setup.html
@@ -370,11 +371,7 @@ func Apply(v Values) (Result, map[string]any, error) {
 	}
 	f := v.Merge(existing)
 	data := append([]byte(Header), f.Bytes()...)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return Result{}, nil, fmt.Errorf("couldn't save %s: %w", path, err)
-	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := safefile.Write(path, data, 0o600); err != nil {
 		return Result{}, nil, fmt.Errorf("couldn't save %s: %w", path, err)
 	}
 	res := Result{Values: v}

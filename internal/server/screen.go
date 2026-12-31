@@ -184,47 +184,53 @@ var (
 	nextFixMu       sync.Mutex
 	nextFixKey      string
 	nextFixOut      M
+	nextFixUntil    time.Time // when it couldn't be asked for: try again after this
 	nextFixBuilding bool
 )
 
 // NextFixture is GET /fixture/next: {"ready": false} while PlayCricket's asked, then
-// {"ready": true, "usable": ...}. Asked for once a day.
+// {"ready": true, "usable": ...}. Asked for once a day, or
+// again after a minute when PlayCricket couldn't be reached (the line often drops at the end).
 func NextFixture() M {
 	cfg := LoadState()
 	key := strings.Join([]string{trim(gs(cfg, "home_club_id", "")), trim(gs(cfg, "pc_match_id", "")),
-		h2hNow().Format("2006-01-02")}, "|")
+		h2hNow().Format("2006-01-02"), fmt.Sprint(gs(cfg, "playcricket_api_key", "") != "")}, "|")
 	nextFixMu.Lock()
 	defer nextFixMu.Unlock()
-	if nextFixKey == key && nextFixOut != nil {
+	if nextFixKey == key && nextFixOut != nil && (nextFixUntil.IsZero() || h2hNow().Before(nextFixUntil)) {
 		return nextFixOut
 	}
 	if !nextFixBuilding {
 		nextFixBuilding = true
 		safeGo("next fixture", func() {
-			out := M{"ready": true, "usable": false}
+			out, asked := M{"ready": true, "usable": false}, false
 			defer func() {
 				nextFixMu.Lock()
-				nextFixOut, nextFixKey, nextFixBuilding = out, key, false
+				nextFixOut, nextFixKey, nextFixBuilding, nextFixUntil = out, key, false, time.Time{}
+				if !asked {
+					nextFixUntil = h2hNow().Add(time.Minute)
+				}
 				nextFixMu.Unlock()
 			}()
-			out = buildNextFixture(cfg, h2hNow())
+			out, asked = buildNextFixture(cfg, h2hNow())
 		})
 	}
 	return M{"ready": false}
 }
 
-func buildNextFixture(cfg M, now time.Time) M {
+// buildNextFixture also says whether PlayCricket answered.
+func buildNextFixture(cfg M, now time.Time) (M, bool) {
 	none := M{"ready": true, "usable": false}
 	key, site := trim(gs(cfg, "playcricket_api_key", "")), trim(gs(cfg, "home_club_id", ""))
 	if key == "" || site == "" {
-		return none
+		return none, true
 	}
 	data, err := pcGetJSON(fmt.Sprintf("https://play-cricket.com/api/v2/matches.json?api_token=%s&site_id=%s&season=%d",
 		key, site, now.Year()), 15*time.Second)
 	if err != nil {
-		return none
+		return none, false
 	}
-	return nextHomeGame(toMs(gl(data, "matches")), site, trim(gs(cfg, "pc_match_id", "")), now)
+	return nextHomeGame(toMs(gl(data, "matches")), site, trim(gs(cfg, "pc_match_id", "")), now), true
 }
 
 // nextHomeGame picks the next home game after today: the side playing today if it has one,

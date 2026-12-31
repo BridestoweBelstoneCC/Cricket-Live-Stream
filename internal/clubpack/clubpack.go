@@ -26,6 +26,7 @@ import (
 
 	"cricketstream/internal/assets"
 	"cricketstream/internal/ini"
+	"cricketstream/internal/safefile"
 	"cricketstream/internal/server"
 )
 
@@ -419,9 +420,4 @@ func backupCurrent() (string, error) {
 	return dir, nil
 }
 
-func writeAtomic(p string, b []byte) error {
-	if err := os.WriteFile(p+".tmp", b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(p+".tmp", p)
-}
+func writeAtomic(p string, b []byte) error { return safefile.Write(p, b, 0o600) }

@@ -1111,6 +1111,8 @@ func (c *ctx) scoringAction(action string, body []byte) {
 		err = sess.Apply(scoring.Event{"event": "batter", "name": valOr(d, "name", "")})
 	case action == "strike":
 		err = sess.Apply(scoring.Event{"event": "swap_strike"})
+	case action == "revise":
+		err = sess.Apply(scoring.Event{"event": "revise", "overs": valOr(d, "overs", 0), "target": valOr(d, "target", 0)})
 	case action == "innings":
 		ev := "end_innings"
 		if d["action"] == "start_next" {

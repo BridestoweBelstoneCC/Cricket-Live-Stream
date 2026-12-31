@@ -309,3 +309,41 @@ process.stdout.write(JSON.stringify({ got: got, spells: spells }));`
 	})
 	eqv(t, got["spells"], []string{"Baker|1|1|0", "Baker|2|9|0", "Dean|3|1|0", "Dean|4|1|0", "Dean|5|0|1"})
 }
+
+// A 4 entered for a 1 ends the match for a moment: nothing of the end may stay over the
+// cricket once it's corrected, and the real finish still gets its graphics.
+func TestOverlayResultTakenBack(t *testing.T) {
+	src := catchupStubs + `
+var timers = [], queue = [], graphicActive = false, _closingTimer = null, slate = '';
+setTimeout = function (f) { timers.push(f); return timers.length; };
+function clearTimeout(n) { if (n) timers[n - 1] = null; }
+function runAll() { for (var i = 0; i < timers.length; i++) { var f = timers[i]; timers[i] = null; if (f) f(); } timers = []; }
+function el() { return null; }
+function setClosing(on) { clearTimeout(_closingTimer); slate = on ? 'up' : ''; }
+function hidePlayerCards() {} function fillResultCard() {} function queueGraphic(id) { shown.push(id); }
+function matchResult(s) { return s.targetRuns && s.score >= s.targetRuns ? 'Rival CC won' : ''; }
+` + overlayFunctions(t, "undoResult", "showMatchResult") + topLevelFunction(t, "processPCSData") + topLevelFunction(t, "detectEvents") +
+		topLevelFunction(t, "parseOverString") + overlayFunctions(t, "noteLiveFrame", "classifyBall", "tickerOverOf", "newTickerBalls") + `
+function chase(overs, ticker, score) {
+  t += 3000; shown = []; noteLiveFrame(t);
+  var st = { overs: overs, last_ball: ticker, score: score, wickets: 0, innings: 2, targetRuns: 10, battingTeamName: 'Rival CC',
+    batter1: { name: 'Smith', runs: 6, balls: 1, onStrike: true }, batter2: { name: 'Jones', runs: 0, balls: 0 }, bowler: { name: 'Patel' } };
+  detectEvents(st, null); processPCSData(st);
+}
+var out = {};
+chase(0.1, '6', 6); runAll();
+chase(0.2, '6 4', 10); timers.slice(0).forEach(function (f, i) { if (f) { timers[i] = null; f(); } }); // the graphics, not the slate's wait
+out.first = shown.indexOf('result-card') >= 0;
+chase(0.2, '6 1', 7); runAll();
+out.corrected = slate;
+chase(0.3, '6 1 4', 11); timers.slice(0).forEach(function (f, i) { if (f) { timers[i] = null; f(); } });
+out.again = shown.indexOf('result-card') >= 0;
+runAll(); out.end = slate;
+process.stdout.write(JSON.stringify(out));`
+	var got map[string]any
+	runJS(t, src, &got)
+	eqv(t, got["first"], true)
+	eqv(t, got["corrected"], "")
+	eqv(t, got["again"], true)
+	eqv(t, got["end"], "up")
+}

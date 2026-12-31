@@ -154,10 +154,10 @@ func TestPanelSaysWhatNeedsSomeone(t *testing.T) {
 	if i < 0 || j < i {
 		t.Fatal("topProblems isn't in the panel")
 	}
-	src := `var cls = {}, _stream = null, _streamSeenLive = 0, _feedQuiet = 0, _feedLost = false, _breakOn = false;
+	src := `var cls = {}, _stream = null, _streamSeenLive = 0, _feedQuiet = 0, _feedLost = false, _breakOn = false, _agentGone = 0, _widgetScore = false;
 var document = { body: { classList: { contains: function (c) { return !!cls[c]; } } }, getElementById: function () { return null; } };
 ` + html[i:j] + `
-function say(o) { cls = o.cls || {}; _stream = o.s; _streamSeenLive = o.seen || 0; _feedQuiet = o.quiet || 0; _breakOn = !!o.brk;
+function say(o) { cls = o.cls || {}; _stream = o.s; _streamSeenLive = o.seen || 0; _feedQuiet = o.quiet || 0; _breakOn = !!o.brk; _agentGone = o.agent || 0;
   return topProblems().map(function (p) { return p[0] + ' ' + p[1]; }); }
 var on = { 'on-air': 1 }, fine = { streaming: true, reachable: true };
 process.stdout.write(JSON.stringify({
@@ -165,10 +165,12 @@ process.stdout.write(JSON.stringify({
   line: say({ cls: on, s: { streaming: true, dropout: { reconnecting: true, recording: true } }, quiet: 3 }),
   obs: say({ s: { reachable: false }, seen: Date.now() - 5000 }),
   stopped: say({ s: { reachable: true, streaming: false }, seen: Date.now() - 5000 }),
+  later: say({ s: { reachable: true, streaming: false, off_for_sec: 1500 } }), ended: say({ s: { streaming: false, ended: true }, seen: Date.now() - 5000 }),
+  agent: say({ cls: on, s: fine, agent: 20 }),
   quiet: say({ cls: on, s: fine, quiet: 3 }), brk: say({ cls: on, s: fine, quiet: 3, brk: 1 }) }));`
 	var got map[string][]string
 	runJS(t, src, &got)
-	for _, k := range []string{"fine", "off", "brk"} {
+	for _, k := range []string{"fine", "off", "brk", "ended"} {
 		if len(got[k]) != 0 {
 			t.Errorf("%s: %v", k, got[k])
 		}
@@ -181,6 +183,12 @@ process.stdout.write(JSON.stringify({
 	}
 	if len(got["stopped"]) != 1 || !strings.Contains(got["stopped"][0], "The stream has stopped") {
 		t.Errorf("stopped: %v", got["stopped"])
+	}
+	if len(got["later"]) != 1 || !strings.Contains(got["later"][0], "The stream has stopped") {
+		t.Errorf("25 minutes later: %v", got["later"])
+	}
+	if len(got["agent"]) != 1 || !strings.Contains(got["agent"][0], "scorer’s laptop (20 minutes)") {
+		t.Errorf("agent: %v", got["agent"])
 	}
 	if len(got["quiet"]) != 1 || !strings.HasPrefix(got["quiet"][0], "warn The score") {
 		t.Errorf("quiet: %v", got["quiet"])

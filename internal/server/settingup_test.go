@@ -62,8 +62,15 @@ func TestSignInYouTube(t *testing.T) {
 	if _, f := readYTToken(); f == nil || f.Token != "new" || f.RefreshToken != "" {
 		t.Fatalf("%+v", f)
 	}
-	if now()-gf(LoadState(), "youtube_signed_in_at", 0) > 60 {
-		t.Error("the sign-in time wasn't kept")
+	// The time goes with the login, never in the state: a server may be saving that.
+	_, f := readYTToken()
+	if now()-f.SignedInAt > 60 || gf(LoadState(), "youtube_signed_in_at", 0) != 0 {
+		t.Errorf("signed in at %v, state %v", f.SignedInAt, LoadState()["youtube_signed_in_at"])
+	}
+	was := f.SignedInAt
+	writeYTToken(&oauth2.Config{}, &oauth2.Token{AccessToken: "renewed"}, f)
+	if _, f = readYTToken(); f.SignedInAt != was {
+		t.Error("a renewed login lost the time it was signed in")
 	}
 }
 

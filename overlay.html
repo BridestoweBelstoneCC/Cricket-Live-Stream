@@ -3164,10 +3164,20 @@ function showMatchResult(state, result) {
     clearTimeout(_closingTimer);
     // After the last of the result's graphics, however long the queue took.
     _closingTimer = setTimeout(function wait() {
+      if (!_lastResult) return;     // the scorer took it back: they're still playing
       if (graphicActive || queue.length) { _closingTimer = setTimeout(wait, 1000); return; }
       setClosing(true, 45000);
     }, 20000);
   }
+}
+// The scorer corrected the ball that seemed to end the match (a 4 that was a 1). What's up
+// or queued for the end comes down, and the real result gets its graphics when it comes.
+function undoResult() {
+  var gone = ['result-card', 'summary-panel', 'scorecard-panel'];
+  for (var i = queue.length - 1; i >= 0; i--) if (gone.indexOf(queue[i].id) >= 0) queue.splice(i, 1);
+  gone.forEach(function (id) { var p = el(id); if (p) p.classList.remove('show'); });
+  setClosing(false);
+  prev.summaryInnings = 0;
 }
 var _lastResult = '', _closing = false, _closingTimer = null, _closingBalls = -1;
 
@@ -4836,11 +4846,13 @@ function detectEvents(state, allInnings) {
   // Innings summary — fires 3s after end of innings. A chase can end with overs left, so the
   // result counts too: it used to get no graphics at all. Then it's the end of the match.
   const result = matchResult(state);
+  if (_lastResult && !result && parseInt(state.targetRuns || 0, 10)) undoResult();
   _lastResult = result;
   if (innings !== prev.summaryInnings && (wickets >= 10 || overs >= MAX_OVERS || result)) {
     prev.summaryInnings = innings;
     const after = result && cfg.replay_enabled && (dWickets > 0 || dScore >= 4) ? wicketReplayMs() : 3000;
     setTimeout(() => {
+      if (result && !_lastResult) return;
       if (result) showMatchResult(state, result);
       triggerInningsSummary(state, allInnings);
       if (result && _lastCard) showScorecard(_lastCard, _lastCardMeta);

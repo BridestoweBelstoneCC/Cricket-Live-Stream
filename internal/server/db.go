@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS clips (
 -- balls table is a reconstruction, and they survive a restart.
 CREATE TABLE IF NOT EXISTS live_innings (
     match_id TEXT, innings INTEGER, batting_team TEXT, score INTEGER,
-    wickets INTEGER, overs TEXT, limit_balls INTEGER, ts TEXT,
+    wickets INTEGER, overs TEXT, limit_balls INTEGER, ts TEXT, target INTEGER,
     PRIMARY KEY (match_id, innings));
 CREATE TABLE IF NOT EXISTS live_batting (
     match_id TEXT, innings INTEGER, name TEXT, runs INTEGER, balls INTEGER,
@@ -142,6 +142,18 @@ CREATE TABLE IF NOT EXISTS yt_uploads (
 func DBInit() {
 	if err := withDB(func(tx *sql.Tx) error { _, err := tx.Exec(schema); return err }); err != nil {
 		say("  ⚠  match DB init failed: %v", err)
+	}
+	// Columns added since the table was first made. Only ever added, and read by name, so an
+	// older version (Go back) still works on the same file.
+	if err := withDB(func(tx *sql.Tx) error {
+		n := 0
+		if err := tx.QueryRow("SELECT COUNT(*) FROM pragma_table_info('live_innings') WHERE name='target'").Scan(&n); err != nil || n > 0 {
+			return err
+		}
+		_, err := tx.Exec("ALTER TABLE live_innings ADD COLUMN target INTEGER")
+		return err
+	}); err != nil {
+		say("  ⚠  match DB upgrade failed: %v", err)
 	}
 }
 
