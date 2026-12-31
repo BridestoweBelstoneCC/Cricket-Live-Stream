@@ -4,6 +4,15 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.34 — scoring by hand on bad wifi (2026-12-31)
+
+- **Scoring by hand copes with bad wifi.** Taps made with no signal wait on the phone, through
+  a refresh too, and go in order when it's back; the page says how many are waiting. A tap
+  sent twice because its answer was lost counts once. If somebody else has scored meanwhile,
+  the page asks before adding the late ones. After a gap of a minute or more the graphics
+  catch up instead of replaying it.
+- Pulling down on the scoring page no longer refreshes it, on phones that allow that.
+
 ## v3.0.0-beta.33 — rain, power cuts and a full review (2026-12-31)
 
 - **A target revised for rain is followed everywhere.** The result card, the match report and

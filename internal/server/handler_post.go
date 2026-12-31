@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1041,6 +1042,7 @@ func (c *ctx) scoringSetup(body []byte) {
 		"home": d["home"], "away": d["away"],
 		"home_xi": lines(d["home_xi"]), "away_xi": lines(d["away_xi"]),
 		"max_overs": d["max_overs"], "batting_first": d["batting_first"],
+		"id": strconv.FormatInt(time.Now().UnixNano(), 36),
 	})
 	if err != nil {
 		manualMu.Unlock()
@@ -1086,6 +1088,20 @@ func (c *ctx) scoringAction(action string, body []byte) {
 	d := jsonObject(body)
 	manualMu.Lock()
 	sess := manualSessionLocked()
+	done, refused := checkPhoneAction(sess, d)
+	if done || refused != nil {
+		manualMu.Unlock()
+		if done {
+			c.json(M{"ok": true, "state": ManualUIState()})
+		} else {
+			c.json(refused, 409)
+		}
+		return
+	}
+	if id := gs(d, "id", ""); sess != nil && len(id) <= 64 {
+		sess.Doing(id)
+		defer func() { manualMu.Lock(); sess.Doing(""); manualMu.Unlock() }()
+	}
 	var err error
 	switch {
 	case action == "reset":
@@ -1123,6 +1139,9 @@ func (c *ctx) scoringAction(action string, body []byte) {
 		manualMu.Unlock()
 		c.notFound()
 		return
+	}
+	if late := gf(d, "late", 0); err == nil && late > manualLate {
+		manualLate = late
 	}
 	manualMu.Unlock()
 	if err != nil {

@@ -350,6 +350,11 @@ problem + what to do + pause) or print and `console.Pause()`.
   power cut otherwise leaves a renamed file full of zeros. Settings, logins, pairings, pictures.
 - **The result goes by the scorer's target, never first innings + 1** (`toBeat`,
   `live_innings.target`): rain revises it. Hand scoring's `revise` event sets it.
+- **A tap on the scoring page goes through `send()`, never `post()`** if it changes the score:
+  it's kept in the phone's localStorage, numbered, until the server answers. The server
+  (`checkPhoneAction`) counts a number once (`Session.Seen`, saved with the event), and refuses
+  one from another match (`session`) or, sent late, after anyone else's change (`rev`). Taps a
+  minute late make the overlay catch up (`takeManualLate`, `resumed_after`).
 - **When someone signed in to YouTube is kept in `yt_token.json`** (`signed_in_at`), not the
   state: the window signs in while a server may be saving the state.
 - **`off_for_sec` in `/stream/monitor`** is a stream that's off with nobody having ended it

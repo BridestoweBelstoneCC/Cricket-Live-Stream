@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Manual Scoring</title>
 <style>
+  html, body { overscroll-behavior-y: contain; }  /* pulling down mustn't refresh mid-over */
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: Arial, sans-serif; background: #0d1b2e; color: #e8edf2;
          padding: 12px; max-width: 560px; margin: 0 auto; min-height: 100vh; }
@@ -75,6 +76,8 @@
                    border-radius: 5px; background: rgba(255,255,255,0.15); color: inherit; }
   .big-cta { display: block; width: 100%; padding: 16px; font-size: 17px; font-weight: 800;
              border: none; border-radius: 10px; background: #1a7a3a; color: #fff; margin-top: 8px; }
+  .wait-btn { font-size: 14px; font-weight: 700; padding: 9px 14px; border: none; border-radius: 6px; margin-right: 8px;
+              background: rgba(255,255,255,0.2); color: inherit; }
   #flash { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 500;
            background: #3a0d0d; color: #ffb4b4; border: 1px solid #6b1e1e; border-radius: 8px;
            padding: 10px 14px; font-size: 13px; display: none; max-width: 536px; margin: 0 auto; }
@@ -112,6 +115,17 @@
     <p id="auth-error" style="font-size:12px;color:#f44336;margin-top:8px;display:none;"></p>
     <button class="cancel" onclick="doSkip()">No password configured? Continue</button>
   </div>
+</div>
+
+<!-- Taps that haven't reached the streaming PC: stays up until they have -->
+<div id="wait-bar" role="status" style="display:none;position:sticky;top:6px;z-index:400;background:#5a3a05;color:#ffe9b8;
+     border:1px solid #c8860a;border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.45;margin-bottom:12px;">
+  <span id="wait-text"></span>
+  <div id="wait-ask" style="display:none;margin-top:9px;">
+    <button onclick="answerMoved(true)" class="wait-btn">Add mine as well</button>
+    <button onclick="answerMoved(false)" class="wait-btn">Throw mine away</button>
+  </div>
+  <button id="wait-ok" onclick="dismissRefused()" class="wait-btn" style="display:none;margin-top:9px;">OK</button>
 </div>
 
 <!-- Setup -->
@@ -170,9 +184,9 @@
       <button onclick="openExtras('legbye')">Leg byes</button>
     </div>
     <button class="wicket-btn" onclick="openWicketSheet()">WICKET</button>
-    <button class="undo-btn" onclick="post('/scoring/undo')">&#8630; Undo last ball</button>
+    <button class="undo-btn" onclick="undo()">&#8630; Undo last ball</button>
     <div class="foot-row">
-      <button onclick="post('/scoring/strike')">Swap strike</button>
+      <button onclick="send('/scoring/strike', {}, 'swap strike')">Swap strike</button>
       <button onclick="openEditSheet()">&#9998; Edit a ball</button>
       <button onclick="showScorecard()">&#128203; Scorecard</button>
     </div>
@@ -273,7 +287,7 @@ async function doLogin() {
     if (d.ok) {
       sessionStorage.setItem('cricketstream_token', d.session_token || '');
       document.getElementById('login-overlay').classList.remove('show');
-      refresh();
+      refresh(); flush();
     } else {
       showLogin(d.error || 'Wrong password');
     }
@@ -287,7 +301,7 @@ async function doSkip() {
     if (d.ok) {
       sessionStorage.setItem('cricketstream_token', d.session_token || '');
       document.getElementById('login-overlay').classList.remove('show');
-      refresh();
+      refresh(); flush();
       return;
     }
   } catch (e) {}
@@ -304,6 +318,9 @@ function flash(msg) {
   _flashTimer = setTimeout(() => { f.style.display = 'none'; }, 4000);
 }
 async function post(path, body) {
+  // These don't wait for the wifi (they'd act on a score the scorer can't see), nor jump
+  // ahead of balls that are.
+  if (waiting().length && path !== '/scoring/setup') { flash('Wait until your last taps have been sent'); return false; }
   try {
     const r = await apiFetch(path, {method: 'POST', body: JSON.stringify(body || {})});
     const d = await r.json().catch(() => ({}));
@@ -312,6 +329,123 @@ async function post(path, body) {
     return true;
   } catch (e) { flash('Could not reach server'); return false; }
 }
+
+// ── Taps, kept until the streaming PC has them ───────────────
+// Each tap goes on a list on this phone, numbered, and comes off when the PC answers. With no
+// signal they wait here, through a refresh too, and go in order when it's back. The PC knows
+// the numbers it's done, so one sent twice (its answer was lost) counts once.
+const WAIT_KEY = 'cricketstream_scoring_waiting';
+let _mem = null, _sending = null, _offline = false, _moved = false, _refused = '', _retry = null, _late = false;
+function waiting() {
+  if (_mem) return _mem;
+  try { const v = JSON.parse(localStorage.getItem(WAIT_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function keep(list) {
+  try { localStorage.setItem(WAIT_KEY, JSON.stringify(list)); _mem = null; }
+  catch (e) { _mem = list; }        // a private window: they last as long as the page
+  showWaiting();
+}
+function tapId() {                  // crypto.randomUUID only exists on https
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+}
+function send(path, body, label) {
+  const q = waiting();
+  q.push({id: tapId(), path: path, body: body || {}, label: label, at: Date.now(), tries: 0,
+          session: (_state && _state.session) || '',
+          rev: q.length || !_state ? null : _state.rev});   // null: whatever the tap before it leaves
+  keep(q);
+  return flush();
+}
+function undo() {
+  const q = waiting(), last = q[q.length - 1];
+  if (last && !last.tries && last.path !== '/scoring/undo') { q.pop(); keep(q); return; }    // the PC can't have it yet
+  return send('/scoring/undo', {}, 'undo');
+}
+function flush() {
+  clearTimeout(_retry);
+  if (document.getElementById('login-overlay').classList.contains('show')) return Promise.resolve();   // after it
+  if (!_sending) _sending = sendAll().finally(() => {
+    _sending = null;
+    _late = waiting().length > 0;
+    showWaiting();
+    if (_late && !_moved) _retry = setTimeout(flush, 3000);
+  });
+  return _sending;
+}
+async function sendAll() {
+  let it;
+  const waited = _late || _offline;
+  while (!_moved && (it = waiting()[0])) {
+    const late = it.tries > 0 || waited, secs = Math.round((Date.now() - it.at) / 1000);
+    const body = Object.assign({}, it.body, {id: it.id, session: it.session});
+    // Late, it only goes in if nobody else has scored meanwhile.
+    if ((late || secs > 10) && it.rev != null) body.rev = it.rev;
+    if (secs > 10) body.late = secs;
+    change(it.id, x => { x.tries++; });
+    let r, d;
+    try {
+      r = await timed(it.path, {method: 'POST', body: JSON.stringify(body)});
+      if (r.status === 401) return;           // the login box is up: carries on after it
+      d = await r.json();
+    } catch (e) { _offline = true; return; }
+    if (d.ok) {
+      _offline = false;
+      keep(waiting().filter(x => x.id !== it.id));
+      const next = waiting()[0];
+      if (next && next.rev == null && d.state) change(next.id, x => { x.rev = d.state.rev; });
+      if (d.state) render(d.state);
+    } else if (r.status === 409 && d.moved) {
+      _offline = false; _moved = true; refresh();
+    } else if (r.status === 409 && d.gone) {
+      const n = waiting().filter(x => x.session === it.session);
+      _refused = 'Not added, because that match has been reset: ' + labels(n) + '.';
+      keep(waiting().filter(x => x.session !== it.session));
+    } else if (r.status === 400) {
+      if (late || secs > 10) _refused = (_refused ? _refused + ' ' : '') + 'Not added: ' + it.label + ' (' + (d.error || 'refused') + ').';
+      else flash(d.error || 'Rejected');
+      keep(waiting().filter(x => x.id !== it.id));
+      const next = waiting()[0];
+      if (next && next.rev == null) change(next.id, x => { x.rev = it.rev; });
+    } else { _offline = true; return; }       // the PC's restarting, or something between
+  }
+}
+function change(id, fn) {
+  const q = waiting(), x = q.find(y => y.id === id);
+  if (x) { fn(x); keep(q); }
+}
+// A request that gives up: on a bad signal one can hang for minutes.
+async function timed(url, opts) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await apiFetch(url, Object.assign({signal: c.signal}, opts)), text = await r.text();
+    return {status: r.status, json: async () => JSON.parse(text)};
+  } finally { clearTimeout(t); }
+}
+function answerMoved(add) {
+  if (add) { const q = waiting(); q.forEach(x => { x.rev = null; }); keep(q); }
+  else keep([]);
+  _moved = false; showWaiting(); flush();
+}
+function dismissRefused() { _refused = ''; showWaiting(); }
+function labels(q) { return q.slice(0, 12).map(x => x.label).join(', ') + (q.length > 12 ? ' and ' + (q.length - 12) + ' more' : ''); }
+function showWaiting() {
+  const bar = document.getElementById('wait-bar'), q = waiting(), n = q.length;
+  let text = '';
+  if (_moved) text = 'Someone else has scored while your phone was out of touch. Yours not added yet: ' + labels(q)
+    + '. Check the score below, then choose.';
+  else if (n && (_offline || _late)) text = 'No connection to the streaming PC. ' + n + (n === 1 ? ' tap' : ' taps') + ' waiting to send: '
+    + labels(q) + '. Carry on scoring: they go by themselves, and the score below catches up. Keep this page open.';
+  else if (_refused) text = _refused + ' Check the score and put it right.';
+  else if (_offline) text = 'No connection to the streaming PC. Carry on scoring: your taps are kept and sent when it\u2019s back.';
+  document.getElementById('wait-text').textContent = text;
+  document.getElementById('wait-ask').style.display = _moved ? '' : 'none';
+  document.getElementById('wait-ok').style.display = !_moved && !(n && (_offline || _late)) && _refused ? '' : 'none';
+  bar.style.display = text ? 'block' : 'none';
+}
+window.addEventListener('online', () => { if (waiting().length) flush(); });
+window.addEventListener('beforeunload', e => { if (waiting().length && (_offline || _late)) { e.preventDefault(); e.returnValue = ''; } });
+
 // When set, the next outcome tap CORRECTS that recorded ball instead of scoring a new one
 let _editIndex = null;
 function setEdit(idx, label) {
@@ -324,14 +458,19 @@ function setEdit(idx, label) {
   }
 }
 function cancelEdit() { setEdit(null); }
+function tapLabel(kind, runs) {
+  const name = {dot: 'dot', W: 'WICKET', wide: 'wide', noball: 'no-ball', bye: 'byes', legbye: 'leg byes'}[kind] || kind;
+  return runs ? name + ' + ' + runs : name;
+}
 function ball(kind, runs, extra) {
   const b = Object.assign({kind: kind, runs: runs || 0}, extra || {});
   if (navigator.vibrate) navigator.vibrate(15);
   if (_editIndex !== null) {
+    if (waiting().length) { flash('Wait until your last taps have been sent'); return; }
     const idx = _editIndex; setEdit(null);
     return post('/scoring/edit', Object.assign({index: idx}, b));
   }
-  return post('/scoring/ball', b);
+  return send('/scoring/ball', b, tapLabel(kind, b.runs));
 }
 
 // ── Sheets ───────────────────────────────────────────────────
@@ -399,12 +538,12 @@ function pickRunOutEnd() {
 }
 function openBowlerSheet() {
   const xi = (_state && _state.bowling_xi) || [];
-  const opts = xi.map(n => ({label: n, onpick: () => post('/scoring/bowler', {name: n})}));
+  const opts = xi.map(n => ({label: n, onpick: () => send('/scoring/bowler', {name: n}, 'bowler ' + n)}));
   openSheet('Bowler for this over', opts);
 }
 function openBatterSheet() {
   const opts = ((_state && _state.yet_to_bat) || []).map(n =>
-      ({label: n, onpick: () => post('/scoring/batter', {name: n})}));
+      ({label: n, onpick: () => send('/scoring/batter', {name: n}, 'batter ' + n)}));
   openSheet('Next batter', opts);
 }
 
@@ -510,8 +649,9 @@ function tkClass(t) {
   return '';
 }
 let _lastBowlerPromptOver = -1;
+let _renders = 0;
 function render(s) {
-  _state = s;
+  _state = s; _renders++;
   document.getElementById('setup-view').style.display = s.active ? 'none' : 'block';
   document.getElementById('score-view').style.display = s.active ? 'block' : 'none';
   if (!s.active) return;
@@ -562,7 +702,7 @@ function render(s) {
         esc(s.score) + '-' + esc(s.wickets) + ' (' + esc(s.overs) + ' ov).</div>' +
         '<button class="big-cta" onclick="post(\'/scoring/innings\',{action:\'start_next\'})">' +
         'Start 2nd innings</button>' +
-        '<button class="undo-btn" onclick="post(\'/scoring/undo\')">&#8630; Undo (reopen innings)</button>';
+        '<button class="undo-btn" onclick="undo()">&#8630; Undo (reopen innings)</button>';
     return;
   }
   if (s.new_batter) {
@@ -591,11 +731,12 @@ function render(s) {
     b.appendChild(ok);
     const back = document.createElement('button');
     back.textContent = 'Undo last ball';
-    back.onclick = function() { post('/scoring/undo'); };
+    back.onclick = undo;
     b.appendChild(back);
     banners.appendChild(b);
     const overNo = Math.floor(parseFloat(s.overs));
-    if (overNo !== _lastBowlerPromptOver) {   // auto-open once per over
+    // Once per over, and not with later balls still to go in: that over's already moved on.
+    if (overNo !== _lastBowlerPromptOver && !waiting().length) {
       _lastBowlerPromptOver = overNo;
       openBowlerSheet();
     }
@@ -603,11 +744,18 @@ function render(s) {
 }
 
 async function refresh() {
+  const n = _renders;
   try {
-    const s = await (await fetch('/scoring/state')).json();
+    const s = await (await timed('/scoring/state')).json();
+    if (n !== _renders) return;       // a tap's been answered since: that's newer
     render(s);
-  } catch (e) {}
+    if (_offline) { _offline = false; showWaiting(); }
+    if (waiting().length) flush();
+  } catch (e) { _offline = true; showWaiting(); }
 }
+if (waiting().some(x => Date.now() - x.at > 12 * 3600e3)) keep([]);   // yesterday's
+_late = waiting().length > 0;         // left from before a refresh
+showWaiting();
 refresh();
 setInterval(refresh, 5000);
 </script>
