@@ -889,6 +889,7 @@ var Prechecks = []struct {
 	{"scorer", "Scorer feed", pcScorer},
 	{"scorer_link", "Scorer's laptop", pcScorerLink},
 	{"disk", "Disk space", pcDisk},
+	{"second_copy", "Second copy of the backups", pcSecondCopy},
 	{"obs_bitrate", "Stream bitrate", pcOBSBitrate},
 	{"upload", "Upload speed", pcUpload},
 	{"connection", "Wifi or cable", pcConnection},

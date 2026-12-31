@@ -66,7 +66,8 @@ type Summary struct {
 
 // configSecrets are config.ini's passwords and keys (travel only when asked for).
 var configSecrets = [][2]string{{"API", "playcricket_key"}, {"API", "anthropic_key"},
-	{"Stream", "youtube_stream_key"}, {"Auth", "club_password"}, {"Alerts", "discord_webhook"}}
+	{"Stream", "youtube_stream_key"}, {"Auth", "club_password"}, {"Alerts", "discord_webhook"},
+	{"Scoring", "pcs_bridge_token"}}
 
 // configMachine is config.ini's per-laptop part (never travels).
 var configMachine = [][2]string{{"OBS", "obs_password"}, {"Auth", "control_token"}, {"Clubhouse", "key"},
@@ -80,7 +81,7 @@ var machineDefault = map[[2]string]string{{"Network", "bind_host"}: "127.0.0.1"}
 
 // stateMachine are the panel settings that belong to the laptop.
 var stateMachine = []string{"obs_password", "control_token", "obs_host", "obs_port", "pcs_output_folder",
-	"replay_folder", "logos_folder", "headshots_folder", "socials_folder", "sponsors_folder",
+	"replay_folder", "backup_folder", "logos_folder", "headshots_folder", "socials_folder", "sponsors_folder",
 	"pcs_bridge_url", "agent_host"}
 
 // stateCredentialFiles are YouTube's sign-in files: secrets, beside the app.
@@ -88,6 +89,10 @@ var stateCredentialFiles = []string{"yt_token.json", "yt_credentials.json"}
 
 // pictureKinds are the picture folders carried, by the Pictures tab's kinds.
 var pictureKinds = []string{"badges", "headshots", "sponsors", "photos"}
+
+func init() {
+	server.ExportClub = func(w io.Writer) error { _, err := Export(w, false, server.Version); return err }
+}
 
 func isAny(k string, list []string) bool {
 	for _, x := range list {

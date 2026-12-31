@@ -1192,6 +1192,16 @@ ol.steps li{margin-bottom:6px}
         <button class="btn btn-test" onclick="loadDataStatus()" style="flex:1;">&#8635; Refresh</button>
       </div>
       <div id="data-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
+      <div class="field" style="margin-top:10px;">
+        <label for="backup_folder">Keep a second copy of the backups in this folder</label>
+        <input type="text" id="backup_folder" placeholder="G:\My Drive">
+        <p class="hint">Google Drive&rsquo;s folder on this computer, or a USB stick. The match data, settings and pictures are copied there each match day. Passwords and keys are left out.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-test" id="second-drive" style="flex:1;display:none;" onclick="useGoogleDrive()">Use Google Drive</button>
+          <button type="button" class="btn btn-test" id="second-now" style="flex:1;" onclick="copySecondNow()">Copy now</button>
+        </div>
+        <div id="second-status" role="status" style="overflow-wrap:anywhere;margin-top:8px;font-size:13px;color:var(--text-2);"></div>
+      </div>
     </div>
 </div>
 </section>
@@ -3168,7 +3178,7 @@ function openPrecheck() {
 const PRECHECK_GO = {
   youtube: ['youtube', 'YouTube Broadcast'], playcricket: ['setup', 'Accounts'], anthropic: ['setup', 'Accounts'],
   obs: ['setup', 'OBS'], scorer: ['scoring', 'Where the score comes from'],
-  scorer_link: ['scoring', 'Where the score comes from'], disk: ['setup', 'Where pictures are kept'],
+  scorer_link: ['scoring', 'Where the score comes from'], disk: ['setup', 'Where pictures are kept'], second_copy: ['after', 'Match data'],
   obs_bitrate: ['setup', 'Stream quality'], upload: ['setup', 'Stream quality'],
   connection: ['setup', 'Stream quality'], auto_quality: ['setup', 'Stream quality'],
   backup_recording: ['setup', 'Stream quality'], cameras: ['cameras', 'Connect the cameras'],
@@ -3782,7 +3792,7 @@ function updatePreview() {
 }
 
 const FIELDS = ['qr_link','qr_label','social_handle','home_team','away_team','home_abbrev','away_abbrev','home_colour','away_colour',
-  'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder',
+  'pcs_output_folder','pcs_bridge_url','pcs_bridge_token','pcs_source','agent_host','match_url','match_notes','replay_folder','backup_folder',
   'obs_host','obs_password','obs_main_scene','obs_replay_scene','camera_rtsp_url','obs_camera_name',
   'camera2_rtsp_url','obs_camera2_name','obs_bowler_scene','autocam_stumps','autocam_zoom',
   'youtube_title_template','youtube_description','youtube_privacy','youtube_category','anthropic_api_key','playcricket_api_key','ground_filter','umpire1_name','umpire2_name','competition_name','pc_match_id','replay_motto','logos_folder','headshots_folder','socials_folder','sponsor_name','sponsor_id','panel_view','scorebar_style','scorebar_size'];
@@ -4016,6 +4026,9 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.35', items: [
+    {text: 'Your backups can be copied to Google Drive or a USB stick each match day, so a broken computer doesn’t take them with it. It’s at the bottom of Match data.', tab: 'after', field: 'backup_folder'},
+  ]},
   {version: '3.0.0-beta.34', items: [
     {text: 'Scoring by hand copes with bad wifi: taps made with no signal wait on the phone and go in by themselves, once each, when it’s back.', tab: 'scoring'},
   ]},
@@ -4951,6 +4964,7 @@ document.addEventListener('keydown', function (e) {
 // ── Match data (ball-by-ball database) ──
 let _latestMatchId = '';
 async function loadDataStatus() {
+  loadSecondCopy();
   const box = document.getElementById('data-status');
   if (!box) return;
   try {
@@ -4972,6 +4986,39 @@ async function loadDataStatus() {
       + esc(d.last_backup) + ' (' + esc(d.backups) + ' kept).</div>';
     box.innerHTML = html;
   } catch(e) { box.textContent = 'Could not reach server'; }
+}
+// ── The second copy of the backups (Google Drive's folder, a USB stick) ──
+let _driveFolder = '';
+function showSecondCopy(d) {
+  const s = document.getElementById('second-status');
+  if (!s) return;
+  _driveFolder = d.drive || '';
+  document.getElementById('second-drive').style.display = _driveFolder ? '' : 'none';
+  document.getElementById('second-now').style.display = d.folder ? '' : 'none';
+  s.style.color = d.error ? 'var(--warn)' : 'var(--text-2)';
+  s.textContent = !d.folder ? (_driveFolder ? 'Google Drive is on this computer: press Use Google Drive.'
+      : 'Not set up. To use Google Drive, install its app on this computer (google.com/drive/download) and sign in first.')
+    : d.running ? 'Copying\u2026'
+    : d.error ? 'The last copy didn\u2019t work: ' + d.error
+    : d.last ? 'Last copied ' + d.last + ', to ' + d.to : 'Not copied yet. Press Copy now.';
+}
+async function loadSecondCopy() {
+  try { const d = await (await apiFetch('/data/second_copy')).json(); if (d.ok) showSecondCopy(d); } catch (e) {}
+}
+async function useGoogleDrive() {
+  if (!_driveFolder) return;
+  document.getElementById('backup_folder').value = _driveFolder;
+  await saveState();
+  copySecondNow();
+}
+async function copySecondNow() {
+  const s = document.getElementById('second-status');
+  s.style.color = 'var(--text-2)'; s.textContent = 'Copying\u2026';
+  try {
+    const d = await (await apiFetch('/data/second_copy', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})).json();
+    if (d.ok) showSecondCopy(d);
+    else { s.style.color = 'var(--warn)'; s.textContent = 'That didn\u2019t work: ' + (d.error || ''); }
+  } catch (e) { s.textContent = 'Could not reach server'; }
 }
 async function reconcileMatch() {
   const msg = document.getElementById('data-msg');

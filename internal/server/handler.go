@@ -766,6 +766,12 @@ func (c *ctx) doGET() {
 	case path == "/data/status":
 		c.json(DBStatus())
 
+	case path == "/data/second_copy":
+		if !c.checkToken() {
+			return
+		}
+		c.json(AwayBackupStatus())
+
 	case strings.HasPrefix(path, "/data/export"):
 		if !c.checkToken() {
 			return

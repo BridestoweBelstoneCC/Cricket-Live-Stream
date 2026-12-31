@@ -619,6 +619,15 @@ func (c *ctx) doPOST() {
 		}
 		c.json(ReconcileMatch(mid))
 
+	case path == "/data/second_copy":
+		// Copy now: made afresh first, so it's what's here now and not this morning's.
+		backupDBQuietly(20 * time.Second)
+		if err := CopyBackupsAway(); err != nil {
+			c.json(M{"ok": false, "error": err.Error()})
+			return
+		}
+		c.json(AwayBackupStatus())
+
 	case path == "/replay/test":
 		// The panel's "Test replay now": through the overlay, so it's what a real one looks
 		// like — the REPLAY screen with the club's motto, then the cut. POSTing /replay

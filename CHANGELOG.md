@@ -4,6 +4,14 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.35 — a second copy of the backups (2026-12-31)
+
+- **A second copy of the backups, in Google Drive or on a USB stick.** After the match → Match
+  data → **Use Google Drive** (with Google's Drive app on the computer), or type any folder.
+  The match data, settings and pictures go there when match day starts and stops, the last 30
+  days' kept. Passwords and keys are left out. The pre-match check says if it stops working.
+- **Fixed: "Move to another laptop" without passwords still carried the NV Play bridge's token.**
+
 ## v3.0.0-beta.34 — scoring by hand on bad wifi (2026-12-31)
 
 - **Scoring by hand copes with bad wifi.** Taps made with no signal wait on the phone, through
