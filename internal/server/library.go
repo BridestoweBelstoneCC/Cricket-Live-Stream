@@ -229,13 +229,6 @@ func findSponsorFile(id string) string {
 	return id
 }
 
-// removeStem deletes every picture called stem (whatever its format).
-func removeStem(dir, stem string, exts []string) {
-	for _, e := range exts {
-		os.Remove(filepath.Join(dir, stem+"."+e))
-	}
-}
-
 // libraryFile is one existing picture's path, refusing anything that isn't a plain file
 // name of the right kind in that kind's folder.
 func libraryFile(kind, file string) (string, libraryKind, error) {
