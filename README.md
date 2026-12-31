@@ -586,6 +586,7 @@ CricketStream/
 │                              password as a hash, never the password itself (written by setup)
 ├── match_state.json           Control-panel settings (made on first run)
 ├── match_data.db              Ball-by-ball database
+├── backups/                   A copy of it for each day used, the last 10
 ├── logos/                     Club badges (Pictures page)
 ├── headshots/                 Player photos (Pictures page)
 ├── socials/                   Match photos for social posts (Pictures page)

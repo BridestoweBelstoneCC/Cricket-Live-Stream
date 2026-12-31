@@ -334,6 +334,9 @@ problem + what to do + pause) or print and `console.Pause()`.
   list the same routes), refuses every closed route from the network, and holds
   `openRoutes`: opening a route means adding it there on purpose. The overlay's own POSTs
   are `accLocal` (this replaced the `overlayEndpoints` map).
+- **`match_data.db` is copied daily** (`dbbackup.go`, `backups/match_data-<day>.db`, last 10):
+  on a connection of its own, never under `dbMu`, or a copy would hold up `/live`. An empty
+  database is never copied: after a lost file, the copies are all that's left.
 - **The current-over DB write is delete-then-reinsert.** That's deliberate — it's how scorer
   edits/deletions within an over stay correct. Don't switch it to plain append.
 - **Secrets never reach the browser.** `/state` redacts secret keys; POST `/state` drops

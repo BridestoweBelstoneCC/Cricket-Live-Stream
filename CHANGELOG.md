@@ -4,6 +4,13 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **The match data is copied every day it's used**, into `backups/` beside the app: when match
+  day (or the control panel before it) starts, and again when match day stops, with the match
+  in it. Each copy is checked before it's kept, and the last 10 days' are. After the match →
+  Match data says when the last was made.
+
 ## v3.0.0-beta.31 — put problems right before match day (2026-12-31)
 
 - **What the pre-match check finds can be put right before match day starts.** Each problem on
