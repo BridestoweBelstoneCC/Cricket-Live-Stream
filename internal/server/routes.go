@@ -190,6 +190,7 @@ var routes = []route{
 	{"POST", "/talk/control", false, accSession},
 	{"POST", "/youtube/chapters", false, accSession},
 	{"POST", "/youtube/highlights", false, accSession},
+	{"POST", "/youtube/signin", false, accSession},
 	{"POST", "/youtube/thumbnail", false, accSession},
 	{"POST", "/youtube/update", false, accSession},
 }

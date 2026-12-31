@@ -172,7 +172,7 @@ func (a *App) autoStartTick() bool {
 	done := st.doneDay == today
 	st.mu.Unlock()
 	set := loadAutoStart()
-	if !set.On || done || setup.Role() != setup.RoleStreaming || (phase != phHome && phase != phStopped) {
+	if !set.On || done || setup.Role() != setup.RoleStreaming || (phase != phHome && phase != phStopped && phase != phPanel) {
 		return false
 	}
 	if a.ask.Current() != nil {

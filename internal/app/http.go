@@ -233,6 +233,27 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ok(nil)
+	case "POST /api/fix":
+		// The control panel before match day, at the place that puts one check right.
+		var body struct{ Check string }
+		if !readBody(r, &body) {
+			fail(400, "Bad request")
+			return
+		}
+		if err := a.openPanelEarly(body.Check); err != nil {
+			fail(409, err.Error())
+			return
+		}
+		ok(nil)
+	case "POST /api/fix_done":
+		a.closeSetupPanel()
+		ok(nil)
+	case "POST /api/youtube_signin":
+		if err := a.startYouTubeSignIn(); err != nil {
+			fail(409, err.Error())
+			return
+		}
+		ok(nil)
 	case "POST /api/clubhouse":
 		// The match-day screen's Clubhouse card: on/off, switching off allowed, a new
 		// pairing key, open at sign-in. Only before or after match day, like Settings.
@@ -376,6 +397,7 @@ func (a *App) saveSetup(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"ok": false, "error": "Match day is running — use Settings in the control panel."}, 409)
 		return
 	}
+	a.closeSetupPanel() // its server would write the same settings
 	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		writeJSON(w, map[string]any{"ok": false, "error": err.Error()}, 400)
@@ -432,6 +454,7 @@ func (a *App) clubFile(w http.ResponseWriter, r *http.Request) {
 			map[bool]string{true: ", with passwords and keys", false: ""}[body.Secrets])
 		return
 	}
+	a.closeSetupPanel()
 	data, err := io.ReadAll(io.LimitReader(r.Body, clubpack.MaxFileBytes+1))
 	if err != nil {
 		writeJSON(w, map[string]any{"ok": false, "error": err.Error()}, 400)

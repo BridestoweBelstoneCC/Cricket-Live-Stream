@@ -560,7 +560,7 @@ const StopOnEOFEnv = "CRICKETSTREAM_STOP_ON_EOF"
 
 // startServer runs this same program as `cricketstream server`, in its own process
 // group so the operator's Ctrl+C doesn't reach it.
-func startServer(bind string, manual bool) (Proc, error) {
+func startServer(bind string, manual bool, env ...string) (Proc, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
@@ -574,6 +574,7 @@ func startServer(bind string, manual bool) (Proc, error) {
 		// For this server only (a restart keeps it; tomorrow's match day asks again).
 		cmd.Env = append(cmd.Env, server.ManualTodayEnv+"=1")
 	}
+	cmd.Env = append(cmd.Env, env...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	stdin, err := cmd.StdinPipe()
 	if err != nil {

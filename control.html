@@ -302,6 +302,18 @@
   #onair-pill{background:#c62828;color:#fff}
   #practice-pill{background:#c87800;color:#1a1000}
   body.on-air #onair-pill,body.practice #practice-pill{display:flex}
+  /* Opened before match day to change settings: nothing here can start OBS or go on air. */
+  #setting-up-note{display:none;align-items:center;gap:14px;background:var(--surface-2);border:1px solid var(--accent);
+    border-radius:9px;padding:10px 16px;margin:14px 0 16px;font-size:14px;line-height:1.5;
+    position:sticky;top:74px;z-index:50} /* under the top bar: Done stays in reach down a long page */
+  #setting-up-note [hidden]{display:none}
+  body.setting-up .card{scroll-margin-top:170px}
+  #setting-up-note>div{flex:1}
+  #setting-up-note .btn{margin:0;width:auto;flex:none}
+  body.setting-up #setting-up-note{display:flex}
+  body.setting-up :is(#checklist-bar,#practice-card,#normal-btn,#topbar-cams,#rail [data-tab="onair"]){display:none!important}
+  body.setting-up #app-pills{display:none!important}
+  @media(max-width:700px){#setting-up-note{flex-wrap:wrap}#setting-up-note>div{flex-basis:100%}}
   /* Messages from a button: in sight wherever the page is scrolled to. */
   #status{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:210;margin:0;
           max-width:min(620px,92vw);font-size:14px;font-weight:600;padding:10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
@@ -813,6 +825,17 @@ ol.steps li{margin-bottom:6px}
 </div>
 <div class="status" id="status"></div>
 
+<!-- The panel opened before match day to change settings (settingup.go on the server). -->
+<div id="setting-up-note" role="status">
+  <div><b>Match day hasn&rsquo;t started.</b> Change anything here: it saves as you go. OBS and the graphics stay off until you press Start match day.</div>
+  <button type="button" class="btn" id="setting-up-done" onclick="csApp.go('home')" hidden>Done</button>
+  <span id="setting-up-back">Go back to the CricketStream page when you&rsquo;ve finished.</span>
+</div>
+<script>if (window.csApp && window.csApp.go) {
+  document.getElementById('setting-up-done').hidden = false;
+  document.getElementById('setting-up-back').hidden = true;
+}</script>
+
 <!-- ── New in this version: shown once after an update (WHATS_NEW below) ── -->
 <div id="whats-new" hidden style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:16px 18px;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
@@ -935,7 +958,7 @@ ol.steps li{margin-bottom:6px}
       <p class="hint">Set to 0 to disable. Weather card shows automatically at the end of this over.</p>
     </div>
   </div>
-<div class="card before-match">
+<div class="card before-match" id="practice-card">
     <h2>Practice match</h2>
     <p class="hint" style="margin-top:3px;margin-bottom:10px;">A made-up match plays through the real graphics and replays, paced like a real one, so you can rehearse in OBS. Nothing is kept. Not while you're live.</p>
     <div class="half-grid">
@@ -1885,6 +1908,8 @@ ol.steps li{margin-bottom:6px}
       the broadcast is created. Set it in <em>YouTube Studio → Go Live</em> (grassroots
       cricket is normally "No, not made for kids").
     </p>
+    <button class="btn btn-test" id="youtube-signin" onclick="signInYouTube()" style="margin-top:8px;"
+            title="Opens Google's login on the streaming laptop: a login that's expired, or the wrong channel">Sign in to YouTube</button>
     <button class="btn btn-test" onclick="updateYouTubeBroadcast()" style="margin-top:8px;">&#9654; Update YouTube broadcast now</button>
     <div id="youtube-msg" style="margin-top:8px;font-size:12px;min-height:16px;"></div>
     <div class="toggle-row" style="margin-top:10px">
@@ -2460,6 +2485,7 @@ function stagePictures(kind, input) {
 const TAB_ALIASES = {match: 'before', setup: 'setup'};
 function showTab(name) {
   name = TAB_ALIASES[name] || name;
+  if (name === 'onair' && document.body.classList.contains('setting-up')) name = 'before';   // nothing's on air yet
   if (!document.getElementById('tab-' + name)) name = 'before';
   document.querySelectorAll('.tab-panel').forEach(function (p) {
     const on = p.id === 'tab-' + name;
@@ -3166,6 +3192,17 @@ function goToCard(tab, heading) {
   card.scrollIntoView({behavior: 'smooth', block: 'start'});
   card.classList.remove('flash-card'); void card.offsetWidth; card.classList.add('flash-card');
 }
+// control?fix=cameras (the match-day screen's Fix this): straight to that check's card.
+(function () {
+  const go = PRECHECK_GO[new URLSearchParams(location.search).get('fix')];
+  if (!go) return;
+  history.replaceState(null, '', location.pathname);   // a reload stays where the person is
+  setTimeout(function () { goToCard(go[0], go[1]); }, 400);   // once the cards are laid out
+  // And again once what's above it has loaded, unless the person's moved on already.
+  let moved = false;
+  ['wheel', 'keydown', 'pointerdown'].forEach(function (e) { addEventListener(e, function () { moved = true; }, {once: true}); });
+  setTimeout(function () { if (!moved) goToCard(go[0], go[1]); }, 1800);
+})();
 function precheckRow(c) {
   const mark = c.group === 'extra' ? ['\u25CB', 'var(--muted)'] : c.group === 'ground' ? ['\u25F7', 'var(--text-2)']
     : PRECHECK_MARK[c.status] || ['?', 'var(--muted)'];
@@ -3978,6 +4015,10 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.31', items: [
+    {text: 'What the pre-match check finds can be put right from the match-day screen, before match day starts: each problem has its own button.', tab: 'before'},
+    {text: 'Sign in to YouTube has its own button, here and on the match-day screen.', tab: 'youtube'},
+  ]},
   {version: '3.0.0-beta.30', items: [
     {text: 'The result now names each side’s own best bowler. Since beta 28 they were swapped over.', tab: 'graphics', field: 'graphics_result'},
     {text: 'The end of the over shows the bowler’s finished figures, and the right runs for the last ball.', tab: 'graphics'},
@@ -4551,6 +4592,18 @@ document.getElementById('demo_mode').addEventListener('change', function (e) {
     e.stopImmediatePropagation();
   }
 });
+
+// Google's login, on the laptop this server runs on (refused from anywhere else).
+async function signInYouTube() {
+  const msg = document.getElementById('youtube-msg');
+  const say = function (t, c) { msg.textContent = t; msg.style.color = c; };
+  say('Google\u2019s login is open in the laptop\u2019s browser. Sign in with the club\u2019s account.', 'var(--accent)');
+  try {
+    const d = await (await apiFetch('/youtube/signin', {method: 'POST'})).json();
+    if (d.ok) { say('\u2713 Signed in to YouTube', 'var(--ok)'); runPrecheck(); }
+    else say('\u2717 ' + (d.error || 'unknown error'), 'var(--bad)');
+  } catch (e) { say('Could not reach server', 'var(--bad)'); }
+}
 
 async function updateYouTubeBroadcast() {
   const msg = document.getElementById('youtube-msg');
@@ -5485,6 +5538,7 @@ async function refreshChecklist() {
 
 async function _renderChecklist() {
   if (getToken() === null) return false;     // login overlay still up; /checklist is gated
+  if (document.body.classList.contains('setting-up')) return false;   // its steps are match day's
   const d = await (await apiFetch('/checklist')).json();
   if (!d || !d.items) return false;
   const grid = document.getElementById('checklist-items');

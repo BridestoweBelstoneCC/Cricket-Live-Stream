@@ -180,7 +180,12 @@ type YTClient struct{ http *http.Client }
 // interactiveYTLogin opens Google's login on THIS machine and waits for it (Python's
 // InstalledAppFlow.run_local_server(port=8091)). Swappable for tests.
 var interactiveYTLogin = func(cfg *oauth2.Config) (*oauth2.Token, error) {
+	stop := newYTLogin()
 	ln, err := net.Listen("tcp", "localhost:8091")
+	for i := 0; i < 20 && err != nil; i++ { // the one it replaces is letting go of the port
+		time.Sleep(100 * time.Millisecond)
+		ln, err = net.Listen("tcp", "localhost:8091")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -189,7 +194,9 @@ var interactiveYTLogin = func(cfg *oauth2.Config) (*oauth2.Token, error) {
 	c.RedirectURL = "http://localhost:8091/"
 	state := randHex(16)
 	verifier := oauth2.GenerateVerifier()
-	authURL := c.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.S256ChallengeOption(verifier))
+	authURL := c.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.S256ChallengeOption(verifier),
+		// Asked which account every time: the usual mistake is the person's own, not the club's.
+		oauth2.SetAuthURLParam("prompt", "select_account consent"))
 	codes := make(chan string, 1)
 	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("state") != state {
@@ -214,9 +221,51 @@ var interactiveYTLogin = func(cfg *oauth2.Config) (*oauth2.Token, error) {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		return c.Exchange(ctx, code, oauth2.VerifierOption(verifier))
+	case <-stop:
+		return nil, errYTLoginReplaced
 	case <-time.After(5 * time.Minute):
 		return nil, errors.New("timed out waiting for the Google login")
 	}
+}
+
+// One Google login at a time: a tab closed by mistake left the next press refused for five
+// minutes (the port was still held), so a new login ends the one before it.
+var (
+	ytLoginMu          sync.Mutex
+	ytLoginStop        chan struct{}
+	errYTLoginReplaced = errors.New("a newer Google login was opened")
+)
+
+func newYTLogin() <-chan struct{} {
+	ytLoginMu.Lock()
+	defer ytLoginMu.Unlock()
+	if ytLoginStop != nil {
+		close(ytLoginStop)
+	}
+	ytLoginStop = make(chan struct{})
+	return ytLoginStop
+}
+
+// SignInYouTube opens Google's login on this machine whatever the stored login is like: one
+// that's expired, one about to (an app in Testing), or one for the wrong channel.
+func SignInYouTube() error {
+	if !fileExists(YTCredsFile) {
+		return errors.New("YouTube isn't set up yet: see Google OAuth setup on the control panel's YouTube & sharing page")
+	}
+	cfg, err := loadClientSecrets()
+	if err != nil {
+		return err
+	}
+	tok, err := interactiveYTLogin(cfg)
+	if err != nil {
+		return err
+	}
+	// Nothing kept from the old login: it may have been another account's.
+	if err := writeYTToken(cfg, tok, nil); err != nil {
+		return err
+	}
+	UpdateState(func(st M) { st["youtube_signed_in_at"] = now() })
+	return nil
 }
 
 // ytService authorises and returns the client, or "" plus an error message.
@@ -269,15 +318,15 @@ func ytService(allowInteractive bool) (*YTClient, string) {
 				// last 7 days, and the pre-match check warns before that runs out.
 				UpdateState(func(st M) { st["youtube_signed_in_at"] = now() })
 			case tok != nil:
-				return nil, "YouTube's login has expired — reconnect it ON THE STREAMING " +
-					"LAPTOP: YouTube & sharing → \"Update YouTube broadcast now\" " +
-					"opens the Google login there. If it keeps expiring every " +
+				return nil, "YouTube's login has expired. Press Sign in to YouTube on the " +
+					"streaming laptop: it's on the match-day screen, and on the control " +
+					"panel's YouTube & sharing page. If it keeps expiring every " +
 					"week, publish the app in Google Cloud (OAuth consent screen " +
 					"→ In production)."
 			default:
-				return nil, "YouTube isn't authorised yet — do it once ON THE STREAMING " +
-					"LAPTOP (the control panel there), not remotely: the Google " +
-					"login opens a browser on the machine running the server."
+				return nil, "YouTube isn't signed in yet. Press Sign in to YouTube on the " +
+					"streaming laptop itself (its match-day screen, or the control panel's " +
+					"YouTube & sharing page): Google's login opens in a browser there."
 			}
 		}
 	}

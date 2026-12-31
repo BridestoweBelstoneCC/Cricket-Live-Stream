@@ -28,6 +28,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"cricketstream/internal/agent"
@@ -50,6 +51,7 @@ import (
 const (
 	phWelcome  = "welcome"  // no config.ini yet: which computer is this?
 	phHome     = "home"     // the streaming laptop, before match day starts
+	phPanel    = "panel"    // the control panel open to change settings, before match day (setuppanel.go)
 	phStarting = "starting" // the launcher getting OBS, the match and the server ready
 	phRunning  = "running"  // the server is up; the window shows the control panel
 	phStopped  = "stopped"  // match day is over
@@ -115,6 +117,14 @@ type App struct {
 
 	precheckRunning bool
 	precheckResult  map[string]any
+
+	setupMu      sync.Mutex // held while the panel before match day opens or closes; taken before mu
+	setupPanel   *launcher.SetupPanel
+	panelOpening bool
+	panelError   string
+	ytWaiting    bool // Google's login is open in the browser
+	ytError      string
+	ytTry        int
 
 	obsInst obsInstall
 
@@ -418,6 +428,7 @@ func (a *App) endStream() error {
 
 // enterRole starts this computer's job (after setup, or at start).
 func (a *App) enterRole(role string) {
+	a.closeSetupPanel()
 	defer a.updateTitle(role)
 	a.stopAgent()
 	a.stopBridge()
@@ -575,6 +586,11 @@ func (a *App) stopBridge() {
 // startMatchDay runs the launcher with the window's answers to its two questions.
 // practice answers the scoring one with "a practice match" instead of manual.
 func (a *App) startMatchDay(remote, manual, practice bool) error {
+	// The panel open for settings has the server's port. Held until the phase says match
+	// day, so another can't open in between.
+	a.setupMu.Lock()
+	defer a.setupMu.Unlock()
+	a.closeSetupPanelLocked()
 	a.mu.Lock()
 	if a.launcherOn {
 		a.mu.Unlock()
@@ -584,7 +600,7 @@ func (a *App) startMatchDay(remote, manual, practice bool) error {
 		a.mu.Unlock()
 		return errors.New("Not now — this computer isn't the streaming laptop, or it's busy.")
 	}
-	a.launcherOn, a.phase = true, phStarting
+	a.launcherOn, a.phase, a.panelError = true, phStarting, ""
 	_, a.startLine = a.log.Since(1 << 30)
 	a.interrupt = make(chan os.Signal, 1)
 	a.launcherEnd = make(chan struct{})
@@ -695,6 +711,7 @@ func (a *App) quit() {
 // finish runs once the window has gone: nothing may be left running unseen.
 func (a *App) finish() {
 	a.ask.close()
+	a.closeSetupPanel()
 	a.stop()
 	a.stopClubhouse()
 	a.mu.Lock()
@@ -715,7 +732,7 @@ func (a *App) finish() {
 // is asking first (something is running that closing would stop).
 func (a *App) closeRequested() bool {
 	switch a.currentPhase() {
-	case phWelcome, phHome, phStopped, phAlready:
+	case phWelcome, phHome, phStopped, phAlready, phPanel:
 		if a.ask.Current() == nil {
 			a.doneOnce.Do(func() { close(a.done) })
 			return true
@@ -777,9 +794,12 @@ func (a *App) showPanel() {
 	w.Navigate(url)
 }
 
+// panelLogins numbers them, from the clock so that a later run's are higher too.
+var panelLogins = func() *atomic.Int64 { n := new(atomic.Int64); n.Store(time.Now().UnixMilli()); return n }()
+
 // panelLoginScript logs the window's control panel in: the panel keeps its login in
 // sessionStorage, so it's set before the panel's own script reads it — only on the
-// panel's own origin, and only if it isn't logged in already.
+// panel's own origin, and once for each login.
 func panelLoginScript(panelURL, token string) string {
 	origin := panelURL
 	if i := strings.Index(origin[len("http://"):], "/"); i >= 0 {
@@ -787,8 +807,12 @@ func panelLoginScript(panelURL, token string) string {
 	}
 	o, _ := json.Marshal(origin)
 	t, _ := json.Marshal(token)
-	return `(function(){try{if(location.origin===` + string(o) + `&&!sessionStorage.getItem('cricketstream_token'))` +
-		`sessionStorage.setItem('cricketstream_token',` + string(t) + `);}catch(e){}})();`
+	// Once for each server: the window keeps every script it's given, and match day's server
+	// knows nothing of the login the panel had before it (setuppanel.go), so a newer one has
+	// to replace it, and an older one never may.
+	n := panelLogins.Add(1)
+	return `(function(){try{if(location.origin===` + string(o) + `&&Number(sessionStorage.getItem('cricketstream_login')||0)<` + fmt.Sprint(n) + `){` +
+		`sessionStorage.setItem('cricketstream_token',` + string(t) + `);sessionStorage.setItem('cricketstream_login','` + fmt.Sprint(n) + `');}}catch(e){}})();`
 }
 
 // ── The pre-match check, from the home screen ──
@@ -798,11 +822,7 @@ func panelLoginScript(panelURL, token string) string {
 // before the match. The server's state takes config.ini's keys as match day would.
 // Swappable for tests.
 var runPrecheck = func() map[string]any {
-	server.LoadAuthConfig()
-	if _, err := os.Stat(server.StateFile); err != nil {
-		server.SaveState(server.DefaultState())
-	}
-	server.SeedStateFromConfig()
+	prepareServerState()
 	return server.RunPrecheck()
 }
 
@@ -852,7 +872,7 @@ func (a *App) status(since int) map[string]any {
 		out["question"] = nil
 	}
 	switch phase {
-	case phHome, phStarting, phStopped, phRunning, phAlready, phWelcome:
+	case phHome, phPanel, phStarting, phStopped, phRunning, phAlready, phWelcome:
 		out["home"] = homeInfo()
 		if phase == phHome || phase == phStopped || phase == phWelcome {
 			out["obs"] = a.obsStatus()
@@ -863,6 +883,8 @@ func (a *App) status(since int) map[string]any {
 		}
 		a.mu.Lock()
 		out["precheck"] = map[string]any{"running": a.precheckRunning, "result": a.precheckResult}
+		out["panel_opening"], out["panel_error"] = a.panelOpening, a.panelError
+		out["youtube"] = map[string]any{"waiting": a.ytWaiting, "error": a.ytError}
 		a.mu.Unlock()
 		if phase == phRunning {
 			out["obs_open"] = a.obsOpenCached() // the close screen offers to close it too

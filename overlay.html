@@ -3452,11 +3452,23 @@ function stepRadar() {
   _radarFrame = _radarFrame >= n + 3 ? 0 : _radarFrame + 1;
 }
 
+// outlookNow is the forecast's line as it reads now. It's up to ten minutes old by the time
+// it's shown, so "Dry by about 14:30" could go up at 14:34 (2026-12-30). Long past, with no
+// newer forecast (the internet's down), it says nothing.
+function outlookNow(o, now) {
+  var at = o.rain_now ? o.rain_stops : o.rain_starts;
+  if (!/^\d\d:\d\d$/.test(at || '')) return o.outlook || '';
+  var past = (now.getHours() * 60 + now.getMinutes() - at.slice(0, 2) * 60 - at.slice(3) + 1440) % 1440;
+  if (past === 0 || past > 720) return o.outlook || '';   // still to come
+  if (past > 30) return '';
+  return o.rain_now ? 'Forecast to be dry by now' : 'Rain expected about now';
+}
+
 function fillRadarPanel() {
   if (cfg.graphics_rain_radar === false || !_radar) return false;
   var o = _rainOutlook || _radar;
   el('radar-label').textContent = 'Rain radar';
-  el('radar-outlook').textContent = o.outlook || _radar.outlook || '';
+  el('radar-outlook').textContent = outlookNow(o.outlook ? o : _radar, new Date());
   el('radar-credit').textContent = _radar.credit || '';
   _radarFrame = 0;
   el('radar-img').src = _radarImgs[0].src;

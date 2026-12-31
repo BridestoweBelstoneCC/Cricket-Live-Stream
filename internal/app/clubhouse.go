@@ -260,7 +260,7 @@ func (a *App) setClubhouse(c clubhouseChange) error {
 			return err
 		}
 		switch a.currentPhase() {
-		case phHome, phStarting, phRunning, phStopped:
+		case phHome, phPanel, phStarting, phRunning, phStopped:
 			a.startClubhouse() // reopened with the new settings (a new key locks the old one out)
 		}
 	}
@@ -280,6 +280,9 @@ func (h chHost) Status() map[string]any {
 	a.mu.Lock()
 	phase, startLine, panel, gone := a.phase, a.startLine, a.panelURL, a.serverGone
 	a.mu.Unlock()
+	if phase == phPanel {
+		phase = phHome // screens know no other word for "not started yet"
+	}
 	info := homeInfo()
 	// server_gone: match day's quick restarts ran out and it's trying once a minute. The
 	// panel's URL is still set then, so without it the screen kept its tabs, all failing.

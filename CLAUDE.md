@@ -180,6 +180,13 @@ problem + what to do + pause) or print and `console.Pause()`.
   `replaywatch.go` dies with the server, so here the launcher does its job (`server.LeaveReplay`,
   at each try, only with no server running). Tests must stub `leaveReplay` (`stubShutdown` does):
   it talks to whatever OBS is on the machine.
+- **The control panel before match day is a second way of running the server**
+  (`internal/server/settingup.go`, `CRICKETSTREAM_SETTING_UP`; the window's `phPanel`,
+  `internal/app/setuppanel.go`). `Start()` returns early in it, so nothing watches OBS: a
+  new background loop goes below that, and a new POST that acts on OBS or goes on air goes in
+  `matchDayOnly`. It holds the server's port, so `startMatchDay` closes it first (as do
+  saving Settings and an import: two processes would write the same files). A new check with
+  a fix needs a line in app.html's `pcFix` as well as `PRECHECK_GO`.
 - **`internal/integration/matchday_windows_test.go` is the fault test** (opt-in,
   `CRICKETSTREAM_MATCHDAY=1`, about 30 minutes): the real app on a portable OBS, with everything
   on, measuring the bytes that reach a local receiver while the server's killed and hung, OBS

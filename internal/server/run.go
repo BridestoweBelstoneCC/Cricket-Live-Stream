@@ -39,6 +39,14 @@ func Start() {
 	EnsureControlToken()
 	HashClubPassword()
 	loadSessionEpoch()
+	if settingUp() {
+		// The panel before match day (settingup.go): what its pages show, nothing on OBS.
+		StartPrecheckLoop()
+		StartPCSBridgeSync()
+		StartAgentSync()
+		DBInit()
+		return
+	}
 	StartWatchdog()
 	StartStreamMonitor()
 	StartDropWatch()
@@ -140,7 +148,9 @@ func NewHTTPServer() *http.Server {
 // Run starts everything and serves until Ctrl+C (or opts.Stop).
 func Run(opts Options) error {
 	Start()
-	banner()
+	if !settingUp() {
+		banner()
+	}
 	ln, err := Listen()
 	if err != nil {
 		stopCloudflareTunnel()
@@ -166,6 +176,9 @@ func Run(opts Options) error {
 	}()
 	err = srv.Serve(ln)
 	stopped := errors.Is(err, http.ErrServerClosed)
+	if settingUp() && stopped {
+		return nil // it started nothing else, and OBS isn't its to stop
+	}
 	if stopped {
 		// After the port's closed, never before: a copy of the app opened straight after
 		// this one was killed found this server still answering while it asked OBS, and

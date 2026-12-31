@@ -4,6 +4,18 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.31 — put problems right before match day (2026-12-31)
+
+- **What the pre-match check finds can be put right before match day starts.** Each problem on
+  the match-day screen has its own button: **Sign in to YouTube** opens Google's login there
+  and then, keys open Settings at the right box, and the rest open the control panel at the
+  right card. The control panel used to exist only once match day had started.
+- **Open the control panel** on the match-day screen, before match day, to change any setting.
+  It runs without OBS or the graphics, and can't go live. The check runs again on the way back.
+- **Sign in to YouTube** has its own button on YouTube & sharing too, and always asks which
+  Google account. Closing Google's page by mistake no longer blocks another try for 5 minutes.
+- **Fixed: the rain radar could say "Dry by about" a time already past.**
+
 ## v3.0.0-beta.30 — the result names the right bowlers (2026-12-30)
 
 From a five-over practice match on beta 29, in a portable OBS:
