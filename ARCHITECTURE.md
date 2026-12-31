@@ -547,7 +547,8 @@ lost. CI runs the whole suite under the race detector.
 | `session_epoch.txt` | "Log everyone out", kept through a crash | the server | yes | ignored |
 | `talk_session.json` | Commentary's key and who's on air; deleted by a clean stop, so only a crash leaves one (used within 5 min) | commentary | crash only | ignored |
 | `.h2h_cache/`, `.radar_cache/`, `.pcs_bridge_cache/`, `.sidecam/<pid>/` | Past seasons' fixtures and scorecards; radar frames; the bridge's mirror; camera 2's ring of segments | their features | caches | ignored |
-| `logs/cricketstream-<date>.log` | Everything printed, the server child's output too | the window | yes | ignored |
+| `CricketStream.exe.old` | The copy the last update replaced, for Go back (`update.go`) | Update now, Go back | yes | ignored |
+| `logs/cricketstream-<date>.log` | Everything printed, the server child's output too (the last 60 days) | the window | yes | ignored |
 | `clubhouse.ini`, `clubhouse_wake.json` | On the Pi: which laptop, its pairing key, the club's own tabs (`extra_tabs`). On the laptop: the last wake the screen reported | the clubhouse screen | yes | ignored |
 | `clubhouse_screen.json` | On the laptop: each kind of screen's version as last heard, for the match-day screen and the pre-match check | the clubhouse link | yes | ignored |
 | `club_stats.json` | On the Pi: its copy of `/club/stats`, so the Stats tab works with the laptop off; refreshed when a day old | the clubhouse screen | yes | ignored |

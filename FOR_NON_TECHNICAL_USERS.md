@@ -350,6 +350,17 @@ to a new folder, or downloaded a new copy somewhere else, it starts fresh. Move 
 `CricketStream.exe` into your old CricketStream folder, replacing the old one — your
 settings, logos and match data are all still there.
 
+### Something went wrong after an update
+
+At the bottom of the CricketStream window, press **Go back to v...**, then **Yes, go back**. The
+version you had before comes back in a few seconds, with all your settings, and you don't need
+the internet. (Windows only. If match day is running, stop it first.) It then offers you the
+update again: leave that until the problem's fixed.
+
+If the new version won't open at all, find `CricketStream.exe` in its folder and rename it
+`CricketStream-broken.exe`. Then rename `CricketStream.exe.old` to `CricketStream.exe` and
+double-click it.
+
 ### I double-clicked CricketStream again and nothing new opened
 
 That's on purpose: it's already open, so the window it's in comes to the front (check the

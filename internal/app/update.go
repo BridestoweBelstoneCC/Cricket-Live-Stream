@@ -33,6 +33,9 @@ import (
 // the release does. Until then it's only a download beside the app; the swap renames
 // the running file aside (Windows allows that, not overwriting it) and puts it back if
 // anything after fails.
+//
+// The copy set aside stays, as CricketStream.exe.old, for "Go back" in the window: an
+// update that turns out wrong on a match morning is undone in seconds, with no internet.
 
 // ReleaseSigner is the name on the certificate real releases are signed with, set when a
 // signed release is built (-ldflags "-X cricketstream/internal/app.ReleaseSigner=...",
@@ -79,6 +82,7 @@ type updateInfo struct {
 	state    string // "", "downloading", "checking", "restarting", "failed"
 	progress float64
 	err      string
+	previous string // the version set aside, to go back to ("" = none)
 }
 
 // ReleasesEnv points the update check at another releases API — an end-to-end test's
@@ -200,7 +204,10 @@ func (a *App) startUpdate() error {
 		return errors.New("Stop match day first — the update restarts CricketStream.")
 	}
 	a.upd.mu.Lock()
-	asset, latest, busy := a.upd.asset, a.upd.latest, a.upd.state == "downloading" || a.upd.state == "checking" || a.upd.state == "restarting"
+	asset, latest, busy := a.upd.asset, a.upd.latest, a.upd.busy()
+	if asset != nil && !busy {
+		a.upd.state, a.upd.progress, a.upd.err = "downloading", 0, "" // before a second press
+	}
 	a.upd.mu.Unlock()
 	if asset == nil {
 		return errors.New("There's no update to install here — download it from the releases page.")
@@ -219,12 +226,9 @@ func (a *App) startUpdate() error {
 }
 
 func (a *App) performUpdate(asset releaseAsset, latest string) error {
-	exe, err := currentExe()
+	exe, err := resolvedExe()
 	if err != nil {
 		return err
-	}
-	if r, err := filepath.EvalSymlinks(exe); err == nil {
-		exe = r
 	}
 	dl := exe + ".download"
 	defer os.Remove(dl)
@@ -258,6 +262,15 @@ func (a *App) performUpdate(asset releaseAsset, latest string) error {
 	}
 
 	// The swap: the running file aside, the new one in its place, then start it.
+	if err := a.beginSwap(); err != nil {
+		return err
+	}
+	swapped := false
+	defer func() {
+		if !swapped {
+			a.endSwap()
+		}
+	}()
 	old := exe + ".old"
 	os.Remove(old)
 	if err := os.Rename(exe, old); err != nil {
@@ -274,7 +287,116 @@ func (a *App) performUpdate(asset releaseAsset, latest string) error {
 		os.Rename(old, exe)
 		return fmt.Errorf("the new copy wouldn't start (%w) — this one is back as it was", err)
 	}
+	swapped = true
 	a.quit()
+	return nil
+}
+
+// busy: an update is under way. Caller holds u.mu.
+func (u *updateInfo) busy() bool {
+	return u.state == "downloading" || u.state == "checking" || u.state == "restarting"
+}
+
+// beginSwap claims the restart: refused once match day has started (a download takes long
+// enough to start one), and match day is refused after it, until endSwap.
+func (a *App) beginSwap() error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.launcherOn || a.phase == phStarting || a.phase == phRunning {
+		return errors.New("match day has started, and this restarts CricketStream — press it again once match day has stopped")
+	}
+	a.swapping = true
+	return nil
+}
+
+func (a *App) endSwap() {
+	a.mu.Lock()
+	a.swapping = false
+	a.mu.Unlock()
+}
+
+// findPrevious notes the version an update set aside, if it's older than this one (after
+// going back it's the newer one, which Update now offers).
+func (u *updateInfo) findPrevious(have string) {
+	exe, err := resolvedExe()
+	if err != nil {
+		return
+	}
+	v, have := strings.TrimPrefix(fileVersionF(exe+".old"), "v"), strings.TrimPrefix(have, "v")
+	if v == "" || have == "" || !server.VersionNewer(have, v) {
+		v = ""
+	}
+	u.mu.Lock()
+	u.previous = v
+	u.mu.Unlock()
+}
+
+func (u *updateInfo) goBackTo() string {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.previous
+}
+
+func resolvedExe() (string, error) {
+	exe, err := currentExe()
+	if err != nil {
+		return "", err
+	}
+	if r, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = r
+	}
+	return exe, nil
+}
+
+// goBack puts the copy the last update set aside back and starts it; this one is set aside
+// in its place. That file was the running CricketStream until the update, in the folder
+// this one runs from, so there's nothing to check it against but its version. The caller
+// closes this copy (a.quit) once the page has its answer.
+func (a *App) goBack() error {
+	a.upd.mu.Lock()
+	want, busy := a.upd.previous, a.upd.busy()
+	a.upd.mu.Unlock()
+	if want == "" {
+		return errors.New("There's no earlier version kept here to go back to.")
+	}
+	if busy {
+		return errors.New("An update is under way — wait for it to finish.")
+	}
+	switch a.currentPhase() {
+	case phStarting, phRunning:
+		return errors.New("Stop match day first — going back restarts CricketStream.")
+	}
+	exe, err := resolvedExe()
+	if err != nil {
+		return err
+	}
+	old, aside := exe+".old", exe+".goingback.old"
+	if v := strings.TrimPrefix(fileVersionF(old), "v"); v != want {
+		return fmt.Errorf("The earlier version isn't there any more (%s).", filepath.Base(old))
+	}
+	if err := a.beginSwap(); err != nil {
+		return err
+	}
+	fail := func(err error) error {
+		a.endSwap()
+		fmt.Println("  ✗ Going back didn't go ahead: " + err.Error())
+		return err
+	}
+	os.Remove(aside)
+	if err := os.Rename(exe, aside); err != nil {
+		return fail(fmt.Errorf("Couldn't move this copy aside (%w) — is the folder read-only?", err))
+	}
+	if err := os.Rename(old, exe); err != nil {
+		os.Rename(aside, exe)
+		return fail(fmt.Errorf("Couldn't put v%s back: %w", want, err))
+	}
+	fmt.Printf("  Going back to v%s...\n", want)
+	if err := relaunch(exe); err != nil {
+		os.Rename(exe, old)
+		os.Rename(aside, exe)
+		return fail(fmt.Errorf("v%s wouldn't start (%w) — this version is back as it was", want, err))
+	}
+	os.Rename(aside, old)
 	return nil
 }
 
@@ -330,20 +452,9 @@ func download(asset releaseAsset, path string, progress func(float64)) (string, 
 	return hex.EncodeToString(h.Sum(nil)), f.Close()
 }
 
-// cleanUpAfterUpdate removes the previous copy an update left aside (it may still be
-// closing, so a few tries) and any half-finished download.
+// cleanUpAfterUpdate removes any half-finished download. The copy set aside stays (goBack).
 func cleanUpAfterUpdate() {
-	exe, err := currentExe()
-	if err != nil {
-		return
+	if exe, err := resolvedExe(); err == nil {
+		os.Remove(exe + ".download")
 	}
-	os.Remove(exe + ".download")
-	go func() {
-		for i := 0; i < 20; i++ {
-			if err := os.Remove(exe + ".old"); err == nil || os.IsNotExist(err) {
-				return
-			}
-			time.Sleep(500 * time.Millisecond)
-		}
-	}()
 }

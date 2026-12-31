@@ -304,3 +304,161 @@ func TestUpdateCheckAsksAgainUntilAnswered(t *testing.T) {
 type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// setAside is the copy an update left beside this one.
+func setAside(t *testing.T, ta *testApp, exe, body, have string) {
+	t.Helper()
+	if err := os.WriteFile(exe+".old", []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ta.upd.findPrevious(have)
+}
+
+func TestGoBackPutsThePreviousVersionBack(t *testing.T) {
+	ta := newTestApp(t)
+	stubChecks(t)
+	exe, relaunched := installed(t, ta, "UNSIGNED|v=3.0.0-beta.10")
+	cleanUpAfterUpdate()
+	setAside(t, ta, exe, "UNSIGNED|v=3.0.0-beta.9", "3.0.0-beta.10")
+	if v := ta.upd.goBackTo(); v != "3.0.0-beta.9" {
+		t.Fatalf("offered %q", v)
+	}
+	// Refused in match day, and changes nothing.
+	ta.mu.Lock()
+	was := ta.phase
+	ta.phase = phRunning
+	ta.mu.Unlock()
+	if r := ta.api("POST", "go_back", M{}); r.status != 409 || !strings.Contains(r.body, "Stop match day") {
+		t.Errorf("in match day: %d %s", r.status, r.body)
+	}
+	ta.mu.Lock()
+	ta.phase = was
+	ta.mu.Unlock()
+	// One that won't start leaves this copy running and both files as they were.
+	ok := relaunch
+	relaunch = func(string) error { return errors.New("blocked") }
+	if r := ta.api("POST", "go_back", M{}); r.status != 409 || !strings.Contains(r.body, "back as it was") {
+		t.Errorf("wouldn't start: %d %s", r.status, r.body)
+	}
+	check := func(now, aside string) {
+		t.Helper()
+		a, _ := os.ReadFile(exe)
+		b, _ := os.ReadFile(exe + ".old")
+		if string(a) != "UNSIGNED|v="+now || string(b) != "UNSIGNED|v="+aside {
+			t.Errorf("exe %q, set aside %q", a, b)
+		}
+		if _, err := os.Stat(exe + ".goingback.old"); err == nil {
+			t.Error("a file was left part way")
+		}
+	}
+	check("3.0.0-beta.10", "3.0.0-beta.9")
+	relaunch = ok
+	if r := ta.api("POST", "go_back", M{}); r.status != 200 {
+		t.Fatalf("%d %s", r.status, r.body)
+	}
+	check("3.0.0-beta.9", "3.0.0-beta.10")
+	if len(*relaunched) != 1 {
+		t.Errorf("relaunched %v", *relaunched)
+	}
+	select {
+	case <-ta.done:
+	case <-time.After(3 * time.Second):
+		t.Error("this copy didn't close")
+	}
+	// Back on beta 9, the newer one set aside isn't "back".
+	ta.upd.findPrevious("3.0.0-beta.9")
+	if v := ta.upd.goBackTo(); v != "" {
+		t.Errorf("offered %q", v)
+	}
+}
+
+func TestNothingToGoBackTo(t *testing.T) {
+	ta := newTestApp(t)
+	stubChecks(t)
+	exe, _ := installed(t, ta, "UNSIGNED|v=3.0.0")
+	ta.upd.findPrevious("3.0.0")
+	if r := ta.api("POST", "go_back", M{}); r.status != 409 {
+		t.Errorf("%d %s", r.status, r.body)
+	}
+	setAside(t, ta, exe, "not a CricketStream", "3.0.0")
+	if v := ta.upd.goBackTo(); v != "" {
+		t.Errorf("offered %q", v)
+	}
+	// Offered, then deleted by hand before the press.
+	setAside(t, ta, exe, "UNSIGNED|v=2.9.0", "3.0.0")
+	os.Remove(exe + ".old")
+	if r := ta.api("POST", "go_back", M{}); r.status != 409 || !strings.Contains(r.body, "any more") {
+		t.Errorf("%d %s", r.status, r.body)
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "UNSIGNED|v=3.0.0" {
+		t.Errorf("this copy changed: %q", b)
+	}
+}
+
+// Match day started while the update was downloading: it must not close CricketStream
+// under a match. And match day can't start once the swap has.
+func TestUpdateWaitsForAMatchDayStartedMeanwhile(t *testing.T) {
+	if assetName() == "" {
+		t.Skip("updating in place is Windows-only")
+	}
+	ta := newTestApp(t)
+	stubChecks(t)
+	newFakeRelease(t, "v3.1.0", "UNSIGNED|v=3.1.0")
+	exe, relaunched := installed(t, ta, "UNSIGNED|v=3.0.0")
+	version := fileVersionF
+	fileVersionF = func(p string) string { // read just before the swap
+		ta.mu.Lock()
+		ta.phase = phRunning
+		ta.mu.Unlock()
+		return version(p)
+	}
+	st := ta.updateTo(t, "3.0.0")
+	if st["state"] != "failed" || !strings.Contains(fmt.Sprint(st["error"]), "match day has started") {
+		t.Errorf("state %v, error %v", st["state"], st["error"])
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "UNSIGNED|v=3.0.0" || len(*relaunched) != 0 {
+		t.Errorf("swapped in match day: %q, %v", b, *relaunched)
+	}
+	select {
+	case <-ta.done:
+		t.Error("CricketStream closed in match day")
+	default:
+	}
+
+	ta.mu.Lock()
+	ta.phase = phHome
+	ta.mu.Unlock()
+	if err := ta.beginSwap(); err != nil {
+		t.Fatal(err)
+	}
+	if err := ta.startMatchDay(false, false, false); err == nil || !strings.Contains(err.Error(), "restarting") {
+		t.Errorf("match day while restarting: %v", err)
+	}
+	ta.endSwap()
+}
+
+func TestOldLogsAreRemoved(t *testing.T) {
+	ta := newTestApp(t)
+	dir := filepath.Dir(LogFile())
+	os.MkdirAll(dir, 0o755)
+	first := time.Date(2020, 1, 1, 12, 0, 0, 0, time.Local)
+	name := func(i int) string {
+		return filepath.Join(dir, "cricketstream-"+first.AddDate(0, 0, i).Format("2006-01-02")+".log")
+	}
+	for i := range logDays + 5 {
+		os.WriteFile(name(i), []byte("x"), 0o644)
+	}
+	mine := filepath.Join(dir, "cricketstream-2019-notes.log")
+	os.WriteFile(mine, []byte("x"), 0o644)
+	pruneLogs()
+	e, _ := os.ReadDir(dir)
+	if len(e) != logDays-1+1 { // today's makes it up to logDays; and the file that isn't ours
+		t.Errorf("%d files", len(e))
+	}
+	_, gone := os.Stat(name(5))
+	_, kept := os.Stat(name(6))
+	if _, err := os.Stat(mine); err != nil || gone == nil || kept != nil {
+		t.Errorf("notes %v, day 5 %v, day 6 %v", err, gone, kept)
+	}
+	_ = ta
+}

@@ -15,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"cricketstream/internal/agent"
 	"cricketstream/internal/assets"
@@ -221,6 +222,16 @@ func (a *App) api(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ok(nil)
+	case "POST /api/go_back":
+		if err := a.goBack(); err != nil {
+			fail(409, err.Error())
+			return
+		}
+		ok(nil)
+		go func() {
+			time.Sleep(300 * time.Millisecond) // the page hears it worked first
+			a.quit()
+		}()
 	case "POST /api/install_obs":
 		if err := a.installOBS(); err != nil {
 			fail(409, err.Error())

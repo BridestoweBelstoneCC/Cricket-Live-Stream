@@ -437,7 +437,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
     </div>
   </div>
 </main>
-<footer id="foot"></footer>
+<footer><span id="foot"></span><span id="go_back"></span></footer>
 
 <div id="ask" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ask_title">
   <div class="box">
@@ -500,12 +500,48 @@ function render() {
   $('to_panel').classList.toggle('hidden', !(S.phase === 'running' && S.panel_url));
   txt('foot', 'CricketStream ' + (S.version ? 'v' + S.version.replace(/^v/, '') : '(development build)'));
   renderUpdate();
+  renderGoBack();
   if (v === 'home') renderHome();
   if (v === 'starting') renderStarting();
   if (v === 'stopped') renderStopped();
   if (v === 'agent') renderAgent();
   if (v === 'bridge') renderBridge();
   if (v === 'close') renderClose();
+}
+
+// The version before the last update, kept beside the app: one press and a yes puts it back.
+var goBackAsk = false;
+function renderGoBack() {
+  var el = $('go_back'), v = S.go_back, u = S.update;
+  var busy = u && (u.state === 'downloading' || u.state === 'checking' || u.state === 'restarting');
+  if (!v || busy || ['starting', 'running'].indexOf(S.phase) >= 0) { v = ''; goBackAsk = false; }
+  var key = v + '|' + goBackAsk;
+  if (el.getAttribute('data-k') === key) return;
+  el.setAttribute('data-k', key);
+  el.textContent = '';
+  if (!v) return;
+  function button(words, cls, fn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ' + cls; b.style.marginLeft = '6px'; b.textContent = words;
+    b.addEventListener('click', function () { fn(b); });
+    el.appendChild(b);
+    return b;
+  }
+  if (!goBackAsk) {
+    button('Go back to v' + v, 'quiet', function () {
+      goBackAsk = true; renderGoBack(); el.querySelector('button').focus();
+    });
+    return;
+  }
+  el.appendChild(document.createTextNode(' — go back to v' + v + '? Your settings, pictures and match data stay; it restarts in a few seconds.'));
+  button('Yes, go back', 'primary', function (b) {
+    b.disabled = true; b.textContent = 'Going back…';
+    api('go_back', {}).then(function (d) {
+      if (d.ok) return;
+      goBackAsk = false; renderGoBack(); alertNote(d.error);
+    });
+  });
+  button('Stay on this one', '', function () { goBackAsk = false; renderGoBack(); });
 }
 
 // A newer release: a line with a link, on every screen. The download replaces

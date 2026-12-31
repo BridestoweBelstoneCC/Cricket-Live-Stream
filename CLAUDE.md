@@ -306,6 +306,12 @@ problem + what to do + pause) or print and `console.Pause()`.
   it's running: OBS's StartRecord answers first and reads the folder on its own thread.
   The quality ladder stops it with the stream (it shares the encoder) and the watch starts
   a new file; with the setting off, a recording still makes the ladder refuse.
+- **An update keeps the copy it replaced** (`CricketStream.exe.old`, `update.go`) for the
+  window's **Go back** (`goBack`, swaps the two). Both restarts go through `beginSwap`, which
+  refuses once match day has started (a download is long enough to start one, and the finished
+  update used to close CricketStream under it) and holds match day off until `endSwap`. So an
+  older version may read what a newer one wrote: don't change the meaning of a saved setting
+  or a table's column.
 - **The scheduled start never goes live and starts once a day** (`internal/app/autostart.go`).
   Match day started or stopped by anyone today means it has nothing to do. `[App]
   auto_start`, `auto_start_minutes`.

@@ -593,7 +593,7 @@ CricketStream/
 │   ├── 1st/ 2nd/ 3rd/         Optional per-team photo folders
 │   └── youth/                 Stock photos for youth posts (safeguarding)
 ├── sponsors/                  Sponsor logos (Pictures page)
-├── logs/                      The activity log, one file a day
+├── logs/                      The activity log, one file a day (the last 60)
 └── diagnostics/               Match-day telemetry CSVs
 ```
 

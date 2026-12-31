@@ -5,7 +5,9 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -35,9 +37,42 @@ func buildVersion(t *testing.T, version, out string) {
 	}
 }
 
+// waitVersion waits for the copy answering on the window's port to be version, with its key.
+func waitVersion(t *testing.T, pg *appPage, want string) {
+	t.Helper()
+	// The copy that's closing can still answer, and stop part way: only a full answer counts.
+	fetch := func(path, key string) string {
+		req, _ := http.NewRequest("GET", pg.base+path, nil)
+		req.Header.Set("X-App-Key", key)
+		r, err := (&http.Client{Timeout: 2 * time.Second}).Do(req)
+		if err != nil {
+			return ""
+		}
+		defer r.Body.Close()
+		b, _ := io.ReadAll(r.Body)
+		return string(b)
+	}
+	deadline := time.Now().Add(30 * time.Second)
+	var version string
+	for time.Now().Before(deadline) {
+		if k := keyRx.FindStringSubmatch(fetch("/", "")); k != nil {
+			var st struct {
+				Version string `json:"version"`
+			}
+			json.Unmarshal([]byte(fetch("/api/status", k[1])), &st)
+			if version = st.Version; version == want {
+				pg.key = k[1]
+				return
+			}
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
+	t.Fatalf("waiting for v%s, the app reports %q", want, version)
+}
+
 // The whole Update now, with real programs: v3.0.0 running, v3.0.1 published (on this
 // machine, unsigned but with its checksum), the update downloads, checks, swaps the file,
-// and the new copy comes up on the same window port while the old one closes.
+// and the new copy comes up on the same window port while the old one closes. Then Go back.
 func TestE2EUpdateNowReplacesTheRunningApp(t *testing.T) {
 	needBinary(t)
 	a := newApp(t)
@@ -98,26 +133,7 @@ func TestE2EUpdateNowReplacesTheRunningApp(t *testing.T) {
 	}
 
 	// The new copy on the same port, as v3.0.1.
-	deadline := time.Now().Add(30 * time.Second)
-	var version string
-	for time.Now().Before(deadline) {
-		if r, err := (&http.Client{Timeout: time.Second}).Get(pg.base + "/"); err == nil {
-			r.Body.Close()
-			pg.key = ""
-			page := get(t, pg.base+"/")
-			if k := keyRx.FindStringSubmatch(page.body); k != nil {
-				pg.key = k[1]
-				version, _ = pg.status()["version"].(string)
-				if version == "3.0.1" {
-					break
-				}
-			}
-		}
-		time.Sleep(300 * time.Millisecond)
-	}
-	if version != "3.0.1" {
-		t.Fatalf("after the update the app reports %q", version)
-	}
+	waitVersion(t, pg, "3.0.1")
 	t.Cleanup(func() { // if the test stops early, don't leave the updated copy running
 		req, _ := http.NewRequest("POST", pg.base+"/api/close", strings.NewReader("{}"))
 		req.Header.Set("X-App-Key", pg.key)
@@ -135,23 +151,26 @@ func TestE2EUpdateNowReplacesTheRunningApp(t *testing.T) {
 		lines = append(lines, l.(map[string]any)["t"].(string))
 	}
 	mustContain(t, strings.Join(lines, "\n"), "Updated to v3.0.1")
-	// The copy left aside is tidied away once it has closed.
-	deadline = time.Now().Add(15 * time.Second)
-	for time.Now().Before(deadline) {
-		if _, err := os.Stat(v1 + ".old"); os.IsNotExist(err) {
-			break
-		}
-		time.Sleep(300 * time.Millisecond)
+	// Go back: v3.0.0 was kept, and comes up on the same port in its place.
+	if st["go_back"] != "3.0.0" {
+		t.Fatalf("offered to go back to %v", st["go_back"])
 	}
-	if _, err := os.Stat(v1 + ".old"); err == nil {
-		t.Error("CricketStream.exe.old was never removed")
+	if r := pg.api("POST", "go_back", map[string]any{}); r.status != 200 {
+		t.Fatalf("go back: %d %s", r.status, r.body)
+	}
+	waitVersion(t, pg, "3.0.0")
+	if got, _ := os.ReadFile(v1 + ".old"); string(got) != string(newBytes) {
+		t.Error("v3.0.1 wasn't the copy set aside")
+	}
+	if st := pg.status(); st["go_back"] != "" {
+		t.Errorf("back on v3.0.0, offered to go back to %v", st["go_back"])
 	}
 	pg.api("POST", "close", map[string]any{})
 	waitClosed(t, port, 15*time.Second)
 	// The port closes before the process has gone, and Windows keeps a running exe's file
 	// locked: on a busy CI runner the temp folder's cleanup got there first ("Access is
 	// denied"). Wait for the file itself to be free.
-	deadline = time.Now().Add(30 * time.Second)
+	deadline := time.Now().Add(30 * time.Second)
 	for {
 		err := os.Remove(v1)
 		if err == nil || os.IsNotExist(err) {

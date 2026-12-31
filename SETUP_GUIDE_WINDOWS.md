@@ -629,6 +629,7 @@ See [CLUB_LOGOS.md](CLUB_LOGOS.md) for full instructions and tips on finding clu
 | File | Purpose | Edit? |
 |---|---|---|
 | `CricketStream.exe` | The whole app | Replace to update |
+| `CricketStream.exe.old` | The version before the last update, for **Go back** at the foot of the window | Never |
 | `config.ini` | Your club settings | ✅ Created by setup; edit any time |
 | `match_state.json` | Control-panel settings | Through the control panel |
 | `match_data.db` | Ball-by-ball database | Never |
