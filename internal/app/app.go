@@ -612,7 +612,7 @@ func (a *App) startMatchDay(remote, manual, practice bool) error {
 	a.launcherEnd = make(chan struct{})
 	interrupt, end := a.interrupt, a.launcherEnd
 	a.mu.Unlock()
-	run := runLauncher // read here, not in the goroutine: a test restores the seam once it's done
+	run, copyAway := runLauncher, copyBackupsAway // read here, not in the goroutine: a test restores the seam once it's done
 	go func() {
 		defer close(end)
 		defer crashed()
@@ -628,7 +628,7 @@ func (a *App) startMatchDay(remote, manual, practice bool) error {
 		// The match just played, in the second copy too: the server had no time to on its way out.
 		// On its own: closing the window mustn't wait for a slow folder.
 		go func() {
-			if err := copyBackupsAway(); err != nil {
+			if err := copyAway(); err != nil {
 				fmt.Println("  ⚠  The second copy of the backups wasn't made: " + err.Error())
 			}
 		}()

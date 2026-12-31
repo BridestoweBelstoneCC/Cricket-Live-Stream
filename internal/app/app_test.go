@@ -504,8 +504,14 @@ func TestPracticeChoiceReachesMatchDay(t *testing.T) {
 
 // Match day in the window: the two questions answered by the page, the launcher's own
 // questions shown in the window, the panel shown once the server is up, and stopping.
+// Every test's match day ends in a copy that outlives it: none may touch the real one.
+var copiesAway atomic.Int32
+
+func init() { copyBackupsAway = func() error { copiesAway.Add(1); return nil } }
+
 func TestMatchDayInTheWindow(t *testing.T) {
 	ta := newTestApp(t)
+	copied := copiesAway.Load()
 	undo, _ := ta.log.capture() // what Run does: everything printed reaches the window's log
 	defer undo()
 	var got launcher.Options
@@ -578,6 +584,12 @@ func TestMatchDayInTheWindow(t *testing.T) {
 	st = ta.waitFor("match day over", func(st M) bool {
 		return phaseIs(phStopped)(st) && strings.Contains(logText(st), "Match day is over")
 	})
+	for i := 0; copiesAway.Load() == copied; i++ { // the match just played, in the second copy
+		if i > 200 {
+			t.Fatal("the backups weren't copied after match day")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	all := logText(st)
 	for _, want := range []string{"Club: Test Town CC", "Saved to: match_report_today.txt", "Match day is over"} {
 		if !strings.Contains(all, want) {
