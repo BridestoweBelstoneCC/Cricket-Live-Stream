@@ -262,7 +262,13 @@ func LibraryDelete(kind, file string) error {
 	if err != nil {
 		return err
 	}
-	return os.Remove(p)
+	if err := os.Remove(p); err != nil {
+		return err
+	}
+	if kind == "sponsors" {
+		moveSponsorVariant(strings.TrimSuffix(file, filepath.Ext(file)), "")
+	}
+	return nil
 }
 
 // LibraryRename gives a picture a new name (a different club ID, a corrected spelling).
@@ -298,6 +304,7 @@ func LibraryRename(kind, file, name string) (string, error) {
 // renameSponsorLogo keeps a renamed logo in use: the weekend sponsor's and any player's
 // sponsor are kept by the logo's name.
 func renameSponsorLogo(from, to string) {
+	moveSponsorVariant(from, to)
 	UpdateState(func(s M) {
 		if trim(gs(s, "sponsor_id", "")) == from {
 			s["sponsor_id"] = to

@@ -241,6 +241,8 @@ and start scoring.
 - **Undo anything** — every ball is recorded as an event, and undo replays the innings
   without the last entry, so the book is always exactly right — even undoing back across
   the innings break.
+- **Rain** — "Rain: overs / target" changes the overs in the innings and, in the chase, the
+  target the umpires give you. The graphics and the result follow it.
 - **Bowler and batter prompts** — at the end of each over the page asks who bowls next;
   when a wicket falls it names the next batter in, with a one-tap change if the order
   differs on the day.
@@ -586,7 +588,7 @@ CricketStream/
 │                              password as a hash, never the password itself (written by setup)
 ├── match_state.json           Control-panel settings (made on first run)
 ├── match_data.db              Ball-by-ball database
-├── backups/                   A copy of it for each day used, the last 10
+├── backups/                   Copies of it, config.ini and match_state.json, the last 10 days used
 ├── logos/                     Club badges (Pictures page)
 ├── headshots/                 Player photos (Pictures page)
 ├── socials/                   Match photos for social posts (Pictures page)

@@ -726,6 +726,27 @@ func applyQualityStepLocked(newStep int, reason, mode string) (ok bool, msg stri
 	return true, msg
 }
 
+// noteStreamOnLocked keeps off_since: when the stream went off with nobody ending it, 0
+// otherwise. It stays until the stream's back or someone says it's over, so whoever looks
+// at the panel an hour later still sees that nothing's going out. streamMonMu held.
+func noteStreamOnLocked(live bool) {
+	asked := now()-gf(streamMon, "end_asked", 0) < 90 // OBS can take half a minute to stop
+	switch {
+	case live:
+		streamMon["off_since"] = 0.0
+		streamMon["meant_on"] = !asked
+	case gb(streamMon, "meant_on", false) && gf(streamMon, "off_since", 0) == 0:
+		streamMon["off_since"] = now()
+	}
+}
+
+// noteStreamEnd: someone ended the stream (or said it's over), so off is right.
+func noteStreamEnd() {
+	streamMonMu.Lock()
+	defer streamMonMu.Unlock()
+	streamMon["end_asked"], streamMon["meant_on"], streamMon["off_since"] = now(), false, 0.0
+}
+
 // streamMonitorTick reads OBS and returns a downshift decision (next step, reason), or
 // step < 0 for none.
 func streamMonitorTick() (int, string) {
@@ -740,6 +761,7 @@ func streamMonitorTick() (int, string) {
 	defer streamMonMu.Unlock()
 	if res == nil || res[0] == nil {
 		streamMon["reachable"], streamMon["streaming"] = false, false
+		noteStreamOnLocked(false)
 		streamSamples = nil
 		return -1, ""
 	}
@@ -768,6 +790,7 @@ func streamMonitorTick() (int, string) {
 		streamEnded()
 	}
 	streamMon["streaming"] = live
+	noteStreamOnLocked(live)
 	if !live {
 		streamSamples = nil
 		return -1, ""

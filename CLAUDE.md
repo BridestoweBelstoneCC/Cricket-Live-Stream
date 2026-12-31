@@ -342,7 +342,19 @@ problem + what to do + pause) or print and `console.Pause()`.
   are `accLocal` (this replaced the `overlayEndpoints` map).
 - **`match_data.db` is copied daily** (`dbbackup.go`, `backups/match_data-<day>.db`, last 10):
   on a connection of its own, never under `dbMu`, or a copy would hold up `/live`. An empty
-  database is never copied: after a lost file, the copies are all that's left.
+  database is never copied: after a lost file, the copies are all that's left. `config.ini` and
+  `match_state.json` are copied with it, and a damaged `match_state.json` is read from the
+  newest copy (`settingsFromBackup`, in `LoadState` AND `LoadExistingState`: the launcher
+  rewrites the file from the second before the server starts).
+- **A file that can't be made again is saved with `safefile.Write`** (tmp, fsync, rename): a
+  power cut otherwise leaves a renamed file full of zeros. Settings, logins, pairings, pictures.
+- **The result goes by the scorer's target, never first innings + 1** (`toBeat`,
+  `live_innings.target`): rain revises it. Hand scoring's `revise` event sets it.
+- **When someone signed in to YouTube is kept in `yt_token.json`** (`signed_in_at`), not the
+  state: the window signs in while a server may be saving the state.
+- **`off_for_sec` in `/stream/monitor`** is a stream that's off with nobody having ended it
+  (`noteStreamOnLocked`). Any new way of ending the stream on purpose must call `noteStreamEnd`,
+  or the panel warns until someone presses "It's meant to be off".
 - **The current-over DB write is delete-then-reinsert.** That's deliberate — it's how scorer
   edits/deletions within an over stay correct. Don't switch it to plain append.
 - **Secrets never reach the browser.** `/state` redacts secret keys; POST `/state` drops

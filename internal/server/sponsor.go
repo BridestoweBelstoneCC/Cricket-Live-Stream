@@ -5,6 +5,7 @@ package server
 
 import (
 	"bytes"
+	"cricketstream/internal/safefile"
 	"encoding/json"
 	"image"
 	"image/png"
@@ -143,11 +144,49 @@ func recordSponsorVariant(newID, sourceID string) {
 	} else {
 		v[newID] = sourceID
 	}
+	saveSponsorVariants(v)
+}
+
+func saveSponsorVariants(v map[string]string) {
 	b, _ := json.MarshalIndent(v, "", " ")
-	tmp := sponsorVariantsFile() + ".tmp"
-	if os.WriteFile(tmp, b, 0o644) == nil {
-		os.Rename(tmp, sponsorVariantsFile()) // worst case the card shows a sponsor twice
+	safefile.Write(sponsorVariantsFile(), b, 0o644) // worst case the card shows a sponsor twice
+}
+
+// moveSponsorVariant keeps the list of copies right when a logo is renamed, or deleted (to
+// is ""): numbers get used again, and a stale line made a new sponsor a copy of an old one.
+func moveSponsorVariant(from, to string) {
+	sponsorUploadMu.Lock()
+	defer sponsorUploadMu.Unlock()
+	old := sponsorVariants()
+	if len(old) == 0 || from == to {
+		return
 	}
+	v, heir := map[string]string{}, to
+	var copies []string
+	for c, orig := range old {
+		if orig == from && c != from {
+			copies = append(copies, c)
+		}
+	}
+	sort.Strings(copies)
+	if to == "" && len(copies) > 0 { // the original's gone: its copies follow the first of them
+		heir = copies[0]
+	}
+	for c, orig := range old {
+		if c == to { // nothing's called that any more, or the rename would have been refused
+			continue
+		}
+		if c == from {
+			c = to
+		}
+		if orig == from {
+			orig = heir
+		}
+		if c != "" && c != orig {
+			v[c] = orig
+		}
+	}
+	saveSponsorVariants(v)
 }
 
 func sameDir(a, b string) bool {

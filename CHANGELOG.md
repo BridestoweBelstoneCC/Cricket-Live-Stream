@@ -4,6 +4,31 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## v3.0.0-beta.33 — rain, power cuts and a full review (2026-12-31)
+
+- **A target revised for rain is followed everywhere.** The result card, the match report and
+  the hand-scoring scorecard compared the scores with the first innings, so the side that won
+  could be shown as losing.
+- **Rain: overs / target** on the scoring page changes the overs and the target mid-match.
+- **Settings survive a power cut.** Settings, the YouTube login and the clubhouse pairing are
+  forced to disk before they replace the old copy. `config.ini` and the panel's settings are
+  copied daily with the match data, and damaged panel settings come back from the last copy
+  by themselves instead of going back to the defaults.
+- **A window left open looks for updates** every six hours, never during match day.
+- From a review of everything since beta 27, **fixed**:
+  - "The score isn't reaching the stream" showed all match when scoring by hand or from
+    PlayCricket.
+  - The scorer's laptop dropping off the wifi read as "hasn't changed for 1 minute", however
+    long it had been. It now says the laptop can't be reached, and for how long.
+  - The warning that the stream has stopped went away after 3 minutes. It stays until the
+    stream's back, or someone presses **It's meant to be off**.
+  - "Thanks for watching" could cover the cricket when a scorer's slip looked like the end
+    of the match and was corrected.
+  - Signing in to YouTube while match day was starting could undo a setting.
+  - After "Log everyone out", the window's panel could ask for the password again and again.
+  - One failed request hid the next home game from the closing slate for the day.
+  - Renaming a sponsor's see-through logo could show that sponsor twice, or leave another off.
+
 ## v3.0.0-beta.32 — go back after an update (2026-12-31)
 
 - **Go back to the version before.** An update now keeps the copy it replaced, and the foot of

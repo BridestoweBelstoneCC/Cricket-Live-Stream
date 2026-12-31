@@ -807,6 +807,18 @@ const panelLoginJS = `try{if(location.origin===a[0]&&Number(sessionStorage.getIt
 // panelLogins numbers them, from the clock so that a later run's are higher too.
 var panelLogins = func() *atomic.Int64 { n := new(atomic.Int64); n.Store(time.Now().UnixMilli()); return n }()
 
+// panelLoginNos is each login's number, kept: showing the panel again with the same login
+// mustn't replace one typed since ("Log out everyone" had made the window's own no good).
+var panelLoginNos sync.Map
+
+func panelLoginNo(origin, token string) int64 {
+	if n, ok := panelLoginNos.Load(origin + "|" + token); ok {
+		return n.(int64)
+	}
+	n, _ := panelLoginNos.LoadOrStore(origin+"|"+token, panelLogins.Add(1))
+	return n.(int64)
+}
+
 // panelLoginScript logs the window's control panel in: the panel keeps its login in
 // sessionStorage, so it's set before the panel's own script reads it — only on the
 // panel's own origin, and once for each login.
@@ -818,7 +830,7 @@ func panelLoginScript(panelURL, token string) string {
 	// Once for each server: the window keeps every script it's given, and match day's server
 	// knows nothing of the login the panel had before it (setuppanel.go), so a newer one has
 	// to replace it, and an older one never may.
-	args, _ := json.Marshal([]any{origin, token, panelLogins.Add(1)})
+	args, _ := json.Marshal([]any{origin, token, panelLoginNo(origin, token)})
 	return `(function(){var a=` + string(args) + `;` + panelLoginJS + `})();`
 }
 
