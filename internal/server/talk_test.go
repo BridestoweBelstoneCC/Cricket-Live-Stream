@@ -861,6 +861,9 @@ func TestTalkSessionIsOnlyForAQuickRestart(t *testing.T) {
 // second Commentary to the scene, saved in the club's collection for good.
 func TestTalkDoesntAddASecondSourceOnAFailedRead(t *testing.T) {
 	talkSandbox(t, "pw")
+	talk.Lock()
+	talk.onAt = time.Now() // only just on: the page not connected yet isn't due a reload
+	talk.Unlock()
 	f := newTalkFakeOBS("Main", "Replay")
 	f.inputs["Cricket Camera"] = M{}
 	f.filters["Cricket Camera"] = []M{{"filterName": talkDuckFilter}}
