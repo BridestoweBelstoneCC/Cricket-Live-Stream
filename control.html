@@ -4026,6 +4026,9 @@ async function loadState() {
 // new here, each with the setting it's about, and the panel shows the list once after an
 // update. Newest first; add an entry with every release that has something to say.
 const WHATS_NEW = [
+  {version: '3.0.0-beta.35', items: [
+    {text: 'Your backups can be copied to Google Drive or a USB stick each match day, so a broken computer doesn’t take them with it. It’s at the bottom of Match data.', tab: 'after', field: 'backup_folder'},
+  ]},
   {version: '3.0.0-beta.34', items: [
     {text: 'Scoring by hand copes with bad wifi: taps made with no signal wait on the phone and go in by themselves, once each, when it’s back.', tab: 'scoring'},
   ]},

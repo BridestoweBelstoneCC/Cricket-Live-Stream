@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.35 — a second copy of the backups (2026-12-31)
 
 - **A second copy of the backups, in Google Drive or on a USB stick.** After the match → Match
   data → **Use Google Drive** (with Google's Drive app on the computer), or type any folder.
