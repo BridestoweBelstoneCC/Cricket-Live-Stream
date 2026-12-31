@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.34 — scoring by hand on bad wifi (2026-12-31)
 
 - **Scoring by hand copes with bad wifi.** Taps made with no signal wait on the phone, through
   a refresh too, and go in order when it's back; the page says how many are waiting. A tap
