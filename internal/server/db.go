@@ -590,7 +590,11 @@ func DBStatus() M {
 	if recent == nil {
 		recent = []M{}
 	}
-	return M{"ok": true, "balls": balls, "matches": matches, "recent": recent}
+	out := M{"ok": true, "balls": balls, "matches": matches, "recent": recent, "backups": 0, "last_backup": ""}
+	if days := dbBackups(); len(days) > 0 {
+		out["backups"], out["last_backup"] = len(days), days[len(days)-1]
+	}
+	return out
 }
 
 // ExportMatchCSV is the match's ball-by-ball log as CSV.

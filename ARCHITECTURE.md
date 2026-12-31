@@ -534,6 +534,7 @@ lost. CI runs the whole suite under the race detector.
 | `config.ini` | Club identity, keys, OBS/stream policy, the club password's hash, this machine's role | setup page, OBS prep | yes | ignored |
 | `match_state.json` | Everything the panel edits | `SaveState` (atomic, mtime-cached reads) | yes | ignored |
 | `match_data.db` | Ball log, live figures, replay tags, reconciled scorecards | loggers | yes | ignored |
+| `backups/match_data-<day>.db` | A checked copy of `match_data.db` for each day used, the last 10 (`dbbackup.go`) | server start, match day's stop | yes | ignored |
 | `manual_scoring.json` | `/scoring` event log | every action | yes, replayed on load | ignored |
 | `season_stats_cache.json` | Season batting lookup + `innings_history` for the win model | daily build | yes (same day) | ignored |
 | `sponsor_airtime.json` | Per-day on-air seconds, shows, viewer-minutes | airtime beacon | yes | ignored |

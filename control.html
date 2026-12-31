@@ -4955,6 +4955,8 @@ async function loadDataStatus() {
           }).join('<br>')
         + '</div>';
     }
+    if (d.last_backup) html += '<div style="margin-top:6px;font-size:12px;color:var(--muted);">Last copied to the backups folder on '
+      + esc(d.last_backup) + ' (' + esc(d.backups) + ' kept).</div>';
     box.innerHTML = html;
   } catch(e) { box.textContent = 'Could not reach server'; }
 }

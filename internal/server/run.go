@@ -45,6 +45,7 @@ func Start() {
 		StartPCSBridgeSync()
 		StartAgentSync()
 		DBInit()
+		StartDBBackup()
 		return
 	}
 	StartWatchdog()
@@ -75,6 +76,7 @@ func Start() {
 		}
 	}
 	DBInit() // ensure the ball-by-ball database exists
+	StartDBBackup()
 }
 
 var remoteLabels = map[string]string{"tailscale": "Tailscale remote",
@@ -192,6 +194,9 @@ func Run(opts Options) error {
 	StopAutocam()
 	TalkOff()
 	if stopped {
+		// Last: the match just played, in today's copy. Killed part way, the copy made at the
+		// start is still there, and the next start makes a new one.
+		backupDBQuietly(3 * time.Second)
 		return nil
 	}
 	return err
