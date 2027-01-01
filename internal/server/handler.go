@@ -552,13 +552,17 @@ func (c *ctx) doGET() {
 		manualMu.Lock()
 		sess := manualSessionLocked()
 		var balls any = []any{}
+		fielding := []any{} // each innings' fielding side, for a corrected catch
 		if sess != nil {
-			if bl := sess.BallList(30); bl != nil {
+			if bl := sess.BallList(150); bl != nil {
 				balls = bl
+			}
+			for _, inn := range sess.Innings {
+				fielding = append(fielding, append([]string{}, inn.Fielders...))
 			}
 		}
 		manualMu.Unlock()
-		c.json(M{"ok": sess != nil, "balls": balls})
+		c.json(M{"ok": sess != nil, "balls": balls, "fielding": fielding})
 
 	case path == "/scoring/scorecard":
 		// Full plain-text scorecard for transcribing into Play-Cricket after the game

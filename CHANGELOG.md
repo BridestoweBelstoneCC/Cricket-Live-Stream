@@ -4,6 +4,24 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **Scoring by hand knows more of the game.** Run outs keep the runs completed, and ask who
+  faces next. Batters can be stumped, run out or hit wicket off a wide, and run out off a
+  no-ball, bye or leg bye. Byes off a no-ball, 3 byes, leg byes or wides, and 5 runs, all have
+  buttons. A batter can retire, not out (and come back) or out.
+- **Fixed: hit wicket was written down as bowled.**
+- **Fixed: "Edit a ball" ran off the top of a phone's screen** with no way to reach the latest
+  balls. It scrolls now, shows who faced each ball, and asks about the players who were in at
+  the time.
+- **Undo says what it will take back**, the bowler list starts with whoever's likeliest, and
+  Reset match is away from the other buttons. The small print is bigger and easier to read.
+- **Fixed: the graphics named the wrong batter** when the one at the far end was run out, and
+  an over ending in a wicket was shown a ball short. A run out off the last ball of an over no
+  longer goes in the bowler's figures on the match page.
+- **Control panel:** the Scoring link button no longer stretches across the whole top bar, some buttons had dark writing on a dark colour, the smallest labels are
+  bigger, and the live feed card shows the last ball, not the over's first two.
+
 ## v3.0.0-beta.36 — a tidier first screen (2027-01-01)
 
 - **A tidier first screen.** Today's choices are in one card, with starting match day in

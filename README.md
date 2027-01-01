@@ -236,9 +236,12 @@ and the highlights compiler all work identically.
 or leave it blank and players are named automatically), set the overs, pick who bats first,
 and start scoring.
 
-- **Big buttons** — dot, 1, 2, 3, 4, 6; wides, no-balls, byes and leg byes with the runs
-  taken; a wicket flow that asks how out, who caught it, and (for run outs) which end.
-- **Undo anything** — every ball is recorded as an event, and undo replays the innings
+- **Big buttons** — dot, 1, 2, 3, 4, 6, and 5 for overthrows; wides, no-balls, byes and leg
+  byes with the runs taken; a wicket flow that asks how out and who by. A run out asks for the
+  runs completed, who's out and who faces next. For a wicket off a wide, no-ball or bye, press
+  that button first: the ways to be out are at the bottom of it.
+- **Retire a batter** — not out (hurt, or at a junior's limit), who can come back in, or out.
+- **Undo anything** — the button says what it will take back. Every ball is recorded as an event, and undo replays the innings
   without the last entry, so the book is always exactly right — even undoing back across
   the innings break.
 - **Rain** — "Rain: overs / target" changes the overs in the innings and, in the chase, the

@@ -373,7 +373,8 @@ func TestBallListPositions(t *testing.T) {
 	}
 	bl := s.BallList(30)
 	eq(t, len(bl), 7)
-	eq(t, bl[0], BallPos{Index: 0, Innings: 1, Over: 1, Ball: 1, Token: "1"})
+	eq(t, bl[0], BallPos{Index: 0, Innings: 1, Over: 1, Ball: 1, Token: "1",
+		Striker: "Alan Alpha1", NonStriker: "Alan Alpha2"})
 	last := bl[len(bl)-1]
 	eq(t, [3]any{last.Over, last.Ball, last.Token}, [3]any{2, 1, "3"})
 }

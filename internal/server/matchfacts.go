@@ -241,10 +241,14 @@ func LogLiveFigures(state M) {
 			// On the over-completing write the bowler has ALREADY rotated, so the finished
 			// over's last ball never reaches the old bowler's figures. Finish them from the
 			// score movement; if they bowl again, the scorer's own cumulative figures
-			// overwrite this.
+			// overwrite this. A run out or a retirement isn't their wicket.
+			theirs := max(wkts-prev.wkts, 0)
+			if how := strings.ToLower(gs(state, "lastWicketType", "")); strings.Contains(how, "run") || strings.Contains(how, "retired") {
+				theirs = 0
+			}
 			if _, err := tx.Exec("UPDATE live_bowling SET overs=?, runs=runs+?, wickets=wickets+? "+
 				"WHERE match_id=? AND innings=? AND name=?", ballsToOvers((prev.bowlerOvers/6+1)*6),
-				max(score-prev.score, 0), max(wkts-prev.wkts, 0), mid, innings, prev.bowler); err != nil {
+				max(score-prev.score, 0), theirs, mid, innings, prev.bowler); err != nil {
 				return err
 			}
 		}

@@ -327,6 +327,7 @@
   /* Camera cuts live in the pinned bar: the most frequent action during play, so never
      behind a tab or below the fold. Shown only when a bowler-end camera is set up. */
   #topbar-cams{display:flex;gap:6px;flex:0 0 auto}
+  #topbar .btn{width:auto}
   #topbar-cams .btn{width:auto;margin:0;padding:0 16px;white-space:nowrap}
   #precheck-alert,#spotter-alert{width:auto;flex:0 0 auto;margin:0;padding:0 14px;white-space:nowrap;
           background:var(--bad);color:var(--text);font-weight:700}
@@ -407,7 +408,7 @@ ol.steps li{margin-bottom:6px}
         background:var(--club,var(--accent-strong));clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
   .rail-club .crest,.rail-club .crest .badge,.rail-club .crest img{width:44px;height:44px}
   .rail-club .crest .badge{font-size:15px;background:#fff;color:var(--club,#111);border:none}
-  .rail-club .eyebrow{font-size:10.5px;color:var(--on-club,#fff);opacity:.75;letter-spacing:1.4px}
+  .rail-club .eyebrow{font-size:12px;color:var(--on-club,#fff);opacity:.75;letter-spacing:1.4px}
   .rail-club h1{font:900 23px/1.05 var(--cond);text-transform:uppercase;color:var(--on-club,#fff);margin:2px 0 0;
         white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
   .rail-h{font:800 12px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--hi);padding:18px 18px 8px}
@@ -415,10 +416,10 @@ ol.steps li{margin-bottom:6px}
   .day>*+*{margin-left:-3px}
   .day .tl{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
         background:#22324d;font:900 19px/1 var(--cond)}
-  .day .tl small{font:800 9px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .day .tl small{font:800 11px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
   .day .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 15px;background:var(--surface-2)}
   .day .bd b{font:800 19px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
-  .day .bd small{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day .bd small{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .day.done .tl{background:#1d5a3f;color:#b8f5d6} .day.done .tl small{color:#b8f5d6}
   .day.live .tl{background:var(--bad);color:#fff} .day.live .tl small{color:#fff}
   .day.active .bd{background:linear-gradient(100deg,var(--hi) 0 12px,#26385a 12px)}
@@ -576,7 +577,7 @@ ol.steps li{margin-bottom:6px}
   .mb>*+*{margin-left:-3px}
   .mb .tl{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#22324d;
         font:900 24px/1 var(--cond);text-transform:uppercase}
-  .mb .tl small{font:800 9.5px var(--cond);letter-spacing:.13em;color:var(--muted);margin-top:2px}
+  .mb .tl small{font:800 11px var(--cond);letter-spacing:.13em;color:var(--muted);margin-top:2px}
   .mb .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 12px 0 24px;
         background:linear-gradient(100deg,var(--hi) 0 13px,var(--surface-2) 13px)}
   .mb .bd b{font:800 20px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -586,7 +587,7 @@ ol.steps li{margin-bottom:6px}
   .mb.quiet .bd{background:linear-gradient(100deg,#33476a 0 13px,var(--surface-2) 13px)}
   .mb.big{height:92px;margin-bottom:14px}
   .mb.big .tl{width:170px;background:var(--hi);color:var(--on-hi);font-size:40px}
-  .mb.big .tl small{color:#4a3d00;font-size:11px}
+  .mb.big .tl small{color:#4a3d00;font-size:12px}
   .mb.big .bd{background:var(--surface-2)} .mb.big .bd b{font-size:25px}
   .mb.big:hover .bd{background:#22324d}
   .mbs.four .mb .tl{width:44px;font-size:20px} .mbs.four .mb .bd{padding-left:20px}
@@ -876,7 +877,7 @@ ol.steps li{margin-bottom:6px}
 <div class="card before-match">
     <h2>Today's match</h2>
     <button class="btn" onclick="fetchTodaysMatch()"
-            style="background:var(--accent-strong);white-space:nowrap;height:38px;">
+            style="white-space:nowrap;height:38px;">
       &#128203; Fetch today's match
     </button>
   <div id="pc-api-result" style="font-size:12px;color:var(--muted);padding:8px 10px;
@@ -1240,7 +1241,7 @@ ol.steps li{margin-bottom:6px}
         <li>The box below turns green: <i>Connected to &hellip;</i>. That's it. On match days it reconnects by
           itself, and if the router gives the scorer's laptop a new address, it finds it again.</li>
       </ol>
-      <button type="button" class="btn" onclick="discoverAgent()" style="width:100%;background:var(--accent-strong);">&#128269; Find the scorer's laptop</button>
+      <button type="button" class="btn" onclick="discoverAgent()" style="width:100%;">&#128269; Find the scorer's laptop</button>
       <div style="display:flex;gap:6px;align-items:flex-end;margin-top:10px;">
         <div style="flex:1;">
           <label for="agent_code">Pairing code <span style="color:var(--muted);font-weight:400;">(shown on the scorer's laptop)</span></label>
@@ -1753,9 +1754,9 @@ ol.steps li{margin-bottom:6px}
       <div id="roster-pc-head" class="hint" style="margin-bottom:6px;"></div>
       <div id="roster-pc-list" class="pic-squad" style="max-height:260px;"></div>
       <div class="btn-row" style="margin-top:8px;">
-        <button type="button" class="btn" onclick="rosterPcTick(true)" style="flex:1;background:#2b3d57;font-size:12px;">Tick all</button>
-        <button type="button" class="btn" onclick="rosterPcTick(false)" style="flex:1;background:#2b3d57;font-size:12px;">Untick all</button>
-        <button type="button" class="btn" onclick="rosterPcAdd()" style="flex:2;background:var(--accent-strong);font-size:12px;">Add the ticked players</button>
+        <button type="button" class="btn btn-test" onclick="rosterPcTick(true)" style="flex:1;margin:0;">Tick all</button>
+        <button type="button" class="btn btn-test" onclick="rosterPcTick(false)" style="flex:1;margin:0;">Untick all</button>
+        <button type="button" class="btn" onclick="rosterPcAdd()" style="flex:2;">Add the ticked players</button>
       </div>
     </div>
   </div>
@@ -2052,7 +2053,7 @@ ol.steps li{margin-bottom:6px}
     Waiting to run…
   </div>
   <button class="btn" onclick="runStreamHealthCheck(true)"
-          style="background:var(--accent-strong);margin-top:10px;">
+          style="margin-top:10px;">
     &#128225; Test the upload now
   </button>
     <div class="toggle-row" style="margin-top:8px;">
@@ -3765,7 +3766,7 @@ function applyClubAccent(hex) {
   let fill = rgb, t = 0;
   while (_contrast(fill, PANEL_BG) < 3 && t < 1) { t += 0.02; fill = _lighter(rgb, t); }
   let text = fill; t = 0;
-  while (_contrast(text, PANEL_BG) < 4.5 && t < 1) { t += 0.02; text = _lighter(fill, t); }
+  while (_contrast(text, [23, 36, 58]) < 4.5 && t < 1) { t += 0.02; text = _lighter(fill, t); }   // on --surface-2, the lightest it's written on
   const onFill = _contrast(fill, [255, 255, 255]) >= _contrast(fill, [10, 14, 20]) ? '#ffffff' : '#0a0e14';
   root.setProperty('--accent', _css(text));
   root.setProperty('--accent-strong', _css(fill));
@@ -5349,13 +5350,13 @@ async function updatePCSMonitor() {
     // Build ball ticker from last_ball if available
     let ballsHtml = '';
     if (s.last_ball && !s.last_ball.startsWith('{{')) {
-      const ballClass = s.last_ball.toLowerCase().includes('6') ? 'six'
-                      : s.last_ball.toLowerCase().includes('4') && !s.last_ball.includes('14') ? 'four'
-                      : s.last_ball.toLowerCase().includes('w') ? 'wicket' : '';
+      // The over's balls, newest last. 'w' is a wide, 'W' a wicket.
+      const last = s.last_ball.trim().split(/\s+/).pop();
+      const ballClass = last.slice(-1) === 'W' ? 'wicket' : last === '6' ? 'six' : last === '4' ? 'four' : '';
       ballsHtml = `<div class="pcs-ball-row">
         <div style="font-size:12px;color:var(--muted);align-self:center;margin-right:4px;">Last ball:</div>
-        <div class="pcs-ball ${ballClass}">${s.last_ball.replace(/[^0-9WwNnBb]/g,'').slice(0,2)||'·'}</div>
-        <div style="font-size:12px;color:var(--text-2);align-self:center;margin-left:4px;">${esc(s.last_ball)}</div>
+        <div class="pcs-ball ${ballClass}">${last === '0' ? '·' : esc(last)||'·'}</div>
+        <div style="font-size:12px;color:var(--text-2);align-self:center;margin-left:4px;">This over: ${esc(s.last_ball)}</div>
       </div>`;
     }
 

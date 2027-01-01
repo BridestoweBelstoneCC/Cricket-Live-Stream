@@ -76,6 +76,7 @@ func TestDifferentialAgainstPython(t *testing.T) {
 	}
 	rng := rand.New(rand.NewSource(7))
 	kinds := []string{"dot", "dot", "dot", "1", "1", "2", "3", "4", "6", "W", "wide", "noball", "bye", "legbye"}
+	types := []string{"bowled", "caught", "lbw", "run out", "stumped"} // all Python has
 	var scripts []diffScript
 	for n := 0; n < 60; n++ {
 		s := diffScript{Overs: 1 + rng.Intn(20), Openers: rng.Intn(5) != 0}
@@ -84,7 +85,7 @@ func TestDifferentialAgainstPython(t *testing.T) {
 			s.Target = &t
 		}
 		for i := 0; i < 160; i++ {
-			b := diffBall{Kind: kinds[rng.Intn(len(kinds))], WT: WicketTypes[rng.Intn(len(WicketTypes))]}
+			b := diffBall{Kind: kinds[rng.Intn(len(kinds))], WT: types[rng.Intn(len(types))]}
 			switch b.Kind {
 			case "wide", "noball":
 				b.Runs = []int{0, 0, 1, 2, 4, 6}[rng.Intn(6)]

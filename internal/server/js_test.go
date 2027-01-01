@@ -124,7 +124,7 @@ func TestPagesJavaScriptParses(t *testing.T) {
 // ── classifyBall: overlay (JS) vs the ball logger (Go) ──
 
 var parityTokens = []string{"", ".", "0", "1", "2", "3", "4", "5", "6",
-	"W", "w", "w+1", "w+4", "nb", "1nb", "2nb+4", "1b", "2b", "4b", "1lb", "4lb", "xyz", "14"}
+	"W", "1W", "3W", "wW", "w+1W", "nbW", "2nbW", "1lbW", "2bW", "nb+2", "w", "w+1", "w+4", "nb", "1nb", "2nb+4", "1b", "2b", "4b", "1lb", "4lb", "xyz", "14"}
 
 // goClass maps ClassifyBall onto the overlay's display class.
 func goClass(tok string) string {
@@ -163,7 +163,7 @@ func TestClassifyBallJSAndGoAgreeOnEveryToken(t *testing.T) {
 func TestClassifyBallRunTotals(t *testing.T) {
 	// The overlay's over summary comes from the score delta, the DB logger sums these.
 	for tok, runs := range map[string]int{"": 0, ".": 0, "0": 0, "1": 1, "4": 4, "6": 6, "W": 0,
-		"w": 1, "w+4": 5, "nb": 1, "1nb": 2, "2nb+4": 7, "2b": 2, "4lb": 4, "xyz": 0, "14": 14} {
+		"w": 1, "w+4": 5, "nb": 1, "1nb": 2, "2nb+4": 7, "1W": 1, "wW": 1, "w+1W": 2, "2nbW": 3, "1lbW": 1, "nb+2": 3, "2b": 2, "4lb": 4, "xyz": 0, "14": 14} {
 		mustEq(t, ClassifyBall(tok).Runs, runs, tok)
 	}
 }

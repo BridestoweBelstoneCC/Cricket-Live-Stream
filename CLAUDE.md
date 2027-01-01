@@ -503,6 +503,11 @@ problem + what to do + pause) or print and `console.Pause()`.
     disagreeing with the over-summary card. Fixed by keying the clear off the over boundary
     directly (`ballInOver === 0 && currentOver > 0`, guarded so innings-start 0.0 doesn't
     trigger it) instead of the ticker string's content.
+- **A hand-scored wicket with runs or an extra is the ball's own token with a `W` after it**
+  (`1W`, `wW`, `w+1W`, `2nbW`, `1lbW`): `ClassifyBall` and the overlay's `classifyBall` both
+  read it, and `parityTokens` holds them together. A run out is sent by NAME (`out`, `faces`),
+  never "the striker": a phone with no signal is behind. New fields on a ball event must mean
+  the old behaviour when missing, or a saved match replays differently.
 - **Breaks end at the first ball, counted from the overs — never from the ticker.** The
   drinks card used to hide on "the next poll with balls in the ticker", which (stale
   ticker, above) was the very next poll: drinks never really showed. The overlay's

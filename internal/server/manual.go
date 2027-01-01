@@ -150,7 +150,12 @@ func ManualUIState() M {
 		lastOver = M{"num": len(inn.OverHistory), "runs": inn.OverHistory[len(inn.OverHistory)-1],
 			"balls": append([]string{}, inn.TokenHistory[n-1].Tokens...)}
 	}
-	yet := []string{}
+	yet, retired := []string{}, []any{}
+	for _, b := range inn.Batters {
+		if b.Retired {
+			retired = append(retired, M{"name": b.Name, "runs": b.Runs})
+		}
+	}
 	if inn.NextBat < len(inn.Batters) {
 		for _, b := range inn.Batters[inn.NextBat:] {
 			if b.HowOut == "" {
@@ -177,6 +182,9 @@ func ManualUIState() M {
 		"last_over":   lastOver,
 		"new_batter":  arrived,
 		"yet_to_bat":  yet,
+		"retired":     retired,
+		"bowlers":     inn.BowlerChoices(),
+		"last_action": s.LastAction(),
 		"bowling_xi":  append([]string{}, inn.Fielders...),
 		"last_wicket": inn.LastWicket.HowOut,
 		"events":      len(s.Events),
