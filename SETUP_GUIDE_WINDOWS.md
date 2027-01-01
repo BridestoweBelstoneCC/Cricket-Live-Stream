@@ -392,9 +392,9 @@ the teams entered on PlayCricket, so fill those in; a player in neither shows as
 
 ### Starting by itself
 
-On CricketStream's home screen, **Start match day by itself N minutes before today's
-match** opens OBS and puts the pre-match show up at that time, from the start time on
-PlayCricket. Nothing goes live on YouTube until someone presses Go live. The laptop has to
+On CricketStream's home screen, switch on **Start match day by itself before today's match**
+and pick how many minutes before. It opens OBS and puts the pre-match show up at that time,
+from the start time on PlayCricket. Nothing goes live on YouTube until someone presses Go live. The laptop has to
 be on with CricketStream open.
 
 ### When the scorer starts
