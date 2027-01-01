@@ -4,7 +4,7 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
-## Unreleased
+## v3.0.0-beta.36 — a tidier first screen (2027-01-01)
 
 - **A tidier first screen.** Today's choices are in one card, with starting match day in
   another. The pre-match check's verdict is at the top, and the advice about practice matches
