@@ -278,8 +278,8 @@ When the software is running, open **http://127.0.0.1:5000/control** in your bro
   the first letter of their surname (**Patrick E**) and switches off player cards, photos
   and AI commentary. It switches on by itself for an age-group fixture; check it before
   going live
-- **Starting by itself:** on CricketStream's first screen, tick **Start match day by itself**
-  and it opens OBS and puts the pre-match show up before today's match. It never goes live
+- **Starting by itself:** on CricketStream's first screen, switch on **Start match day by itself
+  before today's match**, pick how many minutes before, and it opens OBS and puts the pre-match show up before today's match. It never goes live
   on YouTube by itself, and the laptop has to be on with CricketStream open
 
 You don't need to use this every match — once you've answered the setup questions, double-clicking CricketStream handles everything automatically.

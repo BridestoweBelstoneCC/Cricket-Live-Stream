@@ -2022,7 +2022,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-golang.org/x/image v0.48.0
+golang.org/x/image v0.49.0
 ==============================================================================
 
 Copyright 2009 The Go Authors.
@@ -2150,7 +2150,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-golang.org/x/sys v0.50.0
+golang.org/x/sys v0.51.0
 ==============================================================================
 
 Copyright 2009 The Go Authors.
@@ -2182,7 +2182,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-golang.org/x/text v0.44.0
+golang.org/x/text v0.45.0
 ==============================================================================
 
 Copyright 2009 The Go Authors.
@@ -2719,7 +2719,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-modernc.org/sqlite v1.63.0
+modernc.org/sqlite v1.64.0
 ==============================================================================
 
 Copyright (c) 2017 The Sqlite Authors. All rights reserved.
@@ -2750,7 +2750,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-modernc.org/sqlite v1.63.0
+modernc.org/sqlite v1.64.0
 ==============================================================================
 
 # Third-Party Licenses
@@ -4369,7 +4369,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ---
 
 ==============================================================================
-modernc.org/sqlite v1.63.0
+modernc.org/sqlite v1.64.0
 ==============================================================================
 
 SQLite Is Public Domain
@@ -4399,7 +4399,7 @@ public domain dedications on file. So the SQLite code base is clean and is
 uncontaminated with licensed code from other projects.
 
 ==============================================================================
-modernc.org/sqlite v1.63.0
+modernc.org/sqlite v1.64.0
 ==============================================================================
 
 MIT License

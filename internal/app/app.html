@@ -136,6 +136,51 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
 .tick input { width: 17px; height: 17px; accent-color: var(--accent); }
 .tick .muted { color: var(--muted); }
 .tick.hidden { display: none; }
+/* The home screen. */
+#v-home h1{font-size:30px;letter-spacing:-.01em}
+#v-home p.lead{margin-bottom:16px}
+.verdict{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:10px 16px;text-align:left;cursor:pointer;
+  border:1px solid var(--border);border-left:4px solid var(--tone,var(--muted));border-radius:var(--radius);
+  background:var(--surface);color:var(--text);font-weight:600}
+.verdict:hover{background:var(--surface-2)}
+.verdict .mark{color:var(--tone)}
+.verdict .more{margin-left:auto;color:var(--muted);font-weight:400;font-size:13.5px}
+.ask-row + .ask-row{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.ask-row h2{margin-bottom:10px}
+#v-home .choice{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#v-home .opt{padding:12px 14px;transition:border-color .12s,background .12s}
+#v-home .opt:not(.off):hover{border-color:var(--accent)}
+#v-home .opt:has(input:checked){background:rgba(76,154,255,.13)}
+#v-home .opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+#v-home .opt input{accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.launch{border-color:rgba(76,154,255,.55);background:linear-gradient(180deg,#183056,var(--surface))}
+.launch .actions{margin-top:0}
+.launch .hint{margin:10px 0 0}
+.by-itself{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.by-itself .tick{margin:0;font-weight:600}
+.by-itself .hint{margin:8px 0 0 51px}
+.lead-time{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 0 51px;color:var(--muted);font-size:14px}
+/* One choice from a short row, in place of a drop-down. */
+.pills{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg)}
+.pills label{position:relative;cursor:pointer}
+.pills label + label{border-left:1px solid var(--border)}
+.pills input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pills span{display:block;min-width:46px;padding:7px 12px;text-align:center;font-weight:600;color:var(--text)}
+.pills label:hover span{background:var(--surface-2)}
+.pills input:checked + span{background:var(--accent-strong);color:var(--on-accent)}
+.pills input:focus-visible + span{outline:2px solid var(--text);outline-offset:-4px;border-radius:8px}
+/* A tick box that switches something on and stays on reads as a switch here. */
+#v-home .tick{gap:13px;align-items:flex-start}
+#v-home .tick input{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:38px;height:22px;margin:0;
+  border-radius:11px;background:#3b4d70;cursor:pointer;transition:background .15s}
+#v-home .tick input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .15s}
+#v-home .tick input:checked{background:var(--accent-strong)}
+#v-home .tick input:checked::after{transform:translateX(16px)}
+#v-home .tick input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v-home details summary:hover{color:var(--text)}
+@media (max-width:560px){.by-itself .hint,.lead-time{margin-left:0}}
+@media (prefers-reduced-motion:reduce){#v-home *,#v-home *::after{transition:none !important}}
 </style>
 </head>
 <body>
@@ -174,8 +219,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
   <!-- The streaming laptop, before match day. -->
   <div id="v-home" class="view hidden">
     <h1 id="home_title">Match day</h1>
-    <p class="lead">Start match day when you're at the ground. CricketStream opens OBS, sets up its scenes,
-      fetches today's match from PlayCricket and starts the graphics, then shows the control panel here.</p>
+    <p class="lead">Press Start match day when you're at the ground. CricketStream opens OBS, fetches today's match
+      from PlayCricket, starts the graphics and shows the control panel here.</p>
+    <button class="verdict hidden" type="button" id="pc_mini"><span class="mark" id="pc_mini_mark" aria-hidden="true"></span>
+      <span id="pc_mini_text"></span><span class="more">See the check</span></button>
     <section id="obs_card" class="hidden" style="border-color:var(--warn)">
       <div class="status" style="margin:0 0 6px"><span class="light warn" id="obs_light"></span><h2 style="margin:0" id="obs_title">OBS isn't installed on this laptop</h2></div>
       <p class="hint" id="obs_how">CricketStream streams through OBS Studio, which is free. Install it now and match day sets it up for you.</p>
@@ -186,55 +233,57 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
       <p class="hint" id="obs_result" style="margin-top:8px"></p>
     </section>
     <section>
-      <h2>Who uses the control panel today?</h2>
-      <div class="choice">
-        <label class="opt"><input type="radio" name="remote" value="0" checked><div>
-          <strong>Just this laptop</strong><span>The usual choice.</span></div></label>
-        <label class="opt" id="remote_opt"><input type="radio" name="remote" value="1"><div>
-          <strong>Phones and tablets too</strong><span id="remote_why">Volunteers on the club's wifi or Tailscale can open it.
-          They'll need the club password.</span></div></label>
+      <div class="ask-row">
+        <h2>How is today's match being scored?</h2>
+        <div class="choice">
+          <label class="opt"><input type="radio" name="manual" value="0" checked><div>
+            <strong>NV Play / PCS Pro</strong><span>The scorer's software feeds the score, on this laptop or the scorer's.</span></div></label>
+          <label class="opt"><input type="radio" name="manual" value="1"><div>
+            <strong>By hand</strong><span>Someone scores ball by ball on a phone or tablet.</span></div></label>
+          <label class="opt"><input type="radio" name="manual" value="practice"><div>
+            <strong>A practice match</strong><span>A made-up match, to check everything works. About 15 minutes.</span></div></label>
+        </div>
+        <p class="note hidden" id="practice_note">A made-up match of 2 overs a side plays through OBS, with the scorebar,
+          replays and graphics. Nothing is kept. <strong>Don't go live during it</strong>: viewers would see the made-up match.
+          Stop it, or start another, from the control panel: Before the match → Practice match.</p>
+        <p class="note hidden" id="manual_note">A saved hand-scoring session is still here from last time. Starting
+          with NV Play or a practice match asks whether to clear it, so it doesn't replace the score.</p>
+      </div>
+      <div class="ask-row">
+        <h2>Who uses the control panel today?</h2>
+        <div class="choice">
+          <label class="opt"><input type="radio" name="remote" value="0" checked><div>
+            <strong>Just this laptop</strong><span>The usual choice.</span></div></label>
+          <label class="opt" id="remote_opt"><input type="radio" name="remote" value="1"><div>
+            <strong>Phones and tablets too</strong><span id="remote_why">Volunteers on the club's wifi or Tailscale can open it.
+            They'll need the club password.</span></div></label>
+        </div>
       </div>
     </section>
-    <section>
-      <h2>How is today's match being scored?</h2>
-      <div class="choice">
-        <label class="opt"><input type="radio" name="manual" value="0" checked><div>
-          <strong>NV Play / PCS Pro</strong><span>The scorer's software feeds the score (on this laptop or the scorer's).</span></div></label>
-        <label class="opt"><input type="radio" name="manual" value="1"><div>
-          <strong>By hand</strong><span>Someone scores ball by ball on a phone or tablet.</span></div></label>
-        <label class="opt"><input type="radio" name="manual" value="practice"><div>
-          <strong>A practice match</strong><span>No scorer: a made-up match plays through OBS — the scorebar,
-          replays and graphics — so you can check it all works. 2 overs a side, about 15 minutes. Nothing is kept.</span></div></label>
+    <section class="launch">
+      <div class="actions">
+        <button class="btn primary big" type="button" id="start">Start match day</button>
+        <button class="btn" type="button" id="open_early">Open the control panel</button>
+        <a class="btn" href="/setup?app=1" id="home_settings">Settings</a>
+        <button class="btn quiet" type="button" data-open="app">Open the CricketStream folder</button>
       </div>
-      <p class="note hidden" id="manual_note">A saved hand-scoring session is still here from last time. Starting
-        with NV Play or a practice match asks whether to clear it, so it doesn't replace the score.</p>
+      <p class="hint">The control panel opens before match day too, to change cameras, graphics, players or sponsors.</p>
+      <p class="note hidden" id="early_error"></p>
+      <div id="as_card" class="by-itself hidden">
+        <label class="tick"><input type="checkbox" id="as_on"><span>Start match day by itself before today's match</span></label>
+        <div id="as_when" class="hidden">
+          <div class="lead-time"><span class="pills" id="as_minutes" role="radiogroup" aria-label="Minutes before the match"></span>
+            minutes before the start time on PlayCricket</div>
+          <p class="hint ok-t" id="as_note"></p>
+        </div>
+        <p class="hint">OBS opens and the pre-match show goes up. Nothing goes live on YouTube until someone presses
+          Go live. This laptop has to be on with CricketStream open.</p>
+      </div>
     </section>
-    <div class="actions">
-      <button class="btn primary big" type="button" id="start">Start match day</button>
-      <a class="btn" href="/setup?app=1" id="home_settings">Settings</a>
-      <button class="btn" type="button" id="open_early">Open the control panel</button>
-      <button class="btn quiet" type="button" data-open="app">Open the CricketStream folder</button>
-    </div>
-    <p class="hint" style="margin:8px 0 0">The control panel can be opened before match day to change anything in it: cameras, graphics, players, sponsors.
-      OBS and the graphics don't start until you press Start match day.</p>
-    <p class="note hidden" id="early_error"></p>
-    <p class="hint" id="pc_mini" style="margin:8px 0 0;cursor:pointer"></p>
-    <div id="as_card" class="hidden" style="margin-top:14px">
-      <label class="tick"><input type="checkbox" id="as_on"><span>Start match day by itself
-        <select id="as_minutes" style="margin:0 4px"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select>
-        minutes before today's match</span></label>
-      <p class="hint" style="margin:4px 0 0 30px">Uses the start time on PlayCricket. OBS opens and the pre-match
-        show goes up; nothing goes live on YouTube until someone presses Go live. This laptop has to be on with
-        CricketStream open. <span id="as_note"></span></p>
-    </div>
-    <p class="hint" style="margin-top:14px">A practice can be stopped, or another started, from the control panel:
-      <strong>Before the match → Practice match</strong>. Don't go live during one: viewers would see the made-up match.</p>
     <section id="pc_card" style="margin-top:18px">
       <div class="status" style="margin:0 0 6px"><span class="light" id="pc_light"></span><h2 style="margin:0" id="pc_verdict">Ready for the match?</h2></div>
-      <p class="hint">The pre-match check tries every login and connection for real — PlayCricket, YouTube, the AI
-        key, OBS, the cameras, the scorer's feed, the internet's upload speed — and says what to do about anything
-        wrong. You can put things right from here, before match day starts. It runs when this screen opens; run it again
-        at the ground (the internet and cameras are only there).</p>
+      <p class="hint">Every login and connection, tried for real when this screen opens. Run it again at the ground:
+        the cameras and the club's internet are only there.</p>
       <ul class="steps" id="pc_list"></ul>
       <details id="pc_ground" class="hidden" style="margin-top:6px"><summary class="hint" id="pc_ground_sum" style="cursor:pointer"></summary>
         <ul class="steps" id="pc_ground_list"></ul></details>
@@ -690,8 +739,27 @@ function renderAutoStart() {
   $('as_card').classList.toggle('hidden', !s);
   if (!s || asBusy) return;
   $('as_on').checked = !!s.on;
-  $('as_minutes').value = String(s.minutes || 20);
+  $('as_when').classList.toggle('hidden', !s.on);
+  renderMinutes(s.minutes || 20);
   txt('as_note', s.on ? (s.note || '') : '');
+  // Green only when it's really going to start: the other notes say why it won't.
+  $('as_note').classList.toggle('ok-t', /starts by itself at|: starting\.$/.test(s.note || ''));
+}
+// The minutes as a row of buttons. One typed into config.ini (25, say) gets its own.
+function renderMinutes(now) {
+  var list = [10, 20, 30, 45, 60], box = $('as_minutes');
+  if (list.indexOf(now) < 0) list = list.concat(now).sort(function (a, b) { return a - b; });
+  if (box.getAttribute('data-k') !== list.join()) {   // rebuilt only when it changes, or a poll takes the focus
+    box.setAttribute('data-k', list.join());
+    box.textContent = '';
+    list.forEach(function (n) {
+      var l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+      i.type = 'radio'; i.name = 'as_min'; i.value = String(n);
+      s.textContent = String(n);
+      l.appendChild(i); l.appendChild(s); box.appendChild(l);
+    });
+  }
+  box.querySelectorAll('input').forEach(function (i) { i.checked = i.value === String(now); });
 }
 function setAutoStart(body) {
   asBusy = true;
@@ -703,7 +771,7 @@ function setAutoStart(body) {
 }
 $('as_on').addEventListener('change', function () { setAutoStart({on: this.checked}); });
 document.querySelectorAll('input[name=manual]').forEach(function (r) { r.addEventListener('change', renderPrecheck); });
-$('as_minutes').addEventListener('change', function () { setAutoStart({minutes: parseInt(this.value, 10)}); });
+$('as_minutes').addEventListener('change', function (e) { setAutoStart({minutes: parseInt(e.target.value, 10)}); });
 function setClubhouse(body) {
   chBusy = true;
   api('clubhouse', body).then(function (d) {
@@ -816,6 +884,7 @@ function renderPrecheck() {
   $('pc_run').textContent = p.running ? 'Checking… (up to 20 seconds)' : (r ? 'Run it again' : 'Run the pre-match check');
   // The scorer's feed is no question for a practice match or one scored by hand.
   var how = (document.querySelector('input[name=manual]:checked') || {}).value || '0';
+  $('practice_note').classList.toggle('hidden', how !== 'practice');
   var checks = ((r && r.checks) || []).filter(function (c) {
     return how === '0' || (c.id !== 'scorer' && c.id !== 'scorer_link');
   });
@@ -831,9 +900,10 @@ function renderPrecheck() {
     : warn.length ? 'Nothing broken — ' + warn.length + ' thing' + (warn.length === 1 ? '' : 's') + ' to look at'
     : ground.length ? 'Nothing to fix — ' + ground.length + ' to check at the ground' : 'All set for the match');
   var mini = $('pc_mini');
-  mini.textContent = !r ? '' : bad.length ? '✗ ' + $('pc_verdict').textContent + ' — see below'
-    : warn.length ? '⚠ ' + $('pc_verdict').textContent + ' — see below' : '✓ ' + $('pc_verdict').textContent;
-  mini.style.color = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
+  mini.classList.toggle('hidden', !r);
+  txt('pc_mini_mark', bad.length ? '✗' : warn.length ? '⚠' : '✓');
+  txt('pc_mini_text', $('pc_verdict').textContent);
+  mini.style.setProperty('--tone', bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)');
   mini.onclick = function () { $('pc_card').scrollIntoView({behavior: 'smooth', block: 'start'}); };
   $('pc_card').style.borderColor = !r ? '' : bad.length ? 'var(--bad)' : warn.length ? 'var(--warn)' : 'var(--ok)';
   txt('pc_when', r && r.ran_at ? 'Last run ' + String(r.ran_at).replace('T', ' ').slice(0, 16) : '');

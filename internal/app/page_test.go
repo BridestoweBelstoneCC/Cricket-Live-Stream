@@ -131,3 +131,47 @@ console.log('ok');
 		t.Fatalf("%v\n%s", err, out)
 	}
 }
+
+// The home screen's minutes are a row of buttons: one typed into config.ini gets its own,
+// a poll doesn't rebuild them (that would take the keyboard's place), and the note is green
+// only when match day is really going to start.
+func TestAutoStartMinutesAreButtons(t *testing.T) {
+	bin := node(t)
+	script := scriptRx.FindStringSubmatch(pageHTML)[1]
+	i, j := strings.Index(script, "function renderAutoStart("), strings.Index(script, "function setAutoStart(")
+	if i < 0 || j < i {
+		t.Fatal("renderAutoStart or setAutoStart has moved")
+	}
+	test := script[i:j] + `
+function El() { this.kids = []; this.at = {}; this.cls = {}; var me = this;
+  this.classList = {toggle: function (c, v) { me.cls[c] = !!v; }}; }
+El.prototype.appendChild = function (k) { this.kids.push(k); };
+El.prototype.getAttribute = function (k) { return this.at[k]; };
+El.prototype.setAttribute = function (k, v) { this.at[k] = v; };
+El.prototype.querySelectorAll = function () { return this.kids.map(function (l) { return l.kids[0]; }); };
+Object.defineProperty(El.prototype, 'textContent', {set: function (v) { this.text = v; this.kids = []; }});
+var els = {}, S = {}, asBusy = false, document = {createElement: function () { return new El(); }};
+function $(id) { return els[id] || (els[id] = new El()); }
+function txt(id, v) { $(id).text = v; }
+function look(on, minutes, note) {
+  S.auto_start = {on: on, minutes: minutes, note: note}; renderAutoStart();
+  return $('as_minutes').querySelectorAll().map(function (i) { return i.checked ? '[' + i.value + ']' : i.value; }).join(' ')
+    + (els.as_when.cls.hidden ? ' hidden' : '') + (els.as_note.cls['ok-t'] ? ' green' : '');
+}
+function want(got, w) { if (got !== w) throw new Error('got ' + got + ', want ' + w); }
+want(look(true, 20, "Today's match is at 13:00: match day starts by itself at 12:40."), '10 [20] 30 45 60 green');
+var first = els.as_minutes.kids[0];
+want(look(true, 45, 'Nothing to start for: no fixture today.'), '10 20 30 [45] 60');
+if (els.as_minutes.kids[0] !== first) throw new Error('the buttons were rebuilt');
+want(look(true, 25, "Today's match started at 13:00: too late to start by itself. Press Start match day."), '10 20 [25] 30 45 60');
+want(look(true, 20, "It couldn't start by itself: OBS"), '10 [20] 30 45 60');
+want(look(false, 20, ''), '10 [20] 30 45 60 hidden');
+console.log('ok');
+`
+	f := filepath.Join(t.TempDir(), "autostart.js")
+	os.WriteFile(f, []byte(test), 0o644)
+	out, err := exec.Command(bin, f).CombinedOutput()
+	if err != nil || strings.TrimSpace(string(out)) != "ok" {
+		t.Fatalf("%v\n%s", err, out)
+	}
+}

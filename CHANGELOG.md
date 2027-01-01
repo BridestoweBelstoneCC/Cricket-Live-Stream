@@ -4,6 +4,16 @@ All notable changes to CricketStream Overlay are documented here, most recent fi
 
 ---
 
+## Unreleased
+
+- **A tidier first screen.** Today's choices are in one card, with starting match day in
+  another. The pre-match check's verdict is at the top, and the advice about practice matches
+  shows when you pick one.
+- **Start match day by itself** has buttons for how many minutes before, in place of the
+  drop-down, and its note is green only when it's really going to start.
+- Updated the libraries CricketStream is built with (SQLite, Go's image, system and text
+  packages) and three of the tools that build the releases.
+
 ## v3.0.0-beta.35 — a second copy of the backups (2026-12-31)
 
 - **A second copy of the backups, in Google Drive or on a USB stick.** After the match → Match
