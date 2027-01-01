@@ -819,7 +819,7 @@ the routing switches and denying by default; `routes_test.go` holds the list of 
 | | `/talk/onair` | open |
 | | `/talk/out`, `/talk/out/ws` | this machine only, never proxied |
 | | `/talk`, `/talk/capture.js`, `/talk/info`, `/talk/join`, `/talk/poll`, `/talk/audio`, `/talk/leave`, `/talk/level` | the QR code's key; on the HTTPS port or the tunnel |
-| Manual scoring | `/scoring/setup`, `/scoring/{ball,undo,edit,bowler,batter,strike,innings,reset}`, `/scoring/state`, `/scoring/balls`, `/scoring/scorecard` | token for writes |
+| Manual scoring | `/scoring/setup`, `/scoring/{ball,undo,edit,bowler,batter,strike,retire,revise,innings,reset}`, `/scoring/state`, `/scoring/balls`, `/scoring/scorecard` | token for writes |
 | Stats and context | `/player/stats`, `/club/career`, `/club/stats`, `/season/top`, `/league/table`, `/h2h`, `/lineups`, `/match/scorecard`, `/weather`, `/weather/radar`, `/headshot/*`, `/logo/*`, `/sponsor/*`, `/voice/*` | open (`/h2h?force=1` and `/player/stats/refresh` need a token) |
 | After the match | `/report/generate` (POST), `/report/log`, `/social/image/generate`, `/social/recent`, `/social/clips`, `/match/page`, `/highlights`, `/youtube/chapters`, `/youtube/highlights`, `/youtube/thumbnail`, `/data/export`, `/data/reconcile` | token |
 | Pictures | `/library`, `/library/upload`, `/library/rename`, `/library/delete`, `/sponsor/upload`, `/sponsor/remove_background` | token |

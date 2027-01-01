@@ -1088,9 +1088,15 @@ func ballEvent(d M) scoring.Event {
 	if _, ok := d["runs"]; !ok {
 		runs = 0
 	}
-	return scoring.Event{"event": "ball", "kind": valOr(d, "kind", ""), "runs": runs,
+	ev := scoring.Event{"event": "ball", "kind": valOr(d, "kind", ""), "runs": runs,
 		"wicket_type": valOr(d, "wicket_type", "bowled"), "fielder": valOr(d, "fielder", ""),
 		"out_non_striker": pyval.Truthy(d["out_non_striker"])}
+	for _, k := range []string{"off", "out", "faces", "byes"} {
+		if v, ok := d[k]; ok {
+			ev[k] = v
+		}
+	}
+	return ev
 }
 
 func (c *ctx) scoringAction(action string, body []byte) {
@@ -1134,6 +1140,8 @@ func (c *ctx) scoringAction(action string, body []byte) {
 		err = sess.Apply(scoring.Event{"event": "bowler", "name": valOr(d, "name", "")})
 	case action == "batter":
 		err = sess.Apply(scoring.Event{"event": "batter", "name": valOr(d, "name", "")})
+	case action == "retire":
+		err = sess.Apply(scoring.Event{"event": "retire", "name": valOr(d, "name", ""), "out": pyval.Truthy(d["out"])})
 	case action == "strike":
 		err = sess.Apply(scoring.Event{"event": "swap_strike"})
 	case action == "revise":

@@ -305,7 +305,7 @@ process.stdout.write(JSON.stringify({ got: got, spells: spells }));`
 		"2|10|Baker|2-0-10-0|\u00b7 4 lb1 4 \u00b7 1",
 		"3|1|Dean|0.5-0-0-0|\u00b7 \u00b7 lb1 \u00b7 \u00b7 \u00b7", // a dot to finish; no card: figures as the feed had them
 		"4|1|Dean|1.5-0-1-0|\u00b7 \u00b7 + \u00b7 1 \u00b7 \u00b7", // and after a wide
-		"5|0|Dean|2.5-0-1-0|\u00b7 \u00b7 \u00b7 \u00b7 \u00b7",     // a wicket is never drawn as a dot
+		"5|0|Dean|2.5-0-1-0|\u00b7 \u00b7 \u00b7 \u00b7 \u00b7 W",   // a wicket to finish
 	})
 	eqv(t, got["spells"], []string{"Baker|1|1|0", "Baker|2|9|0", "Dean|3|1|0", "Dean|4|1|0", "Dean|5|0|1"})
 }

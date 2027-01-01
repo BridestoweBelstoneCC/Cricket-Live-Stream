@@ -219,7 +219,7 @@ func (s *Session) MatchOver() bool   { return s.InningsNo() == 2 && s.Current().
 func (s *Session) applyEvent(ev Event, lenient bool) error {
 	kind := ev.Str("event")
 	inn := s.Current()
-	if lenient && (kind == "batter" || kind == "bowler" || kind == "swap_strike" || kind == "revise") {
+	if lenient && (kind == "batter" || kind == "bowler" || kind == "swap_strike" || kind == "revise" || kind == "retire") {
 		_ = s.applyEvent(ev, false)
 		return nil
 	}
@@ -241,9 +241,20 @@ func (s *Session) applyEvent(ev Event, lenient bool) error {
 				wt = "None"
 			}
 		}
+		nonStriker := pyval.Truthy(ev["out_non_striker"])
+		// The one run out, by name: a phone with no signal doesn't know who's on strike by now.
+		if who := strings.TrimSpace(ev.Str("out")); who != "" {
+			nonStriker = who == inn.NonStriker.Name
+			if !nonStriker && who != inn.Striker.Name && !lenient {
+				return fmt.Errorf("%s isn't batting", pyRepr(who))
+			}
+		}
 		_, err = inn.ApplyOutcome(Outcome{Kind: ev.Str("kind"), Runs: runs, WicketType: wt,
-			Fielder: strings.TrimSpace(ev.Str("fielder")), OutNonStriker: pyval.Truthy(ev["out_non_striker"])})
+			Fielder: strings.TrimSpace(ev.Str("fielder")), OutNonStriker: nonStriker,
+			Off: ev.Str("off"), Faces: ev.Str("faces"), Byes: pyval.Truthy(ev["byes"])})
 		return err
+	case "retire":
+		return inn.Retire(strings.TrimSpace(ev.Str("name")), pyval.Truthy(ev["out"]))
 	case "bowler":
 		name := strings.TrimSpace(ev.Str("name"))
 		if name == "" {
@@ -340,6 +351,78 @@ type BallPos struct {
 	Over    int    `json:"over"`
 	Ball    int    `json:"ball"`
 	Token   string `json:"token"`
+	// Who was where when it was bowled: a correction's questions are about them.
+	Striker    string `json:"striker"`
+	NonStriker string `json:"non_striker"`
+}
+
+// LastAction is what Undo would take back, in words ("" = nothing to undo).
+func (s *Session) LastAction() string {
+	n := len(s.Events)
+	if n == 0 {
+		return ""
+	}
+	temp := NewSession(s.Config, "")
+	for _, ev := range s.Events[:n-1] {
+		_ = temp.applyEvent(ev, true)
+	}
+	ev, inn := s.Events[n-1], temp.Current()
+	switch ev.Str("event") {
+	case "ball":
+		return ballWords(ev, inn)
+	case "bowler":
+		return "bowler " + ev.Str("name")
+	case "batter":
+		return "next batter " + ev.Str("name")
+	case "swap_strike":
+		return "swapped strike"
+	case "retire":
+		return ev.Str("name") + " retired"
+	case "revise":
+		return "overs / target change"
+	case "end_innings":
+		return "end of innings"
+	case "start_innings":
+		return "start of 2nd innings"
+	}
+	return "last change"
+}
+
+// ballWords is a ball as a scorer would say it, bowled at inn as it stands.
+func ballWords(ev Event, inn *Innings) string {
+	runs, _ := IntOf(ev["runs"])
+	plus := func(s string) string {
+		if runs > 0 {
+			return fmt.Sprintf("%s + %d", s, runs)
+		}
+		return s
+	}
+	switch kind := ev.Str("kind"); kind {
+	case "W":
+		who := inn.Striker.Name
+		if out := strings.TrimSpace(ev.Str("out")); out == inn.NonStriker.Name || (out == "" && pyval.Truthy(ev["out_non_striker"])) {
+			who = inn.NonStriker.Name
+		}
+		how := ev.Str("wicket_type")
+		if how == "" {
+			how = "bowled"
+		}
+		return "WICKET, " + who + " " + how
+	case "dot":
+		return "dot ball"
+	case "wide":
+		return plus("wide")
+	case "noball":
+		if runs > 0 && pyval.Truthy(ev["byes"]) {
+			return fmt.Sprintf("no-ball + %d %s", runs, plural(runs, "bye"))
+		}
+		return plus("no-ball")
+	case "bye", "legbye":
+		n := max(1, runs)
+		return fmt.Sprintf("%d %s", n, plural(n, map[string]string{"bye": "bye", "legbye": "leg bye"}[kind]))
+	default:
+		return kind + " by " + inn.Striker.Name
+	}
 }
 
 // BallList returns the most recent ball events with their positions, newest last.
@@ -351,6 +434,7 @@ func (s *Session) BallList(limit int) []BallPos {
 		if ev.Str("event") == "ball" {
 			inn := temp.Current()
 			innNo, over, ball := temp.InningsNo(), inn.CurrentOverNo(), len(inn.OverTokensNow)+1
+			striker, nonStriker := inn.Striker.Name, inn.NonStriker.Name
 			_ = temp.applyEvent(ev, true)
 			inn = temp.Innings[innNo-1]
 			token := "?"
@@ -360,7 +444,8 @@ func (s *Session) BallList(limit int) []BallPos {
 				t := inn.TokenHistory[n-1].Tokens
 				token = t[len(t)-1]
 			}
-			out = append(out, BallPos{Index: i, Innings: innNo, Over: over + 1, Ball: ball, Token: token})
+			out = append(out, BallPos{Index: i, Innings: innNo, Over: over + 1, Ball: ball, Token: token,
+				Striker: striker, NonStriker: nonStriker})
 		} else {
 			_ = temp.applyEvent(ev, true)
 		}
@@ -398,6 +483,8 @@ func (s *Session) ScorecardText() string {
 			how := "not out"
 			if b.HowOut != "" {
 				how = b.HowOut
+			} else if b.Retired {
+				how = "retired not out"
 			}
 			lines = append(lines, fmt.Sprintf("%-24s %-28s %4d %4d %3d %3d",
 				b.Name, strings.ToLower(how), b.Runs, b.Balls, b.Fours, b.Sixes))

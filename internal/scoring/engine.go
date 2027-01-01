@@ -12,11 +12,18 @@
 //
 // Outcome kinds and their extra parameters:
 //
-//	"dot" "1" "2" "3" "4" "6"   — off the bat (no params)
-//	"W"                          — wicket; WicketType, Fielder, OutNonStriker
+//	"dot" "1" … "6"              — off the bat (no params; 5 is overthrows)
+//	"W"                          — wicket; WicketType, Fielder, OutNonStriker. Off = "wide",
+//	                               "noball", "bye" or "legbye" when it fell on one. Runs = the
+//	                               runs completed before a run out, and Faces who's on strike
+//	                               after it
 //	"wide"                       — Runs = runs RAN/boundary beyond the wide itself
-//	"noball"                     — Runs = runs off the bat (counts to the batter)
-//	"bye" / "legbye"             — Runs = byes taken (1/2/4)
+//	"noball"                     — Runs = runs off the bat (counts to the batter), or byes
+//	                               off it when Byes is set
+//	"bye" / "legbye"             — Runs = byes taken
+//
+// A wicket's ticker token is the ball's own with a W after it: "1W" is a run out going for
+// the second, "wW" a stumping off a wide. The overlay and the ball logger both read that.
 package scoring
 
 import (
@@ -28,9 +35,12 @@ import (
 )
 
 var (
-	WicketTypes = []string{"bowled", "caught", "lbw", "run out", "stumped"}
-	RunKinds    = []string{"dot", "1", "2", "3", "4", "6"}
+	WicketTypes = []string{"bowled", "caught", "lbw", "run out", "stumped", "hit wicket"}
+	RunKinds    = []string{"dot", "1", "2", "3", "4", "5", "6"}
 	ExtraKinds  = []string{"wide", "noball", "bye", "legbye"}
+	// The ways to be out on an extra.
+	wicketsOff = map[string][]string{
+		"wide": {"run out", "stumped", "hit wicket"}, "noball": {"run out"}, "bye": {"run out"}, "legbye": {"run out"}}
 )
 
 func contains(list []string, s string) bool {
@@ -55,6 +65,7 @@ type Batter struct {
 	Number, Name              string
 	Runs, Balls, Fours, Sixes int
 	HowOut                    string // "" = not out / yet to bat
+	Retired                   bool   // gone off not out (hurt, or a junior's limit): can come back
 }
 
 func (b *Batter) SR() float64 {
@@ -102,6 +113,8 @@ func FormatDismissal(wicketType, bowlerName, fielder string) (string, bool) {
 			return "ST " + fSur + " B " + bSur, true
 		}
 		return "ST B " + bSur, true
+	case "hit wicket":
+		return "HIT WICKET B " + bSur, true
 	}
 	// run out — never credited to the bowler
 	if fSur != "" {
@@ -223,6 +236,55 @@ func (e *Innings) SetBowler(name string) {
 	e.BowlerSchedule[e.CurrentOverNo()] = e.GetBowler(name)
 }
 
+// BowlerChoice is one line of the "who's bowling?" list.
+type BowlerChoice struct {
+	Name string `json:"name"`
+	Figs string `json:"figs"` // "" = hasn't bowled
+	Last bool   `json:"last"` // bowled the last over, so can't bowl this one
+}
+
+// BowlerChoices is everyone who could bowl now, likeliest first: whoever bowled the over
+// before last, back through the others who've bowled, then the rest. The last over's bowler
+// is at the end and marked, not left out: they may be there because of a mistake.
+func (e *Innings) BowlerChoices() []BowlerChoice {
+	var out []BowlerChoice
+	seen := map[string]bool{}
+	add := func(name string, last bool) {
+		if seen[name] {
+			return
+		}
+		seen[name] = true
+		c := BowlerChoice{Name: name, Last: last}
+		for _, w := range e.AllBowlers() {
+			if w.Name == name && (w.Legal != 0 || w.Runs != 0) {
+				c.Figs = fmt.Sprintf("%s-%d-%d-%d", w.OversStr(), w.Maidens, w.Runs, w.Wkts)
+			}
+		}
+		out = append(out, c)
+	}
+	last := ""
+	if n := e.CurrentOverNo(); n > 0 {
+		last = e.BowlerForOver(n - 1).Name
+		seen[last] = true
+		for o := n - 2; o >= 0; o-- {
+			add(e.BowlerForOver(o).Name, false)
+		}
+	}
+	for _, w := range e.AllBowlers() {
+		if w.Legal != 0 || w.Runs != 0 {
+			add(w.Name, false)
+		}
+	}
+	for _, name := range e.Fielders {
+		add(name, false)
+	}
+	if last != "" {
+		seen[last] = false
+		add(last, true)
+	}
+	return out
+}
+
 // ── State queries ─────────────────────────────────────────
 
 func (e *Innings) CurrentOverNo() int { return e.LegalBalls / 6 }
@@ -251,10 +313,56 @@ func (e *Innings) batterIndex(b *Batter) int {
 
 // ── The book ──────────────────────────────────────────────
 
-func (e *Innings) dismiss(bowler *Bowler, wicketType, fielder string, outNonStriker bool) error {
-	if !contains(WicketTypes, wicketType) {
-		return fmt.Errorf("unknown wicket type %s", pyRepr(wicketType))
+// nextIn is the next batter in: the next in the order, then anyone who retired and can come
+// back. nil when there's nobody.
+func (e *Innings) nextIn() *Batter {
+	if e.NextBat < len(e.Batters) {
+		e.NextBat++
+		return e.Batters[e.NextBat-1]
 	}
+	for _, b := range e.Batters {
+		if b.Retired {
+			b.Retired = false
+			return b
+		}
+	}
+	return nil
+}
+
+// Retire takes a batter at the crease off: out is "retired out", a wicket nobody bowled;
+// otherwise they're not out and can come back.
+func (e *Innings) Retire(name string, out bool) error {
+	if e.Complete() {
+		return fmt.Errorf("innings is already complete")
+	}
+	slot := &e.Striker
+	if e.Striker.Name != name {
+		slot = &e.NonStriker
+	}
+	b := *slot
+	if b.Name != name {
+		return fmt.Errorf("%s isn't batting", pyRepr(name))
+	}
+	in := e.nextIn()
+	if in == nil && !out {
+		return fmt.Errorf("there's nobody left to come in — end the innings instead")
+	}
+	if out {
+		b.HowOut = "RETIRED OUT"
+		e.Wkts++
+		e.LastWicket = LastWicket{HowOut: b.HowOut, Batter: fmt.Sprintf("%s %d", Surname(b.Name), b.Runs), Type: b.HowOut}
+	} else {
+		b.Retired = true
+	}
+	e.PRuns, e.PBalls = 0, 0
+	if in != nil {
+		*slot = in
+	}
+	return nil
+}
+
+// dismiss returns who came in, nil if that was the last wicket.
+func (e *Innings) dismiss(bowler *Bowler, wicketType, fielder string, outNonStriker bool) *Batter {
 	out := e.Striker
 	if outNonStriker {
 		out = e.NonStriker
@@ -272,16 +380,15 @@ func (e *Innings) dismiss(bowler *Bowler, wicketType, fielder string, outNonStri
 	}
 	e.LastWicket = lw
 	e.PRuns, e.PBalls = 0, 0
-	if e.NextBat < len(e.Batters) {
-		replacement := e.Batters[e.NextBat]
-		e.NextBat++
+	in := e.nextIn()
+	if in != nil {
 		if outNonStriker {
-			e.NonStriker = replacement
+			e.NonStriker = in
 		} else {
-			e.Striker = replacement // new batter takes strike
+			e.Striker = in // new batter takes strike
 		}
 	}
-	return nil
+	return in
 }
 
 // ChooseNextBatter swaps the auto-arrived new batter (who must not have faced a ball
@@ -305,6 +412,19 @@ func (e *Innings) ChooseNextBatter(name string) error {
 			}
 		}
 	}
+	for _, b := range e.Batters {
+		if chosen == nil && b.Name == name && b.Retired {
+			// Back in where they left off; whoever had come in goes back to waiting.
+			b.Retired = false
+			e.NextBat--
+			if e.Striker == arrived {
+				e.Striker = b
+			} else {
+				e.NonStriker = b
+			}
+			return nil
+		}
+	}
 	if chosen == nil {
 		return fmt.Errorf("%s is not a yet-to-bat player", pyRepr(name))
 	}
@@ -324,13 +444,42 @@ func (e *Innings) SwapStrike() { e.Striker, e.NonStriker = e.NonStriker, e.Strik
 // End declares the innings over (rain, declaration, operator's call).
 func (e *Innings) End() { e.ForceComplete = true }
 
-// Outcome is one delivery. WicketType is only read for "W".
+// Outcome is one delivery. WicketType and what follows it are only read for "W", but Byes.
 type Outcome struct {
 	Kind          string
 	Runs          int
 	WicketType    string
 	Fielder       string
 	OutNonStriker bool
+	Off           string // the extra the wicket fell on; "" = none
+	Faces         string // after a run out, who faces the next ball: "new", "other", "" = work it out
+	Byes          bool   // a no-ball's runs were byes, not off the bat
+}
+
+// checkWicket is whether a wicket can have fallen like this.
+func (o Outcome) checkWicket() error {
+	if !contains(WicketTypes, o.WicketType) {
+		return fmt.Errorf("unknown wicket type %s", pyRepr(o.WicketType))
+	}
+	if o.Off != "" {
+		ways, known := wicketsOff[o.Off]
+		if !known {
+			return fmt.Errorf("unknown extra %s", pyRepr(o.Off))
+		}
+		if !contains(ways, o.WicketType) {
+			return fmt.Errorf("nobody can be out %s off a %s", o.WicketType, o.Off)
+		}
+	}
+	if o.Runs != 0 && o.WicketType != "run out" {
+		return fmt.Errorf("only a run out can have runs with it")
+	}
+	if o.Runs > 3 {
+		return fmt.Errorf("runs out of range: %d", o.Runs)
+	}
+	if o.Faces != "" && o.Faces != "new" && o.Faces != "other" {
+		return fmt.Errorf("unknown batter to face %s", pyRepr(o.Faces))
+	}
+	return nil
 }
 
 // ApplyOutcome applies one delivery to the book and returns the ticker token.
@@ -348,9 +497,21 @@ func (e *Innings) ApplyOutcome(o Outcome) (string, error) {
 	if runs < 0 || runs > 6 {
 		return "", fmt.Errorf("runs out of range: %d", runs)
 	}
-	if kind == "W" && !contains(WicketTypes, o.WicketType) {
+	wicket := kind == "W"
+	if wicket {
 		// Checked before anything changes, so a rejected wicket leaves the book as it was.
-		return "", fmt.Errorf("unknown wicket type %s", pyRepr(o.WicketType))
+		if err := o.checkWicket(); err != nil {
+			return "", err
+		}
+		// The ball is booked as what it was without the wicket, then the wicket.
+		switch {
+		case o.Off == "wide" || o.Off == "noball" || (o.Off != "" && runs > 0):
+			kind = o.Off
+		case runs > 0:
+			kind = strconv.Itoa(runs)
+		default:
+			kind = "dot"
+		}
 	}
 	e.OpenersSelected = true
 	bowler := e.BowlerForOver(e.CurrentOverNo())
@@ -358,13 +519,6 @@ func (e *Innings) ApplyOutcome(o Outcome) (string, error) {
 	token, teamRuns, ran := "", 0, 0
 
 	switch {
-	case kind == "W":
-		e.Striker.Balls++
-		bowler.Legal++
-		if err := e.dismiss(bowler, o.WicketType, o.Fielder, o.OutNonStriker); err != nil {
-			return "", err
-		}
-		token = "W"
 	case kind == "wide":
 		ran = runs
 		teamRuns = 1 + ran
@@ -374,6 +528,17 @@ func (e *Innings) ApplyOutcome(o Outcome) (string, error) {
 		token = "w"
 		if ran != 0 {
 			token = fmt.Sprintf("w+%d", ran)
+		}
+	case kind == "noball" && o.Byes:
+		ran = runs
+		teamRuns = 1 + ran
+		e.Extras += teamRuns
+		e.Striker.Balls++
+		bowler.Runs++
+		bowler.overConceded++
+		token = "nb"
+		if ran != 0 {
+			token = fmt.Sprintf("nb+%d", ran)
 		}
 	case kind == "noball":
 		bat := runs
@@ -437,15 +602,23 @@ func (e *Innings) ApplyOutcome(o Outcome) (string, error) {
 		token = kind
 	}
 
+	var in *Batter
+	if wicket {
+		in = e.dismiss(bowler, o.WicketType, o.Fielder, o.OutNonStriker)
+		token = strings.TrimPrefix(token, ".") + "W"
+	}
+
 	legal := kind != "wide" && kind != "noball"
 	if legal {
 		e.LegalBalls++
-		if kind != "W" { // dismiss just reset the NEW pair's partnership
+	}
+	if !wicket { // dismiss just reset the NEW pair's partnership
+		if legal {
 			e.PBalls++
 		}
+		e.PRuns += teamRuns
 	}
 	e.Total += teamRuns
-	e.PRuns += teamRuns
 	e.OverRuns += teamRuns
 	e.OverTokensNow = append(e.OverTokensNow, token)
 
@@ -473,6 +646,11 @@ func (e *Innings) ApplyOutcome(o Outcome) (string, error) {
 			OverTokens{Tokens: append([]string(nil), e.OverTokensNow...), Runs: e.OverRuns})
 		e.OverTokensNow, e.OverRuns = nil, 0
 		e.Striker, e.NonStriker = e.NonStriker, e.Striker
+	}
+	// After a run out only the scorer knows who's at which end. Said of the next ball, so it
+	// holds whether or not that was the end of the over.
+	if in != nil && o.Faces != "" && (e.Striker == in) != (o.Faces == "new") {
+		e.SwapStrike()
 	}
 	return token, nil
 }
@@ -569,7 +747,9 @@ func (e *Innings) Frame(inningsNo int) map[string]string {
 			f[k+"runs"] = strconv.Itoa(b.Runs)
 			f[k+"balls"] = strconv.Itoa(b.Balls)
 			f[k+"out"] = ""
-			if !atCrease {
+			if b.Retired {
+				f[k+"out"] = "RETIRED NOT OUT"
+			} else if !atCrease {
 				f[k+"out"] = b.HowOut
 			}
 		} else {

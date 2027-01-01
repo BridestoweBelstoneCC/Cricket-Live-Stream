@@ -194,6 +194,12 @@ func ClassifyBall(token string) Ball {
 	if t == "W" {
 		return Ball{Outcome: "W", Wicket: true, Legal: true}
 	}
+	if strings.HasSuffix(t, "W") {
+		// A wicket with runs or an extra, as hand scoring writes it: "1W", "wW" (engine.go).
+		b := ClassifyBall(t[:len(t)-1])
+		b.Outcome, b.Wicket = "W", true
+		return b
+	}
 	if t == "w" {
 		return Ball{Outcome: "wide", Runs: 1, Extra: "wide"}
 	}

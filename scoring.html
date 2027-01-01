@@ -11,76 +11,83 @@
          padding: 12px; max-width: 560px; margin: 0 auto; min-height: 100vh; }
   h1 { font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #5b9bd5;
        text-transform: uppercase; margin-bottom: 4px; }
-  .sub { font-size: 11px; color: #3d5a7a; margin-bottom: 14px; }
+  button { touch-action: manipulation; }   /* a quick second tap isn't a zoom */
+  .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 14px; }
+  .top h1 { margin: 0; }
+  .sub { font-size: 14px; color: #a9bdd3; margin-bottom: 14px; line-height: 1.45; }
   .card { background: #152237; border: 1px solid #1e3550; border-radius: 10px;
           padding: 14px; margin-bottom: 12px; }
-  label { display: block; font-size: 12px; color: #8aa8c4; margin: 10px 0 4px; font-weight: 600; }
+  label { display: block; font-size: 14px; color: #a9bdd3; margin: 10px 0 4px; font-weight: 600; }
   input[type=text], input[type=number], textarea, select {
     width: 100%; background: #0d1b2e; border: 1px solid #2a4060; border-radius: 6px;
-    color: #e8edf2; font-size: 15px; padding: 10px; outline: none; font-family: inherit; }
-  textarea { min-height: 96px; resize: vertical; font-size: 14px; }
-  .hint { font-size: 11px; color: #3d5a7a; margin-top: 3px; }
+    color: #e8edf2; font-size: 16px; padding: 10px; font-family: inherit; }
+  textarea { min-height: 96px; resize: vertical; font-size: 16px; }  /* under 16px, an iPhone zooms in */
+  .hint { font-size: 13px; color: #a9bdd3; margin-top: 3px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
   /* Scoreline header */
-  #scoreline { text-align: center; padding: 14px 10px 10px; }
-  #team-line { font-size: 13px; font-weight: 700; color: #8aa8c4; text-transform: uppercase;
+  #scoreline { text-align: center; padding: 10px 12px 8px; }
+  #team-line { font-size: 13px; font-weight: 700; color: #a9bdd3; text-transform: uppercase;
                letter-spacing: 1.5px; }
-  #score-big { font-size: 44px; font-weight: 900; color: #fff; line-height: 1.1; }
-  #overs-line { font-size: 14px; color: #5b9bd5; margin-top: 2px; }
-  #need-line { font-size: 13px; color: #f5c842; margin-top: 4px; font-weight: 700; }
-  .bat-row { display: flex; justify-content: space-between; font-size: 15px; padding: 5px 4px;
+  #score-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+  #score-big { font-size: 42px; font-weight: 900; color: #fff; line-height: 1.1; }
+  #overs-line { font-size: 16px; color: #8cc0f0; }
+  #need-line { font-size: 15px; color: #f5c842; margin-top: 4px; font-weight: 700; }
+  .bat-row { display: flex; justify-content: space-between; font-size: 16px; padding: 5px 4px;
              border-top: 1px solid #1a2a40; }
   .bat-row .nm { font-weight: 700; }
   .bat-row .nm.strike::before { content: '✱ '; color: #f5c842; font-size: 12px; }
-  .bat-row .fig { color: #8aa8c4; font-variant-numeric: tabular-nums; }
+  .bat-row .fig { color: #a9bdd3; font-variant-numeric: tabular-nums; }
   #bowler-row { display: flex; justify-content: space-between; align-items: center;
                 font-size: 14px; padding: 8px 4px 2px; border-top: 1px solid #1a2a40; color: #c9d6e4; }
-  #bowler-row button { font-size: 11px; padding: 5px 10px; background: #1e3550; color: #8aa8c4;
+  #bowler-row button { font-size: 14px; padding: 8px 12px; background: #1e3550; color: #e8edf2;
                        border: none; border-radius: 5px; }
   #ticker { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; padding: 8px 0 2px;
             min-height: 34px; }
-  .tk { min-width: 30px; height: 30px; border-radius: 50%; background: #1e3550; color: #fff;
-        display: flex; align-items: center; justify-content: center; font-size: 12px;
-        font-weight: 800; padding: 0 4px; }
+  .tk { min-width: 30px; height: 30px; border-radius: 15px; background: #1e3550; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 13px;
+        font-weight: 800; padding: 0 6px; }
   .tk.four { background: #1a5fa8; } .tk.six { background: #7c3ab5; }
   .tk.wicket { background: #c0392b; } .tk.wide, .tk.noball { background: #c47d00; }
 
   /* Button pads */
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .pad button, .wide-btn {
-    padding: 20px 0; font-size: 24px; font-weight: 900; border: none; border-radius: 10px;
+    padding: 17px 0; font-size: 24px; font-weight: 900; border: none; border-radius: 10px;
     background: #1a5fa8; color: #fff; cursor: pointer; transition: transform .05s; }
   .pad button:active, .wide-btn:active { transform: scale(.96); }
   .pad button.dot { background: #2a4060; }
   .pad button.b4 { background: #1a7ac0; }
   .pad button.b6 { background: #7c3ab5; }
   .pad2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-  .pad2 button { padding: 14px 0; font-size: 14px; font-weight: 700; border: none;
+  .pad2 button { padding: 14px 0; font-size: 15px; font-weight: 700; border: none;
                  border-radius: 8px; background: #4a3800; color: #ffd97a; }
-  .wicket-btn { display: block; width: 100%; margin-top: 10px; padding: 18px; font-size: 20px;
+  .wicket-btn { display: block; width: 100%; margin-top: 10px; padding: 15px; font-size: 20px;
                 font-weight: 900; letter-spacing: 2px; border: none; border-radius: 10px;
                 background: #a02020; color: #fff; }
   .undo-btn { display: block; width: 100%; margin-top: 10px; padding: 13px; font-size: 15px;
               font-weight: 700; border: 1px solid #2a4060; border-radius: 8px;
-              background: #0d1b2e; color: #8aa8c4; }
+              background: #0d1b2e; color: #e8edf2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .foot-row { display: flex; gap: 8px; margin-top: 12px; }
-  .foot-row button { flex: 1; padding: 10px; font-size: 12px; border: none; border-radius: 7px;
-                     background: #1e3550; color: #8aa8c4; }
-  .foot-row button.danger { background: #3a0d0d; color: #f08080; }
+  .foot-row button { flex: 1; padding: 13px 6px; font-size: 14px; font-weight: 600; border: none; border-radius: 7px;
+                     background: #1e3550; color: #e8edf2; }
+  /* Ending and resetting: kept away from everything pressed during an over. */
+  .foot-row.apart { margin-top: 34px; padding-top: 14px; border-top: 1px solid #1e3550; }
+  .foot-row button.danger { background: #3a0d0d; color: #ffb4b4; }
   .banner { padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600;
             margin-bottom: 10px; }
   .banner.info { background: #0d2a4a; color: #7db8e8; }
   .banner.gold { background: #2a2410; color: #ffd97a; }
-  .banner button { margin-left: 8px; font-size: 12px; padding: 5px 10px; border: none;
+  .banner button { margin: 8px 8px 0 0; font-size: 15px; font-weight: 700; padding: 10px 14px; border: none;
                    border-radius: 5px; background: rgba(255,255,255,0.15); color: inherit; }
   .big-cta { display: block; width: 100%; padding: 16px; font-size: 17px; font-weight: 800;
              border: none; border-radius: 10px; background: #1a7a3a; color: #fff; margin-top: 8px; }
   .wait-btn { font-size: 14px; font-weight: 700; padding: 9px 14px; border: none; border-radius: 6px; margin-right: 8px;
               background: rgba(255,255,255,0.2); color: inherit; }
+  #flash.good { background: #0d3a24; border-color: #2c8a5a; color: #b8f0d0; }
   #flash { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 500;
            background: #3a0d0d; color: #ffb4b4; border: 1px solid #6b1e1e; border-radius: 8px;
-           padding: 10px 14px; font-size: 13px; display: none; max-width: 536px; margin: 0 auto; }
+           padding: 12px 14px; font-size: 15px; display: none; max-width: 536px; margin: 0 auto; }
   a { color: #5b9bd5; }
 
   /* Sheet + login overlays */
@@ -88,22 +95,26 @@
              z-index: 900; align-items: flex-end; justify-content: center; }
   .overlay.show { display: flex; }
   .sheet { background: #152237; border: 1px solid #1e3550; border-radius: 14px 14px 0 0;
-           padding: 18px 16px 26px; width: 100%; max-width: 560px; }
-  .sheet h2 { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: #5b9bd5;
+           padding: 18px 16px 26px; width: 100%; max-width: 560px;
+           max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+           scroll-padding-bottom: 64px; }
+  .sheet h2 { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #5b9bd5;
               text-transform: uppercase; margin-bottom: 12px; text-align: center; }
   .sheet .pad, .sheet .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
   .sheet .grid button { padding: 14px 6px; font-size: 15px; font-weight: 700; border: none;
                         border-radius: 8px; background: #1e3550; color: #e8edf2; }
-  .sheet .cancel { display: block; width: 100%; margin-top: 12px; padding: 10px; border: none;
-                   background: none; color: #3d5a7a; font-size: 13px; text-decoration: underline; }
+  .sheet .grid button small { display: block; font-size: 13px; font-weight: 400; color: #a9bdd3; margin-top: 2px; }
+  .sheet .grid button.wide { grid-column: 1 / -1; }
+  .sheet .cancel { display: block; width: 100%; margin-top: 12px; padding: 12px; border: none;
+                   background: none; color: #cfdcea; font-size: 15px; text-decoration: underline; }
+  /* Always in reach, however long the list. */
+  #sheet-overlay .cancel { position: sticky; bottom: -26px; margin-bottom: -26px; padding: 14px 12px 22px; background: #152237; }
   #login-overlay { align-items: center; }
 </style>
 </head>
 <body>
 
-<h1>Manual Scoring</h1>
-<div class="sub">Drives the stream overlay ball by ball — no scoring software needed.
-  Overlay &amp; graphics update automatically. <a href="/control">Control panel &rarr;</a></div>
+<div class="top"><h1>Manual Scoring</h1><a href="/control">Control panel &rarr;</a></div>
 
 <!-- Login (same club password + session as the control panel) -->
 <div class="overlay" id="login-overlay">
@@ -130,12 +141,14 @@
 
 <!-- Setup -->
 <div id="setup-view" style="display:none;">
+  <div class="sub">Score ball by ball on this phone: the stream's scorebar and graphics follow.
+    Nobody needs scoring software.</div>
   <div class="card">
     <div class="row2">
       <div><label>Home team</label><input type="text" id="su-home" placeholder="Home CC"></div>
       <div><label>Away team</label><input type="text" id="su-away" placeholder="Opposition CC"></div>
     </div>
-    <label>Home XI — batting order, one per line <span style="color:#3d5a7a;font-weight:400;">(optional; blanks auto-named)</span></label>
+    <label>Home XI — batting order, one per line <span style="color:#a9bdd3;font-weight:400;">(optional; blanks auto-named)</span></label>
     <textarea id="su-home-xi" placeholder="P Smith&#10;J Smith&#10;O Hart&#10;..."></textarea>
     <label>Away XI — batting order, one per line</label>
     <textarea id="su-away-xi"></textarea>
@@ -155,10 +168,9 @@
 <div id="score-view" style="display:none;">
   <div class="card" id="scoreline">
     <div id="team-line">—</div>
-    <div id="score-big">0-0</div>
-    <div id="overs-line">0.0 / 40 ov</div>
+    <div id="score-row"><div id="score-big">0-0</div><div id="overs-line">0.0 / 40 ov</div></div>
     <div id="need-line" style="display:none;"></div>
-    <div style="margin-top:10px;">
+    <div style="margin-top:6px;">
       <div class="bat-row"><span class="nm strike" id="bat1-nm">—</span><span class="fig" id="bat1-fig"></span></div>
       <div class="bat-row"><span class="nm" id="bat2-nm">—</span><span class="fig" id="bat2-fig"></span></div>
       <div id="bowler-row"><span id="bowler-nm">—</span><button onclick="openBowlerSheet()">Change bowler</button></div>
@@ -184,15 +196,19 @@
       <button onclick="openExtras('legbye')">Leg byes</button>
     </div>
     <button class="wicket-btn" onclick="openWicketSheet()">WICKET</button>
-    <button class="undo-btn" onclick="undo()">&#8630; Undo last ball</button>
+    <button class="undo-btn" id="undo-btn" onclick="undo()">&#8630; Undo last ball</button>
     <div class="foot-row">
       <button onclick="send('/scoring/strike', {}, 'swap strike')">Swap strike</button>
-      <button onclick="openEditSheet()">&#9998; Edit a ball</button>
-      <button onclick="showScorecard()">&#128203; Scorecard</button>
+      <button onclick="openEditSheet()">Edit a ball</button>
+      <button onclick="ball('5')">5 runs</button>
     </div>
     <div class="foot-row">
+      <button onclick="openRetireSheet()">Retire a batter</button>
+      <button onclick="openRevise()">Rain: overs / target</button>
+      <button onclick="showScorecard()">Scorecard</button>
+    </div>
+    <div class="foot-row apart">
       <button onclick="endInnings()">End innings</button>
-      <button onclick="openRevise()">&#9730; Rain: overs / target</button>
       <button class="danger" onclick="resetMatch()">Reset match</button>
     </div>
   </div>
@@ -226,7 +242,7 @@
       <label for="rv-target">Target: runs needed to win</label>
       <input type="number" id="rv-target" inputmode="numeric" min="1" max="999">
     </div>
-    <p class="hint" id="rv-hint" style="margin-top:8px;font-size:12.5px;color:#8ba3c0;"></p>
+    <p class="hint" id="rv-hint" style="margin-top:8px;font-size:12.5px;color:#a9bdd3;"></p>
     <button class="big-cta" onclick="saveRevise()">Save</button>
     <button class="cancel" onclick="hideRevise()">Cancel</button>
   </div>
@@ -238,7 +254,7 @@
   <div class="sheet" style="border-radius:14px;max-width:560px;max-height:88vh;display:flex;
        flex-direction:column;">
     <h2>Scorecard</h2>
-    <p style="font-size:11px;color:#8ba3c0;margin:-6px 0 10px;text-align:center;">
+    <p style="font-size:13px;color:#a9bdd3;margin:-6px 0 10px;text-align:center;">
       Play-Cricket's API is read-only — copy or download this and enter it in the
       Play-Cricket result form after the match.</p>
     <pre id="scorecard-text" style="flex:1;overflow:auto;background:#0a1628;border:1px solid
@@ -311,8 +327,9 @@ if (getToken() === null) showLogin('');
 
 // ── Server round trips ───────────────────────────────────────
 let _flashTimer = null;
-function flash(msg) {
+function flash(msg, good) {
   const f = document.getElementById('flash');
+  f.className = good ? 'good' : '';
   f.textContent = msg; f.style.display = 'block';
   if (_flashTimer) clearTimeout(_flashTimer);
   _flashTimer = setTimeout(() => { f.style.display = 'none'; }, 4000);
@@ -442,14 +459,21 @@ function showWaiting() {
   document.getElementById('wait-ask').style.display = _moved ? '' : 'none';
   document.getElementById('wait-ok').style.display = !_moved && !(n && (_offline || _late)) && _refused ? '' : 'none';
   bar.style.display = text ? 'block' : 'none';
+  showUndo();
+}
+// Undo says what it takes back: the last tap still here, or what the PC says was last.
+function showUndo() {
+  const q = waiting(), last = q[q.length - 1], b = document.getElementById('undo-btn');
+  const what = last ? (last.path === '/scoring/undo' ? '' : last.label) : (_state && _state.last_action) || '';
+  if (b) b.textContent = '\u21b6 Undo' + (what ? ': ' + what : ' last ball');
 }
 window.addEventListener('online', () => { if (waiting().length) flush(); });
 window.addEventListener('beforeunload', e => { if (waiting().length && (_offline || _late)) { e.preventDefault(); e.returnValue = ''; } });
 
 // When set, the next outcome tap CORRECTS that recorded ball instead of scoring a new one
-let _editIndex = null;
-function setEdit(idx, label) {
-  _editIndex = idx;
+let _editIndex = null, _editBall = null;   // _editBall: who was batting and fielding then
+function setEdit(idx, label, was) {
+  _editIndex = idx; _editBall = idx === null ? null : was || null;
   const bar = document.getElementById('edit-mode-bar');
   if (bar) {
     bar.style.display = (idx === null) ? 'none' : 'block';
@@ -459,7 +483,7 @@ function setEdit(idx, label) {
 }
 function cancelEdit() { setEdit(null); }
 function tapLabel(kind, runs) {
-  const name = {dot: 'dot', W: 'WICKET', wide: 'wide', noball: 'no-ball', bye: 'byes', legbye: 'leg byes'}[kind] || kind;
+  const name = {dot: 'dot ball', W: 'WICKET', wide: 'wide', noball: 'no-ball', bye: 'byes', legbye: 'leg byes'}[kind] || kind;
   return runs ? name + ' + ' + runs : name;
 }
 function ball(kind, runs, extra) {
@@ -482,10 +506,13 @@ function openSheet(title, options) {
   options.forEach(o => {
     const b = document.createElement('button');
     b.textContent = o.label;
+    if (o.small) { const s = document.createElement('small'); s.textContent = o.small; b.appendChild(s); }
+    if (o.wide) b.className = 'wide';
     b.onclick = function() { closeSheet(); o.onpick(); };
     grid.appendChild(b);
   });
   document.getElementById('sheet-overlay').classList.add('show');
+  document.querySelector('#sheet-overlay .sheet').scrollTop = 0;
 }
 function closeSheet() { document.getElementById('sheet-overlay').classList.remove('show'); }
 // Cancel closes the sheet but does NOT clear an in-progress edit target — chained sheets
@@ -497,17 +524,23 @@ function openExtras(kind) {
   const labels = {wide: 'Wide', noball: 'No-ball', bye: 'Byes', legbye: 'Leg byes'};
   let opts;
   if (kind === 'wide') {
-    opts = [0, 1, 2, 4].map(n => ({label: n ? 'Wide + ' + n + ' ran' : 'Wide',
-                                   onpick: () => ball('wide', n)}));
+    opts = [0, 1, 2, 3, 4].map(n => ({label: n ? 'Wide + ' + n : 'Wide', wide: !n, onpick: () => ball('wide', n)}));
+    opts.push({label: 'Wide, stumped', onpick: () => pickFielder('stumped', {off: 'wide'})});
+    opts.push({label: 'Wide, hit wicket', onpick: () => ball('W', 0, {wicket_type: 'hit wicket', off: 'wide'})});
   } else if (kind === 'noball') {
-    opts = [0, 1, 2, 4, 6].map(n => ({label: n ? 'No-ball + ' + n + ' off the bat' : 'No-ball',
-                                      onpick: () => ball('noball', n)}));
+    opts = [0, 1, 2, 3, 4, 6].map(n => ({label: n ? 'No-ball + ' + n + ' off the bat' : 'No-ball', wide: !n,
+                                         onpick: () => ball('noball', n)}));
+    opts.push({label: 'No-ball + byes', onpick: () => next(() => openSheet('Byes off the no-ball', [1, 2, 3, 4].map(n =>
+      ({label: String(n), onpick: () => ball('noball', n, {byes: true})}))))});
   } else {
-    opts = [1, 2, 4].map(n => ({label: n + ' ' + labels[kind].toLowerCase(),
-                                onpick: () => ball(kind, n)}));
+    opts = [1, 2, 3, 4].map(n => ({label: n + ' ' + (n === 1 ? labels[kind].toLowerCase().replace(/s$/, '') : labels[kind].toLowerCase()),
+                                   onpick: () => ball(kind, n)}));
   }
+  opts.push({label: labels[kind] + ', run out', wide: kind !== 'noball', onpick: () => pickRunOut(kind)});
   openSheet(labels[kind], opts);
 }
+// The next question, once this sheet has closed.
+function next(fn) { setTimeout(fn, 60); }
 
 let _state = null;
 function openWicketSheet() {
@@ -516,34 +549,56 @@ function openWicketSheet() {
     {label: 'LBW',     onpick: () => ball('W', 0, {wicket_type: 'lbw'})},
     {label: 'Caught',  onpick: () => pickFielder('caught')},
     {label: 'Stumped', onpick: () => pickFielder('stumped')},
-    {label: 'Run out', onpick: () => pickRunOutEnd()},
-    {label: 'Hit wicket / other', onpick: () => ball('W', 0, {wicket_type: 'bowled'})},
+    {label: 'Run out', onpick: () => pickRunOut('')},
+    {label: 'Hit wicket', onpick: () => ball('W', 0, {wicket_type: 'hit wicket'})},
+    {label: 'Retired', onpick: () => next(openRetireSheet)},
+    {label: 'Out off a wide, no-ball or bye?', small: 'Press Wide, No-ball, Byes or Leg byes instead', wide: true, onpick: () => {}},
   ]);
 }
 function pickFielder(wtype, extra) {
-  const xi = (_state && _state.bowling_xi) || [];
-  const opts = xi.map(n => ({label: n, onpick: () => ball('W', 0,
+  const xi = (_editBall && _editBall.fielding) || (_state && _state.bowling_xi) || [];
+  const runs = (extra && extra.runs) || 0;
+  const opts = xi.map(n => ({label: n, onpick: () => ball('W', runs,
       Object.assign({wicket_type: wtype, fielder: n}, extra || {}))}));
-  opts.push({label: 'Skip fielder', onpick: () => ball('W', 0,
+  opts.unshift({label: 'Skip: nobody\u2019s name', wide: true, onpick: () => ball('W', runs,
       Object.assign({wicket_type: wtype}, extra || {}))});
-  setTimeout(() => openSheet('Fielder?', opts), 60);   // let the first sheet close
+  next(() => openSheet(wtype === 'stumped' ? 'Stumped by?' : wtype === 'caught' ? 'Caught by?' : 'Run out by?', opts));
 }
-function pickRunOutEnd() {
-  setTimeout(() => openSheet('Who was run out?', [
-    {label: (_state ? _state.striker.name : 'Striker') + ' (facing)',
-     onpick: () => pickFielder('run out')},
-    {label: (_state ? _state.non_striker.name : 'Non-striker'),
-     onpick: () => pickFielder('run out', {out_non_striker: true})},
-  ]), 60);
+// A run out: the runs they'd finished, who's out, who faces next (only the scorer can see
+// that), and who did it. Names, never "the striker": with no signal this page is behind.
+function pickRunOut(off) {
+  const s = _editBall || {striker: _state.striker.name, non_striker: _state.non_striker.name};
+  const pair = [s.striker, s.non_striker];
+  const from = off === 'bye' || off === 'legbye' ? [1, 2, 3] : [0, 1, 2, 3];
+  const words = {wide: 'Runs completed, besides the wide', noball: 'Runs completed off the bat, besides the no-ball',
+                 bye: 'Byes completed', legbye: 'Leg byes completed'}[off] || 'Runs completed before the run out';
+  next(() => openSheet(words, from.map(n => ({label: n ? String(n) : 'None', onpick: () =>
+    next(() => openSheet('Who was run out?', pair.map((who, i) => ({label: who, wide: true, onpick: () =>
+      next(() => openSheet('Who faces the next ball?', [
+        {label: pair[1 - i], wide: true, onpick: () => pickFielder('run out', {runs: n, off: off, out: who, faces: 'other'})},
+        {label: 'The new batter', wide: true, onpick: () => pickFielder('run out', {runs: n, off: off, out: who, faces: 'new'})},
+      ]))}))))}))));
+}
+function openRetireSheet() {
+  if (!_state) return;
+  openSheet('Who\u2019s retiring?', [_state.striker.name, _state.non_striker.name].map(n => ({label: n, wide: true, onpick: () =>
+    next(() => openSheet(n + ' is', [
+      {label: 'Retired, not out', small: 'Hurt, or at the runs limit. Can come back in', wide: true,
+       onpick: () => send('/scoring/retire', {name: n}, n + ' retired')},
+      {label: 'Retired out', small: 'Counts as a wicket', wide: true,
+       onpick: () => send('/scoring/retire', {name: n, out: true}, n + ' retired out')},
+    ]))})));
 }
 function openBowlerSheet() {
-  const xi = (_state && _state.bowling_xi) || [];
-  const opts = xi.map(n => ({label: n, onpick: () => send('/scoring/bowler', {name: n}, 'bowler ' + n)}));
-  openSheet('Bowler for this over', opts);
+  const list = (_state && _state.bowlers) || ((_state && _state.bowling_xi) || []).map(n => ({name: n}));
+  const opts = list.map(b => ({label: b.name, small: b.last ? 'bowled the last over' : b.figs || '',
+                               onpick: () => send('/scoring/bowler', {name: b.name}, 'bowler ' + b.name)}));
+  openSheet('Who\u2019s bowling?', opts);
 }
 function openBatterSheet() {
-  const opts = ((_state && _state.yet_to_bat) || []).map(n =>
-      ({label: n, onpick: () => send('/scoring/batter', {name: n}, 'batter ' + n)}));
+  const pick = n => () => send('/scoring/batter', {name: n}, 'batter ' + n);
+  const opts = ((_state && _state.retired) || []).map(b => ({label: b.name, small: 'retired on ' + b.runs, onpick: pick(b.name)}))
+    .concat(((_state && _state.yet_to_bat) || []).map(n => ({label: n, onpick: pick(n)})));
   openSheet('Next batter', opts);
 }
 
@@ -572,18 +627,19 @@ async function saveRevise() {
 
 // ── Edit any ball ────────────────────────────────────────────
 async function openEditSheet() {
-  let balls = [];
+  let balls = [], fielding = [];
   try {
     const d = await (await apiFetch('/scoring/balls')).json();
-    balls = d.balls || [];
+    balls = d.balls || []; fielding = d.fielding || [];
   } catch (e) { flash('Could not load balls'); return; }
   if (!balls.length) { flash('No balls scored yet'); return; }
   // newest first, and label each with its over.ball position + what's recorded now
   const opts = balls.slice().reverse().map(function (b) {
     const tok = b.token === '.' ? '·' : b.token;
-    return {label: 'Inns ' + b.innings + ' · Over ' + b.over + ', ball ' + b.ball
-                   + '  [' + tok + ']',
-            onpick: function () { setEdit(b.index, 'over ' + b.over + ' ball ' + b.ball); }};
+    return {label: 'Over ' + b.over + ', ball ' + b.ball + ':  ' + tok,
+            small: b.striker + (b.innings !== _state.innings ? ' (innings ' + b.innings + ')' : ''),
+            onpick: function () { setEdit(b.index, 'over ' + b.over + ' ball ' + b.ball, {striker: b.striker,
+              non_striker: b.non_striker, fielding: fielding[b.innings - 1]}); }};
   });
   openSheet('Which ball to correct?', opts);
 }
@@ -603,7 +659,7 @@ async function showScorecard() {
 function hideScorecard() { document.getElementById('scorecard-overlay').classList.remove('show'); }
 function copyScorecard() {
   const t = document.getElementById('scorecard-text');
-  const doFlash = function () { flash('Scorecard copied'); };
+  const doFlash = function () { flash('Scorecard copied', true); };
   if (navigator.clipboard) { navigator.clipboard.writeText(t.textContent).then(doFlash).catch(function(){}); }
   else { const r = document.createRange(); r.selectNodeContents(t);
          const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
@@ -628,7 +684,7 @@ async function setupMatch() {
     max_overs: parseInt(document.getElementById('su-overs').value) || 40,
     batting_first: document.getElementById('su-first').value,
   });
-  if (ok) flash('Scoring started — the overlay is live');
+  if (ok) flash('Scoring started — the overlay is live', true);
 }
 function endInnings() {
   if (!confirm('End this innings now?')) return;
@@ -642,7 +698,7 @@ function resetMatch() {
 
 // ── Rendering ────────────────────────────────────────────────
 function tkClass(t) {
-  if (t === 'W') return 'wicket';
+  if (t.slice(-1) === 'W') return 'wicket';
   if (t === '4') return 'four';
   if (t === '6') return 'six';
   if (t.indexOf('w') === 0 || t.indexOf('nb') >= 0) return 'wide';
@@ -655,6 +711,7 @@ function render(s) {
   document.getElementById('setup-view').style.display = s.active ? 'none' : 'block';
   document.getElementById('score-view').style.display = s.active ? 'block' : 'none';
   if (!s.active) return;
+  showUndo();
 
   document.getElementById('team-line').textContent =
       s.batting + '  v  ' + s.bowling + '  ·  innings ' + s.innings;
@@ -693,7 +750,8 @@ function render(s) {
         (s.need === 0 && s.target ? 'won' : 'finished') + ' on ' + esc(s.score) + '-' + esc(s.wickets) +
         '.</div>' +
         '<button class="big-cta" onclick="showScorecard()">&#128203; Scorecard for Play-Cricket</button>' +
-        '<button class="big-cta" style="background:#3a0d0d;color:#f08080;" ' +
+        '<button class="undo-btn" onclick="undo()">&#8630; Undo: ' + esc(s.last_action || 'the last ball') + '</button>' +
+        '<button class="big-cta" style="background:#3a0d0d;color:#ffb4b4;margin-top:34px;" ' +
         'onclick="resetMatch()">Reset for a new match</button>';
     return;
   }
@@ -702,7 +760,7 @@ function render(s) {
         esc(s.score) + '-' + esc(s.wickets) + ' (' + esc(s.overs) + ' ov).</div>' +
         '<button class="big-cta" onclick="post(\'/scoring/innings\',{action:\'start_next\'})">' +
         'Start 2nd innings</button>' +
-        '<button class="undo-btn" onclick="undo()">&#8630; Undo (reopen innings)</button>';
+        '<button class="undo-btn" onclick="undo()">&#8630; Undo: ' + esc(s.last_action || 'the last ball') + '</button>';
     return;
   }
   if (s.new_batter) {
